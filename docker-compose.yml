@@ -1,0 +1,161 @@
+# The CLI, the REST API and the web app, from the same database.
+#
+#   docker compose run --rm cvscan ingest /cvs      # ingest the mounted CV directory
+#   docker compose up api                           # REST API at http://localhost:8000/docs
+#   docker compose up web                           # the web app at http://localhost:3000
+#   docker compose up                               # the API and the web app
+#
+# Settings come from a .env file next to this one; copy .env.example and edit it, or:
+#
+#   printf 'CVSCAN_UID=%s\nCVSCAN_GID=%s\n' "$(id -u)" "$(id -g)" > .env
+#
+# CVSCAN_UID/GID matter because sidecars are written next to the PDFs: the container has to
+# run as a user that can write your CV directory. (They are not called UID/GID because bash
+# makes UID readonly, so `export UID=$(id -u)` fails and the default would silently apply.)
+
+x-common: &common
+  build:
+    context: .
+    args:
+      UID: ${CVSCAN_UID:-1000}
+      GID: ${CVSCAN_GID:-1000}
+  image: cvscan:latest
+  user: "${CVSCAN_UID:-1000}:${CVSCAN_GID:-1000}"
+  environment: &env
+    # The model provider (docs/configuration.md, "Model providers"). CVSCAN_PROVIDER picks one
+    # explicitly: openai, anthropic, foundry or azure-openai.
+    CVSCAN_PROVIDER: ${CVSCAN_PROVIDER:-}
+    CVSCAN_MODEL: ${CVSCAN_MODEL:-}
+    # Any OpenAI-compatible endpoint: OpenAI, Ollama, vLLM, LM Studio, OpenRouter, a LiteLLM proxy...
+    # Setting the URL selects it. A server on this machine is http://host.docker.internal:<port>/v1
+    # from inside the container (see extra_hosts below). The key is optional for a local server.
+    CVSCAN_LLM_BASE_URL: ${CVSCAN_LLM_BASE_URL:-}
+    CVSCAN_LLM_API_KEY: ${CVSCAN_LLM_API_KEY:-}
+    OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    # Anthropic's API...
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    # ...or Claude on Microsoft Foundry (Azure). Setting only the Foundry key selects it.
+    ANTHROPIC_FOUNDRY_API_KEY: ${ANTHROPIC_FOUNDRY_API_KEY:-${LLM_API_KEY:-}}
+    CVSCAN_FOUNDRY_ENDPOINT: ${CVSCAN_FOUNDRY_ENDPOINT:-}
+    # CVSCAN_PROVIDER=azure-openai: GPT on the same Azure resource, through its Responses API. Its
+    # endpoint and key default to the Foundry resource's own, so these two are for a different one.
+    CVSCAN_OPENAI_ENDPOINT: ${CVSCAN_OPENAI_ENDPOINT:-}
+    CVSCAN_OPENAI_API_KEY: ${CVSCAN_OPENAI_API_KEY:-}
+    # The model that composes a profile built from a description; CVSCAN_MODEL when unset.
+    CVSCAN_PROFILE_MODEL: ${CVSCAN_PROFILE_MODEL:-}
+    # Every setting the code reads is forwarded, or editing it in .env would appear to work and
+    # do nothing. Unset ones arrive as empty strings, which the code reads as "use the default".
+    CVSCAN_SERVER_SIDE_SCHEMA: ${CVSCAN_SERVER_SIDE_SCHEMA:-}
+    CVSCAN_BACKEND: ${CVSCAN_BACKEND:-}
+    CVSCAN_EFFORT: ${CVSCAN_EFFORT:-}
+    CVSCAN_MAX_TOKENS: ${CVSCAN_MAX_TOKENS:-}
+    CVSCAN_MAX_UPLOAD_MB: ${CVSCAN_MAX_UPLOAD_MB:-}
+    CVSCAN_ANALYSIS: ${CVSCAN_ANALYSIS:-}
+    # Identifies this deployment to OpenAlex. Since February 2026 it meters its API: a caller with
+    # no key gets 1000 credits a day, resetting at midnight UTC, and a free key raises that to
+    # 100,000. Get one at https://openalex.org and set CVSCAN_OPENALEX_KEY.
+    CVSCAN_OPENALEX_MAILTO: ${CVSCAN_OPENALEX_MAILTO:-}
+    CVSCAN_OPENALEX_KEY: ${CVSCAN_OPENALEX_KEY:-}
+    # Set to 0 on a host with no outbound network: research CVs are featured on their h-index, so
+    # ingest looks one up by the ORCID on the CV when the CV itself does not state it.
+    CVSCAN_LOOKUP_H_INDEX: ${CVSCAN_LOOKUP_H_INDEX:-}
+    # The chat agent: an OpenAI-compatible endpoint and the model on it. Unset, the chat routes say
+    # so instead of failing a question. TAVILY_API_KEY lets the agent search the web (free tier at
+    # tavily.com); without it the agent can still read a page it is given.
+    CVSCAN_CHAT_BASE_URL: ${CVSCAN_CHAT_BASE_URL:-}
+    CVSCAN_CHAT_API_KEY: ${CVSCAN_CHAT_API_KEY:-}
+    CVSCAN_CHAT_MODEL: ${CVSCAN_CHAT_MODEL:-}
+    CVSCAN_CHAT_MAX_TOKENS_FIELD: ${CVSCAN_CHAT_MAX_TOKENS_FIELD:-}
+    # openai-completions (default) or openai-responses. gpt-6.1-sol on Azure takes tools only on
+    # the Responses API, so it needs the second.
+    CVSCAN_CHAT_API: ${CVSCAN_CHAT_API:-}
+    CVSCAN_CHAT_CONTEXT_WINDOW: ${CVSCAN_CHAT_CONTEXT_WINDOW:-}
+    CVSCAN_CHAT_MODEL_MAX_TOKENS: ${CVSCAN_CHAT_MODEL_MAX_TOKENS:-}
+    CVSCAN_CHAT_TIMEOUT_SECONDS: ${CVSCAN_CHAT_TIMEOUT_SECONDS:-}
+    CVSCAN_CHAT_BIN: ${CVSCAN_CHAT_BIN:-}
+    TAVILY_API_KEY: ${TAVILY_API_KEY:-}
+    # Researching a candidate reads GitHub for the account their CV states. Unauthenticated that is
+    # sixty requests an hour for the whole host; a token with no permissions at all raises it to five
+    # thousand, and cvscan says which limit it hit rather than reporting an empty account.
+    GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    # "Who else is like this candidate" compares vectors of each record. Any OpenAI-shaped
+    # /v1/embeddings service and a model; unset, that feature says it is not configured. A change
+    # of model invalidates every stored vector, by design.
+    CVSCAN_EMBED_URL: ${CVSCAN_EMBED_URL:-}
+    CVSCAN_EMBED_MODEL: ${CVSCAN_EMBED_MODEL:-}
+    CVSCAN_EMBED_API_KEY: ${CVSCAN_EMBED_API_KEY:-}
+    # Set before publishing beyond localhost: the API rejects any request without the token.
+    # Unset, it is open.
+    CVSCAN_API_TOKEN: ${CVSCAN_API_TOKEN:-}
+    # Your own tables, as paths inside the container (CVSCAN_CONFIG_DIR is mounted at /config): the
+    # university ranking table -- cvscan ships none, published rankings are licensed -- and the
+    # top-employer table behind the Featured label.
+    CVSCAN_RANKINGS: ${CVSCAN_RANKINGS:-}
+    CVSCAN_EMPLOYERS: ${CVSCAN_EMPLOYERS:-}
+    # The positions shortlisted for -- ladders, thresholds, labels -- as a JSON file in the shape of
+    # src/cvscan/data/profiles.json. A path *inside* the container, e.g. /config/profiles.json. Every service sharing the database must use the
+    # same file; a store placed under another file is rescored when it is next opened.
+    CVSCAN_PROFILES: ${CVSCAN_PROFILES:-}
+    CVSCAN_DB: /data/cvscan.db
+  # Lets a container reach a model server on this machine (Ollama, vLLM, LM Studio) as
+  # host.docker.internal, which Docker Desktop provides and Linux needs mapping.
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  volumes:
+    - cvscan-data:/data
+    # Read-write: extraction writes a .cv.json sidecar beside each PDF.
+    - ${CVSCAN_CVS_DIR:-./samples}:/cvs
+    - ${CVSCAN_CONFIG_DIR:-./config}:/config:ro
+
+services:
+  # One-shot commands: ingest, search, show, stats, rescore.
+  cvscan:
+    <<: *common
+    profiles: ["cli"]
+
+  api:
+    <<: *common
+    command: ["serve", "--host", "0.0.0.0"]
+    environment:
+      <<: *env
+      # Server-side ingest reads the mounted tree; it is enabled here because that is the
+      # useful Docker flow, and confined to /cvs. Set to an empty value to disable it.
+      CVSCAN_CV_ROOT: ${CVSCAN_CV_ROOT:-/cvs}
+    ports:
+      # Loopback by default. Publishing this wider (CVSCAN_BIND=0.0.0.0) exposes an endpoint that
+      # can delete candidates and spend money on extraction, so set CVSCAN_API_TOKEN with it; put
+      # it behind a proxy that authenticates people if it ever leaves a trusted network.
+      - "${CVSCAN_BIND:-127.0.0.1}:${CVSCAN_API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  # The web front end. It reaches the API over the compose network and is the only one of the two
+  # a browser needs; the API's token stays here and never reaches the browser.
+  web:
+    build:
+      context: ./web
+    image: cvscan-web:latest
+    environment:
+      CVSCAN_API_URL: http://api:8000
+      CVSCAN_API_TOKEN: ${CVSCAN_API_TOKEN:-}
+      # Set both to ask for a password; the secret signs the session cookie. Unset, the app is open,
+      # which is only safe on loopback.
+      CVSCAN_UI_PASSWORD: ${CVSCAN_UI_PASSWORD:-}
+      CVSCAN_WEB_SECRET: ${CVSCAN_WEB_SECRET:-}
+      # Where people open the app, when a proxy in front hides it; see .env.example.
+      CVSCAN_WEB_ORIGIN: ${CVSCAN_WEB_ORIGIN:-}
+      CVSCAN_TRUST_PROXY: ${CVSCAN_TRUST_PROXY:-}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      # Loopback by default, like the others: the app shows contact details and can delete
+      # candidates. Set CVSCAN_UI_PASSWORD and CVSCAN_WEB_SECRET before widening CVSCAN_BIND.
+      - "${CVSCAN_BIND:-127.0.0.1}:${CVSCAN_WEB_PORT:-3000}:3000"
+
+volumes:
+  cvscan-data:

@@ -1,0 +1,109 @@
+{
+  "document_kind": "cv",
+  "full_name": "Amina Rahman",
+  "email": "amina.rahman@example.com",
+  "phone": "+974 5555 0142",
+  "location": "Doha, Qatar",
+  "links": [
+    "https://github.com/aminarahman"
+  ],
+  "headline": "NLP research engineer working on Arabic language models and retrieval systems.",
+  "education": [
+    {
+      "institution": "Hamad Bin Khalifa University",
+      "institution_country": "Qatar",
+      "degree": "PhD Computer Science",
+      "degree_level": "doctorate",
+      "field_of_study": "Computer Science",
+      "discipline": "computing",
+      "gpa_raw": "3.92/4.0",
+      "gpa_value": 3.92,
+      "gpa_scale": 4.0,
+      "gpa_fraction": 0.98,
+      "honors": null,
+      "start_year": null,
+      "end_year": 2020,
+      "in_progress": false
+    },
+    {
+      "institution": "Qatar University",
+      "institution_country": "Qatar",
+      "degree": "BSc Computer Engineering",
+      "degree_level": "bachelors",
+      "field_of_study": "Computer Engineering",
+      "discipline": "computing",
+      "gpa_raw": "3.71/4.0",
+      "gpa_value": 3.71,
+      "gpa_scale": 4.0,
+      "gpa_fraction": 0.9275,
+      "honors": "Dean's List, all semesters",
+      "start_year": null,
+      "end_year": 2016,
+      "in_progress": false
+    }
+  ],
+  "experience": [
+    {
+      "employer": "Northwind Research Institute",
+      "title": "Senior Research Scientist",
+      "seniority": "lead",
+      "start": "2021-03",
+      "end": "present",
+      "is_current": true,
+      "location": "Doha, Qatar",
+      "is_internship": false,
+      "summary": "Leads Arabic LLM evaluation work and a retrieval pipeline over classical Arabic texts."
+    },
+    {
+      "employer": "Peninsula Telecom",
+      "title": "Machine Learning Engineer",
+      "seniority": "mid",
+      "start": "2020-01",
+      "end": "2021-02",
+      "is_current": false,
+      "location": "Doha, Qatar",
+      "is_internship": false,
+      "summary": "Built churn models and an Arabic support-ticket classifier."
+    },
+    {
+      "employer": "Northwind Research Institute",
+      "title": "Research Intern",
+      "seniority": "intern",
+      "start": "2015-06",
+      "end": "2015-09",
+      "is_current": false,
+      "location": null,
+      "is_internship": true,
+      "summary": "Annotated a dialectal Arabic corpus and ran baseline experiments."
+    }
+  ],
+  "skills": [
+    "Python",
+    "PyTorch",
+    "Transformers",
+    "Arabic NLP",
+    "Retrieval-Augmented Generation",
+    "Kubernetes",
+    "SQL",
+    "Docker"
+  ],
+  "languages": [
+    "Arabic",
+    "English",
+    "French"
+  ],
+  "certifications": [
+    "AWS Certified Machine Learning - Specialty"
+  ],
+  "publications_count": 14,
+  "stated_years_experience": null,
+  "analysis": "Amina Rahman is an NLP research engineer with a computing PhD, currently a Senior Research Scientist at Northwind Research Institute, where she leads Arabic LLM evaluation and a retrieval pipeline over classical Arabic texts. The profile is strongly aligned for Arabic-language and RAG work: 14 peer-reviewed publications, a specialised skill set spanning PyTorch, Transformers and retrieval-augmented generation, plus deployment-side tooling (Docker, Kubernetes, SQL) and an AWS ML Specialty certification, which suggests she is comfortable both publishing and shipping. Academic record is uniformly high (3.92 and 3.71 GPAs, Dean's List every semester), and Arabic/English/French fluency is directly relevant to the domain she works in. Two things merit a closer look: her total post-PhD experience is roughly five years, and she moved to a lead-level \"Senior Research Scientist\" title after only about 13 months in an industry ML role, so it is worth probing in interview how much of that seniority reflects independent technical ownership versus a research-track designation. Her only prior industry stint at Peninsula Telecom was short (Jan 2020–Feb 2021), so it would also help to confirm depth of production engineering exposure beyond the research setting.",
+  "interview_questions": [
+    "Your Senior Research Scientist title came about 13 months after your first industry ML role at Peninsula Telecom — what did that promotion recognise in terms of independent technical ownership versus a research-track grade?",
+    "For the retrieval pipeline over classical Arabic texts at Northwind, what does the deployment look like today in terms of users, uptime expectations and who maintains it?",
+    "You left Peninsula Telecom after roughly 13 months — what prompted the move back to Northwind, and what did you finish or hand over on the churn models and ticket classifier?",
+    "Kubernetes and Docker are listed alongside your ML stack — can you describe a specific system you containerised and orchestrated yourself, and what you owned in that deployment?",
+    "Given that most of your post-PhD work has been in a research institute, how much of your day is spent writing and reviewing production code versus designing experiments and writing papers?"
+  ],
+  "transcript": null
+}

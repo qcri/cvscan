@@ -1,0 +1,29 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# cvscan
+cvscan.db
+cvscan.db-wal
+cvscan.db-shm
+
+# Local compose settings, which may hold an API key.
+.env
+
+# Your own tables (see config/README.md). A licensed ranking export must never be committed.
+config/*
+!config/README.md
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/

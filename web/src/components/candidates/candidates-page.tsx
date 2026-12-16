@@ -1,0 +1,471 @@
+"use client";
+
+import {
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  MessageSquareText,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { IconButton } from "@/components/icon-button";
+import { useSelection } from "@/components/selection";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { candidateHref, useFilters } from "@/hooks/use-filters";
+import { useMedia, WIDE } from "@/hooks/use-media";
+import {
+  appliedFilters,
+  DEFAULT_FILTERS,
+  effectiveSort,
+  listKey,
+  MOST_CARDS,
+  PAGE_SIZES,
+  withoutAdvanced,
+  type Filters,
+} from "@/lib/filters";
+import { indexPositions } from "@/lib/present";
+import {
+  useCandidates,
+  useCapabilities,
+  useEmployment,
+  useFacets,
+  useFieldsOfWork,
+  useHiddenOutOfField,
+  usePositions,
+} from "@/lib/queries";
+import { CandidateCard } from "./card";
+import { DescribeComposer } from "./describe";
+import { FiltersDialog } from "./filters-dialog";
+import { OrderControl, PositionPicker, SearchBox, ViewToggle } from "./query-bar";
+import { ListActions, SelectionBar } from "./selection-bar";
+import { SimilarList } from "./similar-list";
+import { CardSkeletons, EmptyStore, LoadError, NoMatches } from "./states";
+import { CandidatesTable } from "./table";
+
+function PageSize({
+  value,
+  max,
+  onChange,
+}: {
+  value: number;
+  max: number;
+  onChange: (size: number) => void;
+}) {
+  return (
+    <Select value={String(value)} onValueChange={(size) => onChange(Number(size))}>
+      <SelectTrigger className="h-8! w-[7.5rem] bg-card text-xs" aria-label="Per page">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent position="popper" align="end">
+        {PAGE_SIZES.filter((size) => size <= max).map((size) => (
+          <SelectItem key={size} value={String(size)}>
+            {size} per page
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+function Pager({
+  page,
+  pages,
+  onPage,
+}: {
+  page: number;
+  pages: number;
+  onPage: (page: number) => void;
+}) {
+  if (pages <= 1) return null;
+  return (
+    <div className="flex items-center gap-1">
+      <IconButton
+        label="Previous page"
+        size="icon-sm"
+        disabled={page <= 1}
+        onClick={() => onPage(page - 1)}
+      >
+        <ChevronLeft />
+      </IconButton>
+      <span className="tabular px-1 text-xs text-muted-foreground">
+        Page {page} of {pages}
+      </span>
+      <IconButton
+        label="Next page"
+        size="icon-sm"
+        disabled={page >= pages}
+        onClick={() => onPage(page + 1)}
+      >
+        <ChevronRight />
+      </IconButton>
+    </div>
+  );
+}
+
+/** "1 more CV left out by the field-of-work rule · Show", with the rule a click away. */
+function LeftOutLine({ count, onShow }: { count: number; onShow: () => void }) {
+  return (
+    <p className="text-[13px] text-muted-foreground" data-testid="hidden-line">
+      {count} more {count === 1 ? "CV" : "CVs"} left out by the{" "}
+      <Popover>
+        <PopoverTrigger className="underline decoration-dotted underline-offset-4 hover:text-foreground">
+          field-of-work rule
+        </PopoverTrigger>
+        <PopoverContent className="w-80 text-sm" align="start">
+          <p className="font-medium">The field-of-work rule</p>
+          <p className="mt-1 text-muted-foreground">
+            By default the list leaves out CVs whose education scores zero: those with no computing
+            or mathematics degree, and careers spent entirely inside a university. Showing them adds
+            them back; the scores do not change.
+          </p>
+        </PopoverContent>
+      </Popover>{" "}
+      ·{" "}
+      <Button variant="link" className="h-auto p-0 text-[13px]" onClick={onShow}>
+        Show
+      </Button>
+    </p>
+  );
+}
+
+export function CandidatesPage() {
+  const { filters, update, query } = useFilters();
+  const wide = useMedia(WIDE);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [describing, setDescribing] = useState(false);
+  const selection = useSelection();
+  const facets = useFacets();
+  const positions = usePositions();
+  const capabilities = useCapabilities();
+  const fields = useFieldsOfWork();
+  const positionIndex = useMemo(() => indexPositions(positions.data), [positions.data]);
+  const results = useCandidates(filters);
+  const items = useMemo(() => results.data?.items ?? [], [results.data]);
+  const ids = useMemo(() => items.map((item) => item.id), [items]);
+  const employment = useEmployment(ids);
+  const hidden = useHiddenOutOfField(filters, results.data?.total);
+  const labels = useMemo(
+    () => ({ field: (value: string) => fields.data?.get(value)?.label ?? value }),
+    [fields.data],
+  );
+
+  const table = filters.view === "table" && wide;
+  const total = results.data?.total ?? 0;
+  const pages = Math.max(1, Math.ceil(total / filters.pageSize));
+  const { fellBack } = effectiveSort(filters);
+  const chips = appliedFilters(filters, labels);
+  const corpus = facets.data?.total;
+  const tags = results.data?.tags ?? {};
+  const hrefOf = (id: string) => candidateHref(id, query);
+  // "Every one matching" belongs to the query it was chosen on.
+  const key = listKey(filters);
+  const allMatching = selection.allMatching === key;
+  const isSelected = (id: string) =>
+    allMatching ? !selection.excluded.has(id) : selection.ids.has(id);
+  const selectedOnPage = ids.filter(isSelected).length;
+  const pageSelected: boolean | "indeterminate" =
+    selectedOnPage === 0 ? false : selectedOnPage === ids.length ? true : "indeterminate";
+  // While another query loads, the list shown is the previous one's: nothing that acts on "the
+  // list" may run against the new query's filters with the old one's names and count on screen.
+  const stale = results.isPlaceholderData;
+
+  // "Every one matching" lapses the moment the query changes, and does not come back with it.
+  const { allMatching: chosenOn, selectAllMatching } = selection;
+  useEffect(() => {
+    if (chosenOn !== null && chosenOn !== key) selectAllMatching(null);
+  }, [key, chosenOn, selectAllMatching]);
+
+  // While every match is chosen, unticking someone (or a page) leaves just them out, and ticking
+  // puts them back: the choice never shrinks to the page in view.
+  const select = (id: string, on: boolean) => {
+    if (allMatching) selection.exclude([id], !on);
+    else selection.toggle(id, on);
+  };
+  const selectPage = (on: boolean) => {
+    if (allMatching) selection.exclude(ids, !on);
+    else selection.setMany(ids, on);
+  };
+
+  // A page past the end (the list shrank under a bookmark): go to the last one that exists.
+  useEffect(() => {
+    // Only on this query's own results: a placeholder's page count belongs to the last query.
+    if (results.data && !results.isPlaceholderData && filters.page > pages) update({ page: pages });
+  }, [results.data, results.isPlaceholderData, filters.page, pages, update]);
+
+  const resetAll = () =>
+    update({ ...DEFAULT_FILTERS, view: filters.view, pageSize: filters.pageSize });
+
+  if (filters.similar)
+    return (
+      <div className="mx-auto w-full max-w-[1200px] flex-1 space-y-3 px-4 py-4 sm:px-6 lg:py-5">
+        <SimilarList
+          id={filters.similar}
+          positions={positionIndex}
+          onClear={() => update({ similar: null })}
+        />
+      </div>
+    );
+
+  return (
+    <div className="mx-auto w-full max-w-[1200px] flex-1 space-y-3 px-4 py-4 sm:px-6 lg:py-5">
+      <div className="flex flex-col gap-2 md:flex-row md:items-center">
+        <PositionPicker
+          positions={positions.data}
+          value={filters.position}
+          match={filters.positionsMatch}
+          onChange={(position, positionsMatch) =>
+            update({ position, positionsMatch: positionsMatch ?? filters.positionsMatch })
+          }
+          unavailable={positions.isError}
+          className="w-full md:w-auto md:min-w-72"
+        />
+        {!describing && (
+          <Button
+            variant="ghost"
+            className="h-9 justify-start px-2 font-normal text-muted-foreground max-md:hidden"
+            onClick={() => setDescribing(true)}
+            data-testid="describe-open"
+          >
+            <MessageSquareText data-icon="inline-start" />
+            Describe who you are looking for
+          </Button>
+        )}
+      </div>
+
+      {describing && (
+        <DescribeComposer
+          filters={filters}
+          onApply={update}
+          positions={positionIndex}
+          labels={labels}
+          capability={capabilities.data?.extraction}
+          onClose={() => setDescribing(false)}
+        />
+      )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <SearchBox value={filters.q} onChange={(q) => update({ q })} />
+        <Button
+          variant="outline"
+          className="h-9 bg-card"
+          onClick={() => setDialogOpen(true)}
+          aria-label={chips.length ? `Filters, ${chips.length} applied` : "Filters"}
+          data-testid="filters-open"
+        >
+          <SlidersHorizontal data-icon="inline-start" />
+          Filters
+          {chips.length > 0 && (
+            <span className="tabular text-muted-foreground">· {chips.length}</span>
+          )}
+        </Button>
+        <OrderControl
+          filters={filters}
+          positions={positionIndex}
+          onSort={(sort) => update({ sort })}
+          className="max-md:order-last max-md:w-full md:w-52"
+        />
+        <ViewToggle
+          value={filters.view}
+          onChange={(view) =>
+            update({
+              view,
+              pageSize:
+                view === "cards" ? Math.min(filters.pageSize, MOST_CARDS) : filters.pageSize,
+            })
+          }
+        />
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-9 md:hidden"
+          aria-label="Describe who you are looking for"
+          onClick={() => setDescribing((open) => !open)}
+        >
+          <MessageSquareText />
+        </Button>
+      </div>
+
+      {chips.length > 0 && (
+        <ul
+          className="flex flex-wrap items-center gap-1.5"
+          aria-label="Applied filters"
+          data-testid="applied"
+        >
+          {chips.map((chip) => (
+            <li
+              key={chip.id}
+              className="inline-flex h-7 items-center gap-0.5 rounded-md border bg-card pr-0.5 pl-2 text-xs"
+            >
+              {chip.label}
+              <button
+                type="button"
+                onClick={() => update(chip.remove)}
+                aria-label={`Remove ${chip.label}`}
+                className="relative rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:after:absolute pointer-coarse:after:-inset-2"
+              >
+                <X className="size-3" />
+              </button>
+            </li>
+          ))}
+          <li>
+            <Button
+              variant="link"
+              size="xs"
+              className="text-xs text-muted-foreground"
+              onClick={() => update(withoutAdvanced())}
+            >
+              Clear filters
+            </Button>
+          </li>
+        </ul>
+      )}
+
+      {(results.data || results.isPending) && (
+        <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <div className="flex items-center gap-2.5">
+            {results.data && total > 0 && (
+              <Checkbox
+                checked={pageSelected}
+                onCheckedChange={(on) => selectPage(on === true)}
+                aria-label="Select this page"
+                className={table ? "hidden" : ""}
+              />
+            )}
+            <p
+              className="tabular text-[13px] text-muted-foreground"
+              data-testid="result-count"
+              aria-live="polite"
+            >
+              {results.data ? (
+                <>
+                  <span className="font-semibold text-foreground">{total.toLocaleString()}</span>
+                  {corpus !== undefined && <> of {corpus.toLocaleString()} CVs</>} match
+                  {total > filters.pageSize && (
+                    <>
+                      {" "}
+                      · {(filters.page - 1) * filters.pageSize + 1}–
+                      {(filters.page - 1) * filters.pageSize + items.length}
+                    </>
+                  )}
+                  {fellBack && !filters.position.length && (
+                    <> · best match needs search text, so ranked by score</>
+                  )}
+                </>
+              ) : (
+                "Loading…"
+              )}
+            </p>
+            {results.isFetching && results.data && (
+              <span
+                className="inline-flex items-center gap-1 text-xs text-muted-foreground"
+                data-testid="updating"
+              >
+                <Loader2 className="size-3 animate-spin" aria-hidden />
+                Updating
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <div className={total > 0 ? "max-sm:hidden" : "hidden"}>
+              <PageSize
+                value={filters.pageSize}
+                max={table ? 250 : MOST_CARDS}
+                onChange={(pageSize) => update({ pageSize })}
+              />
+            </div>
+            <Pager page={filters.page} pages={pages} onPage={(page) => update({ page })} />
+            {results.data && (
+              <ListActions filters={filters} total={total} items={items} stale={stale} />
+            )}
+          </div>
+        </div>
+      )}
+
+      {hidden.data ? (
+        <LeftOutLine count={hidden.data} onShow={() => update({ includeOutOfField: true })} />
+      ) : null}
+
+      {results.isError && !results.data ? (
+        <LoadError error={results.error} onRetry={() => results.refetch()} />
+      ) : results.isPending ? (
+        <CardSkeletons />
+      ) : corpus === 0 ? (
+        <EmptyStore />
+      ) : total === 0 ? (
+        <NoMatches
+          onClearSearch={filters.q.trim() ? () => update({ q: "" }) : undefined}
+          onReset={resetAll}
+        />
+      ) : (
+        <div className="space-y-2" aria-busy={results.isFetching}>
+          {results.isError && <LoadError error={results.error} onRetry={() => results.refetch()} />}
+          {table ? (
+            <CandidatesTable
+              items={items}
+              filters={filters}
+              hrefOf={hrefOf}
+              tags={tags}
+              positions={positionIndex}
+              employment={employment.data}
+              isSelected={isSelected}
+              onSelect={select}
+              pageSelected={pageSelected}
+              onSelectPage={selectPage}
+            />
+          ) : (
+            items.map((candidate) => (
+              <CandidateCard
+                key={candidate.id}
+                candidate={candidate}
+                href={hrefOf(candidate.id)}
+                tags={tags[candidate.id] ?? []}
+                positions={positionIndex}
+                employment={employment.data?.get(candidate.id)}
+                selected={isSelected(candidate.id)}
+                onSelect={(on) => select(candidate.id, on)}
+              />
+            ))
+          )}
+          <div className="flex justify-end pt-1">
+            <Pager
+              page={filters.page}
+              pages={pages}
+              onPage={(page) => {
+                update({ page });
+                window.scrollTo({ top: 0 });
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      <SelectionBar
+        filters={filters}
+        total={total}
+        pageIds={ids}
+        query={key}
+        stale={stale}
+        version={results.dataUpdatedAt}
+      />
+
+      <FiltersDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        filters={filters}
+        onApply={(change: Partial<Filters>) => update(change)}
+        facets={facets.data}
+        fields={fields.data}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,66 @@
+{
+  "ladders": [
+    {
+      "id": "engineering",
+      "label": "Engineering",
+      "doctorate": "excluded",
+      "positions": [
+        {
+          "id": "research-assistant",
+          "label": "Research Assistant",
+          "sort": "education-then-experience",
+          "show_employer": false
+        },
+        {
+          "id": "software-engineer",
+          "label": "Software Engineer",
+          "more_than": {"years": 4},
+          "sort": "experience-then-education"
+        },
+        {
+          "id": "senior-software-engineer",
+          "label": "Senior Software Engineer",
+          "more_than": {"years": 10},
+          "sort": "experience-then-education"
+        },
+        {
+          "id": "principal-software-engineer",
+          "label": "Principal Software Engineer",
+          "more_than": {"years": 15},
+          "sort": "experience-then-education"
+        }
+      ]
+    },
+    {
+      "id": "science",
+      "label": "Science",
+      "doctorate": "required",
+      "research": true,
+      "positions": [
+        {
+          "id": "scientist",
+          "label": "Scientist",
+          "sort": "education-then-experience",
+          "h_index_bar": 10,
+          "publications_bar": 10
+        },
+        {
+          "id": "senior-scientist",
+          "label": "Senior Scientist",
+          "more_than": {"ai_years": 7},
+          "sort": "education-then-experience",
+          "h_index_bar": 20,
+          "publications_bar": 25
+        },
+        {
+          "id": "principal-scientist",
+          "label": "Principal Scientist",
+          "more_than": {"ai_years": 10, "leadership_years": 5},
+          "sort": "education-then-experience",
+          "h_index_bar": 30,
+          "publications_bar": 50
+        }
+      ]
+    }
+  ]
+}

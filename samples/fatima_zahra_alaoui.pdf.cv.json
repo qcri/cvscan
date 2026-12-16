@@ -1,0 +1,77 @@
+{
+  "document_kind": "cv",
+  "full_name": "Fatima Zahra Alaoui",
+  "email": "fz.alaoui@example.com",
+  "phone": null,
+  "location": "Casablanca, Morocco",
+  "links": [],
+  "headline": "Full-stack developer, self-taught, five years shipping product.",
+  "education": [
+    {
+      "institution": "Institut Spécialisé de Technologie Appliquée",
+      "institution_country": "Morocco",
+      "degree": "Diploma in Software Development",
+      "degree_level": "diploma",
+      "field_of_study": "Software Development",
+      "discipline": "computing",
+      "gpa_raw": null,
+      "gpa_value": null,
+      "gpa_scale": null,
+      "gpa_fraction": null,
+      "honors": null,
+      "start_year": null,
+      "end_year": 2019,
+      "in_progress": false
+    }
+  ],
+  "experience": [
+    {
+      "employer": "Chari",
+      "title": "Full-Stack Developer",
+      "seniority": "mid",
+      "start": "2021-02",
+      "end": "present",
+      "is_current": true,
+      "location": "Casablanca, Morocco",
+      "is_internship": false,
+      "summary": "Ships the merchant ordering app end to end."
+    },
+    {
+      "employer": "Freelance",
+      "title": "Web Developer",
+      "seniority": "mid",
+      "start": "2019-06",
+      "end": "2021-01",
+      "is_current": false,
+      "location": "Remote",
+      "is_internship": false,
+      "summary": "Delivered storefronts and dashboards for small retailers."
+    }
+  ],
+  "skills": [
+    "TypeScript",
+    "React",
+    "Node.js",
+    "PostgreSQL",
+    "Docker",
+    "Next.js",
+    "Python"
+  ],
+  "languages": [
+    "Arabic",
+    "French",
+    "English"
+  ],
+  "certifications": [],
+  "publications_count": null,
+  "stated_years_experience": 5.0,
+  "analysis": "Fatima Zahra Alaoui is a mid-level full-stack developer based in Casablanca with roughly five years of continuous, hands-on product work: since February 2021 she has been at Chari shipping the merchant ordering app end to end, following about eighteen months of freelance work building storefronts and dashboards for small retailers. Her stack is coherent and current — TypeScript, React/Next.js, Node.js, PostgreSQL and Docker, plus Python — and the trajectory from freelance to a single sustained role at a product company suggests she can own delivery rather than just implement to spec. Trilingual in Arabic, French and English, which is a practical asset for regional or distributed teams. Two things a reviewer should check: her formal education is a technology-institute diploma rather than a degree, and the CV is extremely thin on detail — one line per role, no scope, team size, scale or measurable outcomes, and no links to code or projects. There are no gaps or short tenures to explain, so the main task at interview is simply establishing the depth and complexity of what she actually built at Chari.",
+  "interview_questions": [
+    "\"Ships the merchant ordering app end to end\" is one line — can you walk me through the architecture of that app at Chari, what you personally built versus what teammates owned, and roughly how many merchants use it?",
+    "What is the largest scale problem you've had to solve on the PostgreSQL side at Chari — a slow query, a schema migration, data volume — and how did you diagnose and fix it?",
+    "You list Docker as a skill: is it something you've used to run production services, or mainly for local development environments?",
+    "Between June 2019 and January 2021 you freelanced for small retailers — what made you move to a single employer, and what did you gain at Chari that freelancing couldn't give you?",
+    "You have no links to code or projects on your CV — is there anything you can show or describe in detail from Chari or your freelance work that would let us judge how you write and structure code?"
+  ],
+  "transcript": null
+}

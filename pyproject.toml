@@ -1,0 +1,250 @@
+[project]
+name = "cvscan"
+version = "0.1.0"
+description = "Ingest PDF CVs, extract structured fields, score education and experience, then filter and search."
+readme = "README.md"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [
+    { name = "Ummar Abbas", email = "uabbas@hbku.edu.qa" },
+    { name = "Qatar Computing Research Institute (QCRI)" },
+]
+maintainers = [{ name = "Ummar Abbas", email = "uabbas@hbku.edu.qa" }]
+keywords = ["cv", "resume", "recruiting", "hiring", "llm", "openai", "ollama", "local-llm", "information-extraction"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Framework :: FastAPI",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business",
+    "Topic :: Text Processing",
+    "Typing :: Typed",
+]
+dependencies = [
+    "anthropic>=0.69",
+    "pydantic>=2.9",
+    "pypdf[crypto]>=5.1",
+    "rapidfuzz>=3.10",
+    "typer>=0.15",
+    "rich>=13.9",
+    # Ranking similar candidates compares every stored vector at once (`similar._meanings`).
+    "numpy>=2.0",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "python-multipart>=0.0.12",
+]
+
+[project.optional-dependencies]
+# The chat agent's runtime. An extra rather than a dependency: it carries a ~57 MB bundled
+# executable, and ingesting, scoring and searching CVs never touch it. Without it the chat routes
+# and `cvscan chat` say so and everything else works.
+# Pinned exactly, not floored: the harness is in developer preview and its own README promises
+# compatibility-breaking changes. cvscan reads its event stream and depends on how it treats a
+# session id, so a new version is something to test against rather than to pick up silently.
+# pandas is not imported by cvscan: it is there for the Python the chat agent writes and runs over the
+# records (see data/chat.cordis.yml), which counts and cross-references with it.
+chat = ["deepseek-harness-sdk==0.1.1rc1", "pandas>=2.2"]
+
+[project.urls]
+Homepage = "https://github.com/qcri/cvscan"
+Documentation = "https://github.com/qcri/cvscan/tree/main/docs"
+Issues = "https://github.com/qcri/cvscan/issues"
+Changelog = "https://github.com/qcri/cvscan/blob/main/CHANGELOG.md"
+
+[project.scripts]
+cvscan = "cvscan.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "httpx>=0.28",
+    "ruff>=0.8",
+    "reportlab>=4.2",
+    "openpyxl>=3.1.5",
+    "pytest-xdist>=3.9.0",
+    "mypy>=2.4.1",
+    "import-linter>=2.17",
+]
+
+[build-system]
+requires = ["uv_build>=0.8.14,<0.9.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+# En dashes and typographic quotes in user-facing strings are deliberate.
+ignore = ["RUF001"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Parallel by default: the suite is ~2000 tests, a minute this way and several serially. Every test
+# uses its own temporary store, so they are independent. `-n 0` runs them in one process.
+addopts = "-n auto --maxprocesses=8"
+
+[tool.mypy]
+python_version = "3.12"
+packages = ["cvscan"]
+mypy_path = "src"
+plugins = ["pydantic.mypy"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+# The core every surface stands on: no function in it may go unannotated.
+[[tool.mypy.overrides]]
+module = [
+    "cvscan.models",
+    "cvscan.profiles",
+    "cvscan.scoring",
+    "cvscan.search",
+    "cvscan.store",
+    "cvscan.store.*",
+    "cvscan.services",
+    "cvscan.services.*",
+]
+disallow_untyped_defs = true
+
+# Third-party packages without type information.
+[[tool.mypy.overrides]]
+module = ["rapidfuzz.*", "pypdf.*", "deepseek_harness.*", "openpyxl.*", "reportlab.*"]
+ignore_missing_imports = true
+
+# The layering, enforced by `uv run lint-imports`. Interfaces sit on top and may import anything;
+# the storage layer and the scoring core depend only on pure data types, never on a module that
+# calls a language model or the network. Each package that mixes the two keeps its pure types in
+# `models` (and `scholar.names`) and re-exports lazily, so importing those runs nothing else.
+[tool.importlinter]
+root_package = "cvscan"
+# The lazy package re-exports name their submodules for type checkers only; at runtime they import
+# nothing until a name is asked for.
+exclude_type_checking_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Interfaces sit on top, then the services: nothing below imports either"
+type = "layers"
+containers = ["cvscan"]
+# `:` separates siblings that may import one another. `services` holds each workflow the interfaces
+# share: they may import it, it must not import them, and no feature or core module imports it.
+layers = [
+    "__main__ : cli : api",
+    "services",
+    "_lazy : chat : employers : extract : focus : interpret : interview : llm : models : pdf : pipeline : profiles : query : rankings : research : scholar : scoring : search : similar : sourcing : store : websearch",
+]
+# Every module under `cvscan` has to be in a layer, so a new one cannot slip in unchecked.
+exhaustive = true
+
+[[tool.importlinter.contracts]]
+name = "The store, the scoring core and the pure types never reach a model or the network"
+type = "forbidden"
+source_modules = [
+    "cvscan.store",
+    "cvscan.scoring",
+    "cvscan.search",
+    "cvscan.query",
+    "cvscan.models",
+    "cvscan.profiles",
+    "cvscan.rankings",
+    "cvscan.employers",
+    "cvscan.pdf",
+    "cvscan.focus.models",
+    "cvscan.interview.models",
+    "cvscan.research.models",
+    "cvscan.scholar.models",
+    "cvscan.scholar.names",
+]
+forbidden_modules = [
+    "cvscan.extract",
+    "cvscan.llm",
+    "cvscan.chat",
+    "cvscan.pipeline",
+    "cvscan.interpret",
+    "cvscan.sourcing",
+    "cvscan.websearch",
+    "cvscan.similar",
+    "cvscan.focus.classifier",
+    "cvscan.scholar.register",
+    "cvscan.scholar.works",
+    "cvscan.scholar.claims",
+    "cvscan.scholar.papers",
+    "cvscan.research.claims",
+    "cvscan.research.evidence",
+    "cvscan.research.frontier",
+    "cvscan.research.github",
+    "cvscan.research.handles",
+    "cvscan.research.publications",
+    "cvscan.research.researcher",
+    "cvscan.research.text",
+    "cvscan.research.web",
+    "cvscan.interview.checks",
+    "cvscan.interview.interviewer",
+    "cvscan.interview.notices",
+    "cvscan.interview.prompts",
+]
+
+[[tool.importlinter.contracts]]
+# The packages that mix pure types with model or network calls re-export both, so importing one
+# by its package name would hide a behaviour import from the contract above. The core names the
+# pure submodule instead.
+name = "The store, the scoring core and the pure types import mixed packages only by their pure submodules"
+type = "forbidden"
+as_packages = false
+source_modules = [
+    "cvscan.store",
+    "cvscan.store.**",
+    "cvscan.scoring",
+    "cvscan.search",
+    "cvscan.query",
+    "cvscan.models",
+    "cvscan.profiles",
+    "cvscan.rankings",
+    "cvscan.employers",
+    "cvscan.pdf",
+    "cvscan.focus.models",
+    "cvscan.interview.models",
+    "cvscan.research.models",
+    "cvscan.scholar.models",
+    "cvscan.scholar.names",
+]
+forbidden_modules = ["cvscan.focus", "cvscan.interview", "cvscan.research", "cvscan.scholar"]
+
+[[tool.importlinter.contracts]]
+# The model port is the bottom of everything that asks a model: it knows wire formats and nothing
+# about CVs, so any domain code may sit on it and none of it can leak into a provider adapter.
+name = "The model port imports nothing else from cvscan"
+type = "forbidden"
+source_modules = ["cvscan.llm"]
+forbidden_modules = [
+    "cvscan._lazy",
+    "cvscan.api",
+    "cvscan.chat",
+    "cvscan.cli",
+    "cvscan.employers",
+    "cvscan.extract",
+    "cvscan.focus",
+    "cvscan.interpret",
+    "cvscan.interview",
+    "cvscan.models",
+    "cvscan.pdf",
+    "cvscan.pipeline",
+    "cvscan.profiles",
+    "cvscan.query",
+    "cvscan.rankings",
+    "cvscan.research",
+    "cvscan.scholar",
+    "cvscan.scoring",
+    "cvscan.search",
+    "cvscan.services",
+    "cvscan.similar",
+    "cvscan.sourcing",
+    "cvscan.store",
+    "cvscan.websearch",
+]

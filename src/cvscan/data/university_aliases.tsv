@@ -1,0 +1,544 @@
+# cvscan institution aliases: the short and everyday names CVs use for an institution.
+#
+# name	country	aliases (pipe-separated)
+#
+# No ranks: this is the curated half of a ranking table, kept so that importing a ranking you are
+# licensed for (scripts/import_rankings.py) starts with "MIT", "KFUPM" or "University of Bonn"
+# already attached to the right rows. Corrections and additions are welcome.
+
+Aalto University	Finland	Aalto
+Aarhus University	Denmark	Aarhus
+Abai Kazakh National Pedagogical University	Kazakhstan	Abai Kazakh National Pedagogical University (Abai University)
+Abu Dhabi University	United Arab Emirates	ADU
+Adam Mickiewicz University, Poznań	Poland	Adam Mickiewicz University
+Aga Khan University	Pakistan	AKU
+Ahlia University	Bahrain	Ahlia
+Ahmadu Bello University, Zaria	Nigeria	Ahmadu Bello University
+Ain Shams University in Cairo	Egypt	ASU|Ain Shams University in Cairo (ASU, Cairo)|Ain Shams University|Ain Shams
+Albert-Ludwigs-Universitaet Freiburg	Germany	University of Freiburg|Freiburg
+Alexandria University	Egypt	Alex University
+Alfaisal University	Saudi Arabia	Alfaisal
+Aligarh Muslim University	India	AMU
+Alma Mater Studiorum - Università di Bologna	Italy	University of Bologna|Bologna
+American International University-Bangladesh	Bangladesh	AIUB|American International University-Bangladesh (AIUB)
+American University in Dubai	United Arab Emirates	AUD
+American University of Beirut	Lebanon	AUB|American University of Beirut (AUB)
+American University of Sharjah	United Arab Emirates	AUS
+Amirkabir University of Technology	Iran	Tehran Polytechnic
+Amrita Vishwa Vidyapeetham	India	Amrita University
+An-Najah National University	Palestine	An Najah
+Anna University	India	Anna Univ
+Arab Academy for Science, Technology and Maritime Transport	Egypt	AASTMT|Arab Academy for Science, Technology and Maritime Transport (AASTMT)|Arab Academy for Science
+Arizona State University	United States	ASU
+Asia Pacific University of Technology and Innovation Malaysia	Malaysia	APU|Asia Pacific University of Technology and Innovation (APU) Malaysia
+Assiut University	Egypt	Assiut
+Ateneo de Manila University	Philippines	Ateneo
+Auckland University of Technology	New Zealand	AUT|Auckland University of Technology (AUT)
+Auezov South Kazakhstan University	Kazakhstan	SKU|Auezov South Kazakhstan University (SKU)
+Australian National University	Australia	ANU|Australian National University (ANU)
+Azerbaijan State University of Economics	Azerbaijan	UNEC|Azerbaijan State University of Economics (UNEC)
+Azerbaijan University of Architecture and Construction	Azerbaijan	AzUAC|Azerbaijan University of Architecture and Construction (AzUAC)
+Banaras Hindu University	India	BHU
+Bangladesh University of Engineering and Technology	Bangladesh	BUET
+Beihang University	China	Beihang University (former BUAA)|Beijing University of Aeronautics and Astronautics
+Beijing Institute of Technology	China	BIT
+Beijing Normal University	China	BNU
+Beirut Arab University	Lebanon	BAU
+Belarusian National Technical University	Belarus	BNTU|Belarusian National Technical University (BNTU)
+Benha University - Egypt	Egypt	Benha University|Benha
+Bilkent University	Türkiye	Bilkent
+Bina Nusantara University	Indonesia	BINUS|Bina Nusantara University (BINUS)
+Birkbeck, University of London	United Kingdom	Birkbeck
+Birla Institute of Technology and Science, Pilani	India	Birla Institute of Technology and Science|BITS Pilani
+Boğaziçi University	Türkiye	Bosphorus University
+Boston University	United States	BU
+BRAC University	Bangladesh	BRACU
+Brown University	United States	Brown
+Brunel University of London	United Kingdom	Brunel University London|Brunel
+Cairo University	Egypt	Cairo Univ
+California Institute of Technology	United States	California Institute of Technology (Caltech)|Caltech
+Cardiff University	United Kingdom	Cardiff
+Carnegie Mellon University	United States	CMU
+Case Western Reserve University	United States	Case Western
+Central Queensland University	Australia	Central Queensland University (CQUniversity Australia)
+Central South University	China	CSU China
+Chalmers University of Technology	Sweden	Chalmers
+Charles University	Czech Republic	Univerzita Karlova
+China University of Petroleum, Beijing	China	China University of Petroleum
+Chittagong University of Engineering and Technology	Bangladesh	CUET
+Chulalongkorn University	Thailand	Chula
+Chung-Ang University	South Korea	CAU|Chung-Ang University (CAU)
+City St George’s, University of London	United Kingdom	City St George’s|City, University of London|City University London
+City University of Hong Kong	Hong Kong	City University of Hong Kong (CityUHK)|CityU
+Colorado State University	United States	CSU
+Columbia University	United States	Columbia
+Complutense University of Madrid	Spain	Universidad Complutense de Madrid|UCM
+COMSATS University Islamabad	Pakistan	COMSATS
+Conservatoire National des Arts et Métiers	France	CNAM|Conservatoire National des Arts et Métiers (CNAM)
+Cornell University	United States	Cornell
+Cracow University of Technology	Poland	Cracow University of Technology (Politechnika Krakowska)
+Daegu Gyeongbuk Institute of Science and Technology	South Korea	DGIST|Daegu Gyeongbuk Institute of Science and Technology (DGIST)
+Damascus University	Syria	Damascus
+De La Salle University	Philippines	DLSU
+Delft University of Technology	Netherlands	TU Delft
+Democritus University of Thrace	Greece	DUTH|Democritus University of Thrace (DUTH)
+Duke University	United States	Duke
+Durham University	United Kingdom	Durham
+Eindhoven University of Technology	Netherlands	TU Eindhoven
+El Colegio de México, A.C.	Mexico	El Colegio de México
+Emory University	United States	Emory
+Eötvös Loránd University	Hungary	ELTE
+EPFL – École polytechnique fédérale de Lausanne	Switzerland	EPFL|Ecole Polytechnique Federale de Lausanne|Swiss Federal Institute of Technology Lausanne
+Escuela Superior Politécnica del Litoral	Ecuador	ESPOL|Escuela Superior Politécnica del Litoral (ESPOL)
+Essex, University of	United Kingdom	Essex
+ETH Zurich	Switzerland	Swiss Federal Institute of Technology Zurich|ETHZ
+Federal University of Minas Gerais	Brazil	UFMG|Federal University of Minas Gerais (UFMG)
+Fudan University	China	Fudan
+Gachon University	South Korea	Gachon University (Seoul, Korea)
+Gadjah Mada University	Indonesia	UGM
+Gebze Technical University	Türkiye	GTU|Gebze Technical University (GTU)
+George Washington University	United States	GWU
+Georgia Institute of Technology	United States	Georgia Tech
+German Jordanian University	Jordan	GJU
+German University in Cairo	Egypt	GUC
+German University of Technology in Oman	Oman	German University of Technology in Oman (GUtech)|GUtech
+Ghent University	Belgium	Ghent
+Goldsmiths, University of London	United Kingdom	Goldsmiths
+Government College University, Faisalabad	Pakistan	Government College University
+Gulf University for Science and Technology	Kuwait	GUST
+Gwangju Institute of Science and Technology	South Korea	GIST|Gwangju Institute of Science and Technology (GIST)
+Hamad Bin Khalifa University	Qatar	HBKU|Hamad Bin Khalifa University (HBKU)
+Hanyang University	South Korea	Hanyang
+Harbin Institute of Technology	China	HIT
+Harvard University	United States	Harvard
+Hiroshima University	Japan	Hiroshima
+Ho Chi Minh City University of Technology	Vietnam	HUTECH|Ho Chi Minh City University of Technology (HUTECH)|HCMUT
+Hokkaido University	Japan	Hokudai
+HUFS - Hankuk University of Foreign Studies	South Korea	HUFS - Hankuk (Korea) University of Foreign Studies
+Humboldt-Universität zu Berlin	Germany	Humboldt University of Berlin|Humboldt-Universitat zu Berlin
+Imam Abdulrahman Bin Faisal University	Saudi Arabia	IAU|Imam Abdulrahman Bin Faisal University (IAU)|University of Dammam
+Imperial College London	United Kingdom	Imperial College|Imperial
+Indiana University Indianapolis	United States	Indiana University Indianapolis (IU Indianapolis)
+Indian Institute of Information Technology, Allahabad	India	Indian Institute of Information Technology|IIIT Allahabad
+Indian Institute of Science Bangalore	India	IISc|Indian Institute of Science (IISc) Bangalore|Indian Institute of Science|IISc Bangalore
+Indian Institute of Technology BHU Varanasi	India	Indian Institute of Technology BHU Varanasi (IIT BHU Varanasi)|Indian Institute of Technology BHU|IIT BHU|IIT Varanasi
+Indian Institute of Technology Bombay	India	IITB|Indian Institute of Technology Bombay (IITB)|IIT Bombay
+Indian Institute of Technology Delhi	India	IITD|Indian Institute of Technology Delhi (IITD)|IIT Delhi
+Indian Institute of Technology , Dhanbad	India	Indian Institute of Technology (Indian School of Mines), Dhanbad|Indian Institute of Technology
+Indian Institute of Technology Gandhinagar	India	IITGN|Indian Institute of Technology Gandhinagar (IITGN)
+Indian Institute of Technology Guwahati	India	IITG|Indian Institute of Technology Guwahati (IITG)|IIT Guwahati
+Indian Institute of Technology Hyderabad	India	IITH|Indian Institute of Technology Hyderabad (IITH)|IIT Hyderabad
+Indian Institute of Technology Indore	India	IIT Indore
+Indian Institute of Technology Kanpur	India	IITK|Indian Institute of Technology Kanpur (IITK)|IIT Kanpur
+Indian Institute of Technology Kharagpur	India	IIT-KGP|Indian Institute of Technology Kharagpur (IIT-KGP)|IIT Kharagpur|IITKGP
+Indian Institute of Technology Madras	India	IITM|Indian Institute of Technology Madras (IITM)|IIT Madras
+Indian Institute of Technology Roorkee	India	IITR|Indian Institute of Technology Roorkee (IITR)|IIT Roorkee
+Industrial University of Ho Chi Minh City	Vietnam	IUH|Industrial University of Ho Chi Minh City (IUH)
+Institute of Science Tokyo	Japan	Tokyo Institute of Technology|Tokyo Tech
+Instituto Politécnico Nacional	Mexico	IPN|Instituto Politécnico Nacional (IPN)
+Instituto Tecnológico Autónomo de México	Mexico	ITAM|Instituto Tecnológico Autónomo de México (ITAM)
+Instituto Tecnológico de Buenos Aires	Argentina	ITBA|Instituto Tecnológico de Buenos Aires (ITBA)
+Instituto Tecnológico de Santo Domingo	Dominican Republic	INTEC|Instituto Tecnológico de Santo Domingo (INTEC)
+Institut Polytechnique de Paris	France	Ecole Polytechnique
+Institut Teknologi Bandung	Indonesia	ITB|Institut Teknologi Bandung (ITB)
+Institut Teknologi Sepuluh Nopember	Indonesia	Institut Teknologi Sepuluh Nopember (ITS Surabaya)
+International Islamic University, Islamabad	Pakistan	IIU|International Islamic University, Islamabad (IIU)|International Islamic University
+International Islamic University Malaysia	Malaysia	IIUM|International Islamic University Malaysia (IIUM)
+IPB University	Indonesia	IPB University (aka Bogor Agricultural University)
+Islamic University of Technology	Bangladesh	IUT
+Istanbul Technical University	Türkiye	ITU Istanbul
+ITESO, Universidad Jesuita de Guadalajara	Mexico	ITESO
+Izmir Institute of Technology	Türkiye	IZTECH|Izmir Institute of Technology (IZTECH)
+Jadavpur University	India	Jadavpur
+Jawaharlal Nehru University	India	JNU
+Jilin University	China	JLU
+Jinan University	China	Jinan University (China)
+Johns Hopkins University	United States	JHU|Johns Hopkins
+Jordan University of Science & Technology	Jordan	JUST
+Jouf University	Saudi Arabia	Al Jouf
+KAIST	South Korea	Korea Advanced Institute of Science and Technology|KAIST
+Kalinga Institute of Industrial Technology University	India	KIIT|Kalinga Institute of Industrial Technology (KIIT) University
+Kazakh National Agrarian Research University	Kazakhstan	KazNARU|Kazakh National Agrarian Research University (KazNARU)
+Kazan Federal University	Russia	Kazan (Volga region) Federal University
+Keio University	Japan	Keio
+KFUPM	Saudi Arabia	King Fahd University of Petroleum and Minerals|KFUPM
+Khalifa University	United Arab Emirates	Khalifa University of Science and Technology
+Khulna University of Engineering and Technology	Bangladesh	KUET
+King Abdulaziz University	Saudi Arabia	KAU|King Abdulaziz University (KAU)
+King Khalid University	Saudi Arabia	KKU
+King Mongkuts Institute of Technology Ladkrabang	Thailand	KMITL|King Mongkuts Institute of Technology Ladkrabang (KMITL)
+King Mongkut's University of Technology North Bangkok	Thailand	KMUTNB|King Mongkut's University of Technology North Bangkok (KMUTNB)
+King Saud University	Saudi Arabia	KSU
+King's College London	United Kingdom	KCL|Kings College London
+Kingston University, London	United Kingdom	Kingston University
+KIT, Karlsruhe Institute of Technology	Germany	KIT|Karlsruhe Institute of Technology
+Koç University	Türkiye	Koc
+Korea University	South Korea	Korea Univ
+KTH Royal Institute of Technology	Sweden	KTH
+KU Leuven	Belgium	Katholieke Universiteit Leuven
+Kuwait University	Kuwait	KU Kuwait
+Kyoto University	Japan	Kyodai
+Kyung Hee University	South Korea	Kyung Hee
+Kyushu University	Japan	Kyushu
+Lahore University of Management Sciences	Pakistan	LUMS|Lahore University of Management Sciences (LUMS)
+Lancaster University	United Kingdom	Lancaster
+Lebanese American University	Lebanon	LAU
+Leiden University	Netherlands	Leiden
+Lingnan University, Hong Kong	Hong Kong	Lingnan University
+L.N. Gumilyov Eurasian National University	Kazakhstan	ENU|L.N. Gumilyov Eurasian National University (ENU)
+Loughborough University	United Kingdom	Loughborough
+Lovely Professional University	India	LPU|Lovely Professional University (LPU)
+Lund University	Sweden	Lund
+Macquarie University	Australia	Macquarie University (Sydney, Australia)
+Mahidol University	Thailand	Mahidol
+Makerere University	Uganda	Makerere
+Manipal Academy of Higher Education, Manipal, Karnataka, India	India	Manipal Academy of Higher Education|Manipal University
+Mansoura University	Egypt	Mansoura
+Massachusetts Institute of Technology	United States	MIT|Massachusetts Institute of Technology (MIT)
+McGill University	Canada	McGill
+McMaster University	Canada	McMaster
+Michigan State University	United States	MSU
+Middle East Technical University	Türkiye	METU|ODTU
+Monash University	Australia	Monash
+Moscow Institute of Physics and Technology	Russia	Moscow Institute of Physics and Technology (MIPT / Moscow Phystech)
+Multimedia University	Malaysia	MMU|Multimedia University (MMU)
+Nagoya Institute of Technology	Japan	NIT|Nagoya Institute of Technology (NIT)
+Nagoya University	Japan	Nagoya
+Nanjing University	China	NJU
+Nanyang Technological University, Singapore	Singapore	Nanyang Technological University, Singapore (NTU Singapore)|Nanyang Technological University|NTU Singapore
+National Cheng Kung University	Taiwan	NCKU|National Cheng Kung University (NCKU)
+National Institute of Technology, Tiruchirappalli	India	National Institute of Technology|NIT Trichy
+National Research Nuclear University MEPhI	Russia	National Research Nuclear University MEPhI (Moscow Engineering Physics Institute)
+National Research University Moscow Power Engineering Institute	Russia	MPEI|National Research University Moscow Power Engineering Institute (MPEI)
+National Sun Yat-sen University	Taiwan	NSYSU|National Sun Yat-sen University (NSYSU)
+National Taiwan Normal University	Taiwan	NTNU|National Taiwan Normal University (NTNU)
+National Taiwan University of Science and Technology	Taiwan	National Taiwan University of Science and Technology (Taiwan Tech)
+National Taiwan University	Taiwan	NTU|National Taiwan University (NTU)|NTU Taiwan
+National Tsing Hua University - NTHU	Taiwan	National Tsing Hua University|NTHU
+National University of Kyiv-Mohyla Academy	Ukraine	NaUKMA|National University of Kyiv-Mohyla Academy (NaUKMA)
+National University of Science and Technology, Oman	Oman	National University of Science and Technology
+National University of Sciences & Technology Islamabad	Pakistan	NUST|National University of Sciences & Technology (NUST) Islamabad|National University of Sciences and Technology|NUST Islamabad
+National University of Singapore	Singapore	NUS|National University of Singapore (NUS)
+National Yang Ming Chiao Tung University	Taiwan	National Yang Ming Chiao Tung University (NYCU Taiwan)|NYCU
+Newcastle University	United Kingdom	Newcastle
+New Jersey Institute of Technology	United States	NJIT|New Jersey Institute of Technology (NJIT)
+New York University	United States	NYU|New York University (NYU)
+North Carolina State University	United States	NC State
+Northeastern University	United States	Northeastern
+North South University	Bangladesh	NSU
+Northwestern University	United States	Northwestern
+Northwest University	China	Northwest University (China)
+Norwegian University of Science And Technology	Norway	NTNU
+Notre Dame University-Louaize NDU	Lebanon	Notre Dame University Louaize|NDU
+O.P. Jindal Global University	India	JGU|O.P. Jindal Global University (JGU)
+Pakistan Institute of Engineering and Applied Sciences	Pakistan	PIEAS|Pakistan Institute of Engineering and Applied Sciences (PIEAS)
+Panjab University, Chandigarh	India	Panjab University
+Peking University	China	PKU|Beijing University
+Pennsylvania State University	United States	Penn State
+Pohang University of Science And Technology	South Korea	POSTECH|Pohang University of Science And Technology (POSTECH)
+Politecnico di Milano	Italy	PoliMi
+Politecnico di Torino	Italy	PoliTo
+Pontificia Universidad Católica de Chile	Chile	UC|Pontificia Universidad Católica de Chile (UC)|PUC Chile
+Pontificia Universidad Católica del Ecuador	Ecuador	PUCE|Pontificia Universidad Católica del Ecuador (PUCE)
+Pontificia Universidad Catolica del Peru	Peru	PUCP|Pontificia Universidad Catolica del Peru (PUCP)
+Pontificia Universidad Católica Madre y Maestra	Dominican Republic	PUCMM|Pontificia Universidad Católica Madre y Maestra (PUCMM)
+Pontifícia Universidade Católica do Rio Grande do Sul, PUCRS	Brazil	Pontifícia Universidade Católica do Rio Grande do Sul
+Princess Sumaya University for Technology	Jordan	PSUT
+Prince Sultan University	Saudi Arabia	PSU
+Princeton University	United States	Princeton
+Purdue University	United States	Purdue
+Qatar University	Qatar	QU
+Quaid-i-Azam University	Pakistan	QAU
+Queen Margaret University , Edinburgh	United Kingdom	Queen Margaret University
+Queen Mary University of London	United Kingdom	QMUL
+Queensland University of Technology	Australia	QUT|Queensland University of Technology (QUT)
+Queen's University Belfast	United Kingdom	QUB
+Renmin University of China	China	Renmin (People's) University of China|RUC
+Rheinische Friedrich-Wilhelms-Universität Bonn	Germany	University of Bonn|Bonn
+Rice University	United States	Rice
+Rochester Institute of Technology	United States	RIT|Rochester Institute of Technology (RIT)
+Royal Holloway, University of London	United Kingdom	Royal Holloway
+RWTH Aachen University	Germany	RWTH Aachen
+Saint Joseph University of Beirut	Lebanon	USJ|Saint Joseph University of Beirut (USJ)
+Samara National Research University	Russia	Samara National Research University (Samara University)
+Sapienza University of Rome	Italy	Sapienza
+Sathyabama Institute of Science and Technology	India	Sathyabama Institute of Science and Technology (Deemed to be University)
+Saveetha Institute of Medical And Technical Sciences , Tamil Nadu,India	India	SIMATS|Saveetha Institute of Medical And Technical Sciences (SIMATS) , Tamil Nadu,India|Saveetha Institute of Medical And Technical Sciences
+Savitribai Phule Pune University	India	Pune University
+Seoul National University	South Korea	SNU
+Shahid Beheshti University	Iran	SBU|Shahid Beheshti University (SBU)
+Shandong University	China	SDU
+Shanghai Jiao Tong University	China	SJTU
+Sharif University of Technology	Iran	Sharif
+Shiv Nadar University, Delhi NCR	India	Shiv Nadar University
+Siberian Federal University, SibFU	Russia	Siberian Federal University
+Sichuan University	China	SCU
+Siksha ‘O’ Anusandhan , SOA	India	Siksha ‘O’ Anusandhan (Deemed to be University), SOA|Siksha ‘O’ Anusandhan
+Sorbonne University	France	Sorbonne Universite
+Southeast University	China	SEU Nanjing
+Southern University of Science and Technology	China	Southern University of Science and Technology (SUSTech)
+South Ural State University	Russia	South Ural State University (National Research University)
+Stanford University	United States	Stanford
+Stellenbosch University	South Africa	Stellenbosch
+Stony Brook University, State University of New York	United States	Stony Brook University|SUNY Stony Brook
+Sultan Qaboos University	Oman	SQU
+Sungkyunkwan University	South Korea	SKKU|Sungkyunkwan University (SKKU)
+Sun Yat-sen University	China	SYSU
+Symbiosis International	India	Symbiosis International (Deemed University)
+Széchenyi István University	Hungary	Széchenyi István University (University of Győr)
+Taibah University	Saudi Arabia	Taibah
+Taipei Medical University	Taiwan	TMU|Taipei Medical University (TMU)
+Tallinn University of Technology	Estonia	Tallinn University of Technology (TalTech)
+Tanta University	Egypt	Tanta
+Tashkent Institute of Irrigation and Agricultural Mechanization Engineers - National Research University	Uzbekistan	TIIAME-NRU|Tashkent Institute of Irrigation and Agricultural Mechanization Engineers - National Research University (TIIAME-NRU)
+Technical University of Darmstadt	Germany	TU Darmstadt
+Technical University of Denmark	Denmark	DTU
+Technical University of Munich	Germany	TUM|Technische Universitat Munchen
+Technion - Israel Institute of Technology	Israel	Technion
+Technische Universität Berlin	Germany	Technische Universität Berlin (TU Berlin)
+Tecnológico de Monterrey	Mexico	ITESM|Monterrey Tech
+Tel Aviv University	Israel	TAU
+Texas A&M University	United States	Texas A and M
+The American University in Cairo	Egypt	American University in Cairo|AUC
+The Catholic University of Korea	South Korea	CUK|The Catholic University of Korea (CUK)
+The Chinese University of Hong Kong	Hong Kong	CUHK|The Chinese University of Hong Kong (CUHK)|Chinese University of Hong Kong
+The Hebrew University of Jerusalem	Israel	Hebrew University of Jerusalem|HUJI
+The Hong Kong Polytechnic University	Hong Kong	Hong Kong Polytechnic University|PolyU
+The Hong Kong University of Science and Technology	Hong Kong	Hong Kong University of Science and Technology|HKUST
+The Islamia University of Bahawalpur,Pakistan	Pakistan	The Islamia University of Bahawalpur
+The London School of Economics and Political Science	United Kingdom	LSE|The London School of Economics and Political Science (LSE)|London School of Economics and Political Science
+The New School, New York City and Paris	United States	The New School
+The Ohio State University	United States	Ohio State University|OSU
+The University of Arizona	United States	University of Arizona|UArizona
+The University of Edinburgh	United Kingdom	University of Edinburgh|Edinburgh
+The University of Manchester	United Kingdom	University of Manchester|Manchester
+The University of Melbourne	Australia	University of Melbourne|Melbourne University|Unimelb
+The University of Newcastle, Australia	Australia	UON|The University of Newcastle, Australia (UON)|The University of Newcastle
+The University of New South Wales	Australia	The University of New South Wales (UNSW Sydney)|University of New South Wales|UNSW
+The University of Notre Dame, Australia	Australia	The University of Notre Dame
+The University of Sheffield	United Kingdom	University of Sheffield|Sheffield
+The University of Tennessee, Knoxville	United States	The University of Tennessee
+The University of Warwick	United Kingdom	University of Warwick|Warwick
+Tianjin University	China	Tianjin
+Tohoku University	Japan	Tohoku
+Tongji University	China	Tongji
+Toronto Metropolitan University	Canada	Toronto Metropolitan University (formerly Ryerson University)
+Trinity College Dublin, The University of Dublin	Ireland	Trinity College Dublin
+Tsinghua University	China	Tsinghua
+TUHH Hamburg University of Technology	Germany	University of Hamburg|Hamburg
+UCL	United Kingdom	University College London|UCL
+Ulsan National Institute of Science and Technology	South Korea	UNIST|Ulsan National Institute of Science and Technology (UNIST)
+Umm Al-Qura University	Saudi Arabia	UQU
+United Arab Emirates University	United Arab Emirates	UAEU
+Universidad Argentina de la Empresa	Argentina	UADE|Universidad Argentina de la Empresa (UADE)
+Universidad Autónoma de Guadalajara	Mexico	UAG|Universidad Autónoma de Guadalajara (UAG)
+Universidad Autónoma del Estado de México	Mexico	UAEMex|Universidad Autónoma del Estado de México (UAEMex)
+Universidad Autónoma de Madrid	Spain	UAM
+Universidad Autónoma Metropolitana	Mexico	UAM|Universidad Autónoma Metropolitana (UAM)
+Universidad Carlos III de Madrid	Spain	UC3M|Universidad Carlos III de Madrid (UC3M)
+Universidad Católica del Uruguay	Uruguay	UCU|Universidad Católica del Uruguay (UCU)
+Universidad de Alcalá	Spain	Universidad de Alcalá (Madrid)
+Universidad de Belgrano	Argentina	UB|Universidad de Belgrano (UB)
+Universidad de Buenos Aires	Argentina	UBA|Universidad de Buenos Aires (UBA)
+Universidad de Chile	Chile	University of Chile
+Universidad de Guadalajara	Mexico	UDG|Universidad de Guadalajara (UDG)
+Universidad de La Frontera	Chile	UFRO|Universidad de La Frontera (UFRO)
+Universidad de la República	Uruguay	Universidad de la República (Udelar)
+Universidad de Las Américas Ecuador	Ecuador	UDLA|Universidad de Las Américas (UDLA) Ecuador
+Universidad de las Américas Puebla	Mexico	UDLAP|Universidad de las Américas Puebla (UDLAP)
+Universidad del Desarrollo	Chile	UDD|Universidad del Desarrollo (UDD)
+Universidad de los Andes	Colombia	Uniandes
+Universidad de Los Andes - Mérida	Venezuela	ULA|Universidad de Los Andes - (ULA) Mérida
+Universidad del Valle de Guatemala	Guatemala	UVG|Universidad del Valle de Guatemala (UVG)
+Universidad de Monterrey	Mexico	UDEM|Universidad de Monterrey (UDEM)
+Universidad de Montevideo	Uruguay	UM|Universidad de Montevideo (UM)
+Universidad de Palermo	Argentina	UP|Universidad de Palermo (UP)
+Universidad de Santiago de Chile	Chile	USACH|Universidad de Santiago de Chile (USACH)
+Universidad de Valparaíso	Chile	UV|Universidad de Valparaíso (UV)
+Universidade de São Paulo	Brazil	USP|University of Sao Paulo
+Universidade do Estado do Rio de Janeiro	Brazil	UERJ|Universidade do Estado do Rio de Janeiro (UERJ)
+Universidade Estadual de Campinas	Brazil	Universidade Estadual de Campinas (Unicamp)|UNICAMP
+Universidade Federal de Pernambuco	Brazil	UFPE|Universidade Federal de Pernambuco (UFPE)
+Universidade Federal de São Carlos	Brazil	UFSCar|Universidade Federal de São Carlos (UFSCar)
+Universidade Federal de Viçosa	Brazil	UFV|Universidade Federal de Viçosa (UFV)
+Universidade Federal do Ceará	Brazil	UFC|Universidade Federal do Ceará (UFC)
+Universidad Espíritu Santo , Ecuador	Ecuador	UEES|Universidad Espíritu Santo (UEES), Ecuador|Universidad Espíritu Santo
+Universidad Nacional Autónoma de México	Mexico	UNAM|Universidad Nacional Autónoma de México (UNAM)
+Universidad Nacional, Costa Rica	Costa Rica	Universidad Nacional
+Universidad Nacional de Colombia	Colombia	UNAL
+Universidad Nacional de Cuyo	Argentina	UNCUYO|Universidad Nacional de Cuyo (UNCUYO)
+Universidad Nacional de La Plata	Argentina	UNLP|Universidad Nacional de La Plata (UNLP)
+Universidad Nacional del Centro de la Provincia de Buenos Aires	Argentina	UNICEN|Universidad Nacional del Centro de la Provincia de Buenos Aires (UNICEN)
+Universidad Nacional de Rosario	Argentina	UNR|Universidad Nacional de Rosario (UNR)
+Universidad Panamericana	Mexico	UP|Universidad Panamericana (UP)
+Universidad Peruana Cayetano Heredia	Peru	UPCH|Universidad Peruana Cayetano Heredia (UPCH)
+Universidad Peruana de Ciencias Aplicadas	Peru	UPC|Universidad Peruana de Ciencias Aplicadas (UPC)
+Universidad Politécnica de Madrid	Spain	UPM|Universidad Politécnica de Madrid (UPM)
+Universidad Simón Bolívar	Venezuela	USB|Universidad Simón Bolívar (USB)
+Universidad Técnica Federico Santa María	Chile	USM|Universidad Técnica Federico Santa María (USM)
+Universidad Tecnológica Centroamericana	Honduras	UNITEC|Universidad Tecnológica Centroamericana (UNITEC)
+Universidad Tecnológica de Panamá	Panama	UTP|Universidad Tecnológica de Panamá (UTP)
+Universidad Tecnológica Nacional	Argentina	UTN|Universidad Tecnológica Nacional (UTN)
+Università degli Studi della Tuscia	Italy	Università degli Studi della Tuscia (University of Tuscia)
+Universitas Indonesia	Indonesia	University of Indonesia|UI
+Universitas Muhammadiyah Yogyakarta	Indonesia	UMY|Universitas Muhammadiyah Yogyakarta (UMY)
+Universitas Padjadjaran	Indonesia	UNPAD|Universitas Padjadjaran (UNPAD)
+Universitas Sebelas Maret	Indonesia	UNS|Universitas Sebelas Maret (UNS)
+Universitas Trisakti	Indonesia	USAKTI|Universitas Trisakti (USAKTI)
+Universitat de Barcelona	Spain	University of Barcelona
+Universitat de Lleida	Spain	Universitat de Lleida (University of Lleida)
+Universität Heidelberg	Germany	Heidelberg University|Universitat Heidelberg
+Universitat Jaume I	Spain	CASTELLÓ|Universitat Jaume I (CASTELLÓ)
+Universitat Politècnica de Catalunya · BarcelonaTech	Spain	UPC|Universitat Politècnica de Catalunya · BarcelonaTech (UPC)|Universitat Politecnica de Catalunya|UPC Barcelona
+Universitat Pompeu Fabra	Spain	Universitat Pompeu Fabra (Barcelona)
+Universität Stuttgart	Germany	University of Stuttgart|Stuttgart
+Université catholique de Louvain	Belgium	Université catholique de Louvain (UCLouvain)|UCLouvain
+Université de Montréal	Canada	University of Montreal
+Université de Strasbourg	France	Strasbourg
+Université de Tunis El Manar	Tunisia	University of Tunis El Manar|Tunis El Manar
+Université Grenoble Alpes	France	University of Grenoble Alpes|Grenoble
+Universite libre de Bruxelles	Belgium	ULB
+Université Mohammed V de Rabat	Morocco	Mohammed V University|Universite Mohammed V
+Université Paris-Saclay	France	Paris-Saclay
+Université PSL	France	Paris Sciences et Lettres|PSL
+Universiti Brunei Darussalam	Brunei	UBD|Universiti Brunei Darussalam (UBD)
+Universiti Kebangsaan Malaysia	Malaysia	UKM|Universiti Kebangsaan Malaysia (UKM)
+Universiti Kuala Lumpur	Malaysia	UniKL|Universiti Kuala Lumpur (UniKL)
+Universiti Malaya	Malaysia	UM|Universiti Malaya (UM)|University of Malaya
+Universiti Malaysia Pahang Al-Sultan Abdullah	Malaysia	UMPSA|Universiti Malaysia Pahang Al-Sultan Abdullah (UMPSA)
+Universiti Malaysia Sabah	Malaysia	UMS|Universiti Malaysia Sabah (UMS)
+Universiti Malaysia Sarawak	Malaysia	UNIMAS|Universiti Malaysia Sarawak (UNIMAS)
+Universiti Malaysia Terengganu	Malaysia	UMT|Universiti Malaysia Terengganu (UMT)
+Universiti Pendidikan Sultan Idris	Malaysia	UPSI|Universiti Pendidikan Sultan Idris (UPSI)
+Universiti Putra Malaysia	Malaysia	UPM|Universiti Putra Malaysia (UPM)
+Universiti Sains Malaysia	Malaysia	USM|Universiti Sains Malaysia (USM)
+Universiti Teknologi Malaysia	Malaysia	UTM
+Universiti Teknologi PETRONAS	Malaysia	UTP|Universiti Teknologi PETRONAS (UTP)
+Universiti Tenaga Nasional	Malaysia	UNITEN|Universiti Tenaga Nasional (UNITEN)
+Universiti Tun Hussein Onn Malaysia	Malaysia	UTHM|Universiti Tun Hussein Onn Malaysia (UTHM)
+Universiti Tunku Abdul Rahman	Malaysia	UTAR|Universiti Tunku Abdul Rahman (UTAR)
+Universiti Utara Malaysia	Malaysia	UUM|Universiti Utara Malaysia (UUM)
+University of Aberdeen	United Kingdom	Aberdeen
+University of Agriculture, Faisalabad	Pakistan	University of Agriculture
+University of Alberta	Canada	UAlberta
+University of Amsterdam	Netherlands	UvA
+University of Baghdad	Iraq	Baghdad University
+University of Bahrain	Bahrain	UOB
+University of Balamand	Lebanon	Balamand
+University of Bath	United Kingdom	Bath
+University of Bern	Switzerland	Bern
+University of Birmingham	United Kingdom	Birmingham
+University of Bristol	United Kingdom	Bristol
+University of British Columbia	Canada	UBC
+University of California, Berkeley	United States	UCB|University of California, Berkeley (UCB)|UC Berkeley|Berkeley
+University of California, Davis	United States	UC Davis
+University of California, Irvine	United States	UC Irvine|UCI
+University of California, Los Angeles	United States	UCLA|University of California, Los Angeles (UCLA)
+University of California, San Diego	United States	UCSD|University of California, San Diego (UCSD)
+University of California, Santa Barbara	United States	UCSB|University of California, Santa Barbara (UCSB)
+University of Cambridge	United Kingdom	Cambridge|Cambridge University
+University of Cape Town	South Africa	UCT
+University of Chemistry and Technology, Prague	Czech Republic	University of Chemistry and Technology
+University of Chicago	United States	UChicago
+University of Chinese Academy of Sciences	China	UCAS|University of Chinese Academy of Sciences (UCAS)
+University of Colombo	Sri Lanka	Colombo
+University of Colorado Boulder	United States	CU Boulder
+University of Copenhagen	Denmark	Kobenhavns Universitet
+University of Cyprus	Cyprus	UCY|University of Cyprus (UCY)
+University of Delhi	India	Delhi University|DU
+University of Dhaka	Bangladesh	Dhaka University
+University of East Anglia	United Kingdom	UEA|University of East Anglia (UEA)
+University of Engineering & Technology Lahore	Pakistan	UET|University of Engineering & Technology (UET) Lahore|UET Lahore
+University of Exeter	United Kingdom	Exeter
+University of Florida	United States	UF
+University of Geneva	Switzerland	Geneva
+University of Glasgow	United Kingdom	Glasgow
+University of Göttingen	Germany	Gottingen
+University of Groningen	Netherlands	Groningen
+University of Helsinki	Finland	Helsinki
+University of Ibadan	Nigeria	UI Ibadan
+University of Illinois Chicago	United States	UIC|University of Illinois Chicago (UIC)
+University of Illinois Urbana-Champaign	United States	UIUC|University of Illinois
+University of Iowa	United States	Iowa
+University of Jordan	Jordan	Jordan University
+University of Kaiserslautern-Landau	Germany	RPTU|University of Kaiserslautern-Landau (RPTU)
+University of Karachi	Pakistan	Karachi University
+University of Khartoum	Sudan	Khartoum
+University of Lagos	Nigeria	UNILAG
+University of Leeds	United Kingdom	Leeds
+University of Leicester	United Kingdom	Leicester
+University of Lisbon	Portugal	Universidade de Lisboa
+University of Liverpool	United Kingdom	Liverpool
+University of Management and Technology Pakistan	Pakistan	UMT|University of Management and Technology (UMT) Pakistan
+University of Maryland, College Park	United States	University of Maryland|UMD|University of Maryland College Park
+University of Massachusetts Amherst	United States	UMass Amherst
+University of Messina	Italy	UniME|University of Messina (UniME)
+University of Michigan-Ann Arbor	United States	University of Michigan|UMich|University of Michigan Ann Arbor
+University of Minnesota	United States	University of Minnesota (System)|UMN
+University of Moratuwa	Sri Lanka	Moratuwa
+University of Mumbai	India	Mumbai University
+University of Nairobi	Kenya	UoN
+University of Nizwa	Oman	Nizwa University|University of Nizwa
+University of North Carolina at Chapel Hill	United States	UNC Chapel Hill|UNC
+University of Notre Dame	United States	Notre Dame
+University of Nottingham	United Kingdom	Nottingham
+University of Oslo	Norway	Oslo
+University of Oxford	United Kingdom	Oxford|Oxford University
+University of Pennsylvania	United States	UPenn|Penn
+University of Peradeniya	Sri Lanka	Peradeniya
+University of Pittsburgh	United States	Pitt
+University of Porto	Portugal	Universidade do Porto
+University of Reading	United Kingdom	Reading
+University of Rochester	United States	Rochester
+University of Roehampton, London	United Kingdom	University of Roehampton
+University of Science and Technology of China	China	USTC
+University of Sharjah	United Arab Emirates	Sharjah
+University of Southampton	United Kingdom	Southampton
+University of Southern California	United States	USC
+University of Southern Denmark	Denmark	SDU|University of Southern Denmark (SDU)
+University of Strathclyde	United Kingdom	Strathclyde
+University of Surrey	United Kingdom	Surrey
+University of Sussex	United Kingdom	Sussex
+University of Tehran	Iran	Tehran University
+University of Texas at Austin	United States	UT Austin
+University of the Philippines	Philippines	UP Diliman
+University of the Punjab	Pakistan	Punjab University
+University of Toronto	Canada	UofT|U of T
+University of Utah	United States	Utah
+University of Victoria	Canada	University of Victoria (UVic)
+University of Vienna	Austria	Vienna|Vienna University of Technology|TU Wien
+University of Virginia	United States	UVA
+University of Warsaw	Poland	Warsaw University
+University of Washington	United States	UW|UDub
+University of Waterloo	Canada	Waterloo
+University of Wisconsin-Madison	United States	UW Madison
+University of Witwatersrand	South Africa	University of the Witwatersrand|Wits
+University of York	United Kingdom	York
+University of Zurich	Switzerland	UZH
+Uppsala University	Sweden	Uppsala
+Utrecht University	Netherlands	Utrecht
+UWE Bristol	United Kingdom	UWE Bristol (University of the West of England)
+Vanderbilt University	United States	Vanderbilt
+Vellore Institute of Technology , Vellore, India	India	VIT|Vellore Institute of Technology (VIT), Vellore, India|Vellore Institute of Technology
+Vietnam National University, Hanoi	Vietnam	Vietnam National University|VNU
+Viet Nam National University Ho Chi Minh City	Vietnam	VNU-HCM|Viet Nam National University Ho Chi Minh City (VNU-HCM)
+VILNIUS TECH	Lithuania	VILNIUS TECH (Vilnius Gediminas Technical University)
+Virginia Polytechnic Institute and State University	United States	Virginia Tech|Virginia Polytechnic Institute and State University
+Vrije Universiteit Amsterdam	Netherlands	VU Amsterdam
+Vrije Universiteit Brussel	Belgium	VUB|Vrije Universiteit Brussel (VUB)
+Wageningen University & Research	Netherlands	Wageningen University|Wageningen
+Warsaw University of Life Sciences SGGW	Poland	WULS-SGGW|Warsaw University of Life Sciences SGGW (WULS-SGGW)
+Warsaw University of Technology	Poland	Politechnika Warszawska
+Waseda University	Japan	Waseda
+Western University	Canada	University of Western Ontario
+Wroclaw University of Science and Technology	Poland	Wroclaw University of Science and Technology (Wrocław Tech)
+Wuhan University	China	WHU
+Xi’an Jiaotong University	China	XJTU
+Yale University	United States	Yale
+Yarmouk University	Jordan	Yarmouk
+Yonsei University	South Korea	Yonsei
+Zagazig University	Egypt	Zagazig
+Zarqa University	Jordan	ZU|Zarqa University (ZU)
+Zayed University	United Arab Emirates	Zayed
+Zhejiang University	China	ZJU
+Zurich University of Applied Sciences	Switzerland	ZHAW|Zurich University of Applied Sciences (ZHAW)

@@ -1,0 +1,63 @@
+"""cvscan command line: ingest PDFs, then filter, search and inspect what was extracted.
+
+The commands live in modules by area; this file owns the one Typer `app` and registers every
+command on it. Registration is explicit and in one place because Typer lists commands in the order
+they were added, and `cvscan --help` reads in the order below rather than module by module.
+
+    common.py    the --db option, the consoles, opening the store, the progress bar
+    ingest.py    ingest, profile, documents
+    browse.py    search, show, stats, rank, remove, tag, untag, tags
+    scoring.py   rescore, review, focus, scholar
+    research.py  research, interview, similar
+    chat.py      chat, chats, websearch, query
+    serve.py     serve
+"""
+
+from __future__ import annotations
+
+import typer
+
+from .browse import rank, remove, search, show, stats, tag_command, tags_command, untag_command
+from .chat import chat_command, chats_command, query_command, websearch_command
+from .ingest import documents_command, ingest_cmd, profile_command
+from .research import interview_command, research_command, similar_command
+from .scoring import focus_command, rescore_cmd, review, scholar_command
+from .serve import serve_command
+
+app = typer.Typer(
+    name="cvscan",
+    help="Ingest PDF CVs, score education and experience, then filter and search.",
+    no_args_is_help=True,
+    add_completion=False,
+)
+
+#: Every command, in the order `cvscan --help` lists them.
+COMMANDS = (
+    ("ingest", ingest_cmd),
+    ("profile", profile_command),
+    ("search", search),
+    ("show", show),
+    ("stats", stats),
+    ("rescore", rescore_cmd),
+    ("review", review),
+    ("rank", rank),
+    ("remove", remove),
+    ("tag", tag_command),
+    ("untag", untag_command),
+    ("tags", tags_command),
+    ("chat", chat_command),
+    ("similar", similar_command),
+    ("documents", documents_command),
+    ("interview", interview_command),
+    ("research", research_command),
+    ("chats", chats_command),
+    ("websearch", websearch_command),
+    ("focus", focus_command),
+    ("query", query_command),
+    ("scholar", scholar_command),
+    ("serve", serve_command),
+)
+for name, command in COMMANDS:
+    app.command(name=name)(command)
+
+__all__ = ["app"]

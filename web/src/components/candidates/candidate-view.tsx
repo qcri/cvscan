@@ -1,0 +1,439 @@
+"use client";
+
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronUp,
+  Maximize2,
+  MoreHorizontal,
+  Plus,
+  RotateCw,
+  Trash2,
+  Users,
+  X,
+  MessagesSquare,
+} from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+import { cn } from "cn";
+import { IconButton } from "@/components/icon-button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { candidateHref, listHref, useFilters } from "@/hooks/use-filters";
+import { api, unwrap } from "@/lib/api/client";
+import type { Candidate } from "@/lib/api/types";
+import { candidateFacts, indexPositions } from "@/lib/present";
+import {
+  useCandidate,
+  useCandidates,
+  useCandidateTags,
+  useEmployment,
+  usePositions,
+  useRetag,
+} from "@/lib/queries";
+import { CandidateBadges } from "./badges";
+import { ContactLine, Documents, Overview, Scores } from "./detail-tabs";
+import { FactsLine } from "./facts";
+import { Investigate } from "./investigate";
+import { handOver } from "@/lib/chat";
+import { typing } from "./query-bar";
+import { ScoreFigure } from "./score-bar";
+import { TagPicker } from "./tag-picker";
+
+export type Mode = "panel" | "page";
+
+/**
+ * Where this candidate sits in the list it was opened from, and who is either side -- across a
+ * page boundary too, so stepping through a shortlist does not stop at the end of a page.
+ */
+function useNeighbours(id: string) {
+  const { filters } = useFilters();
+  const here = useCandidates(filters);
+  const items = here.data?.items ?? [];
+  const index = items.findIndex((one) => one.id === id);
+  const total = here.data?.total ?? 0;
+  const pages = Math.ceil(total / filters.pageSize);
+  const before = useCandidates(
+    { ...filters, page: filters.page - 1 },
+    index === 0 && filters.page > 1,
+  );
+  const after = useCandidates(
+    { ...filters, page: filters.page + 1 },
+    index >= 0 && index === items.length - 1 && filters.page < pages,
+  );
+  if (index < 0) return null;
+  const prev =
+    index > 0
+      ? { id: items[index - 1].id, page: filters.page }
+      : before.data?.items.length
+        ? { id: before.data.items[before.data.items.length - 1].id, page: filters.page - 1 }
+        : null;
+  const next =
+    index < items.length - 1
+      ? { id: items[index + 1].id, page: filters.page }
+      : after.data?.items.length
+        ? { id: after.data.items[0].id, page: filters.page + 1 }
+        : null;
+  return { position: (filters.page - 1) * filters.pageSize + index + 1, total, prev, next };
+}
+
+function TagsLine({ candidate }: { candidate: Candidate }) {
+  const tags = useCandidateTags(candidate.id);
+  const retag = useRetag();
+  const change = async (tag: string, on: boolean) => {
+    const outcome = await retag([candidate.id], tag, on);
+    if (outcome.failed.length)
+      toast.error("The tag could not be changed", { description: outcome.failed[0].message });
+  };
+  return (
+    <ul className="flex flex-wrap items-center gap-1.5" aria-label="Tags">
+      {(tags.data ?? []).map((tag) => (
+        <li
+          key={tag}
+          className="inline-flex h-6 items-center gap-0.5 rounded-md border bg-card pr-0.5 pl-2 text-xs"
+        >
+          {tag}
+          <button
+            type="button"
+            onClick={() => change(tag, false)}
+            aria-label={`Remove the tag ${tag}`}
+            className="relative rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5"
+          >
+            <X className="size-3" />
+          </button>
+        </li>
+      ))}
+      <li>
+        <TagPicker
+          onPick={(tag) => change(tag, true)}
+          trigger={
+            <Button variant="ghost" size="xs" className="h-6 text-xs text-muted-foreground">
+              <Plus data-icon="inline-start" />
+              Tag
+            </Button>
+          }
+        />
+      </li>
+    </ul>
+  );
+}
+
+function DeleteDialog({
+  candidate,
+  open,
+  onOpenChange,
+  onDeleted,
+}: {
+  candidate: Candidate;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onDeleted: () => void;
+}) {
+  const client = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete {candidate.display_name}?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Removes the record from cvscan with its tags, research, virtual interviews and scores.
+            The PDF file itself is not touched, so importing it again brings the record back,
+            without the tags and research. This cannot be undone here.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Keep</AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            disabled={busy}
+            onClick={async (event) => {
+              event.preventDefault();
+              setBusy(true);
+              try {
+                unwrap(
+                  await api.DELETE("/candidates/{candidate_id}", {
+                    params: { path: { candidate_id: candidate.id } },
+                  }),
+                );
+                toast.success(
+                  `Deleted ${candidate.display_name} — the record, its filters and any PDF kept for it.`,
+                );
+                await client.invalidateQueries({ queryKey: ["candidates"] });
+                await client.invalidateQueries({ queryKey: ["facets"] });
+                onOpenChange(false);
+                onDeleted();
+              } catch (error) {
+                toast.error("Could not delete", { description: (error as Error).message });
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            Delete {candidate.display_name}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+function ViewSkeleton() {
+  return (
+    <div className="space-y-4 p-6">
+      <Skeleton className="h-6 w-56" />
+      <Skeleton className="h-3 w-96 max-w-full" />
+      <Skeleton className="h-3 w-72 max-w-full" />
+      <Skeleton className="mt-6 h-40 w-full" />
+    </div>
+  );
+}
+
+/**
+ * A candidate, read in full: the same view as a panel over the list and as a page of its own.
+ * The panel steps through the list (buttons, j / k) and can open the full page; the page leads
+ * back to the list it came from.
+ */
+export function CandidateView({
+  id,
+  mode,
+  onClose,
+}: {
+  id: string;
+  mode: Mode;
+  onClose?: () => void;
+}) {
+  const router = useRouter();
+  const { query } = useFilters();
+  const candidate = useCandidate(id);
+  const positions = usePositions();
+  const positionIndex = useMemo(() => indexPositions(positions.data), [positions.data]);
+  const employment = useEmployment([id]);
+  const neighbours = useNeighbours(id);
+  const [tab, setTab] = useState("overview");
+  const [shownFor, setShownFor] = useState(id);
+  const [deleting, setDeleting] = useState(false);
+  const askAbout = () => {
+    if (!candidate.data) return;
+    handOver({ ids: [id], label: candidate.data.display_name });
+    router.push("/conversations?new=1");
+  };
+  if (shownFor !== id) {
+    // Each candidate opens on the tab the reviewer was reading, except Documents and Investigate,
+    // which load work of their own.
+    setShownFor(id);
+    if (tab === "documents" || tab === "investigate") setTab("overview");
+  }
+
+  const step = (to: { id: string; page: number } | null) => {
+    if (!to) return;
+    const params = new URLSearchParams(query);
+    if (to.page > 1) params.set("page", String(to.page));
+    else params.delete("page");
+    // Replace, so Back still leaves the panel rather than walking back through every step. In the
+    // panel only the address changes: a router navigation from one candidate's route to another
+    // is not intercepted, so it would draw the full page under a panel still showing the first.
+    if (mode === "panel") window.history.replaceState(null, "", candidateHref(to.id, params));
+    else router.replace(candidateHref(to.id, params), { scroll: false });
+  };
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (typing(event) || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key === "j") step(neighbours?.next ?? null);
+      if (event.key === "k") step(neighbours?.prev ?? null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const back = listHref(query);
+  const close = onClose ?? (() => router.push(back));
+
+  const toolbar = (
+    <div className="flex items-center gap-1">
+      {mode === "page" ? (
+        <Button variant="ghost" size="sm" asChild className="-ml-2 text-muted-foreground">
+          <Link href={back}>
+            <ArrowLeft data-icon="inline-start" />
+            Candidates
+          </Link>
+        </Button>
+      ) : (
+        <IconButton label="Close" size="icon-sm" onClick={close} data-testid="panel-close">
+          <X />
+        </IconButton>
+      )}
+      {neighbours && (
+        <div className="ml-1 flex items-center gap-0.5" data-testid="neighbours">
+          <IconButton
+            label="Previous candidate (k)"
+            size="icon-sm"
+            disabled={!neighbours.prev}
+            onClick={() => step(neighbours.prev)}
+          >
+            <ChevronUp />
+          </IconButton>
+          <IconButton
+            label="Next candidate (j)"
+            size="icon-sm"
+            disabled={!neighbours.next}
+            onClick={() => step(neighbours.next)}
+          >
+            <ChevronDown />
+          </IconButton>
+          <span className="tabular px-1 text-xs text-muted-foreground">
+            {neighbours.position} of {neighbours.total}
+          </span>
+        </div>
+      )}
+      <div className="ml-auto flex items-center gap-0.5">
+        {candidate.data && (
+          <Button variant="ghost" size="sm" asChild className="text-muted-foreground">
+            <Link href={`/?similar=${encodeURIComponent(id)}`} data-testid="find-similar">
+              <Users data-icon="inline-start" />
+              <span className="max-sm:sr-only">Find similar</span>
+            </Link>
+          </Button>
+        )}
+        {mode === "panel" && (
+          <IconButton label="Open as a full page" size="icon-sm" className="max-md:hidden" asChild>
+            <a href={candidateHref(id, query)} data-testid="open-full-page">
+              <Maximize2 />
+            </a>
+          </IconButton>
+        )}
+        {candidate.data && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <IconButton label="More actions" size="icon-sm">
+                <MoreHorizontal />
+              </IconButton>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={askAbout}>
+                <MessagesSquare />
+                Ask about this candidate
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
+                <Trash2 />
+                Delete this CV…
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </div>
+    </div>
+  );
+
+  if (candidate.isPending)
+    return (
+      <div>
+        <div className="border-b px-4 py-2 sm:px-6">{toolbar}</div>
+        <ViewSkeleton />
+      </div>
+    );
+  if (candidate.isError)
+    return (
+      <div>
+        <div className="border-b px-4 py-2 sm:px-6">{toolbar}</div>
+        <div className="space-y-3 p-6">
+          <h1 className="text-lg font-semibold">This candidate could not be loaded</h1>
+          <p className="text-sm text-muted-foreground">{candidate.error.message}</p>
+          <Button variant="outline" onClick={() => candidate.refetch()}>
+            <RotateCw data-icon="inline-start" />
+            Try again
+          </Button>
+        </div>
+      </div>
+    );
+
+  const data = candidate.data;
+  return (
+    <div className="flex min-h-full flex-col" data-testid="candidate-view">
+      {/* Sticky: on a phone it keeps the way back and the name in reach while the CV scrolls. */}
+      <div
+        className={cn(
+          "sticky z-20 h-[49px] border-b bg-popover px-4 py-2 sm:px-6",
+          mode === "page" ? "top-12" : "top-0",
+        )}
+      >
+        {toolbar}
+      </div>
+      <header className="space-y-2.5 bg-popover px-4 pt-4 pb-4 sm:px-7 sm:pt-5">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <h1 className="text-xl font-semibold tracking-tight" id="candidate-name">
+            {data.display_name}
+          </h1>
+          <CandidateBadges candidate={data} positions={positionIndex} />
+        </div>
+        <FactsLine facts={candidateFacts(data, positionIndex, employment.data?.get(id))} />
+        <ContactLine candidate={data} />
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <TagsLine candidate={data} />
+          <div className="flex gap-5">
+            <ScoreFigure label="Education" value={data.education_score.total} className="w-28" />
+            <ScoreFigure label="Experience" value={data.experience_score.total} className="w-28" />
+          </div>
+        </div>
+      </header>
+      <Tabs value={tab} onValueChange={setTab} className="flex-1 gap-0">
+        <div
+          className={cn(
+            "sticky z-10 border-b bg-popover px-4 sm:px-7",
+            mode === "page" ? "top-[97px]" : "top-[49px]",
+          )}
+        >
+          <TabsList variant="line" className="h-10">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="scores">Scores</TabsTrigger>
+            <TabsTrigger value="documents">Documents</TabsTrigger>
+            <TabsTrigger value="investigate">Investigate</TabsTrigger>
+          </TabsList>
+        </div>
+        <div className="px-4 py-5 sm:px-7 sm:py-6">
+          <TabsContent value="overview">
+            <Overview candidate={data} />
+          </TabsContent>
+          <TabsContent value="scores">
+            <Scores candidate={data} />
+          </TabsContent>
+          <TabsContent value="documents">
+            <Documents candidate={data} active={tab === "documents"} />
+          </TabsContent>
+          <TabsContent value="investigate">
+            <Investigate candidate={data} active={tab === "investigate"} onAsk={askAbout} />
+          </TabsContent>
+        </div>
+      </Tabs>
+      <DeleteDialog
+        candidate={data}
+        open={deleting}
+        onOpenChange={setDeleting}
+        onDeleted={() => router.replace(back)}
+      />
+    </div>
+  );
+}

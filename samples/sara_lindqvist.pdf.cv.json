@@ -1,0 +1,64 @@
+{
+  "document_kind": "cv",
+  "full_name": "Sara Lindqvist",
+  "email": "sara.lindqvist@example.com",
+  "phone": null,
+  "location": "Stockholm, Sweden",
+  "links": [],
+  "headline": "Recent graduate looking for a first computer vision role.",
+  "education": [
+    {
+      "institution": "KTH Royal Institute of Technology",
+      "institution_country": "Sweden",
+      "degree": "MSc Machine Learning",
+      "degree_level": "masters",
+      "field_of_study": "Machine Learning",
+      "discipline": "computing",
+      "gpa_raw": "4.6/5.0",
+      "gpa_value": 4.6,
+      "gpa_scale": 5.0,
+      "gpa_fraction": 0.92,
+      "honors": null,
+      "start_year": null,
+      "end_year": 2024,
+      "in_progress": false
+    }
+  ],
+  "experience": [
+    {
+      "employer": "Ericsson",
+      "title": "Machine Learning Intern",
+      "seniority": "intern",
+      "start": "2023-06",
+      "end": "2023-12",
+      "is_current": false,
+      "location": "Stockholm, Sweden",
+      "is_internship": true,
+      "summary": "Worked on anomaly detection for radio telemetry."
+    }
+  ],
+  "skills": [
+    "Python",
+    "PyTorch",
+    "OpenCV",
+    "NumPy",
+    "Computer Vision",
+    "Git"
+  ],
+  "languages": [
+    "Swedish",
+    "English"
+  ],
+  "certifications": [],
+  "publications_count": 1,
+  "stated_years_experience": null,
+  "analysis": "Sara Lindqvist is an entry-level machine learning candidate seeking her first computer vision role, having completed an MSc in Machine Learning at KTH Royal Institute of Technology in 2024. The academic record is strong (4.6/5.0) and is backed by a peer-reviewed publication, which is uncommon at this stage and suggests genuine research capability. Her six-month ML internship at Ericsson, on anomaly detection for radio telemetry, gives her some industrial exposure, and her stated toolkit (Python, PyTorch, OpenCV, NumPy, Git) matches the vision work she is targeting. The main reservation is simply depth of experience: the internship is her only professional role, and neither it nor the CV describes any applied computer vision work, so the vision skills appear to be coursework- or project-based rather than demonstrated on the job. A reviewer may also want to ask about the gap since the internship ended in December 2023 and to see the publication and any project code, since the CV lists no links or portfolio.",
+  "interview_questions": [
+    "Your CV lists Computer Vision and OpenCV as skills but the Ericsson internship was anomaly detection on radio telemetry, so where have you actually built and evaluated a vision model end to end?",
+    "Can you walk me through your publication — what was your specific contribution, and were you first author or one of several?",
+    "What have you been working on since the Ericsson internship ended in December 2023?",
+    "The CV lists no links or repositories, so is there code from your thesis or projects you could share or walk us through in a technical session?",
+    "At Ericsson, what part of the anomaly detection pipeline did you write yourself versus inherit from the team, and did any of it reach production?"
+  ],
+  "transcript": null
+}

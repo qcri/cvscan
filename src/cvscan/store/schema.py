@@ -1,0 +1,381 @@
+"""The on-disk shape of a cvscan store: tables, indexes, and the markers that say how current it is.
+
+`SCHEMA` is run on every open and only ever adds what is missing (`IF NOT EXISTS`). Columns added to
+a table after it first shipped, and columns later dropped, are listed in `ADDED_COLUMNS` and
+`RETIRED_COLUMNS` for `migrations._upgrade`. `SCHEMA_VERSION` is what `PRAGMA user_version` records
+once the rows have been brought up to it.
+"""
+
+from __future__ import annotations
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS candidates (
+    id                  TEXT PRIMARY KEY,
+    source_path         TEXT    NOT NULL,
+    source_pages        INTEGER NOT NULL DEFAULT 0,
+    ingested_at         TEXT    NOT NULL,
+    extraction_model    TEXT,
+    full_name           TEXT,
+    email               TEXT,
+    phone               TEXT,
+    location            TEXT,
+    headline            TEXT,
+    primary_institution TEXT,
+    best_degree_level   TEXT    NOT NULL,
+    best_world_rank     INTEGER,
+    gpa_fraction        REAL,
+    publications_count  INTEGER,
+    education_in_field  INTEGER NOT NULL DEFAULT 1,
+    -- The position reached on each ladder of the profiles file, as ",one,two," (see `profiles`).
+    -- Decided on AI years, years leading and the doctorate as well as on total experience, so it
+    -- cannot be recovered from `years_experience` and is stored to filter on.
+    positions           TEXT    NOT NULL DEFAULT '',
+    -- A finished doctorate in computing or mathematics: what a ladder that requires a doctorate asks for.
+    field_doctorate     INTEGER NOT NULL DEFAULT 0,
+    -- A doctorate the candidate has *finished*, which is what closes a ladder that excludes one. Not
+    -- `best_degree_level = 'doctorate'`: that is true of a first-year PhD student too, and the
+    -- shortlist filter has to agree with the position tag the candidate carries.
+    holds_doctorate     INTEGER NOT NULL DEFAULT 0,
+    h_index             INTEGER,
+    featured            INTEGER NOT NULL DEFAULT 0,
+    years_experience    REAL    NOT NULL DEFAULT 0,
+    -- The parts of those years, and the h-index in force. Columns rather than fields of `doc` for
+    -- the same reason `years_experience` is one: they are what a shortlist is argued from, and the
+    -- analyst agent is given the columns and refused `doc`, which also holds contact details and
+    -- the CV's full text.
+    ai_years            REAL    NOT NULL DEFAULT 0,
+    leadership_years    REAL    NOT NULL DEFAULT 0,
+    research_years      REAL    NOT NULL DEFAULT 0,
+    effective_h_index   INTEGER,
+    education_score     REAL    NOT NULL DEFAULT 0,
+    experience_score    REAL    NOT NULL DEFAULT 0,
+    doc                 TEXT    NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS education (
+    candidate_id   TEXT    NOT NULL REFERENCES candidates(id) ON DELETE CASCADE,
+    position       INTEGER NOT NULL,
+    institution    TEXT    NOT NULL,
+    matched_name   TEXT,
+    -- matched_name when the institution resolved, else the CV's own wording. Stored rather
+    -- than COALESCEd at query time so the institution filter can use an index.
+    display_name   TEXT    NOT NULL,
+    country        TEXT,
+    world_rank     INTEGER,
+    degree         TEXT,
+    degree_level   TEXT    NOT NULL,
+    field_of_study TEXT,
+    gpa_raw        TEXT,
+    gpa_fraction   REAL,
+    end_year       INTEGER,
+    PRIMARY KEY (candidate_id, position)
+);
+
+CREATE TABLE IF NOT EXISTS experience (
+    candidate_id  TEXT    NOT NULL REFERENCES candidates(id) ON DELETE CASCADE,
+    position      INTEGER NOT NULL,
+    employer      TEXT    NOT NULL,
+    title         TEXT,
+    seniority     TEXT    NOT NULL,
+    start         TEXT,
+    end           TEXT,
+    is_current    INTEGER NOT NULL DEFAULT 0,
+    is_internship INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (candidate_id, position)
+);
+
+CREATE TABLE IF NOT EXISTS skills (
+    candidate_id TEXT NOT NULL REFERENCES candidates(id) ON DELETE CASCADE,
+    skill        TEXT NOT NULL,
+    skill_norm   TEXT NOT NULL,
+    PRIMARY KEY (candidate_id, skill_norm)
+);
+
+CREATE TABLE IF NOT EXISTS languages (
+    candidate_id  TEXT NOT NULL REFERENCES candidates(id) ON DELETE CASCADE,
+    language      TEXT NOT NULL,
+    language_norm TEXT NOT NULL,
+    PRIMARY KEY (candidate_id, language_norm)
+);
+
+CREATE TABLE IF NOT EXISTS meta (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+-- Documents that were read and found not to be CVs, by content hash. A folder of applications is
+-- rescanned as it grows, and without this every cover letter and certificate in it would be sent
+-- to the model again on each pass -- hundreds of calls to reach the same conclusion. `cvscan
+-- ingest --force` ignores this, which is how a document filed here by mistake gets another look.
+CREATE TABLE IF NOT EXISTS skipped (
+    digest      TEXT PRIMARY KEY,
+    reason      TEXT NOT NULL,
+    source_path TEXT,
+    seen_at     TEXT NOT NULL
+);
+
+-- Everything else a candidate sent in: cover letters, references, transcripts, portfolios. Held by
+-- reference rather than parsed -- cvscan records that the document exists, where it came from and
+-- how big it is, and serves the file itself on request. Nothing in here is read by a model, and
+-- nothing in here feeds a score: a cover letter is for the reviewer to read, not for cvscan to
+-- form an opinion about.
+--
+-- No foreign key, for the reason `tags` and `research` have none: `_delete` is the first half of
+-- every upsert, and a re-ingest must not throw away the documents it is about to re-attach.
+CREATE TABLE IF NOT EXISTS documents (
+    candidate_id TEXT    NOT NULL,
+    digest       TEXT    NOT NULL,
+    filename     TEXT    NOT NULL,
+    source_path  TEXT    NOT NULL,
+    bytes        INTEGER NOT NULL,
+    found_at     TEXT    NOT NULL,
+    PRIMARY KEY (candidate_id, digest)
+);
+
+CREATE INDEX IF NOT EXISTS idx_documents_candidate ON documents(candidate_id);
+
+CREATE TABLE IF NOT EXISTS certifications (
+    candidate_id       TEXT NOT NULL REFERENCES candidates(id) ON DELETE CASCADE,
+    certification      TEXT NOT NULL,
+    certification_norm TEXT NOT NULL,
+    PRIMARY KEY (candidate_id, certification_norm)
+);
+
+-- The reviewer's own annotation, not something read off the CV. Deliberately *not* declared with
+-- ON DELETE CASCADE, unlike every other table keyed to a candidate: `_delete` runs as the first
+-- half of every upsert, so a cascade would throw a shortlist away on the next re-ingest or
+-- rescore. `Store.delete` clears these rows explicitly instead, which is the same arrangement the
+-- kept original PDFs use.
+-- A candidate's public publication record, looked up by ORCID rather than read off the CV. Like
+-- `tags`, and for the same reason, it is not cascaded: it comes from outside the extraction and
+-- must outlive the record being re-extracted or rescored, which `_delete` does as half of an
+-- upsert. `Store.delete` clears it explicitly.
+CREATE TABLE IF NOT EXISTS scholar (
+    candidate_id TEXT PRIMARY KEY,
+    orcid        TEXT NOT NULL,
+    name         TEXT,
+    h_index      INTEGER NOT NULL,
+    works        INTEGER,
+    citations    INTEGER,
+    affiliation  TEXT,
+    source       TEXT NOT NULL,
+    looked_up_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS tags (
+    candidate_id TEXT NOT NULL,
+    tag          TEXT NOT NULL,
+    tag_norm     TEXT NOT NULL,
+    added_at     TEXT NOT NULL,
+    PRIMARY KEY (candidate_id, tag_norm)
+);
+
+CREATE TABLE IF NOT EXISTS links (
+    candidate_id TEXT NOT NULL REFERENCES candidates(id) ON DELETE CASCADE,
+    link         TEXT NOT NULL,
+    link_norm    TEXT NOT NULL,
+    PRIMARY KEY (candidate_id, link_norm)
+);
+
+-- A reviewer's conversation with the chat agent. Kept beside the candidates rather than in the
+-- harness's own session files because this is the half a person reads: which candidates a question
+-- was about, what was asked, and what came back. `harness_session_id` is the thread on the agent's
+-- side, which is how a follow-up question keeps the first one's context.
+CREATE TABLE IF NOT EXISTS chat_sessions (
+    id                 TEXT PRIMARY KEY,
+    title              TEXT NOT NULL,
+    candidate_ids      TEXT NOT NULL,
+    harness_session_id TEXT,
+    created_at         TEXT NOT NULL,
+    updated_at         TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS chat_messages (
+    session_id TEXT    NOT NULL REFERENCES chat_sessions(id) ON DELETE CASCADE,
+    position   INTEGER NOT NULL,
+    role       TEXT    NOT NULL,
+    text       TEXT    NOT NULL,
+    -- What the agent did to answer, as a JSON list of "tool: detail" lines. Null on a question.
+    steps      TEXT,
+    created_at TEXT    NOT NULL,
+    PRIMARY KEY (session_id, position)
+);
+
+-- Which conversations are being answered right now. A turn is not one write: it reads the
+-- transcript, writes the question, spends a minute with the agent, then writes the answer and moves
+-- the session's pointer at the harness thread. Two turns interleaved that way produce a transcript
+-- holding both branches and a pointer following only one, so the next question continues a
+-- conversation that never happened. A row here is one turn's claim on one conversation. In the
+-- store rather than in a process, because the four surfaces are four processes.
+CREATE TABLE IF NOT EXISTS chat_claims (
+    session_id TEXT PRIMARY KEY REFERENCES chat_sessions(id) ON DELETE CASCADE,
+    -- Who holds it. A claim that expired and was taken by somebody else must not be released by
+    -- the turn that lost it: that would hand the conversation to a third turn while the second is
+    -- still answering, which is the race this table exists to stop.
+    token      TEXT NOT NULL,
+    claimed_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_chat_sessions_updated ON chat_sessions(updated_at DESC);
+
+-- What the public record says about a candidate, as researched on one day. Versions rather than one
+-- row per candidate: a dossier is a judgement made from what the web said at a moment, and running
+-- it again next month produces another of those moments, not a correction of the first. A reviewer
+-- keeps both, compares them, and deletes whichever they no longer want.
+-- No foreign key, deliberately, and this is the same reason `tags` and `scholar` have none: every
+-- rewrite of a candidate -- a re-ingest, a rescore, an h-index lookup -- is a delete and a reinsert
+-- of that row, and a cascade would take hours of research with it without anybody asking. Removed
+-- explicitly in `delete`, where the candidate really is going away.
+CREATE TABLE IF NOT EXISTS research (
+    candidate_id TEXT    NOT NULL,
+    version      INTEGER NOT NULL,
+    doc          TEXT    NOT NULL,
+    computed_at  TEXT    NOT NULL,
+    PRIMARY KEY (candidate_id, version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_research_candidate ON research(candidate_id, version DESC);
+
+-- Virtual interviews, versioned like research and kept for the same reason: an interview is a
+-- judgement made on one day from what was known then, and the one before it is how a reviewer sees
+-- what changed. No foreign key, for the reason `research` has none -- a rescore must not throw an
+-- interview away -- so `delete` removes these explicitly.
+CREATE TABLE IF NOT EXISTS interviews (
+    candidate_id TEXT    NOT NULL,
+    version      INTEGER NOT NULL,
+    doc          TEXT    NOT NULL,
+    computed_at  TEXT    NOT NULL,
+    PRIMARY KEY (candidate_id, version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_interviews_candidate ON interviews(candidate_id, version DESC);
+
+-- One vector per candidate, for "who else is like this one". No foreign key, for the reason `tags`,
+-- `scholar` and `research` have none: `_delete` is the first half of every upsert, and a cascade
+-- would throw a corpus of vectors away on the next rescore -- an expensive thing to lose silently
+-- when `text_hash` already says exactly when one has gone stale. `Store.delete` clears it.
+-- What kind of work a candidate's career has been, judged once from the record rather than from
+-- the document. Its own table for the reason `research` and `scholar` have theirs: it is decided
+-- outside the extraction cascade, and `_delete` -- the first half of every upsert -- must not throw
+-- away a judgement that a re-ingest of the same bytes would only reproduce. Removed explicitly in
+-- `delete`, where the candidate really is going away.
+CREATE TABLE IF NOT EXISTS focus (
+    candidate_id TEXT PRIMARY KEY,
+    field        TEXT NOT NULL,
+    because      TEXT NOT NULL DEFAULT '',
+    -- The career is something else, but there is real machine-learning work on the CV. Kept beside
+    -- the field because it is exactly the candidate an exclusion would lose by accident.
+    also_ai      INTEGER NOT NULL DEFAULT 0,
+    -- A hash of the record text the judgement was made from. A re-ingest that rewrites the roles
+    -- or the assessment leaves this not matching, and a judgement that no longer describes the
+    -- record it was made from is treated as no judgement at all -- shown to nobody, and waiting to
+    -- be made again -- rather than going on quietly excluding somebody on last month's reading.
+    read_from    TEXT NOT NULL DEFAULT '',
+    decided_at   TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_focus_field ON focus(field);
+
+CREATE TABLE IF NOT EXISTS embeddings (
+    candidate_id TEXT PRIMARY KEY,
+    model        TEXT NOT NULL,
+    text_hash    TEXT NOT NULL,
+    dimensions   INTEGER NOT NULL,
+    vector       BLOB NOT NULL,
+    computed_at  TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_education_name ON education(display_name, candidate_id);
+CREATE INDEX IF NOT EXISTS idx_education_country ON education(country);
+CREATE INDEX IF NOT EXISTS idx_experience_employer ON experience(employer);
+-- Composite: the filters test the token together with the candidate, so both belong in
+-- the index or SQLite has to fetch rows to finish the predicate.
+CREATE INDEX IF NOT EXISTS idx_skills_norm ON skills(skill_norm, candidate_id);
+CREATE INDEX IF NOT EXISTS idx_languages_norm ON languages(language_norm, candidate_id);
+CREATE INDEX IF NOT EXISTS idx_certifications_norm ON certifications(certification_norm, candidate_id);
+CREATE INDEX IF NOT EXISTS idx_links_norm ON links(link_norm, candidate_id);
+CREATE INDEX IF NOT EXISTS idx_candidates_scores ON candidates(education_score, experience_score);
+CREATE INDEX IF NOT EXISTS idx_candidates_years ON candidates(years_experience);
+CREATE INDEX IF NOT EXISTS idx_candidates_rank ON candidates(best_world_rank);
+CREATE INDEX IF NOT EXISTS idx_candidates_gpa ON candidates(gpa_fraction);
+CREATE INDEX IF NOT EXISTS idx_candidates_degree ON candidates(best_degree_level);
+CREATE INDEX IF NOT EXISTS idx_candidates_publications ON candidates(publications_count);
+CREATE INDEX IF NOT EXISTS idx_candidates_in_field ON candidates(education_in_field);
+CREATE INDEX IF NOT EXISTS idx_candidates_featured ON candidates(featured);
+CREATE INDEX IF NOT EXISTS idx_candidates_holds_doctorate ON candidates(holds_doctorate);
+CREATE INDEX IF NOT EXISTS idx_candidates_h_index ON candidates(h_index);
+CREATE INDEX IF NOT EXISTS idx_tags_norm ON tags(tag_norm);
+
+CREATE VIRTUAL TABLE IF NOT EXISTS candidates_fts USING fts5(
+    candidate_id UNINDEXED, name, text, skills,
+    -- Explicit tokenizer: 'remove_diacritics 2' folds accents across the whole BMP, so a
+    -- search for "Universite" finds "Université" and non-Latin scripts tokenize sanely.
+    tokenize = "unicode61 remove_diacritics 2"
+);
+"""
+
+
+#: Columns added to a table after it first shipped, as `{table: {name: declaration}}`. Tables and
+#: indexes are covered by the `IF NOT EXISTS` clauses above, but those cannot add a column to a
+#: table that already exists, so a store written by an earlier build needs these.
+#:
+#: Keyed by table rather than listing `candidates` alone, which is what it did until `focus` grew
+#: a column and nobody could add it here. The result was a live store whose `user_version` read
+#: the current number over a `focus` table missing `read_from`: browsing worked, and every single
+#: `upsert` raised `no such column`, which is to say the corpus could no longer be added to. A
+#: column added to any table needs a line here, and `test_store` now checks that from the schema
+#: itself rather than trusting this list to be remembered.
+ADDED_COLUMNS: dict[str, dict[str, str]] = {
+    "candidates": {
+        "publications_count": "publications_count INTEGER",
+        "education_in_field": "education_in_field INTEGER NOT NULL DEFAULT 1",
+        "featured": "featured INTEGER NOT NULL DEFAULT 0",
+        "h_index": "h_index INTEGER",
+        "positions": "positions TEXT NOT NULL DEFAULT ''",
+        "field_doctorate": "field_doctorate INTEGER NOT NULL DEFAULT 0",
+        "holds_doctorate": "holds_doctorate INTEGER NOT NULL DEFAULT 0",
+        "ai_years": "ai_years REAL NOT NULL DEFAULT 0",
+        "leadership_years": "leadership_years REAL NOT NULL DEFAULT 0",
+        "research_years": "research_years REAL NOT NULL DEFAULT 0",
+        "effective_h_index": "effective_h_index INTEGER",
+    },
+    # The fingerprint of the record a judgement was made from. Stores judged before it existed
+    # carry '' and are treated as unjudged, because a judgement whose provenance the database
+    # cannot show is one no reader here is entitled to trust.
+    "focus": {"read_from": "read_from TEXT NOT NULL DEFAULT ''"},
+}
+
+
+#: Columns earlier builds wrote and this one drops, as `{table: {column: its index}}`. Dropped
+#: rather than left, because a column nothing writes any more reads NULL on every row a rescore
+#: touches, and the analyst agent reads columns: an empty `science_role` told it there were no
+#: scientists. `positions` and `field_doctorate` answer what they did -- `doctorate_in_field` was
+#: an earlier build's flag for "the research ladder applies", unwritten since.
+RETIRED_COLUMNS: dict[str, dict[str, str]] = {
+    "candidates": {
+        "science_role": "idx_candidates_science_role",
+        "doctorate_in_field": "idx_candidates_doctorate",
+    }
+}
+
+
+#: `meta` key holding the `SCORING_VERSION` the stored scores were computed with.
+SCORING_KEY = "scoring_version"
+#: `meta` key holding the fingerprint of the profiles file the stored positions were placed by.
+PROFILES_KEY = "profiles"
+#: Prefixed to that fingerprint, with a token of the rescore's own, while a rescore is under way.
+RESCORING = "rescoring:"
+
+
+#: The oldest SQLite that can run these writes. 3.35 is where `RETURNING` arrived, which is what
+#: lets a research version be allocated by the statement that stores it and a chat message be
+#: appended only while its turn still holds the conversation.
+NEEDS_SQLITE = (3, 35, 0)
+
+
+#: Bumped whenever an upgrade needs more than the `IF NOT EXISTS` clauses above -- currently, any
+#: change that adds a filterable field. Recorded in `PRAGMA user_version`, and only *after* the
+#: re-index that fills the new rows has finished, so an upgrade interrupted halfway (a crash, a
+#: killed container, a second process opening the file meanwhile) is retried on the next open
+#: rather than skipped because the schema already looks current.
+SCHEMA_VERSION = 12

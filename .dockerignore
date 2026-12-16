@@ -1,0 +1,26 @@
+# The build only needs pyproject.toml, uv.lock, src/ and samples/.
+.git
+.gitignore
+.venv
+.pytest_cache
+.ruff_cache
+__pycache__
+**/__pycache__
+*.pyc
+dist
+build
+
+# A host virtualenv would shadow the image's, and a host database is not build input.
+cvscan.db
+cvscan.db-wal
+cvscan.db-shm
+*.db
+*.db-wal
+*.db-shm
+
+# Not needed at runtime.
+tests
+scripts
+Dockerfile
+docker-compose.yml
+.dockerignore

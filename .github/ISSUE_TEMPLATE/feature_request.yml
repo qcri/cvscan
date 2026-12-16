@@ -1,0 +1,22 @@
+name: Feature request
+description: Something cvscan should do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do and what gets in the way. The need, before the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+  - type: textarea
+    id: fairness
+    attributes:
+      label: Effect on candidates
+      description: >-
+        cvscan ranks real people. If this changes a score, a label or who is shortlisted, say who
+        it would help or hurt, and how a reviewer would see why.

@@ -1,0 +1,77 @@
+{
+  "document_kind": "cv",
+  "full_name": "Priya Venkatesan",
+  "email": "priya.v@example.com",
+  "phone": null,
+  "location": "Bengaluru, India",
+  "links": [],
+  "headline": "Data scientist, three years in demand forecasting and pricing.",
+  "education": [
+    {
+      "institution": "Indian Institute of Technology Bombay",
+      "institution_country": "India",
+      "degree": "B.Tech Electrical Engineering",
+      "degree_level": "bachelors",
+      "field_of_study": "Electrical Engineering",
+      "discipline": "engineering",
+      "gpa_raw": "GPA 8.6/10",
+      "gpa_value": 8.6,
+      "gpa_scale": 10.0,
+      "gpa_fraction": 0.86,
+      "honors": null,
+      "start_year": null,
+      "end_year": 2021,
+      "in_progress": false
+    }
+  ],
+  "experience": [
+    {
+      "employer": "Flipkart",
+      "title": "Data Scientist II",
+      "seniority": "mid",
+      "start": "2022-07",
+      "end": "present",
+      "is_current": true,
+      "location": "Bengaluru, India",
+      "is_internship": false,
+      "summary": "Owns demand forecasting for two grocery categories."
+    },
+    {
+      "employer": "Swiggy",
+      "title": "Data Analyst",
+      "seniority": "junior",
+      "start": "2021-08",
+      "end": "2022-06",
+      "is_current": false,
+      "location": "Bengaluru, India",
+      "is_internship": false,
+      "summary": "Built pricing dashboards and ran A/B analyses."
+    }
+  ],
+  "skills": [
+    "Python",
+    "pandas",
+    "scikit-learn",
+    "SQL",
+    "Airflow",
+    "Tableau",
+    "Statistics"
+  ],
+  "languages": [
+    "Tamil",
+    "Hindi",
+    "English"
+  ],
+  "certifications": [],
+  "publications_count": null,
+  "stated_years_experience": 3.0,
+  "analysis": "Priya Venkatesan is a mid-level data scientist with roughly three years in e-commerce and food delivery, currently owning demand forecasting for two grocery categories as a Data Scientist II at Flipkart, having started as a pricing/A-B analyst at Swiggy. The strongest points are a coherent, unbroken progression from analyst to hands-on modelling ownership in a domain — demand forecasting and pricing — that carries directly into most commercial data science roles, plus a solid toolkit (Python, pandas, scikit-learn, SQL, Airflow) and a strong B.Tech from IIT Bombay at 8.6/10. Her degree is in electrical engineering rather than statistics or computer science, which is common for this path but means any formal grounding in statistical modelling is self-taught or on-the-job. A reviewer should also note the CV is very thin on detail: two roles described in a single line each, with no quantified impact, model choices, or scale, so the depth behind \"owns demand forecasting\" is untested on paper. Given three years total experience, expect a capable individual contributor rather than someone ready to set technical direction.",
+  "interview_questions": [
+    "Your CV says you \"own demand forecasting for two grocery categories\" at Flipkart — walk me through what models you actually built, and how the forecasts are consumed downstream?",
+    "You're applying for a software engineering role after three years in data science — what production code have you written and shipped yourself, as opposed to analysis or notebooks?",
+    "Airflow is on your skills list; can you describe a pipeline you built and operated in production, including how you handled failures and backfills?",
+    "You moved from Swiggy to Flipkart after about eleven months as a Data Analyst — what prompted that move so early?",
+    "Your B.Tech is in Electrical Engineering, so where did the statistical modelling grounding behind your forecasting work come from, and where do you feel the gaps still are?"
+  ],
+  "transcript": null
+}

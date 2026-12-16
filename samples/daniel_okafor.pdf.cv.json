@@ -1,0 +1,91 @@
+{
+  "document_kind": "cv",
+  "full_name": "Daniel Okafor",
+  "email": "d.okafor@example.com",
+  "phone": "+44 7700 900123",
+  "location": "London, United Kingdom",
+  "links": [
+    "https://linkedin.com/in/danielokafor"
+  ],
+  "headline": "Platform engineering lead. Kubernetes, observability, cost control at scale.",
+  "education": [
+    {
+      "institution": "Imperial College London",
+      "institution_country": "United Kingdom",
+      "degree": "MEng Computing",
+      "degree_level": "masters",
+      "field_of_study": "Computing",
+      "discipline": "computing",
+      "gpa_raw": "First Class Honours",
+      "gpa_value": null,
+      "gpa_scale": null,
+      "gpa_fraction": 0.9,
+      "honors": "First Class Honours",
+      "start_year": null,
+      "end_year": 2013,
+      "in_progress": false
+    }
+  ],
+  "experience": [
+    {
+      "employer": "Monzo",
+      "title": "Staff Platform Engineer",
+      "seniority": "lead",
+      "start": "2019-05",
+      "end": "present",
+      "is_current": true,
+      "location": "London, UK",
+      "is_internship": false,
+      "summary": "Owns the multi-tenant Kubernetes platform and the service mesh migration."
+    },
+    {
+      "employer": "Skyscanner",
+      "title": "Senior Site Reliability Engineer",
+      "seniority": "senior",
+      "start": "2016-02",
+      "end": "2019-04",
+      "is_current": false,
+      "location": "Edinburgh, UK",
+      "is_internship": false,
+      "summary": "Ran the incident programme and cut alert noise by three quarters."
+    },
+    {
+      "employer": "Rackspace",
+      "title": "Systems Engineer",
+      "seniority": "mid",
+      "start": "2013-09",
+      "end": "2016-01",
+      "is_current": false,
+      "location": "London, UK",
+      "is_internship": false,
+      "summary": "Automated fleet provisioning across three regions."
+    }
+  ],
+  "skills": [
+    "Kubernetes",
+    "Go",
+    "Terraform",
+    "Prometheus",
+    "AWS",
+    "Linux",
+    "Python",
+    "Istio"
+  ],
+  "languages": [
+    "English"
+  ],
+  "certifications": [
+    "Certified Kubernetes Administrator"
+  ],
+  "publications_count": null,
+  "stated_years_experience": null,
+  "analysis": "Daniel Okafor is a staff-level platform/infrastructure engineer with roughly eleven years of continuous experience, currently owning Monzo's multi-tenant Kubernetes platform and its service mesh migration. His progression is unusually clean — systems engineering at Rackspace, SRE at Skyscanner, then staff platform engineer at a high-scale fintech — with no gaps and tenures of three years or more at each employer, backed by a First Class MEng in Computing from Imperial College London and a CKA certification. The skill set (Kubernetes, Go, Terraform, Prometheus, Istio, AWS) is coherent and directly matched to the work described, and the Skyscanner incident-programme achievement is quantified. The main thing a reviewer should probe is depth of evidence: the CV is very sparse, with a single line per role, so the scope of the Monzo platform, team size, and whether \"owns\" implies leading others or purely individual technical ownership are all unverified. Worth asking in interview how much of his recent work is hands-on code versus platform direction.",
+  "interview_questions": [
+    "When you say you \"own\" Monzo's multi-tenant Kubernetes platform, does that mean you lead a team of engineers or hold individual technical ownership, and how many people are involved?",
+    "Roughly what proportion of your last twelve months at Monzo was spent writing and reviewing code versus setting platform direction, and what was the last substantial piece of Go you shipped?",
+    "Can you walk me through the service mesh migration — how many services, what Istio actually replaced, and what broke along the way?",
+    "At Skyscanner you cut alert noise by three quarters; how was that measured, and what did you change to get there?",
+    "Your last three roles have each been at platform or infrastructure scale in large organisations — what does the Monzo platform actually look like in terms of clusters, tenants and workloads, so I can gauge the scale you're used to?"
+  ],
+  "transcript": null
+}

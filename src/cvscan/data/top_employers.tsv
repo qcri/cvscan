@@ -1,0 +1,119 @@
+# cvscan bundled top-employer table: employers whose engineering bar is high enough that
+# having worked there is worth surfacing on its own.
+#
+# name	aliases (pipe-separated)
+#
+# Used for the Featured label only -- it never changes a score. The list is deliberately
+# short and deliberately about *software and hardware engineering at scale*: big tech, the
+# frontier AI labs, and companies known for a hard technical interview. It is a judgment
+# call, not a ranking, and it is meant to be edited: point CVSCAN_EMPLOYERS at your own file
+# in this format to replace it (one employer per line, aliases after a tab).
+#
+# Subsidiaries and research arms are aliases of their parent, so "DeepMind" and "Google
+# Research" both read as Google. Corporate suffixes (Inc, LLC, GmbH) need no alias: a name
+# that starts with an entry here matches it.
+
+Google	Alphabet|DeepMind|Google DeepMind|Google Research|Google Brain|Google Cloud|YouTube|Waymo|Verily|X Development
+Apple	Apple Computer
+Microsoft	Microsoft Research|MSR|Microsoft Azure|Xbox|GitHub|LinkedIn|Skype
+Amazon	Amazon Web Services|AWS|Amazon Alexa|Prime Video|Amazon Robotics|Annapurna Labs|Audible|Twitch
+Meta	Meta Platforms|Facebook|Meta AI|FAIR|Facebook AI Research|Instagram|WhatsApp|Oculus|Reality Labs
+OpenAI
+Anthropic
+NVIDIA	Nvidia Research
+Netflix
+Tesla	Tesla Motors
+SpaceX
+Stripe
+Databricks
+Snowflake
+Palantir	Palantir Technologies
+Cloudflare
+Atlassian
+Airbnb
+Uber	Uber ATG|Uber Advanced Technologies Group
+Lyft
+DoorDash
+Pinterest
+Snap	Snapchat|Snap Inc
+Spotify
+Shopify
+Coinbase
+Block	Square
+PayPal
+Salesforce	Slack|Tableau|MuleSoft
+Adobe	Adobe Research
+Oracle	Oracle Labs
+IBM	IBM Research|Red Hat
+Intel	Intel Labs
+AMD	Advanced Micro Devices|Xilinx
+Qualcomm	Qualcomm Research
+Broadcom	VMware
+Arm	ARM Holdings
+Samsung	Samsung Research|Samsung Electronics|Samsung Semiconductor
+Sony	Sony AI|PlayStation
+Bloomberg	Bloomberg LP
+Two Sigma
+Jane Street
+Citadel	Citadel Securities
+Hugging Face
+Mistral AI
+Cohere
+Scale AI
+Figma
+Notion
+Datadog
+MongoDB
+Elastic	Elasticsearch
+HashiCorp
+Confluent
+GitLab
+Canonical
+Mozilla	Mozilla Foundation|Mozilla Corporation
+Dropbox
+Zoom	Zoom Video Communications
+Twilio
+Booking.com	Booking Holdings
+Expedia	Expedia Group
+Yandex
+ByteDance	TikTok
+Alibaba	Alibaba Cloud|Ant Group|Taobao
+Tencent	WeChat|Tencent AI Lab
+Baidu	Baidu Research
+Huawei	Huawei Technologies|Hisilicon
+Xiaomi
+Grab	Grab Holdings
+Sea Group	Sea Limited|Shopee|Garena
+Naver	Naver Labs
+Rakuten
+Nubank
+Mercado Libre	MercadoLibre|Mercado Pago
+Careem
+Talabat
+Delivery Hero
+Klarna
+Revolut
+Monzo
+Wise	TransferWise
+Deliveroo
+Skyscanner
+Bending Spoons
+Nokia	Nokia Bell Labs|Bell Labs
+Ericsson	Ericsson Research
+Siemens	Siemens Healthineers
+SAP	SAP Labs
+Zalando
+Criteo
+DeepL
+Graphcore
+Cerebras	Cerebras Systems
+Groq
+Anduril
+Rivian
+Lucid Motors
+Waabi
+Cruise
+Zoox
+Aurora	Aurora Innovation
+Nuro
+Wayve

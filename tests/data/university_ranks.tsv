@@ -1,0 +1,50 @@
+# cvscan test ranking table: the institutions the test suite names, and nothing else.
+#
+# rank	name	country	aliases (pipe-separated)
+#
+# For tests only -- not a ranking to score real CVs against. conftest.py points CVSCAN_RANKINGS here.
+# The ranks are invented: plausible enough to exercise the scoring, but taken from no published ranking.
+
+2	Massachusetts Institute of Technology	United States	MIT|Massachusetts Institute of Technology (MIT)
+3	Imperial College London	United Kingdom	Imperial College|Imperial
+3	Stanford University	United States	Stanford
+5	University of Oxford	United Kingdom	Oxford|Oxford University
+9	ETH Zurich	Switzerland	Swiss Federal Institute of Technology Zurich|ETHZ
+11	National University of Singapore	Singapore	NUS|National University of Singapore (NUS)
+21	University of California, Berkeley	United States	UCB|University of California, Berkeley (UCB)|UC Berkeley|Berkeley
+23	EPFL – École polytechnique fédérale de Lausanne	Switzerland	EPFL|Ecole Polytechnique Federale de Lausanne|Swiss Federal Institute of Technology Lausanne
+33	University of Toronto	Canada	UofT|U of T
+36	The University of Edinburgh	United Kingdom	University of Edinburgh|Edinburgh
+38	King's College London	United Kingdom	KCL|Kings College London
+44	Columbia University	United States	Columbia
+44	Institut Polytechnique de Paris	France	Ecole Polytechnique
+46	University of British Columbia	Canada	UBC
+67	University of Amsterdam	Netherlands	UvA
+70	KFUPM	Saudi Arabia	King Fahd University of Petroleum and Minerals|KFUPM
+89	KTH Royal Institute of Technology	Sweden	KTH
+99	University of Washington	United States	UW|UDub
+116	Qatar University	Qatar	QU
+125	Indian Institute of Technology Delhi	India	IITD|Indian Institute of Technology Delhi (IITD)|IIT Delhi
+141	Indian Institute of Technology Bombay	India	IITB|Indian Institute of Technology Bombay (IITB)|IIT Bombay
+141	University of Science and Technology of China	China	USTC
+144	University of California, Davis	United States	UC Davis
+149	Georgia Institute of Technology	United States	Georgia Tech
+154	Khalifa University	United Arab Emirates	Khalifa University of Science and Technology
+169	Université de Montréal	Canada	University of Montreal
+169	Washington University in St. Louis	United States
+176	Texas A&M University	United States	Texas A and M
+197	Harbin Institute of Technology	China	HIT
+203	University of Reading	United Kingdom	Reading
+220	Hamad Bin Khalifa University	Qatar	HBKU|Hamad Bin Khalifa University (HBKU)
+230	American University of Beirut	Lebanon	AUB|American University of Beirut (AUB)
+248	Victoria University of Wellington	New Zealand
+275	University of Virginia	United States	UVA
+277	University of Milan	Italy
+445	University of Trento	Italy
+456	Jordan University of Science & Technology	Jordan	JUST
+653	American University	United States
+677	Beirut Arab University	Lebanon	BAU
+703	Victoria University	Australia
+708	Indian Institute of Technology , Dhanbad	India	Indian Institute of Technology (Indian School of Mines), Dhanbad|Indian Institute of Technology
+728	National Institute of Technology, Tiruchirappalli	India	National Institute of Technology|NIT Trichy
+1208	National University of Science and Technology, Oman	Oman	National University of Science and Technology

@@ -1,0 +1,1066 @@
+{
+ "anthropic": {
+  "extract+review scanned": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "86c42d0041282846983399f8435a2236515c7a93f7647d8975608163139e1e1d",
+     "url": "https://api.anthropic.com/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "e915a72b4afa70b9950fdfc3abdb26882abb075b6154262066d8fdf2d764375d",
+     "url": "https://api.anthropic.com/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "3a6f6fff59187d2358bebe1bddbbc1db59c99d925ee6dd0908b982e4b12dfff0",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "extract+review text layer": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "6e948a4f691b8924909f7bca3398f11cf6a0e77c74c347f305dc6292b39674fe",
+     "url": "https://api.anthropic.com/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "adec8b3d385d3daef04e0c02734bfcea9acd5653661262cfcc0f5a6e64acf7be",
+     "url": "https://api.anthropic.com/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "3a6f6fff59187d2358bebe1bddbbc1db59c99d925ee6dd0908b982e4b12dfff0",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "focus": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "11fb1e3501095acb734086ed7115e6ed4a4c257de8529b10bdf69cdeeab7f8f0",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "interpret": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "ea04ff985b6f8a98fcaa187b04e5353a1f07630628159bc8cf218964e9a37699",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "interview answer": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "65406e5490ecf8366014f98c43b4d0112c43d08e8304de52b6915e0e081a313b",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "interview ask": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "2b55b7cf510e85f1b3fce9eac88257636bbfd5a0a74e55d273cc7c6c76b53022",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "interview grade": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "ef56d240d43e354dfc62ffebc4d5ad868e5181d3d0a797e618e510188631869b",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "research claims": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "8a4b16155bd4d3de017e02c134c6ddb2373910c4da7180ff3c7d3308a85fb3d1",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "research frontier": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "88072fb4178098b5a7bfb7de95178f089bdcc623b1b6b214dded704de71e16e2",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "research publications": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "0af15895fbd9dd3d577178b874a1273798a2925c50ecb0faf2044712bf74f2f2",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "research web": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "05313eeed9ec4c3bdc8658acd454e96720e84b369f65d91b6f18b55cced1bd44",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "sourcing compose": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "7cea8047693f5f301215cc2383406ed9f0a6959aca0221e66a215b903c25d5d1",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  }
+ },
+ "anthropic, schema refused": {
+  "extract+review scanned": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "86c42d0041282846983399f8435a2236515c7a93f7647d8975608163139e1e1d",
+     "url": "https://api.anthropic.com/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "57187b0532165139c6c683e35529e9608b5e96958ec9b22f7fc248549d6ad92f",
+     "url": "https://api.anthropic.com/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "e915a72b4afa70b9950fdfc3abdb26882abb075b6154262066d8fdf2d764375d",
+     "url": "https://api.anthropic.com/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "3a6f6fff59187d2358bebe1bddbbc1db59c99d925ee6dd0908b982e4b12dfff0",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "extract+review text layer": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "6e948a4f691b8924909f7bca3398f11cf6a0e77c74c347f305dc6292b39674fe",
+     "url": "https://api.anthropic.com/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "01bc2eed2ec567fbdcc0027dc0e1579b61fe1ce97ab30e4e90de65e3ce488085",
+     "url": "https://api.anthropic.com/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "adec8b3d385d3daef04e0c02734bfcea9acd5653661262cfcc0f5a6e64acf7be",
+     "url": "https://api.anthropic.com/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "3a6f6fff59187d2358bebe1bddbbc1db59c99d925ee6dd0908b982e4b12dfff0",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "focus": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "11fb1e3501095acb734086ed7115e6ed4a4c257de8529b10bdf69cdeeab7f8f0",
+     "url": "https://api.anthropic.com/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "system"
+     ],
+     "sha256": "4b5ba37019ba7f34ca4f3cdc6671beb293c12275f4694578f4522dd9bc829215",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "interpret": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "ea04ff985b6f8a98fcaa187b04e5353a1f07630628159bc8cf218964e9a37699",
+     "url": "https://api.anthropic.com/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "system"
+     ],
+     "sha256": "a7abc7bb70ed2f2831b195289849576aa22fcac15bf0e52c5376a9e194bca323",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "interview answer": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "65406e5490ecf8366014f98c43b4d0112c43d08e8304de52b6915e0e081a313b",
+     "url": "https://api.anthropic.com/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "system"
+     ],
+     "sha256": "db5400203131b6cc850e1423df959b7eed20f1bce5d2e52625ce9af9ab723484",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "interview ask": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "2b55b7cf510e85f1b3fce9eac88257636bbfd5a0a74e55d273cc7c6c76b53022",
+     "url": "https://api.anthropic.com/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "system"
+     ],
+     "sha256": "3a1067cfe9e6436c0b8a02d8f9399f29247ee762c0f46db4196e7bb4c2349bb1",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "interview grade": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "ef56d240d43e354dfc62ffebc4d5ad868e5181d3d0a797e618e510188631869b",
+     "url": "https://api.anthropic.com/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "system"
+     ],
+     "sha256": "e75236c8d788e156f0f2f1e14db6fb828c6bdf85dfea04e59736df484581f81d",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "research claims": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "8a4b16155bd4d3de017e02c134c6ddb2373910c4da7180ff3c7d3308a85fb3d1",
+     "url": "https://api.anthropic.com/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "system"
+     ],
+     "sha256": "16e1568eb2a5048c4ff996ddeedc98eeb8d9ff84a83c8becb28011d4497ab3cf",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "research frontier": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "88072fb4178098b5a7bfb7de95178f089bdcc623b1b6b214dded704de71e16e2",
+     "url": "https://api.anthropic.com/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "system"
+     ],
+     "sha256": "60c86b1244950df1488825a45202141b3093fe9bf92d2b710d5b2b5a827d9732",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "research publications": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "0af15895fbd9dd3d577178b874a1273798a2925c50ecb0faf2044712bf74f2f2",
+     "url": "https://api.anthropic.com/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "system"
+     ],
+     "sha256": "4cd20ec74084e91a0625e31177e1608ed89e8e9ef3ac6e92241f4b25e2fea9d3",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "research web": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "05313eeed9ec4c3bdc8658acd454e96720e84b369f65d91b6f18b55cced1bd44",
+     "url": "https://api.anthropic.com/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "system"
+     ],
+     "sha256": "60f402f8206fac27230949c0994ecf2dde99c64aa2ebe0eb9eb06d5f0aade6e7",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  },
+  "sourcing compose": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "7cea8047693f5f301215cc2383406ed9f0a6959aca0221e66a215b903c25d5d1",
+     "url": "https://api.anthropic.com/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "system"
+     ],
+     "sha256": "c786e643f3f0486cdac352b02083cb0301526a2606ee750c39f039f4d178be33",
+     "url": "https://api.anthropic.com/v1/messages"
+    }
+   ]
+  }
+ },
+ "azure-openai": {
+  "extract+review scanned": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "input",
+      "instructions",
+      "max_output_tokens",
+      "model",
+      "reasoning"
+     ],
+     "sha256": "27fe2e3deb0bae91b7a1b6346f13a24c88741b7ce434e39baa91ecc95c60282f",
+     "url": "https://res.services.ai.azure.com/openai/v1/responses"
+    },
+    {
+     "fields": [
+      "input",
+      "instructions",
+      "max_output_tokens",
+      "model",
+      "reasoning"
+     ],
+     "sha256": "7cd5e7def164de78f34bd018fa20690f99684c7e3c2f3b801881d4034b1d8202",
+     "url": "https://res.services.ai.azure.com/openai/v1/responses"
+    },
+    {
+     "fields": [
+      "input",
+      "instructions",
+      "max_output_tokens",
+      "model",
+      "reasoning"
+     ],
+     "sha256": "6f274f2c21f5fe63659bce07be26f7eb7cc2fc0c29070f973f0ecb182cf7ea0a",
+     "url": "https://res.services.ai.azure.com/openai/v1/responses"
+    }
+   ]
+  },
+  "extract+review text layer": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "input",
+      "instructions",
+      "max_output_tokens",
+      "model",
+      "reasoning"
+     ],
+     "sha256": "11d113b4a65044abd1e1ecd5eb886a859510a040a9b7aaceea787011e8d05369",
+     "url": "https://res.services.ai.azure.com/openai/v1/responses"
+    },
+    {
+     "fields": [
+      "input",
+      "instructions",
+      "max_output_tokens",
+      "model",
+      "reasoning"
+     ],
+     "sha256": "4ed03eaa97dd9c664e2a43a4527cd5e6c0606a0f81f17245a683e100e516d421",
+     "url": "https://res.services.ai.azure.com/openai/v1/responses"
+    },
+    {
+     "fields": [
+      "input",
+      "instructions",
+      "max_output_tokens",
+      "model",
+      "reasoning"
+     ],
+     "sha256": "6f274f2c21f5fe63659bce07be26f7eb7cc2fc0c29070f973f0ecb182cf7ea0a",
+     "url": "https://res.services.ai.azure.com/openai/v1/responses"
+    }
+   ]
+  },
+  "focus": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "input",
+      "instructions",
+      "max_output_tokens",
+      "model"
+     ],
+     "sha256": "a95e0788a3328eb028076bbca04ce7247cd23c3a0337143c2671b58ec7cda733",
+     "url": "https://res.services.ai.azure.com/openai/v1/responses"
+    }
+   ]
+  },
+  "interpret": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "input",
+      "instructions",
+      "max_output_tokens",
+      "model"
+     ],
+     "sha256": "271ffcb2b7cfabb6eb5377c720313c98fda91dfc47001122210d08417f310d3d",
+     "url": "https://res.services.ai.azure.com/openai/v1/responses"
+    }
+   ]
+  },
+  "interview answer": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "input",
+      "instructions",
+      "max_output_tokens",
+      "model"
+     ],
+     "sha256": "29f30bd11a72661ab9fe710dcfb22e5220c7e90d63025134b0bd36c08c446448",
+     "url": "https://res.services.ai.azure.com/openai/v1/responses"
+    }
+   ]
+  },
+  "interview ask": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "input",
+      "instructions",
+      "max_output_tokens",
+      "model"
+     ],
+     "sha256": "154e90b0c1d057bb305f8457e22094935bc3f68ba428a0025325975c1595b1ee",
+     "url": "https://res.services.ai.azure.com/openai/v1/responses"
+    }
+   ]
+  },
+  "interview grade": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "input",
+      "instructions",
+      "max_output_tokens",
+      "model"
+     ],
+     "sha256": "3f02da4db295a492900690e8fce9fc9e7bfc816a4da751840b3966fb5a1b5c4b",
+     "url": "https://res.services.ai.azure.com/openai/v1/responses"
+    }
+   ]
+  },
+  "research claims": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "input",
+      "instructions",
+      "max_output_tokens",
+      "model"
+     ],
+     "sha256": "2d79ba5d3d9d4199e350d076703225e81115be72f9a8c3beeb2d331f0babdb97",
+     "url": "https://res.services.ai.azure.com/openai/v1/responses"
+    }
+   ]
+  },
+  "research frontier": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "input",
+      "instructions",
+      "max_output_tokens",
+      "model"
+     ],
+     "sha256": "b80a1044356e24e8891f983e518735bf2c370cdd6f1951b9304a49d5e4bf9ab0",
+     "url": "https://res.services.ai.azure.com/openai/v1/responses"
+    }
+   ]
+  },
+  "research publications": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "input",
+      "instructions",
+      "max_output_tokens",
+      "model"
+     ],
+     "sha256": "c2d77fc16098bfd891408e59846359da53cd169f4c61a0d5bee5d3d4a00ab296",
+     "url": "https://res.services.ai.azure.com/openai/v1/responses"
+    }
+   ]
+  },
+  "research web": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "input",
+      "instructions",
+      "max_output_tokens",
+      "model"
+     ],
+     "sha256": "dacc8d455150edc319a57bff4b7d1e71982f3f19beba26531ffede7928b9a54c",
+     "url": "https://res.services.ai.azure.com/openai/v1/responses"
+    }
+   ]
+  },
+  "sourcing compose": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "input",
+      "instructions",
+      "max_output_tokens",
+      "model"
+     ],
+     "sha256": "c389e46d6e66104522788fe21893c8c281d160e42aba5415a3680ae544965659",
+     "url": "https://res.services.ai.azure.com/openai/v1/responses"
+    }
+   ]
+  }
+ },
+ "foundry": {
+  "extract+review scanned": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "742222f41302b214fadfa11b12e8737e6f512ac250fd79ddba9fcd8f323d8aa3",
+     "url": "https://res.services.ai.azure.com/anthropic/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "7a2018b193aa7c72c315f1f03626e5457a1f6ba5070f17ad1b8dd0afc8def487",
+     "url": "https://res.services.ai.azure.com/anthropic/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "bfef1785ff9e1e380eba6d75101b6a6dfb7517500e48fc486a36587821aab101",
+     "url": "https://res.services.ai.azure.com/anthropic/v1/messages"
+    }
+   ]
+  },
+  "extract+review text layer": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "0bd10360db0b1fcbe521f6c3d036d05fb2d09091083280e304f561b47379a5fb",
+     "url": "https://res.services.ai.azure.com/anthropic/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "0677db442a541bc2746ffe807f569a1d3948d7681e37dae32a5b517ad7d7abc8",
+     "url": "https://res.services.ai.azure.com/anthropic/v1/messages"
+    },
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "bfef1785ff9e1e380eba6d75101b6a6dfb7517500e48fc486a36587821aab101",
+     "url": "https://res.services.ai.azure.com/anthropic/v1/messages"
+    }
+   ]
+  },
+  "focus": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "2b008452956d8e0619683af2394795d47086dfd3d9809831b11e1a6ba07af40f",
+     "url": "https://res.services.ai.azure.com/anthropic/v1/messages"
+    }
+   ]
+  },
+  "interpret": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "c24d294032d10e2a99c8fcd528b86ab2d3396c7625cd2ee7d8dc3234ef2b8873",
+     "url": "https://res.services.ai.azure.com/anthropic/v1/messages"
+    }
+   ]
+  },
+  "interview answer": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "6ed0eeb80b8018bd77b684244196f6de375dab281323116f6264a4bde3452f29",
+     "url": "https://res.services.ai.azure.com/anthropic/v1/messages"
+    }
+   ]
+  },
+  "interview ask": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "4a7035fb4ac1bdd412ba9484ef7a8a89072e471e895414f5b229e8628553a687",
+     "url": "https://res.services.ai.azure.com/anthropic/v1/messages"
+    }
+   ]
+  },
+  "interview grade": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "88d984f806019fb07a19e597093ef0f36a7e80d3dd76bd290595784b034b7e4c",
+     "url": "https://res.services.ai.azure.com/anthropic/v1/messages"
+    }
+   ]
+  },
+  "research claims": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "012683833dd546f7f286884bffe7b1a83c33217989b71523b1548bdc0ddfbb15",
+     "url": "https://res.services.ai.azure.com/anthropic/v1/messages"
+    }
+   ]
+  },
+  "research frontier": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "146391b3bc4e3a938e2d27d2d764806e0dc8da3f9cddc1d2f1db4805ad4d57f1",
+     "url": "https://res.services.ai.azure.com/anthropic/v1/messages"
+    }
+   ]
+  },
+  "research publications": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "3d7883ecf4e048d246708d10ed71634821c2e6ce0ac68ffbd49591c30fab8825",
+     "url": "https://res.services.ai.azure.com/anthropic/v1/messages"
+    }
+   ]
+  },
+  "research web": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "dd89e6444445184d0ef0eaa68e66db60fefb84365caebc76f50cc313b4017c22",
+     "url": "https://res.services.ai.azure.com/anthropic/v1/messages"
+    }
+   ]
+  },
+  "sourcing compose": {
+   "outcome": "ok",
+   "requests": [
+    {
+     "fields": [
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system"
+     ],
+     "sha256": "b02c19cee438ad55adfe88ccfa45165289f03ee6e3f114eeb676d05119a23cac",
+     "url": "https://res.services.ai.azure.com/anthropic/v1/messages"
+    }
+   ]
+  }
+ }
+}

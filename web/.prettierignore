@@ -1,0 +1,8 @@
+.next/
+node_modules/
+playwright-report/
+test-results/
+src/lib/api/schema.ts
+package-lock.json
+AGENTS.md
+e2e/.auth/

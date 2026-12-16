@@ -1,0 +1,438 @@
+"use client";
+
+// Server state, through TanStack Query. One hook per thing the page shows.
+import { keepPreviousData, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback } from "react";
+import { api, ApiError, BACKEND, detailOf, unwrap } from "./api/client";
+import type { DocumentRow, EmploymentView, Facets, FieldView } from "./api/types";
+import type { paths } from "./api/schema";
+import { forEachId, type EachOutcome } from "./bulk";
+import { searchQuery, type Filters } from "./filters";
+
+export function useFacets() {
+  return useQuery({
+    queryKey: ["facets"],
+    // Cast: openapi-fetch widens the schema's [name, count] pairs to arrays.
+    queryFn: async () => unwrap(await api.GET("/facets")) as unknown as Facets,
+  });
+}
+
+export function usePositions() {
+  return useQuery({
+    queryKey: ["positions"],
+    queryFn: async () => unwrap(await api.GET("/positions")),
+    // The profiles file changes only with a restart.
+    staleTime: Infinity,
+  });
+}
+
+export function useCapabilities() {
+  return useQuery({
+    queryKey: ["capabilities"],
+    queryFn: async () => unwrap(await api.GET("/capabilities")),
+    staleTime: Infinity,
+  });
+}
+
+export function useFieldsOfWork() {
+  return useQuery({
+    queryKey: ["fields-of-work"],
+    queryFn: async () => unwrap(await api.GET("/fields-of-work")),
+    staleTime: Infinity,
+    select: (rows) => new Map<string, FieldView>(rows.map((row) => [row.field, row])),
+  });
+}
+
+export function useTagCounts() {
+  return useQuery({
+    queryKey: ["tags"],
+    queryFn: async () => unwrap(await api.GET("/tags")),
+  });
+}
+
+export type CandidateQuery = NonNullable<paths["/candidates"]["get"]["parameters"]["query"]>;
+
+export function useCandidates(filters: Filters, enabled = true) {
+  const query = searchQuery(filters) as CandidateQuery;
+  return useQuery({
+    queryKey: ["candidates", query],
+    enabled,
+    queryFn: async ({ signal }) =>
+      unwrap(await api.GET("/candidates", { params: { query }, signal })),
+    // Keep showing the last page while the next loads, so typing does not blank the list.
+    placeholderData: keepPreviousData,
+  });
+}
+
+/**
+ * How many more CVs match but are held back by the out-of-field gate: asked as the same question
+ * without it, so the number is of CVs that would otherwise be on this list.
+ */
+export function useHiddenOutOfField(filters: Filters, shown: number | undefined) {
+  const query = {
+    ...searchQuery({ ...filters, includeOutOfField: true }),
+    limit: 0,
+    offset: 0,
+  } as CandidateQuery;
+  return useQuery({
+    queryKey: ["candidates", "count", query],
+    enabled: !filters.includeOutOfField && shown !== undefined,
+    queryFn: async ({ signal }) =>
+      unwrap(await api.GET("/candidates", { params: { query }, signal })).total,
+    select: (total) => Math.max(0, total - (shown ?? 0)),
+  });
+}
+
+/** Where each candidate on the page works, keyed by id. */
+export function useEmployment(ids: string[]) {
+  return useQuery({
+    queryKey: ["employment", ids],
+    enabled: ids.length > 0,
+    queryFn: async ({ signal }) => {
+      const rows = unwrap(await api.GET("/employment", { params: { query: { id: ids } }, signal }));
+      return new Map<string, EmploymentView>(rows.map((row) => [row.candidate_id, row]));
+    },
+    staleTime: Infinity,
+  });
+}
+
+export function useCandidate(id: string | null) {
+  return useQuery({
+    queryKey: ["candidate", id],
+    enabled: Boolean(id),
+    queryFn: async ({ signal }) =>
+      unwrap(
+        await api.GET("/candidates/{candidate_id}", {
+          params: { path: { candidate_id: id! } },
+          signal,
+        }),
+      ),
+  });
+}
+
+export function useDocuments(id: string | null) {
+  return useQuery({
+    queryKey: ["documents", id],
+    enabled: Boolean(id),
+    queryFn: async ({ signal }) =>
+      unwrap(
+        await api.GET("/candidates/{candidate_id}/documents", {
+          params: { path: { candidate_id: id! } },
+          signal,
+        }),
+      ) as DocumentRow[],
+  });
+}
+
+/** The CV itself, fetched as a blob so a missing file is a sentence rather than a broken frame. */
+export function useCvPdf(id: string | null, enabled: boolean) {
+  return useQuery({
+    queryKey: ["pdf", id],
+    enabled: Boolean(id) && enabled,
+    staleTime: Infinity,
+    queryFn: async ({ signal }) => {
+      const response = await fetch(`${BACKEND}/candidates/${encodeURIComponent(id!)}/pdf`, {
+        signal,
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => undefined);
+        throw new ApiError(detailOf(body, response.status), response.status);
+      }
+      return response.blob();
+    },
+  });
+}
+
+/** Whether this deployment asks for a password, so the shell can offer to sign out. */
+export function useAuthRequired() {
+  return useQuery({
+    queryKey: ["session"],
+    staleTime: Infinity,
+    queryFn: async () => {
+      const response = await fetch("/api/session");
+      return ((await response.json()) as { required: boolean }).required;
+    },
+  });
+}
+
+/**
+ * Every id matching the filters, for reconciling what was left out of "every one matching" with
+ * the list as it is now. `version` is when the list's page was last fetched, so these are read
+ * again whenever the list is.
+ */
+export function useMatchingIds(filters: Filters, enabled: boolean, version: number) {
+  const query = searchQuery(filters, false);
+  return useQuery({
+    queryKey: ["candidates", "matching-ids", query, version],
+    enabled,
+    queryFn: ({ signal }) => allMatchingIds(filters, signal),
+  });
+}
+
+/** Every id matching the filters, a page of 500 at a time, for acting on a whole list. */
+export async function allMatchingIds(
+  filters: Filters,
+  signal?: AbortSignal,
+  /** Stop after this many, in the list's order. */
+  ceiling = Infinity,
+): Promise<string[]> {
+  const base = searchQuery(filters, false) as CandidateQuery;
+  const ids: string[] = [];
+  for (let offset = 0; ; offset += 500) {
+    const page = unwrap(
+      await api.GET("/candidates", { params: { query: { ...base, limit: 500, offset } }, signal }),
+    );
+    ids.push(...page.items.map((item) => item.id));
+    if (ids.length >= ceiling) return ids.slice(0, ceiling);
+    if (page.items.length < 500 || ids.length >= page.total) return ids;
+  }
+}
+
+/**
+ * Add or remove one tag on many candidates, one request each, and refresh what shows tags. Carries
+ * on past a failure and says which failed; what shows tags is refreshed whatever happened, since
+ * the ones that succeeded have changed.
+ */
+export function useRetag() {
+  const client = useQueryClient();
+  return useCallback(
+    async (ids: string[], tag: string, on: boolean): Promise<EachOutcome> => {
+      try {
+        return await forEachId(ids, async (id) => {
+          if (on) {
+            unwrap(
+              await api.POST("/candidates/{candidate_id}/tags", {
+                params: { path: { candidate_id: id } },
+                body: { tags: [tag] },
+              }),
+            );
+          } else {
+            const result = await api.DELETE("/candidates/{candidate_id}/tags/{tag}", {
+              params: { path: { candidate_id: id, tag } },
+            });
+            // Removing a tag somebody does not carry is not a failure of the batch.
+            if (!result.response.ok && result.response.status !== 404) unwrap(result);
+          }
+        });
+      } finally {
+        await Promise.all([
+          client.invalidateQueries({ queryKey: ["candidates"] }),
+          client.invalidateQueries({ queryKey: ["tags"] }),
+          client.invalidateQueries({ queryKey: ["facets"] }),
+          client.invalidateQueries({ queryKey: ["candidate-tags"] }),
+        ]);
+      }
+    },
+    [client],
+  );
+}
+
+export function useCandidateTags(id: string | null) {
+  return useQuery({
+    queryKey: ["candidate-tags", id],
+    enabled: Boolean(id),
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/candidates/{candidate_id}/tags", {
+          params: { path: { candidate_id: id! } },
+        }),
+      ).tags,
+  });
+}
+
+export function useResearchVersions(id: string, enabled = true) {
+  return useQuery({
+    queryKey: ["research-versions", id],
+    enabled,
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/candidates/{candidate_id}/research/versions", {
+          params: { path: { candidate_id: id } },
+        }),
+      ),
+  });
+}
+
+export function useResearch(id: string, version: number | null) {
+  return useQuery({
+    queryKey: ["research", id, version],
+    enabled: version !== null,
+    staleTime: Infinity,
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/candidates/{candidate_id}/research", {
+          params: { path: { candidate_id: id }, query: { version: version! } },
+        }),
+      ),
+  });
+}
+
+export function useInterviewVersions(id: string, enabled = true) {
+  return useQuery({
+    queryKey: ["interview-versions", id],
+    enabled,
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/candidates/{candidate_id}/interview/versions", {
+          params: { path: { candidate_id: id } },
+        }),
+      ),
+  });
+}
+
+export function useInterview(id: string, version: number | null) {
+  return useQuery({
+    queryKey: ["interview", id, version],
+    enabled: version !== null,
+    staleTime: Infinity,
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/candidates/{candidate_id}/interview", {
+          params: { path: { candidate_id: id }, query: { version: version! } },
+        }),
+      ),
+  });
+}
+
+export function useSimilar(id: string | null) {
+  return useQuery({
+    queryKey: ["similar", id],
+    enabled: Boolean(id),
+    queryFn: async ({ signal }) =>
+      unwrap(
+        await api.GET("/candidates/{candidate_id}/similar", {
+          params: { path: { candidate_id: id! }, query: { limit: 50 } },
+          signal,
+        }),
+      ),
+  });
+}
+
+export function useScoring() {
+  return useQuery({
+    queryKey: ["scoring"],
+    queryFn: async () => unwrap(await api.GET("/scoring")),
+    staleTime: Infinity,
+  });
+}
+
+/** The whole text read off a CV, which the listing and the plain record leave out. */
+export function useCandidateText(id: string) {
+  return useQuery({
+    queryKey: ["candidate-text", id],
+    staleTime: Infinity,
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/candidates/{candidate_id}", {
+          params: { path: { candidate_id: id }, query: { include_text: true } },
+        }),
+      ).raw_text ?? "",
+  });
+}
+
+export function useChats() {
+  return useQuery({
+    queryKey: ["chats"],
+    queryFn: async ({ signal }) =>
+      unwrap(await api.GET("/chats", { params: { query: { limit: 200 } }, signal })),
+  });
+}
+
+export function useChat(id: string | null) {
+  return useQuery({
+    queryKey: ["chat", id],
+    enabled: Boolean(id),
+    queryFn: async ({ signal }) =>
+      unwrap(
+        await api.GET("/chats/{session_id}", { params: { path: { session_id: id! } }, signal }),
+      ),
+  });
+}
+
+/** The names behind a set of ids, for a conversation's scope. Each is a cached candidate read. */
+export function useCandidateNames(ids: string[]) {
+  return useQueries({
+    queries: ids.map((id) => ({
+      queryKey: ["candidate", id],
+      queryFn: async ({ signal }: { signal: AbortSignal }) =>
+        unwrap(
+          await api.GET("/candidates/{candidate_id}", {
+            params: { path: { candidate_id: id } },
+            signal,
+          }),
+        ),
+      staleTime: 5 * 60_000,
+    })),
+  });
+}
+
+/** The address of the page the list shows, as CSV. */
+export function csvHref(filters: Filters): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(searchQuery(filters))) {
+    if (value === undefined || value === null) continue;
+    for (const one of Array.isArray(value) ? value : [value]) params.append(key, String(one));
+  }
+  return `${BACKEND}/candidates.csv?${params}`;
+}
+
+/** What a virtual interview run now would be based on: shown before the button is pressed. */
+export function useInterviewBasis(id: string, enabled = true) {
+  return useQuery({
+    queryKey: ["interview-basis", id],
+    enabled,
+    queryFn: async ({ signal }) =>
+      unwrap(
+        await api.GET("/candidates/{candidate_id}/interview/basis", {
+          params: { path: { candidate_id: id } },
+          signal,
+        }),
+      ),
+  });
+}
+
+/** The page in the table's columns (the CSV's), for the table's optional columns. */
+export function useTableRows(filters: Filters, enabled: boolean) {
+  const query = searchQuery(filters) as CandidateQuery;
+  return useQuery({
+    queryKey: ["candidates", "table", query],
+    enabled,
+    placeholderData: keepPreviousData,
+    queryFn: async ({ signal }) => {
+      const body = unwrap(await api.GET("/table", { params: { query }, signal }));
+      return new Map(body.ids.map((id, index) => [id, body.rows[index]]));
+    },
+  });
+}
+
+/** The groups a conversation can be about (everyone, each position, Featured, no open position). */
+export function useChatGroups() {
+  return useQuery({
+    queryKey: ["chat-groups"],
+    staleTime: 60_000,
+    queryFn: async ({ signal }) => unwrap(await api.GET("/chat-groups", { signal })),
+  });
+}
+
+/** Every conversation about this candidate alone, newest first. */
+export function useChatsAbout(id: string) {
+  return useQuery({
+    queryKey: ["chats", "about", id],
+    queryFn: async ({ signal }) =>
+      unwrap(await api.GET("/chats", { params: { query: { about: id, limit: 500 } }, signal })),
+  });
+}
+
+/** Lines about one candidate that the library words (the research rung's summary). */
+export function useCandidateLines(id: string) {
+  return useQuery({
+    queryKey: ["candidate", id, "lines"],
+    queryFn: async ({ signal }) =>
+      unwrap(
+        await api.GET("/candidates/{candidate_id}/lines", {
+          params: { path: { candidate_id: id } },
+          signal,
+        }),
+      ),
+  });
+}

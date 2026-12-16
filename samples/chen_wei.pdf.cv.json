@@ -1,0 +1,76 @@
+{
+  "document_kind": "cv",
+  "full_name": "Chen Wei",
+  "email": "chen.wei@example.com",
+  "phone": null,
+  "location": "Singapore",
+  "links": [],
+  "headline": "Quantitative developer, ten years across market making and risk.",
+  "education": [
+    {
+      "institution": "National University of Singapore",
+      "institution_country": "Singapore",
+      "degree": "BSc Mathematics",
+      "degree_level": "bachelors",
+      "field_of_study": "Mathematics",
+      "discipline": "mathematics",
+      "gpa_raw": null,
+      "gpa_value": null,
+      "gpa_scale": null,
+      "gpa_fraction": null,
+      "honors": null,
+      "start_year": null,
+      "end_year": 2014,
+      "in_progress": false
+    }
+  ],
+  "experience": [
+    {
+      "employer": "Optiver",
+      "title": "Quantitative Developer",
+      "seniority": "senior",
+      "start": "2018-04",
+      "end": "present",
+      "is_current": true,
+      "location": "Singapore",
+      "is_internship": false,
+      "summary": "Owns the low-latency pricing library for APAC options."
+    },
+    {
+      "employer": "DBS Bank",
+      "title": "Risk Analyst",
+      "seniority": "mid",
+      "start": "2014-08",
+      "end": "2018-03",
+      "is_current": false,
+      "location": "Singapore",
+      "is_internship": false,
+      "summary": "Built counterparty risk models and their daily reporting."
+    }
+  ],
+  "skills": [
+    "C++",
+    "Python",
+    "Rust",
+    "Options Pricing",
+    "Linux",
+    "Statistics",
+    "Redis"
+  ],
+  "languages": [
+    "Mandarin",
+    "English"
+  ],
+  "certifications": [],
+  "publications_count": null,
+  "stated_years_experience": 10.0,
+  "analysis": "Chen Wei is a senior quantitative developer in Singapore with roughly ten years of continuous experience, currently owning the low-latency options pricing library for APAC at Optiver, a demanding market-making environment. The trajectory is clean and coherent: a BSc in Mathematics from NUS, four years building counterparty risk models at DBS, then seven-plus years in a single hands-on trading-technology role, with no gaps and no job-hopping. The skill set — C++, Rust, Python, options pricing, Linux — matches the work described rather than being aspirational, and the stated seniority is well supported by the years and the scope of ownership. Two things a reviewer should probe: the CV is extremely terse, with a single line per role and no quantified impact, so the actual scale of the pricing library and the size of any team is unknown, and there is no evidence here of leadership, design ownership beyond one component, or work outside a narrow low-latency niche. There are also no links to code, publications, or a profile to corroborate the technical depth, so the interview will need to do that work.",
+  "interview_questions": [
+    "Can you walk me through the low-latency pricing library you own at Optiver — how large is the codebase, how many people work on it, and which parts you personally wrote versus reviewed?",
+    "What latency and throughput numbers does that pricing library hit today, and what specific changes did you make that moved those numbers?",
+    "You've listed Rust alongside C++ — has Rust run in production in your work at Optiver, or is it something you've used on the side?",
+    "In seven years at Optiver you've stayed in one role title — what has changed about your scope or responsibilities over that time, and have you led design work or mentored engineers beyond the pricing library?",
+    "Your background is a mathematics degree and four years of counterparty risk modelling at DBS — how did you build the systems-level C++ and Linux skills the Optiver role required, and how would you handle a problem outside the low-latency options niche?"
+  ],
+  "transcript": null
+}

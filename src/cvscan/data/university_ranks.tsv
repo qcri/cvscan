@@ -1,0 +1,11 @@
+# cvscan university ranking table.
+#
+# rank	name	country	aliases (pipe-separated)
+#
+# Empty on purpose. The published world rankings are licensed to whoever downloads them, so none
+# can ship here. Import the edition you are licensed for and point CVSCAN_RANKINGS at the result:
+#
+#     uv run python scripts/import_rankings.py export.xlsx --source "<ranking and edition>" --out ranks.tsv
+#
+# Or write your own in this format: one institution per line, tab-separated, aliases split by "|".
+# With no table every institution is unmatched, and the education score rests on degree and grades.

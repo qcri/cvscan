@@ -1,0 +1,93 @@
+{
+  "document_kind": "cv",
+  "full_name": "Youssef Haddad",
+  "email": "y.haddad@example.com",
+  "phone": null,
+  "location": "Beirut, Lebanon",
+  "links": [],
+  "headline": "Backend engineer moving into engineering management.",
+  "education": [
+    {
+      "institution": "American University of Beirut",
+      "institution_country": "Lebanon",
+      "degree": "MSc Computer Science",
+      "degree_level": "masters",
+      "field_of_study": "Computer Science",
+      "discipline": "computing",
+      "gpa_raw": "86%",
+      "gpa_value": 86.0,
+      "gpa_scale": 100.0,
+      "gpa_fraction": 0.86,
+      "honors": null,
+      "start_year": null,
+      "end_year": 2015,
+      "in_progress": false
+    },
+    {
+      "institution": "Beirut Arab University",
+      "institution_country": "Lebanon",
+      "degree": "BSc Computer Science",
+      "degree_level": "bachelors",
+      "field_of_study": "Computer Science",
+      "discipline": "computing",
+      "gpa_raw": "Very Good",
+      "gpa_value": null,
+      "gpa_scale": null,
+      "gpa_fraction": 0.8,
+      "honors": null,
+      "start_year": null,
+      "end_year": 2013,
+      "in_progress": false
+    }
+  ],
+  "experience": [
+    {
+      "employer": "Anghami",
+      "title": "Engineering Manager",
+      "seniority": "manager",
+      "start": "2021-01",
+      "end": "present",
+      "is_current": true,
+      "location": "Beirut, Lebanon",
+      "is_internship": false,
+      "summary": "Manages two backend squads covering catalogue and playback."
+    },
+    {
+      "employer": "Murex",
+      "title": "Senior Software Engineer",
+      "seniority": "senior",
+      "start": "2015-09",
+      "end": "2019-06",
+      "is_current": false,
+      "location": "Beirut, Lebanon",
+      "is_internship": false,
+      "summary": "Built pricing services for fixed income desks."
+    }
+  ],
+  "skills": [
+    "Java",
+    "Kotlin",
+    "Spring Boot",
+    "PostgreSQL",
+    "Kafka",
+    "gRPC",
+    "AWS"
+  ],
+  "languages": [
+    "Arabic",
+    "English",
+    "French"
+  ],
+  "certifications": [],
+  "publications_count": null,
+  "stated_years_experience": null,
+  "analysis": "Youssef Haddad is a backend engineer who has moved into engineering management, currently leading two backend squads covering catalogue and playback at Anghami since early 2021, following nearly four years as a senior engineer building pricing services at Murex. The technical foundation is solid and coherent — Java/Kotlin, Spring Boot, Kafka, gRPC, PostgreSQL and AWS — backed by an MSc in Computer Science from the American University of Beirut at 86% and a BSc in the same field. He is trilingual in Arabic, English and French, which may matter for regional or European teams. Two things warrant a question: there is an unexplained gap of roughly eighteen months between leaving Murex in mid-2019 and starting at Anghami in January 2021, and the current role is described purely in management terms, so a reviewer looking for a hands-on contributor should probe how much code he still writes. It would also be worth asking about the scope of his management remit — headcount and scope beyond \"two squads\" is not stated.",
+  "interview_questions": [
+    "What were you doing between leaving Murex in June 2019 and joining Anghami in January 2021?",
+    "In your Engineering Manager role at Anghami, how much of your week is spent writing and reviewing production code rather than managing, and what was the last feature you personally shipped?",
+    "How many engineers do the two backend squads covering catalogue and playback comprise, and what decisions sit with you versus above you?",
+    "This role is an individual-contributor Software Engineer position rather than a management one — what makes you want to step back into hands-on work after four years leading?",
+    "Which of Kafka, gRPC and AWS have you personally built and operated in production, and on which system at Anghami or Murex?"
+  ],
+  "transcript": null
+}

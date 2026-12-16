@@ -1,0 +1,72 @@
+{
+  "document_kind": "cv",
+  "full_name": "Marcus Bell",
+  "email": "marcus.bell@example.com",
+  "phone": null,
+  "location": "Austin, United States",
+  "links": [],
+  "headline": "Infrastructure engineer. Career break 2019-2021 for full-time caregiving.",
+  "education": [
+    {
+      "institution": "Austin Community College",
+      "institution_country": "United States",
+      "degree": "Associate of Applied Science, Network Administration",
+      "degree_level": "associate",
+      "field_of_study": "Network Administration",
+      "discipline": "computing",
+      "gpa_raw": null,
+      "gpa_value": null,
+      "gpa_scale": null,
+      "gpa_fraction": null,
+      "honors": null,
+      "start_year": null,
+      "end_year": 2008,
+      "in_progress": false
+    }
+  ],
+  "experience": [
+    {
+      "employer": "Indeed",
+      "title": "Infrastructure Engineer",
+      "seniority": "mid",
+      "start": "2021-09",
+      "end": "present",
+      "is_current": true,
+      "location": "Austin, TX",
+      "is_internship": false,
+      "summary": "Runs the internal build fleet and its capacity planning."
+    },
+    {
+      "employer": "Dell",
+      "title": "Systems Administrator",
+      "seniority": "mid",
+      "start": "2010-03",
+      "end": "2019-01",
+      "is_current": false,
+      "location": "Round Rock, TX",
+      "is_internship": false,
+      "summary": "Maintained storage and virtualization estates for internal engineering."
+    }
+  ],
+  "skills": [
+    "Linux",
+    "Ansible",
+    "VMware",
+    "Bash",
+    "Networking",
+    "Jenkins"
+  ],
+  "languages": [
+    "English"
+  ],
+  "certifications": [],
+  "publications_count": null,
+  "stated_years_experience": null,
+  "analysis": "Marcus Bell is a hands-on infrastructure engineer with roughly twelve years of experience across systems administration and build infrastructure, currently running the internal build fleet and its capacity planning at Indeed. His strongest asset is depth and stability: nearly nine years at Dell maintaining storage and virtualization estates, followed by three-plus years in his current role, with a practical toolkit spanning Linux, VMware, Ansible, Jenkins and networking. The 2019–2021 gap is explicitly accounted for as full-time caregiving, so it needs no further explanation. Two things a reviewer may want to probe: his formal education is an associate degree in network administration rather than a bachelor's, which may matter if the role has a degree requirement, and his background is weighted toward traditional systems and virtualization rather than cloud platforms, containers or orchestration, none of which appear on the CV. If the role is cloud-native, ask how much of that he has picked up at Indeed; if it is on-prem or build/CI infrastructure, the fit looks direct.",
+  "interview_questions": [
+    "Your CV lists no cloud platforms, containers or orchestration — how much of your work on Indeed's build fleet touches Kubernetes, AWS or similar, and what have you built there yourself?",
+    "You spent nearly nine years at Dell in a systems administration role at the same seniority — what changed in your scope or technical responsibility across that period?",
+    "Your title at both Dell and Indeed sits at systems/infrastructure engineer rather than senior — what would you point to as evidence you're operating at a senior software engineering level now?"
+  ],
+  "transcript": null
+}
