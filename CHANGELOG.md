@@ -67,8 +67,8 @@ the stored schema; the store upgrades itself when opened, and the notes say when
   always did extraction.
 - A schema an endpoint refuses to enforce is remembered per schema rather than for the whole
   endpoint, so one oversized schema no longer turns enforcement off for every other.
-- Licensed under the PolyForm Noncommercial License 1.0.0: free for any noncommercial use;
-  commercial use is not permitted under this licence.
+- Licensed under the PolyForm Shield License 1.0.0: free for any use, commercial use included,
+  except providing a product that competes with cvscan. No warranty and no liability.
 
 ### Removed
 - The Streamlit UI (`src/cvscan/ui`), the `cvscan ui` command, the compose `ui` service, port 8501
