@@ -1,0 +1,137 @@
+{
+  "cv": "samuel_mensah",
+  "model": "gemini-3.1-flash-lite",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "1f757fba92271487874a16df1467b9660c5f5371f8b8bd53c5b84a6e745b7746",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Samuel Mensah",
+    "email": "samuel.mensah@example.com",
+    "phone": "+233 20 555 0177",
+    "location": "Accra, Ghana",
+    "links": [],
+    "headline": "Network engineer: enterprise routing, campus networks and their security.",
+    "education": [
+      {
+        "institution": "University of Ghana",
+        "institution_country": null,
+        "degree": "MSc Information Technology",
+        "degree_level": "masters",
+        "field_of_study": "Information Technology",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2019,
+        "end_year": 2021,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Kwame Nkrumah University of Science and Technology",
+        "institution_country": null,
+        "degree": "BSc Computer Engineering",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Engineering",
+        "discipline": "engineering",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2012,
+        "end_year": 2016,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Volta Connect",
+        "title": "Network Engineer",
+        "seniority": "mid",
+        "start": "2020-10",
+        "end": "present",
+        "is_current": true,
+        "location": "Accra",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": null
+      },
+      {
+        "employer": "Osu Data Services",
+        "title": "Network Support Technician",
+        "seniority": "junior",
+        "start": "2017-02",
+        "end": "2020-09",
+        "is_current": false,
+        "location": "Accra",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": null
+      },
+      {
+        "employer": "Tema Harbour Logistics",
+        "title": "IT Intern",
+        "seniority": "intern",
+        "start": "2016-06",
+        "end": "2016-12",
+        "is_current": false,
+        "location": "Tema",
+        "is_internship": true,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": null
+      }
+    ],
+    "skills": [
+      "Cisco IOS",
+      "BGP",
+      "OSPF",
+      "Linux",
+      "Python",
+      "Network Security"
+    ],
+    "languages": [
+      "English",
+      "Twi"
+    ],
+    "certifications": [
+      "CCNA",
+      "CCNP Enterprise"
+    ],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Samuel Mensah is an experienced network engineer with over seven years of professional experience in enterprise network infrastructure and security. He demonstrates a clear and consistent career progression, transitioning from an IT internship to support roles and eventually into a senior-level engineering position at Volta Connect. His academic background, including an MSc in Information Technology, complements his practical industry certifications and hands-on experience with routing protocols and network security. There are no concerning gaps or unconventional career shifts, making him a strong candidate for roles requiring both technical depth and hands-on support experience.",
+    "interview_questions": [
+      "How have you successfully implemented security protocols within a large campus network environment?",
+      "Can you describe a specific instance where you used Python to automate a repetitive network task?",
+      "What are the most complex challenges you have encountered while managing BGP routing in your current role?",
+      "How do you balance the priorities of network availability and network security during a major infrastructure deployment?",
+      "What specific technical skills did you gain from your CCNP certification that have most significantly impacted your daily work?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4794,
+    "output_tokens": 1781
+  },
+  "seconds": 8.97,
+  "run": 2
+}

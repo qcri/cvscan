@@ -1,0 +1,116 @@
+{
+  "cv": "maya_goldberg",
+  "model": "gemini-3-flash",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3-flash-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "f4bdb709d28b6ec869b3b8a57e2ef172ab8d09eaf6380881364c88755b03d54c",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Maya Goldberg",
+    "email": "maya.goldberg@example.org",
+    "phone": "+1 617 555 0182",
+    "location": "Boston, United States",
+    "links": [],
+    "headline": "Computer science student looking for a new-graduate software role from mid-2027.",
+    "education": [
+      {
+        "institution": "Northeastern University",
+        "institution_country": "United States",
+        "degree": "B.S. Computer Science",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": "3.8/4.0",
+        "gpa_value": 3.8,
+        "gpa_scale": 4.0,
+        "gpa_fraction": 0.95,
+        "honors": null,
+        "start_year": 2023,
+        "end_year": 2027,
+        "in_progress": true,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Northeastern University",
+        "title": "Teaching Assistant, Fundamentals of Computer Science",
+        "seniority": "junior",
+        "start": "2024-09",
+        "end": "present",
+        "is_current": true,
+        "location": "Boston, MA",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "academia",
+        "summary": "Runs weekly labs and grades assignments for 60 students as a Teaching Assistant for Fundamentals of Computer Science."
+      },
+      {
+        "employer": "Harborview Health Tech",
+        "title": "Software Engineering Co-op",
+        "seniority": "intern",
+        "start": "2025-07",
+        "end": "2025-12",
+        "is_current": false,
+        "location": "Boston, MA",
+        "is_internship": true,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built React screens for the patient scheduling app during a software engineering co-op."
+      },
+      {
+        "employer": "Back Bay Analytics",
+        "title": "Data Intern",
+        "seniority": "intern",
+        "start": "2024-06",
+        "end": "2024-08",
+        "is_current": false,
+        "location": "Boston, MA",
+        "is_internship": true,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Cleaned survey data and automated a weekly SQL report."
+      }
+    ],
+    "skills": [
+      "Python",
+      "Java",
+      "React",
+      "SQL",
+      "Git"
+    ],
+    "languages": [
+      "English",
+      "Hebrew"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Maya Goldberg is a current Computer Science student at Northeastern University with a strong academic record (GPA 3.8) and practical internship experience. Her profile is consistent for an entry-level candidate, featuring a standard six-month co-op in software engineering alongside a data-focused internship. She has balanced her studies with a Teaching Assistant role, indicating strong foundational knowledge and communication skills. Her technical toolkit covers the essentials of modern full-stack development, including Python, Java, React, and SQL.",
+    "interview_questions": [
+      "Could you describe a specific feature you implemented in React during your time at Harborview Health Tech?",
+      "What challenges did you face when automating SQL reports at Back Bay Analytics, and how did you resolve them?",
+      "How has your role as a Teaching Assistant influenced your own approach to software design and code quality?",
+      "What specific areas of software engineering are you hoping to specialize in after graduation?",
+      "Can you talk through a project where you used both Java and Python, and why you chose those specific tools?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4798,
+    "output_tokens": 1020
+  },
+  "seconds": 6.88,
+  "run": 3
+}

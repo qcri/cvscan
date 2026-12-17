@@ -1,0 +1,132 @@
+{
+  "cv": "rafael_costa",
+  "model": "gemini-3-flash",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3-flash-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "f8339949fbac68000799038daeac34eaaed898b01f64d70b5f0222f794b6836c",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Rafael Costa",
+    "email": "rafael.costa@example.com",
+    "phone": "+55 11 5555 0134",
+    "location": "São Paulo, Brazil",
+    "links": [],
+    "headline": "Senior engineer in fintech; also teaches software engineering part-time.",
+    "education": [
+      {
+        "institution": "Universidade de São Paulo",
+        "institution_country": "Brazil",
+        "degree": "Bacharelado em Ciência da Computação",
+        "degree_level": "bachelors",
+        "field_of_study": "Ciência da Computação",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2010,
+        "end_year": 2013,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Paulista Fintech",
+        "title": "Senior Software Engineer",
+        "seniority": "senior",
+        "start": "2018-05",
+        "end": "present",
+        "is_current": true,
+        "location": "São Paulo",
+        "is_internship": false,
+        "leads": true,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Leads the design of the instant-payments ledger."
+      },
+      {
+        "employer": "Universidade Presbiteriana Mackenzie",
+        "title": "Part-time Lecturer, Software Engineering",
+        "seniority": "mid",
+        "start": "2020-02",
+        "end": "2023-12",
+        "is_current": false,
+        "location": "São Paulo",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "academia",
+        "summary": "Taught the evening software engineering course part-time."
+      },
+      {
+        "employer": "Self-employed",
+        "title": "Freelance Software Consultant",
+        "seniority": "mid",
+        "start": "2019-03",
+        "end": "2021-06",
+        "is_current": false,
+        "location": "Remote",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built inventory APIs for three small retailers as a freelance consultant."
+      },
+      {
+        "employer": "Ipiranga Logística",
+        "title": "Software Engineer",
+        "seniority": "mid",
+        "start": "2014-01",
+        "end": "2018-04",
+        "is_current": false,
+        "location": "São Paulo",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Developed the route planning service using Python."
+      }
+    ],
+    "skills": [
+      "Python",
+      "Go",
+      "AWS",
+      "Kafka",
+      "PostgreSQL",
+      "Terraform"
+    ],
+    "languages": [
+      "Portuguese",
+      "English",
+      "Spanish"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Rafael Costa is a senior software engineer with over a decade of experience, primarily focused on backend systems in the fintech and logistics sectors. His current role at Paulista Fintech involves leading the design of an instant-payments ledger, demonstrating expertise in high-concurrency systems. He also possesses academic experience as a part-time lecturer at Universidade Presbiteriana Mackenzie. His technical profile is solid, featuring core technologies like Python, Go, and AWS. The combination of industry leadership and teaching suggests strong communication skills and a deep understanding of software engineering principles.",
+    "interview_questions": [
+      "How did you manage your workload between a full-time senior role at Paulista Fintech, teaching at Mackenzie, and simultaneous freelance consulting?",
+      "Can you describe the technical challenges and consistency requirements of the instant-payments ledger you designed?",
+      "Why did you transition from a stable role at Ipiranga Logística to your current senior position in fintech?",
+      "You list Go as a skill; can you point to specific production projects where you utilized it, given your documented work at Ipiranga was in Python?",
+      "In your lecturer role, how did you bridge the gap between academic software engineering theory and the practical requirements of the fintech industry for your students?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4818,
+    "output_tokens": 1185
+  },
+  "seconds": 7.22,
+  "run": 3
+}

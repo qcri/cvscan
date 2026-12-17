@@ -1,0 +1,133 @@
+{
+  "cv": "helen_park",
+  "model": "gemini-3.1-pro",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-pro-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "e42f2e40111275c9eb67f3b1b2f1f8dfd50cdbf0a5df8da2f91bcabc17dc789b",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Helen Park",
+    "email": "helen.park@example.org",
+    "phone": null,
+    "location": "Edinburgh, United Kingdom",
+    "links": [],
+    "headline": "Lecturer in machine learning working on probabilistic models for scientific data.",
+    "education": [
+      {
+        "institution": "University of Cambridge",
+        "institution_country": "United Kingdom",
+        "degree": "PhD Computer Science",
+        "degree_level": "doctorate",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2015,
+        "end_year": 2019,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "University of Oxford",
+        "institution_country": "United Kingdom",
+        "degree": "MEng Engineering Science",
+        "degree_level": "masters",
+        "field_of_study": "Engineering Science",
+        "discipline": "engineering",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2011,
+        "end_year": 2015,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "University of Edinburgh",
+        "title": "Lecturer in Machine Learning",
+        "seniority": "lead",
+        "start": "2022",
+        "end": "present",
+        "is_current": true,
+        "location": "Edinburgh, UK",
+        "is_internship": false,
+        "leads": true,
+        "ai_work": true,
+        "sector": "academia",
+        "summary": "Teaches probabilistic machine learning and supervises four PhD students."
+      },
+      {
+        "employer": "University of Cambridge",
+        "title": "Postdoctoral Research Associate",
+        "seniority": "mid",
+        "start": "2019",
+        "end": "2021",
+        "is_current": false,
+        "location": "Cambridge, UK",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": true,
+        "sector": "academia",
+        "summary": "Developed scalable Gaussian process methods for climate data."
+      },
+      {
+        "employer": "Fathom Labs",
+        "title": "Research Intern",
+        "seniority": "intern",
+        "start": "2017-06",
+        "end": "2017-09",
+        "is_current": false,
+        "location": "London, UK",
+        "is_internship": true,
+        "leads": false,
+        "ai_work": true,
+        "sector": "industry",
+        "summary": "Prototyped uncertainty estimates for a demand forecasting model."
+      }
+    ],
+    "skills": [
+      "Python",
+      "JAX",
+      "PyTorch",
+      "Bayesian inference",
+      "Gaussian processes"
+    ],
+    "languages": [
+      "English",
+      "Korean"
+    ],
+    "certifications": [],
+    "publications_count": 6,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Helen Park is a Lecturer in Machine Learning at the University of Edinburgh with a strong academic background in probabilistic models, Gaussian processes, and Bayesian inference. Her core strengths include a PhD from the University of Cambridge, a solid publication record in top-tier AI conferences (NeurIPS, ICML, AISTATS), and demonstrated leadership through supervising PhD students and securing a major research grant. Her experience is overwhelmingly academic, with only a short three-month internship in industry, which is something to probe if the target role requires extensive commercial software engineering or product experience.",
+    "interview_questions": [
+      "How much of your recent day-to-day work involves hands-on programming versus managing students and writing grants?",
+      "Could you describe the production constraints or practical business outcomes from your internship at Fathom Labs?",
+      "How would you approach transitioning from an academic timeline to the faster iteration cycles typical of industry?",
+      "In scaling Gaussian processes for climate data, what specific engineering bottlenecks did you have to overcome?",
+      "Which of your uncertainty estimation techniques do you find most robust when dealing with real-world, out-of-distribution data?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 5028,
+    "output_tokens": 2386
+  },
+  "seconds": 25.93,
+  "run": 2
+}

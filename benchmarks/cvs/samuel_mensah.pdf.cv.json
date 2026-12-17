@@ -1,0 +1,111 @@
+{
+  "document_kind": "cv",
+  "full_name": "Samuel Mensah",
+  "email": "samuel.mensah@example.com",
+  "phone": "+233 20 555 0177",
+  "location": "Accra, Ghana",
+  "links": [],
+  "headline": "Network engineer: enterprise routing, campus networks and their security.",
+  "education": [
+    {
+      "institution": "University of Ghana",
+      "institution_country": "Ghana",
+      "degree": "MSc Information Technology",
+      "degree_level": "masters",
+      "field_of_study": "Information Technology",
+      "discipline": "computing",
+      "gpa_raw": null,
+      "gpa_value": null,
+      "gpa_scale": null,
+      "gpa_fraction": null,
+      "honors": null,
+      "start_year": 2019,
+      "end_year": 2021,
+      "in_progress": false,
+      "conferred_degree": true
+    },
+    {
+      "institution": "Kwame Nkrumah University of Science and Technology",
+      "institution_country": "Ghana",
+      "degree": "BSc Computer Engineering",
+      "degree_level": "bachelors",
+      "field_of_study": "Computer Engineering",
+      "discipline": "computing",
+      "gpa_raw": null,
+      "gpa_value": null,
+      "gpa_scale": null,
+      "gpa_fraction": null,
+      "honors": null,
+      "start_year": 2012,
+      "end_year": 2016,
+      "in_progress": false,
+      "conferred_degree": true
+    }
+  ],
+  "experience": [
+    {
+      "employer": "Volta Connect",
+      "title": "Network Engineer",
+      "seniority": "mid",
+      "start": "2020-10",
+      "end": "present",
+      "is_current": true,
+      "location": "Accra",
+      "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
+      "summary": "Runs BGP and OSPF for the regional fibre backbone."
+    },
+    {
+      "employer": "Osu Data Services",
+      "title": "Network Support Technician",
+      "seniority": "junior",
+      "start": "2017-02",
+      "end": "2020-09",
+      "is_current": false,
+      "location": "Accra",
+      "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
+      "summary": "Supported campus networks for corporate clients."
+    },
+    {
+      "employer": "Tema Harbour Logistics",
+      "title": "IT Intern",
+      "seniority": "intern",
+      "start": "2016-06",
+      "end": "2016-12",
+      "is_current": false,
+      "location": "Tema",
+      "is_internship": true,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
+      "summary": "Helped replace the warehouse wireless network."
+    }
+  ],
+  "skills": [
+    "Cisco IOS",
+    "BGP",
+    "OSPF",
+    "Linux",
+    "Python",
+    "Network Security"
+  ],
+  "languages": [
+    "English",
+    "Twi"
+  ],
+  "certifications": [
+    "CCNA",
+    "CCNP Enterprise"
+  ],
+  "publications_count": null,
+  "h_index": null,
+  "stated_years_experience": null,
+  "analysis": null,
+  "interview_questions": [],
+  "transcript": null
+}

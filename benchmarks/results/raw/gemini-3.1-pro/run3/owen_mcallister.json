@@ -1,0 +1,132 @@
+{
+  "cv": "owen_mcallister",
+  "model": "gemini-3.1-pro",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-pro-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "e4dd912a704a6b3b6c9d62029f80cb3c0a12f7dc5a663b75d1546994457e33c2",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Owen McAllister",
+    "email": "owen.mcallister@example.com",
+    "phone": "+44 7700 900555",
+    "location": "Glasgow, United Kingdom",
+    "links": [],
+    "headline": "History teacher turned data analyst: nine years of explaining things, four of SQL.",
+    "education": [
+      {
+        "institution": "Merchant City Code School",
+        "institution_country": "United Kingdom",
+        "degree": "Data Analytics Bootcamp",
+        "degree_level": "other",
+        "field_of_study": "Data Analytics",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2021,
+        "end_year": 2021,
+        "in_progress": false,
+        "conferred_degree": false
+      },
+      {
+        "institution": "University of Glasgow",
+        "institution_country": "United Kingdom",
+        "degree": "MA (Hons) History",
+        "degree_level": "masters",
+        "field_of_study": "History",
+        "discipline": "humanities",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2007,
+        "end_year": 2011,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Clydebank Housing Trust",
+        "title": "Data Analyst",
+        "seniority": "mid",
+        "start": "2021-11",
+        "end": "present",
+        "is_current": true,
+        "location": "Glasgow",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "nonprofit",
+        "summary": "Builds the repairs and arrears dashboards used by the board."
+      },
+      {
+        "employer": "Merchant City Code School",
+        "title": "Bootcamp Student",
+        "seniority": "junior",
+        "start": "2021",
+        "end": "2021",
+        "is_current": false,
+        "location": "Glasgow",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "other",
+        "summary": "Completed a 12-week data analytics bootcamp."
+      },
+      {
+        "employer": "Westerton Academy",
+        "title": "History Teacher",
+        "seniority": "mid",
+        "start": "2012-08",
+        "end": "2021-06",
+        "is_current": false,
+        "location": "Glasgow",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "government",
+        "summary": "Taught history to S1-S6 and ran the school's exam data reporting."
+      }
+    ],
+    "skills": [
+      "SQL",
+      "Python",
+      "Power BI",
+      "Excel",
+      "Tableau"
+    ],
+    "languages": [
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Owen is a career changer who successfully transitioned from a nine-year tenure as a history teacher to a data analyst role. His strongest assets are his communication and explanation skills honed during teaching, alongside practical, ongoing experience building dashboards with SQL and Power BI. A reviewer should note the lack of a formal computing degree, as his technical foundation stems from a 12-week bootcamp, making it important to assess the depth of his Python and SQL expertise beyond dashboarding.",
+    "interview_questions": [
+      "Could you describe the data volume, architecture, and complexity you handle for the repairs and arrears dashboards at Clydebank Housing Trust?",
+      "How do you utilize Python in your current data analysis workflows alongside SQL and visualization tools?",
+      "Can you walk me through a challenging data-reporting problem you solved while you were running exam data at Westerton Academy?",
+      "How has your background as a teacher influenced the way you design dashboards and present insights to non-technical stakeholders?",
+      "Since transitioning into analytics via a bootcamp, how have you continued to develop your technical skills independently?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4766,
+    "output_tokens": 2748
+  },
+  "seconds": 32.0,
+  "run": 3
+}

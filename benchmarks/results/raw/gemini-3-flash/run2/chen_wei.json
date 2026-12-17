@@ -1,0 +1,104 @@
+{
+  "cv": "chen_wei",
+  "model": "gemini-3-flash",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3-flash-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "0526d837b8666395a84ff9300ec33fb3be3058567b70ffad6792fc052a664e8b",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Chen Wei",
+    "email": "chen.wei@example.com",
+    "phone": null,
+    "location": "Singapore",
+    "links": [],
+    "headline": "Quantitative developer, ten years across market making and risk.",
+    "education": [
+      {
+        "institution": "National University of Singapore",
+        "institution_country": "Singapore",
+        "degree": "BSc Mathematics",
+        "degree_level": "bachelors",
+        "field_of_study": "Mathematics",
+        "discipline": "mathematics",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2014,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Optiver",
+        "title": "Quantitative Developer",
+        "seniority": "senior",
+        "start": "2018-04",
+        "end": "present",
+        "is_current": true,
+        "location": "Singapore",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Owns the low-latency pricing library for APAC options."
+      },
+      {
+        "employer": "DBS Bank",
+        "title": "Risk Analyst",
+        "seniority": "mid",
+        "start": "2014-08",
+        "end": "2018-03",
+        "is_current": false,
+        "location": "Singapore",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built counterparty risk models and their daily reporting."
+      }
+    ],
+    "skills": [
+      "C++",
+      "Python",
+      "Rust",
+      "Options Pricing",
+      "Linux",
+      "Statistics",
+      "Redis"
+    ],
+    "languages": [
+      "Mandarin",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": 10.0,
+    "analysis": "Chen Wei is a seasoned Quantitative Developer with a solid ten-year track record in the financial sector, moving from risk analytics at DBS to low-latency trading systems at Optiver. The transition from risk modeling to ownership of a low-latency pricing library suggests a strong progression into high-performance engineering. Their technical stack, featuring C++, Python, and Rust, is highly relevant for modern quantitative finance. The candidate's stability is evident in their long tenures at two major institutions in Singapore. Their academic background in Mathematics from the National University of Singapore provides a robust foundation for the specialized domain of options pricing.",
+    "interview_questions": [
+      "What specific performance bottlenecks did you encounter while developing the low-latency pricing library at Optiver?",
+      "Could you describe your transition from Risk Analytics to Quantitative Development and which skills were most transferable?",
+      "In what capacity have you used Rust in a production environment compared to C++?",
+      "How did you validate the accuracy and performance of the counterparty risk models you built at DBS?",
+      "Given your ownership of the APAC options pricing library, have you had any formal leadership or mentoring responsibilities within the team?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4712,
+    "output_tokens": 864
+  },
+  "seconds": 6.26,
+  "run": 2
+}

@@ -1,0 +1,122 @@
+{
+  "cv": "youssef_haddad",
+  "model": "gemini-3-flash",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3-flash-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "e6137184516e40727bd31832362c64748846331e5bfec6af8b786ee3f8c2f92d",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Youssef Haddad",
+    "email": "y.haddad@example.com",
+    "phone": null,
+    "location": "Beirut, Lebanon",
+    "links": [],
+    "headline": "Backend engineer moving into engineering management.",
+    "education": [
+      {
+        "institution": "American University of Beirut",
+        "institution_country": "Lebanon",
+        "degree": "MSc Computer Science",
+        "degree_level": "masters",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": "86%",
+        "gpa_value": 86.0,
+        "gpa_scale": 100.0,
+        "gpa_fraction": 0.86,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2015,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Beirut Arab University",
+        "institution_country": "Lebanon",
+        "degree": "BSc Computer Science",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": "Very Good",
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": 0.8,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2013,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Anghami",
+        "title": "Engineering Manager",
+        "seniority": "manager",
+        "start": "2021-01",
+        "end": "present",
+        "is_current": true,
+        "location": "Beirut, Lebanon",
+        "is_internship": false,
+        "leads": true,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Manages two backend squads responsible for the platform's catalogue and playback systems."
+      },
+      {
+        "employer": "Murex",
+        "title": "Senior Software Engineer",
+        "seniority": "senior",
+        "start": "2015-09",
+        "end": "2019-06",
+        "is_current": false,
+        "location": "Beirut, Lebanon",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Developed pricing services tailored for fixed income trading desks."
+      }
+    ],
+    "skills": [
+      "Java",
+      "Kotlin",
+      "Spring Boot",
+      "PostgreSQL",
+      "Kafka",
+      "gRPC",
+      "AWS"
+    ],
+    "languages": [
+      "Arabic",
+      "English",
+      "French"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Youssef is a backend-focused engineering leader with over 8 years of experience, currently managing two squads at Anghami. He has a strong technical foundation in Java and Kotlin, having progressed from a senior engineering role at Murex into management. His education is solid, with a Master's degree in Computer Science from the American University of Beirut. There is a notable gap of approximately 1.5 years between his role at Murex (ending June 2019) and joining Anghami (starting January 2021). The transition from a heavy financial software environment to a consumer media platform demonstrates his adaptability.",
+    "interview_questions": [
+      "How do you account for the career gap between June 2019 and January 2021?",
+      "Could you describe the specific challenges of managing two separate squads (catalogue and playback) compared to a single team?",
+      "What technical contributions did you make to the migration or architecture at Anghami before or during your transition to management?",
+      "How did your experience building pricing services at Murex influence your approach to system reliability and precision at Anghami?",
+      "Which management framework or philosophy have you found most effective since moving into a lead role?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4744,
+    "output_tokens": 1082
+  },
+  "seconds": 7.62,
+  "run": 1
+}

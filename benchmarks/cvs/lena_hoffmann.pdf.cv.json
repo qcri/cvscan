@@ -1,0 +1,95 @@
+{
+  "document_kind": "cv",
+  "full_name": "Lena Hoffmann",
+  "email": "lena.hoffmann@example.org",
+  "phone": "+49 30 5550 1234",
+  "location": "Berlin, Deutschland",
+  "links": [],
+  "headline": "Backend-Entwicklerin mit Schwerpunkt verteilte Systeme.",
+  "education": [
+    {
+      "institution": "Technische Universität Berlin",
+      "institution_country": "Germany",
+      "degree": "M.Sc. Informatik",
+      "degree_level": "masters",
+      "field_of_study": "Informatik",
+      "discipline": "computing",
+      "gpa_raw": null,
+      "gpa_value": null,
+      "gpa_scale": null,
+      "gpa_fraction": null,
+      "honors": null,
+      "start_year": 2015,
+      "end_year": 2017,
+      "in_progress": false,
+      "conferred_degree": true
+    },
+    {
+      "institution": "Universität Potsdam",
+      "institution_country": "Germany",
+      "degree": "B.Sc. Informatik",
+      "degree_level": "bachelors",
+      "field_of_study": "Informatik",
+      "discipline": "computing",
+      "gpa_raw": null,
+      "gpa_value": null,
+      "gpa_scale": null,
+      "gpa_fraction": null,
+      "honors": null,
+      "start_year": 2012,
+      "end_year": 2015,
+      "in_progress": false,
+      "conferred_degree": true
+    }
+  ],
+  "experience": [
+    {
+      "employer": "Spreeufer Logistik GmbH",
+      "title": "Senior Backend-Entwicklerin",
+      "seniority": "senior",
+      "start": "2021-04",
+      "end": "present",
+      "is_current": true,
+      "location": "Berlin",
+      "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
+      "summary": "Verantwortet die Sendungsverfolgung auf Basis von Kafka und Go."
+    },
+    {
+      "employer": "Havelsoft AG",
+      "title": "Softwareentwicklerin",
+      "seniority": "mid",
+      "start": "2017-09",
+      "end": "2021-03",
+      "is_current": false,
+      "location": "Potsdam",
+      "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
+      "summary": "Entwickelte Java-Dienste für die Abrechnung von Energieversorgern."
+    }
+  ],
+  "skills": [
+    "Go",
+    "Java",
+    "Kafka",
+    "PostgreSQL",
+    "Kubernetes",
+    "gRPC",
+    "Terraform"
+  ],
+  "languages": [
+    "Deutsch",
+    "Englisch"
+  ],
+  "certifications": [],
+  "publications_count": null,
+  "h_index": null,
+  "stated_years_experience": null,
+  "analysis": null,
+  "interview_questions": [],
+  "transcript": null
+}

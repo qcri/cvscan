@@ -18,6 +18,8 @@ interactive docs at `/docs` and a schema at `/openapi.json`.
 | `GET /positions`, `GET /fields-of-work`, `GET /scoring` | Each position with its rule, the fields of work, how the scores are built |
 | `GET /employment` | Where each candidate works now, or last worked |
 | `POST /interpret` | Read a sentence as filters, without applying them |
+| `POST /positions/draft` | Draft a position from a job advert, every rule quoted from it and checked by a second model call, without saving or applying it. Rules not confirmed are in `left_out` with why; `verified` is false when the check could not run |
+| `GET`/`POST /saved-positions`, `GET`/`PUT`/`DELETE /saved-positions/{id}` | Positions of your own, kept in the database |
 | `GET /duplicates` | Candidates sharing an email address |
 | `GET /institutions/resolve` | Resolve a name against the ranking table |
 | `POST /ingest` | Upload PDFs (multipart) and ingest them |
@@ -52,6 +54,9 @@ curl -X POST localhost:8000/ingest -F "files=@cv.pdf;type=application/pdf"
 curl -X POST "localhost:8000/ingest/path?path=batch-2026"      # relative to CVSCAN_CV_ROOT
 curl -X POST localhost:8000/profiles -H 'content-type: application/json' \
      -d '{"description":"Layla Haddad, computer vision lead at Careem, PhD from EPFL"}'
+curl -X POST localhost:8000/positions/draft -H 'content-type: application/json' \
+     -d "{\"job_description\": $(jq -Rs . < job.txt)}"
+curl "localhost:8000/candidates?saved_position=senior-nlp-engineer"
 curl "localhost:8000/candidates/$id/similar?limit=5"
 curl -X POST localhost:8000/candidates/$id/research      # spends search quota; a new version
 curl -X POST localhost:8000/chats -d '{"candidate_ids":["$id"]}' -H 'content-type: application/json'
@@ -116,7 +121,10 @@ CV in front of it, and lands without an h-index for the backfill to fill in late
 Optional features answer `409` with the sentence that names what is missing rather than
 failing obscurely (`TAVILY_API_KEY` for research, `CVSCAN_CHAT_BASE_URL` for chat), and a
 service that is configured but unreachable answers `502`. `GET /capabilities` reports all
-of it up front, which is what a client should ask before offering somebody a button.
+of it up front, which is what a client should ask before offering somebody a button. It also says
+whether the Featured label is on (`featured`): when the positions file turns it off, no candidate
+is featured, `featured_only` matches nobody, and a client shows no badge, filter or "featured
+first". `GET /positions` carries each position's `featured_first`.
 
 ### Authentication
 

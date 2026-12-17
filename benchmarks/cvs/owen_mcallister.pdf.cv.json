@@ -1,0 +1,92 @@
+{
+  "document_kind": "cv",
+  "full_name": "Owen McAllister",
+  "email": "owen.mcallister@example.com",
+  "phone": "+44 7700 900555",
+  "location": "Glasgow, United Kingdom",
+  "links": [],
+  "headline": "History teacher turned data analyst: nine years of explaining things, four of SQL.",
+  "education": [
+    {
+      "institution": "Merchant City Code School",
+      "institution_country": "United Kingdom",
+      "degree": "Data Analytics Bootcamp (12 weeks)",
+      "degree_level": "other",
+      "field_of_study": "Data Analytics",
+      "discipline": "computing",
+      "gpa_raw": null,
+      "gpa_value": null,
+      "gpa_scale": null,
+      "gpa_fraction": null,
+      "honors": null,
+      "start_year": null,
+      "end_year": 2021,
+      "in_progress": false,
+      "conferred_degree": false
+    },
+    {
+      "institution": "University of Glasgow",
+      "institution_country": "United Kingdom",
+      "degree": "MA (Hons) History",
+      "degree_level": "bachelors",
+      "field_of_study": "History",
+      "discipline": "humanities",
+      "gpa_raw": null,
+      "gpa_value": null,
+      "gpa_scale": null,
+      "gpa_fraction": null,
+      "honors": null,
+      "start_year": 2007,
+      "end_year": 2011,
+      "in_progress": false,
+      "conferred_degree": true
+    }
+  ],
+  "experience": [
+    {
+      "employer": "Clydebank Housing Trust",
+      "title": "Data Analyst",
+      "seniority": "mid",
+      "start": "2021-11",
+      "end": "present",
+      "is_current": true,
+      "location": "Glasgow",
+      "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "nonprofit",
+      "summary": "Builds the repairs and arrears dashboards used by the board."
+    },
+    {
+      "employer": "Westerton Academy",
+      "title": "History Teacher",
+      "seniority": "mid",
+      "start": "2012-08",
+      "end": "2021-06",
+      "is_current": false,
+      "location": "Glasgow",
+      "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "government",
+      "summary": "Taught history to S1-S6 and ran the school's exam data reporting."
+    }
+  ],
+  "skills": [
+    "SQL",
+    "Python",
+    "Power BI",
+    "Excel",
+    "Tableau"
+  ],
+  "languages": [
+    "English"
+  ],
+  "certifications": [],
+  "publications_count": null,
+  "h_index": null,
+  "stated_years_experience": null,
+  "analysis": null,
+  "interview_questions": [],
+  "transcript": null
+}

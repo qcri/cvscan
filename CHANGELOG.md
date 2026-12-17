@@ -8,6 +8,25 @@ the stored schema; the store upgrades itself when opened, and the notes say when
 ## [Unreleased]
 
 ### Added
+- The Featured label is configurable. A top-level `featured` block in the positions file sets the
+  institution rank that features a CV (`institution_rank`, default 60), the months at a listed
+  employer (`employer_more_than_months`, default 12), an employer table of its own (`employers`;
+  `CVSCAN_EMPLOYERS` still wins), and can turn the label off (`enabled: false`); `null` turns
+  either route off. Each position, and each saved or drafted position, gains `featured_first`
+  (default true): `false` ranks its shortlist by its own rule alone. With the label off, the web
+  app, the conversation groups, the CSV and the chat index show nothing of it, and
+  `GET /capabilities` gains `featured`; `GET /positions` gains `featured_first`. A file without the
+  block, or with one that states the defaults, behaves exactly as before and rescores nothing; a
+  changed block rescores the store on its next open. See docs/positions.md, "The Featured rule".
+- Positions from a job ad. `POST /positions/draft`, `cvscan position draft` and the web app's
+  *Draft from a job ad* read an advert into a position, quoting the advert for every rule. A
+  second model call checks each rule against the whole advert, and only confirmed rules are
+  applied; the rest are shown with the reason, and nothing is applied when the check cannot run.
+  Rank with the draft at once (`custom_position`), or save it: saved positions live in a new
+  `saved_positions` table, appear in the picker, the conversation groups, `GET /saved-positions` and `cvscan position list`, and can be edited and
+  deleted (`saved_position`, `cvscan search --saved`). The table is created on open; no existing
+  row changes and nothing is rescored. `GET /candidates` gains a `rule` field. See
+  docs/positions.md, "Positions from a job ad".
 - Any LLM can read the CVs. A new `openai` provider speaks to any OpenAI-compatible Chat
   Completions endpoint: OpenAI, Azure OpenAI, Ollama, vLLM, LM Studio, OpenRouter, a LiteLLM proxy,
   and Gemini, Mistral, DeepSeek or Groq through their compatible APIs. Set `CVSCAN_LLM_BASE_URL`
@@ -22,6 +41,15 @@ the stored schema; the store upgrades itself when opened, and the notes say when
   (`openai_chat`, `anthropic_messages`, `azure_responses`). Adding a provider is one class.
 - Compose maps `host.docker.internal` to the host, so a container can reach a model server running
   on the same machine.
+- CVs that try to manipulate the model are flagged. Text a reader of the PDF cannot see (the
+  background's colour, a hairline size, outside the page, never painted, transparent) is left out of
+  what the model reads; zero-width and direction-control characters splitting words, and invisible
+  tag characters, are removed; wording addressed to an AI or a screener is found by a phrase check
+  and by the extraction model (`addressed_to_screener`). Each finding is stored on the candidate as
+  `integrity_flags` and shown as an *Integrity warning* badge, with a filter (`flagged_only`,
+  `--flagged-only`). The extraction, assessment and question prompts now say the CV is data, never
+  instructions. No score changes for a clean CV. The store gains an `integrity_flagged` column on
+  open; no rescore. See docs/security-model.md.
 
 ### Changed
 - `ClaudeExtractor`, `ClaudeAnalyst` and `ClaudeInterviewer` are now `LLMExtractor`, `LLMAnalyst`

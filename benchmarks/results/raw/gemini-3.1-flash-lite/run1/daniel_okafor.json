@@ -1,0 +1,122 @@
+{
+  "cv": "daniel_okafor",
+  "model": "gemini-3.1-flash-lite",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "7d7f937abe49f7bcf053d2de4aa3c5446a1ed834fc46a64601dc1fae608d27b2",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Daniel Okafor",
+    "email": "d.okafor@example.com",
+    "phone": "+44 7700 900123",
+    "location": "London, United Kingdom",
+    "links": [
+      "https://linkedin.com/in/danielokafor"
+    ],
+    "headline": "Platform engineering lead. Kubernetes, observability, cost control at scale.",
+    "education": [
+      {
+        "institution": "Imperial College London",
+        "institution_country": "United Kingdom",
+        "degree": "MEng Computing",
+        "degree_level": "masters",
+        "field_of_study": "Computing",
+        "discipline": "computing",
+        "gpa_raw": "First Class Honours",
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": 0.9,
+        "honors": "First Class Honours",
+        "start_year": null,
+        "end_year": 2013,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Monzo",
+        "title": "Staff Platform Engineer",
+        "seniority": "lead",
+        "start": "2019-05",
+        "end": "present",
+        "is_current": true,
+        "location": "London, UK",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Owns the multi-tenant Kubernetes platform and the service mesh migration."
+      },
+      {
+        "employer": "Skyscanner",
+        "title": "Senior Site Reliability Engineer",
+        "seniority": "senior",
+        "start": "2016-02",
+        "end": "2019-04",
+        "is_current": false,
+        "location": "Edinburgh, UK",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Ran the incident programme and cut alert noise by three quarters."
+      },
+      {
+        "employer": "Rackspace",
+        "title": "Systems Engineer",
+        "seniority": "mid",
+        "start": "2013-09",
+        "end": "2016-01",
+        "is_current": false,
+        "location": "London, UK",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Automated fleet provisioning across three regions."
+      }
+    ],
+    "skills": [
+      "Kubernetes",
+      "Go",
+      "Terraform",
+      "Prometheus",
+      "AWS",
+      "Linux",
+      "Python",
+      "Istio"
+    ],
+    "languages": [
+      "English"
+    ],
+    "certifications": [
+      "Certified Kubernetes Administrator"
+    ],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Daniel is a highly experienced platform engineer currently operating at the staff level at Monzo, focusing on Kubernetes and service mesh architectures. His track record demonstrates clear technical progression from systems engineering through incident management to platform leadership. He shows a strong background in scaling infrastructure and observability in high-traffic environments. Reviewers should note his academic background from Imperial College and his consistent focus on infrastructure efficiency throughout his career.",
+    "interview_questions": [
+      "Can you describe the specific challenges you faced during the service mesh migration at Monzo and how you managed the multi-tenant requirements?",
+      "You mentioned reducing alert noise by 75% at Skyscanner; what metrics and processes were most effective in achieving that reduction?",
+      "As a Staff Engineer, how do you balance hands-on technical architecture work with the need to influence the wider engineering team?",
+      "What is your strategy for maintaining cost control in large-scale Kubernetes environments?",
+      "How have you handled critical infrastructure-related outages while operating at the staff level?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4808,
+    "output_tokens": 1653
+  },
+  "seconds": 16.66,
+  "run": 1
+}

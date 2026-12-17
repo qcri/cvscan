@@ -1,0 +1,136 @@
+{
+  "cv": "camille_durand",
+  "model": "gemini-3.1-flash-lite",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "d0b9d60940d56d129387df849b35f5183525ed5aac8dbe62ca143166e4785ad5",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Camille Durand",
+    "email": "camille.durand@example.org",
+    "phone": "+33 6 55 50 12 34",
+    "location": "Lyon, France",
+    "links": [],
+    "headline": "Ingénieure data, cinq ans de pipelines et d'entrepôts de données.",
+    "education": [
+      {
+        "institution": "Université Claude Bernard Lyon 1",
+        "institution_country": null,
+        "degree": "Master Informatique",
+        "degree_level": "masters",
+        "field_of_study": null,
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2017,
+        "end_year": null,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Université Claude Bernard Lyon 1",
+        "institution_country": null,
+        "degree": "Licence Informatique",
+        "degree_level": "bachelors",
+        "field_of_study": null,
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2014,
+        "end_year": null,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Rhône Analytique SAS",
+        "title": "Ingénieure data senior",
+        "seniority": "senior",
+        "start": "2021-03",
+        "end": null,
+        "is_current": false,
+        "location": null,
+        "is_internship": false,
+        "leads": null,
+        "ai_work": null,
+        "sector": null,
+        "summary": null
+      },
+      {
+        "employer": "Brasserie Numérique",
+        "title": "Ingénieure data",
+        "seniority": "mid",
+        "start": "2019-09",
+        "end": null,
+        "is_current": false,
+        "location": null,
+        "is_internship": false,
+        "leads": null,
+        "ai_work": null,
+        "sector": null,
+        "summary": null
+      },
+      {
+        "employer": "Rhône Analytique SAS",
+        "title": "Stagiaire data engineering",
+        "seniority": "intern",
+        "start": "2019-02",
+        "end": null,
+        "is_current": false,
+        "location": null,
+        "is_internship": false,
+        "leads": null,
+        "ai_work": null,
+        "sector": null,
+        "summary": null
+      }
+    ],
+    "skills": [
+      "Python",
+      "Spark",
+      "Airflow",
+      "SQL",
+      "dbt",
+      "Snowflake",
+      "Docker"
+    ],
+    "languages": [
+      "Français",
+      "Anglais",
+      "Espagnol"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": 5.0,
+    "analysis": "Camille Durand is a Data Engineer with 5 years of experience specializing in building data pipelines and warehouses. Her experience shows a consistent progression from an internship to a senior engineering role at Rhône Analytique, where she currently oversees data architecture and Airflow pipelines. Her technical stack is highly relevant and modern, featuring industry-standard tools like Snowflake, dbt, and Spark. The career trajectory is clear and well-aligned with her stated years of experience, with no unexplained gaps or shifts in professional focus.",
+    "interview_questions": [
+      "Can you describe a challenging data pipeline architecture you designed and how you handled potential failures in Airflow?",
+      "How do you approach testing and quality assurance when using dbt within a production environment?",
+      "Could you walk me through the specific trade-offs you encountered when migrating legacy reporting systems to Snowflake?",
+      "In your current role as a senior engineer, how do you handle technical debt while meeting project delivery deadlines?",
+      "How do you ensure data security and governance standards are maintained when designing client data warehouses?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4846,
+    "output_tokens": 1849
+  },
+  "seconds": 10.11,
+  "run": 1
+}

@@ -1,0 +1,18 @@
+{
+  "cv": "tomas_rivera",
+  "model": "gemini-3.1-flash-lite",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "9d266264e33627b0417adb65e51cecffc32c32713a0a08f785d8c00a333bfe82",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": null,
+  "error": "tomas_rivera.pdf: the reply reached the 16000-token budget before the record was finished; raise --max-tokens (CVSCAN_MAX_TOKENS) for a CV this long",
+  "usage": null,
+  "seconds": 33.19,
+  "run": 3
+}

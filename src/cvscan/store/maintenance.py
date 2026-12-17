@@ -185,6 +185,8 @@ class MaintenanceMixin(StoreBase):
             source_pages=candidate.source_pages,
             extraction_model=candidate.extraction_model,
             ingested_at=candidate.ingested_at,
+            # Found when the PDF was read, which a rescore does not do again.
+            integrity_flags=candidate.integrity_flags,
             # Looked up from outside the extraction, so this has to carry it back in or a confirmed
             # h-index would quietly vanish the next time the rules changed -- but only while it
             # still looks like this candidate's, since an older build matched a record on the ORCID

@@ -6,7 +6,12 @@
 
 Self-hosted · explainable scores · your own positions · CLI, REST API and web app · free for noncommercial use
 
-[Quick start](#quick-start) · [Features](#what-you-can-do) · [Docs](#documentation) · [Contributing](#contributing)
+[![CI](https://github.com/qcri/cvscan/actions/workflows/ci.yml/badge.svg)](https://github.com/qcri/cvscan/actions/workflows/ci.yml)
+[![Licence: PolyForm Noncommercial](https://img.shields.io/badge/licence-PolyForm%20Noncommercial-blue)](LICENSE)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](pyproject.toml)
+[![Any LLM](https://img.shields.io/badge/LLM-any%20OpenAI--compatible%2C%20Anthropic%2C%20Azure-green)](docs/configuration.md)
+
+[Quick start](#quick-start) · [Features](#what-you-can-do) · [Docs](#documentation) · [Roadmap](#roadmap) · [Contributing](#contributing)
 
 ![cvscan in 25 seconds: shortlist for a position, open a candidate, describe a search in words, switch to the table](docs/images/demo.gif)
 
@@ -40,6 +45,7 @@ every label says why it was given, and every claim found on the web comes with i
 | | |
 |---|---|
 | **Shortlist for a position.** Pick a position and get the people who fit, ordered by its rule. *Featured* marks who deserves a closer look, and says why. You can shortlist for several positions at once, with "any" or "all". | ![A shortlist for one position](docs/images/list.png) |
+| **Start from a job ad.** Paste it and a model drafts a position, quoting the ad for every rule. Check and edit it, rank with it, or save it beside your other positions. | |
 | **Search the way you think.** Use full-text search over every CV, about twenty filters, or a sentence such as *"senior engineers with a doctorate, no telecom"*. cvscan reads the sentence into filters you can see and edit before anything changes. | ![Describe who you are looking for](docs/images/describe.png) |
 | **Read one candidate properly.** The structured record, how each score was reached, the original PDF and every other document they sent. | ![A candidate's record](docs/images/detail.png) |
 | **Investigate.** Research their publications, GitHub and the web, with every claim checked against its source and kept as versions. Then run a virtual interview for the position: simulated, graded against the evidence, and nobody is contacted. | ![Research and the virtual interview](docs/images/investigate.png) |
@@ -97,6 +103,8 @@ cvscan ships **no** university ranking, because the published ones are licensed.
 every institution is unranked and the education score rests on degree and grades. If you hold a
 ranking export, import it once: see [University rankings](docs/rankings.md).
 
+Extraction accuracy by model: [docs/benchmark.md](docs/benchmark.md).
+
 ## How it works
 
 ```
@@ -125,8 +133,9 @@ The code is layered (interfaces → services → core), and CI enforces the laye
 | [Configuration](docs/configuration.md) | model providers, extraction backends, every setting |
 | [Ingesting CVs](docs/ingesting.md) | what is extracted, folders, attachments, people without a CV |
 | [Scores, labels and tags](docs/scoring.md) | how each score is computed, Featured, the analysis paragraph |
-| [Positions and shortlists](docs/positions.md) | the positions file, ladders, h-index bars |
+| [Positions and shortlists](docs/positions.md) | the positions file, ladders, h-index bars, positions from a job ad |
 | [University rankings](docs/rankings.md) | importing a ranking, how institution names are matched |
+| [Extraction accuracy](docs/benchmark.md) | how accurately each model reads a CV, and how to measure your own |
 | [Searching and filtering](docs/searching.md) | filters, search in words, similar candidates |
 | [Research and interview](docs/research.md) | dossiers, publications, the frontier-lab bar, the virtual interview |
 | [Asking about candidates](docs/chat.md) | the chat agent |
@@ -141,7 +150,20 @@ not a hiring decision: rank and grades correlate with opportunity as much as wit
 career break is not a lack of skill. Read the breakdown before acting on a number, check a
 dossier's sources before trusting its summary, and keep candidates' data inside the decision it was
 collected for. Automated screening may be regulated where you operate, and you are responsible for
-using it lawfully. See [Limits](docs/limits.md) and [SECURITY.md](SECURITY.md).
+using it lawfully. CVs that hide text or address the model to game the screening are flagged rather
+than believed; see [CVs that try to manipulate the model](docs/security-model.md), [Limits](docs/limits.md)
+and [SECURITY.md](SECURITY.md).
+
+## Roadmap
+
+Next up, roughly in order. Each one welcomes help: comment on its issue before you start.
+
+- **Blind review:** hide names, photos, contact details and other identity cues while you review.
+- **MCP server:** let Claude Code, Cursor, Codex and other agents search and question your candidates.
+- **Live demo:** a read-only instance over the sample CVs.
+- **Team accounts:** a sign-in for each person, notes on candidates, and a record of who changed what.
+- **Scanned CVs on any vision model:** send page images through OpenAI-compatible endpoints too, so a scan is readable without Anthropic or Azure ([benchmark](docs/benchmark.md)).
+- **More languages:** CVs written in languages other than English, and translated interfaces.
 
 ## Contributing
 

@@ -1,0 +1,122 @@
+{
+  "cv": "youssef_haddad",
+  "model": "gemini-3.1-flash-lite",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "e6137184516e40727bd31832362c64748846331e5bfec6af8b786ee3f8c2f92d",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Youssef Haddad",
+    "email": "y.haddad@example.com",
+    "phone": null,
+    "location": "Beirut, Lebanon",
+    "links": [],
+    "headline": "Backend engineer moving into engineering management.",
+    "education": [
+      {
+        "institution": "American University of Beirut",
+        "institution_country": "Lebanon",
+        "degree": "MSc Computer Science",
+        "degree_level": "masters",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": "86%",
+        "gpa_value": 86.0,
+        "gpa_scale": 100.0,
+        "gpa_fraction": 0.86,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2015,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Beirut Arab University",
+        "institution_country": "Lebanon",
+        "degree": "BSc Computer Science",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": "Very Good",
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": 0.85,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2013,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Anghami",
+        "title": "Engineering Manager",
+        "seniority": "manager",
+        "start": "2021-01",
+        "end": "present",
+        "is_current": true,
+        "location": "Beirut, Lebanon",
+        "is_internship": false,
+        "leads": true,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Manages two backend squads covering catalogue and playback."
+      },
+      {
+        "employer": "Murex",
+        "title": "Senior Software Engineer",
+        "seniority": "senior",
+        "start": "2015-09",
+        "end": "2019-06",
+        "is_current": false,
+        "location": "Beirut, Lebanon",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built pricing services for fixed income desks."
+      }
+    ],
+    "skills": [
+      "Java",
+      "Kotlin",
+      "Spring Boot",
+      "PostgreSQL",
+      "Kafka",
+      "gRPC",
+      "AWS"
+    ],
+    "languages": [
+      "Arabic",
+      "English",
+      "French"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Youssef Haddad is an experienced backend engineer who has successfully transitioned into an engineering management role at Anghami. His professional background includes significant experience in pricing services within the financial technology sector at Murex. He possesses a strong technical foundation in Java and cloud-native backend technologies. Reviewers should note the career gap between June 2019 and January 2021, and should clarify the specific scope of his managerial responsibilities regarding team size and technical versus people management focus.",
+    "interview_questions": [
+      "Could you elaborate on the activities you undertook during your career gap between June 2019 and January 2021?",
+      "How do you balance the technical demands of backend engineering with the people management requirements in your current role?",
+      "Can you describe a specific challenge you faced while managing your backend squads at Anghami and how you resolved it?",
+      "What criteria do you use to evaluate the performance and growth of the engineers you currently manage?",
+      "How do you approach architectural decision-making when migrating from individual contributor work to team-wide management?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4744,
+    "output_tokens": 1570
+  },
+  "seconds": 8.05,
+  "run": 2
+}

@@ -1,0 +1,141 @@
+{
+  "cv": "amina_rahman",
+  "model": "gpt-6.1-sol",
+  "config": {
+    "provider": "azure-openai",
+    "model": "gpt-6.1-sol",
+    "endpoint": "f1dca6550003d846",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "83742c3cb1c3744c824da44eccecd1fb685edfda22782f57314863a084205805",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Amina Rahman",
+    "email": "amina.rahman@example.com",
+    "phone": "+974 5555 0142",
+    "location": "Doha, Qatar",
+    "links": [
+      "https://github.com/aminarahman"
+    ],
+    "headline": "NLP research engineer working on Arabic language models and retrieval systems.",
+    "education": [
+      {
+        "institution": "Hamad Bin Khalifa University",
+        "institution_country": "Qatar",
+        "degree": "PhD Computer Science",
+        "degree_level": "doctorate",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": "3.92/4.0",
+        "gpa_value": 3.92,
+        "gpa_scale": 4.0,
+        "gpa_fraction": 0.98,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2020,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Qatar University",
+        "institution_country": "Qatar",
+        "degree": "BSc Computer Engineering",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Engineering",
+        "discipline": "computing",
+        "gpa_raw": "3.71/4.0",
+        "gpa_value": 3.71,
+        "gpa_scale": 4.0,
+        "gpa_fraction": 0.9275,
+        "honors": "Dean's List, all semesters",
+        "start_year": null,
+        "end_year": 2016,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Northwind Research Institute",
+        "title": "Senior Research Scientist",
+        "seniority": "senior",
+        "start": "2021-03",
+        "end": "present",
+        "is_current": true,
+        "location": "Doha, Qatar",
+        "is_internship": false,
+        "leads": null,
+        "ai_work": true,
+        "sector": null,
+        "summary": "Leads Arabic LLM evaluation work and a retrieval pipeline over classical Arabic texts."
+      },
+      {
+        "employer": "Peninsula Telecom",
+        "title": "Machine Learning Engineer",
+        "seniority": "mid",
+        "start": "2020-01",
+        "end": "2021-02",
+        "is_current": false,
+        "location": "Doha, Qatar",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": true,
+        "sector": "industry",
+        "summary": "Built churn models and an Arabic support-ticket classifier."
+      },
+      {
+        "employer": "Northwind Research Institute",
+        "title": "Research Intern",
+        "seniority": "intern",
+        "start": "2015-06",
+        "end": "2015-09",
+        "is_current": false,
+        "location": null,
+        "is_internship": true,
+        "leads": false,
+        "ai_work": true,
+        "sector": null,
+        "summary": "Annotated a dialectal Arabic corpus and ran baseline experiments."
+      }
+    ],
+    "skills": [
+      "Python",
+      "PyTorch",
+      "Transformers",
+      "Arabic NLP",
+      "Retrieval-Augmented Generation",
+      "Kubernetes",
+      "SQL",
+      "Docker"
+    ],
+    "languages": [
+      "Arabic",
+      "English",
+      "French"
+    ],
+    "certifications": [
+      "AWS Certified Machine Learning - Specialty"
+    ],
+    "publications_count": 14,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Amina Rahman specializes in Arabic NLP, with current work on LLM evaluation and retrieval over classical Arabic texts and earlier industry experience building machine learning models. Her computing degrees include a PhD with a 3.92/4.0 GPA, and she reports 14 peer-reviewed publications. The CV shows sustained research experience at Northwind Research Institute since March 2021. Her current description establishes technical ownership but does not clarify whether she manages people, and it provides no quantitative evaluation results or deployment outcomes.",
+    "interview_questions": [
+      "What Arabic LLM evaluation benchmarks and metrics did you develop or use, and how did you address dialect coverage and data contamination?",
+      "How did you design the retrieval pipeline for classical Arabic texts, and what measured improvements did it achieve over your baselines?",
+      "In your current role, how much of your work is hands-on implementation versus coordinating research or supervising people?",
+      "Were your churn models and Arabic support-ticket classifier deployed, and what business or model-performance outcomes did they achieve?",
+      "Which projects demonstrate your practical use of Kubernetes, Docker and retrieval-augmented generation, and what production constraints did you handle?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 5334,
+    "output_tokens": 1159
+  },
+  "seconds": 19.93,
+  "run": 2
+}

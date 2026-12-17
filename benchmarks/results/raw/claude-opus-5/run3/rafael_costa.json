@@ -1,0 +1,132 @@
+{
+  "cv": "rafael_costa",
+  "model": "claude-opus-5",
+  "config": {
+    "provider": "foundry",
+    "model": "claude-opus-5",
+    "endpoint": "a68bfe962ff8e770",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "f8339949fbac68000799038daeac34eaaed898b01f64d70b5f0222f794b6836c",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Rafael Costa",
+    "email": "rafael.costa@example.com",
+    "phone": "+55 11 5555 0134",
+    "location": "São Paulo, Brazil",
+    "links": [],
+    "headline": "Senior engineer in fintech; also teaches software engineering part-time.",
+    "education": [
+      {
+        "institution": "Universidade de São Paulo",
+        "institution_country": "Brazil",
+        "degree": "Bacharelado em Ciência da Computação",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2010,
+        "end_year": 2013,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Paulista Fintech",
+        "title": "Senior Software Engineer",
+        "seniority": "senior",
+        "start": "2018-05",
+        "end": "present",
+        "is_current": true,
+        "location": "São Paulo",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Leads design of the instant-payments ledger."
+      },
+      {
+        "employer": "Universidade Presbiteriana Mackenzie",
+        "title": "Part-time Lecturer, Software Engineering",
+        "seniority": "mid",
+        "start": "2020-02",
+        "end": "2023-12",
+        "is_current": false,
+        "location": "São Paulo",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "academia",
+        "summary": "Taught the evening software engineering course."
+      },
+      {
+        "employer": "Self-employed",
+        "title": "Freelance Software Consultant",
+        "seniority": "mid",
+        "start": "2019-03",
+        "end": "2021-06",
+        "is_current": false,
+        "location": "Remote",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built inventory APIs for three small retailers."
+      },
+      {
+        "employer": "Ipiranga Logística",
+        "title": "Software Engineer",
+        "seniority": "mid",
+        "start": "2014-01",
+        "end": "2018-04",
+        "is_current": false,
+        "location": "São Paulo",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Wrote the route planning service in Python."
+      }
+    ],
+    "skills": [
+      "Python",
+      "Go",
+      "AWS",
+      "Kafka",
+      "PostgreSQL",
+      "Terraform"
+    ],
+    "languages": [
+      "Portuguese",
+      "English",
+      "Spanish"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Rafael Costa is a backend/platform engineer with roughly a decade of continuous industry experience, currently senior at a São Paulo fintech where he leads design of an instant-payments ledger. His education is a computer science bachelor's from Universidade de São Paulo, a strong institution, and his stack (Python, Go, AWS, Kafka, PostgreSQL, Terraform) matches the payments-infrastructure work he describes. The record shows no gaps: logistics engineering 2014–2018 flows directly into the fintech role from 2018. Two side engagements overlap his full-time job — freelance consulting 2019–2021 and part-time lecturing 2020–2023 — which a reviewer may want to confirm were compatible with his employer's terms and did not dilute his main role. 'Leads design' is stated but no team size or reporting line is given, so it is unclear whether he has formal leadership responsibility.",
+    "interview_questions": [
+      "Walk me through the architecture of the instant-payments ledger and which parts you personally designed versus reviewed.",
+      "Do you lead a team formally at Paulista Fintech, or is 'leads design' a technical ownership role without direct reports?",
+      "How did you balance full-time work with freelance consulting and evening lecturing between 2019 and 2023, and were those arrangements cleared with your employer?",
+      "Where have you run Terraform and Kafka in production, and what operational failures did you have to debug?",
+      "What drew you to stay nearly seven years at one fintech, and what would make you leave now?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 6848,
+    "output_tokens": 1333
+  },
+  "seconds": 15.41,
+  "run": 3
+}

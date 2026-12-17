@@ -1,0 +1,118 @@
+{
+  "cv": "nadia_kowalski",
+  "model": "gemini-3-flash",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3-flash-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "5ebf03344c576380ce6c8f6caf8f3238749cf95211185a6adbf5731becf72d78",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Nadia Kowalski",
+    "email": "nadia.kowalski@example.org",
+    "phone": "+48 22 555 0199",
+    "location": "Warsaw, Poland",
+    "links": [],
+    "headline": "QA engineer who automates the boring checks so people can test the interesting ones.",
+    "education": [
+      {
+        "institution": "Warsaw University of Technology",
+        "institution_country": "Poland",
+        "degree": "BEng Computer Science",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2007,
+        "end_year": 2011,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Vistula Software",
+        "title": "QA Automation Engineer",
+        "seniority": "mid",
+        "start": "2022-03",
+        "end": "present",
+        "is_current": true,
+        "location": "Warsaw",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Maintains the Cypress automated testing suite for the company's customer portal."
+      },
+      {
+        "employer": "Mazovia Games",
+        "title": "QA Engineer",
+        "seniority": "mid",
+        "start": "2017-01",
+        "end": "2019-08",
+        "is_current": false,
+        "location": "Warsaw",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Tested multiplayer game releases and developed Selenium automation for the web store."
+      },
+      {
+        "employer": "Praga Telecom Services",
+        "title": "Junior Tester",
+        "seniority": "junior",
+        "start": "2011-10",
+        "end": "2014-05",
+        "is_current": false,
+        "location": "Warsaw",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Executed manual regression test cases for telecommunications billing software."
+      }
+    ],
+    "skills": [
+      "Selenium",
+      "Cypress",
+      "Python",
+      "Java",
+      "Jenkins",
+      "Postman",
+      "JIRA"
+    ],
+    "languages": [
+      "Polish",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Nadia Kowalski is a QA Automation Engineer with over a decade of experience in software testing, moving from manual roles into automation. Her recent experience focuses on modern automation frameworks like Cypress and Selenium within the gaming and software sectors. She holds a BEng in Computer Science from a reputable technical university, providing a solid theoretical foundation. A notable gap exists in her employment history between August 2019 and March 2022 which is not explained in the document. Her career progression shows a clear trajectory from junior manual testing to engineering roles involving test suite maintenance.",
+    "interview_questions": [
+      "Could you explain the gap in your employment history between 2019 and 2022?",
+      "What motivated your transition from manual testing at Praga Telecom to automation-focused roles later in your career?",
+      "In your current role at Vistula Software, what specific challenges have you faced while maintaining the Cypress suite?",
+      "Can you describe your experience with CI/CD tools like Jenkins in the context of your automation work?",
+      "How do you decide which manual test cases are the best candidates for automation in a new release?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4785,
+    "output_tokens": 1037
+  },
+  "seconds": 7.46,
+  "run": 1
+}

@@ -1,0 +1,127 @@
+{
+  "cv": "tomas_rivera",
+  "model": "gpt-6.1-sol",
+  "config": {
+    "provider": "azure-openai",
+    "model": "gpt-6.1-sol",
+    "endpoint": "f1dca6550003d846",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "9d266264e33627b0417adb65e51cecffc32c32713a0a08f785d8c00a333bfe82",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Tomás Rivera",
+    "email": "tomas.rivera@example.com",
+    "phone": "+34 600 555 012",
+    "location": "Madrid, Spain",
+    "links": [
+      "https://example.com/tomasrivera"
+    ],
+    "headline": "Backend engineer who likes payments, queues and boring, reliable systems.",
+    "education": [
+      {
+        "institution": "Universidad Politécnica de Madrid",
+        "institution_country": "Spain",
+        "degree": "Grado en Ingeniería Informática",
+        "degree_level": "bachelors",
+        "field_of_study": "Ingeniería Informática",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2013,
+        "end_year": 2017,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Meseta Payments",
+        "title": "Backend Engineer",
+        "seniority": "mid",
+        "start": "2022-02",
+        "end": "present",
+        "is_current": true,
+        "location": "Madrid",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Owns the card settlement service and its reconciliation jobs."
+      },
+      {
+        "employer": "Tajo Mobility",
+        "title": "Software Engineer",
+        "seniority": "mid",
+        "start": "2019-07",
+        "end": "2022-01",
+        "is_current": false,
+        "location": "Madrid",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built the trip pricing API in Kotlin and Spring Boot."
+      },
+      {
+        "employer": "Ebro Digital",
+        "title": "Junior Developer",
+        "seniority": "junior",
+        "start": "2017-09",
+        "end": "2019-06",
+        "is_current": false,
+        "location": "Zaragoza",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Maintained client e-commerce sites in Java."
+      }
+    ],
+    "skills": [
+      "Java",
+      "Kotlin",
+      "Spring Boot",
+      "PostgreSQL",
+      "Redis",
+      "AWS",
+      "Docker",
+      "Backend Development",
+      "Payments",
+      "Queues",
+      "Card Settlement",
+      "Reconciliation",
+      "API Development",
+      "E-commerce"
+    ],
+    "languages": [
+      "Spanish",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Tomás is a backend engineer with successive software roles covering Java e-commerce maintenance, Kotlin and Spring Boot API development, and payment settlement services. His current ownership of a card settlement service and reconciliation jobs is the strongest evidence of responsibility for business-critical backend work. He holds a bachelor's degree in computing, and the listed employment dates show consecutive roles without gaps between employers. The CV does not quantify service scale, reliability outcomes, or production use of PostgreSQL, Redis, AWS and Docker, so these are useful areas to establish in an interview.",
+    "interview_questions": [
+      "What does ownership of the card settlement service include in terms of design decisions, deployment, operational support and coordination with other engineers?",
+      "How do your settlement and reconciliation jobs handle retries, duplicate events and partial failures without creating incorrect financial records?",
+      "What production scale and reliability requirements did the trip pricing API have, and how did you verify that it met them?",
+      "Which of PostgreSQL, Redis, AWS and Docker have you used in production, and what did you personally implement with each?",
+      "Can you describe a backend incident or performance problem you resolved and the evidence that your changes improved the system?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 5270,
+    "output_tokens": 949
+  },
+  "seconds": 14.07,
+  "run": 2
+}

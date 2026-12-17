@@ -1,0 +1,105 @@
+{
+  "cv": "fatima_zahra_alaoui",
+  "model": "gemini-3-flash",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3-flash-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "8807749b1c08dea3c1bbfb96be444a6ba1a72c45f6b6e3a2e8f380e3dd666cb2",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Fatima Zahra Alaoui",
+    "email": "fz.alaoui@example.com",
+    "phone": null,
+    "location": "Casablanca, Morocco",
+    "links": [],
+    "headline": "Full-stack developer, self-taught, five years shipping product.",
+    "education": [
+      {
+        "institution": "Institut Specialise de Technologie Appliquee",
+        "institution_country": "Morocco",
+        "degree": "Diploma in Software Development",
+        "degree_level": "diploma",
+        "field_of_study": "Software Development",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2019,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Chari",
+        "title": "Full-Stack Developer",
+        "seniority": "mid",
+        "start": "2021-02",
+        "end": "present",
+        "is_current": true,
+        "location": "Casablanca, Morocco",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Responsible for the end-to-end development and shipping of the merchant ordering application."
+      },
+      {
+        "employer": "Freelance",
+        "title": "Web Developer",
+        "seniority": "junior",
+        "start": "2019-06",
+        "end": "2021-01",
+        "is_current": false,
+        "location": "Remote",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Delivered storefronts and dashboards for small retail clients."
+      }
+    ],
+    "skills": [
+      "TypeScript",
+      "React",
+      "Node.js",
+      "PostgreSQL",
+      "Docker",
+      "Next.js",
+      "Python"
+    ],
+    "languages": [
+      "Arabic",
+      "French",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": 5.0,
+    "analysis": "Fatima Zahra Alaoui is a self-taught full-stack developer with five years of experience in product development. She has spent the last three years at Chari, a significant regional player, where she owns the end-to-end development of a merchant ordering application. Her profile is characterized by a practical, delivery-focused background with a consistent stack centered on TypeScript and React. While her formal education is at the diploma level, her professional trajectory shows steady growth from freelance web development to a core role in a high-growth startup environment.",
+    "interview_questions": [
+      "You describe yourself as self-taught; how did you structure your learning before and during your diploma program?",
+      "Can you describe the architecture of the merchant ordering app at Chari and your specific contributions to its scaling?",
+      "What were the most significant technical challenges you faced when transitioning from freelance storefronts to a full-stack role at a company like Chari?",
+      "How have you integrated Docker and PostgreSQL into your workflow at Chari, particularly for production environments?",
+      "Given your experience with Next.js and React, how do you approach performance optimization for mobile-first merchant applications?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4732,
+    "output_tokens": 903
+  },
+  "seconds": 6.58,
+  "run": 3
+}

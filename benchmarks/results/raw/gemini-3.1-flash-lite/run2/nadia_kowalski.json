@@ -1,0 +1,118 @@
+{
+  "cv": "nadia_kowalski",
+  "model": "gemini-3.1-flash-lite",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "5ebf03344c576380ce6c8f6caf8f3238749cf95211185a6adbf5731becf72d78",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Nadia Kowalski",
+    "email": "nadia.kowalski@example.org",
+    "phone": "+48 22 555 0199",
+    "location": "Warsaw, Poland",
+    "links": [],
+    "headline": "QA engineer who automates the boring checks so people can test the interesting ones.",
+    "education": [
+      {
+        "institution": "Warsaw University of Technology",
+        "institution_country": "Poland",
+        "degree": "BEng Computer Science",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2007,
+        "end_year": 2011,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Vistula Software",
+        "title": "QA Automation Engineer",
+        "seniority": "mid",
+        "start": "2022-03",
+        "end": "present",
+        "is_current": true,
+        "location": "Warsaw",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Maintains the Cypress suite for the customer portal."
+      },
+      {
+        "employer": "Mazovia Games",
+        "title": "QA Engineer",
+        "seniority": "mid",
+        "start": "2017-01",
+        "end": "2019-08",
+        "is_current": false,
+        "location": "Warsaw",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Tested multiplayer releases and wrote Selenium checks for the store."
+      },
+      {
+        "employer": "Praga Telecom Services",
+        "title": "Junior Tester",
+        "seniority": "junior",
+        "start": "2011-10",
+        "end": "2014-05",
+        "is_current": false,
+        "location": "Warsaw",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Ran manual regression tests on billing software."
+      }
+    ],
+    "skills": [
+      "Selenium",
+      "Cypress",
+      "Python",
+      "Java",
+      "Jenkins",
+      "Postman",
+      "JIRA"
+    ],
+    "languages": [
+      "Polish",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Nadia is a QA professional with experience spanning from manual testing to automation using tools like Cypress and Selenium. She holds a degree in Computer Science and has demonstrated consistent career progression from junior to mid-level roles. A reviewer should note the significant employment gaps—approximately two years each—between her three listed roles. These periods should be addressed to understand her professional trajectory during those times.",
+    "interview_questions": [
+      "What were your primary activities during the employment gaps between your roles at Praga Telecom, Mazovia Games, and Vistula Software?",
+      "Can you share a specific example of a complex regression issue you successfully identified and automated while working with the customer portal at Vistula Software?",
+      "How do you decide which manual test cases are the highest priority for automation within a sprint?",
+      "How have you maintained or refactored legacy Selenium test scripts to improve performance or stability?",
+      "Are you comfortable mentoring junior team members, and have you had opportunities to do so in your current role?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4785,
+    "output_tokens": 2071
+  },
+  "seconds": 11.87,
+  "run": 2
+}

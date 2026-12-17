@@ -1,0 +1,105 @@
+{
+  "cv": "priya_venkatesan",
+  "model": "claude-opus-5",
+  "config": {
+    "provider": "foundry",
+    "model": "claude-opus-5",
+    "endpoint": "a68bfe962ff8e770",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "494a822f99f596685dafe977bb07a01f6a9dcc1879dd0dfb01ec139239698c4e",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Priya Venkatesan",
+    "email": "priya.v@example.com",
+    "phone": null,
+    "location": "Bengaluru, India",
+    "links": [],
+    "headline": "Data scientist, three years in demand forecasting and pricing.",
+    "education": [
+      {
+        "institution": "Indian Institute of Technology Bombay",
+        "institution_country": "India",
+        "degree": "B.Tech Electrical Engineering",
+        "degree_level": "bachelors",
+        "field_of_study": "Electrical Engineering",
+        "discipline": "engineering",
+        "gpa_raw": "GPA 8.6/10",
+        "gpa_value": 8.6,
+        "gpa_scale": 10.0,
+        "gpa_fraction": 0.86,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2021,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Flipkart",
+        "title": "Data Scientist II",
+        "seniority": "mid",
+        "start": "2022-07",
+        "end": "present",
+        "is_current": true,
+        "location": "Bengaluru, India",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": true,
+        "sector": "industry",
+        "summary": "Owns demand forecasting for two grocery categories."
+      },
+      {
+        "employer": "Swiggy",
+        "title": "Data Analyst",
+        "seniority": "junior",
+        "start": "2021-08",
+        "end": "2022-06",
+        "is_current": false,
+        "location": "Bengaluru, India",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built pricing dashboards and ran A/B analyses."
+      }
+    ],
+    "skills": [
+      "Python",
+      "pandas",
+      "scikit-learn",
+      "SQL",
+      "Airflow",
+      "Tableau",
+      "Statistics"
+    ],
+    "languages": [
+      "Tamil",
+      "Hindi",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": 3.0,
+    "analysis": "Priya Venkatesan is an early-career data scientist with roughly three years of continuous experience in Indian e-commerce and food delivery, currently owning demand forecasting for two grocery categories at Flipkart. Her degree is a B.Tech in Electrical Engineering from IIT Bombay with a strong 8.6/10 GPA, so her analytics skills appear to be self-built or on-the-job rather than from a computing or statistics degree. The career arc is coherent: analyst work on pricing dashboards and A/B analyses, then a step up to Data Scientist II with forecasting ownership, with no gaps between roles. The skill list is practical but tool-level (Python, pandas, scikit-learn, SQL, Airflow, Tableau) and the CV gives no modelling detail, business impact figures, or evidence of production deployment, so depth of forecasting methodology is worth probing. No leadership responsibility is stated, which is consistent with the stage of her career.",
+    "interview_questions": [
+      "Which forecasting methods do you use for the grocery categories you own, and how did you choose between them?",
+      "How is your forecast consumed downstream, and what accuracy metric and baseline do you track against?",
+      "What does 'owning' demand forecasting mean day to day — do you build and deploy the models yourself or hand specifications to engineers?",
+      "Can you walk through an A/B analysis you ran at Swiggy, including how you sized the test and handled any confounds?",
+      "How do you use Airflow in your current work, and what happens when a scheduled retraining or data load fails?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 6722,
+    "output_tokens": 1111
+  },
+  "seconds": 13.88,
+  "run": 2
+}

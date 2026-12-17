@@ -30,6 +30,7 @@ export interface Advanced {
   tags_match: Match;
   untagged_only: boolean;
   featured_only: boolean;
+  flagged_only: boolean;
   exclude_field: string[];
   keep_also_ai: boolean;
   education_score_min: number | null;
@@ -67,6 +68,10 @@ export interface Filters extends Advanced {
   /** Positions being shortlisted for; the primary control. Several join by `positionsMatch`. */
   position: string[];
   positionsMatch: Match;
+  /** A saved position's id (`GET /saved-positions`): shortlists in place of `position`. */
+  savedPosition: string | null;
+  /** A position not saved yet, as `CustomPosition` JSON: shortlists in place of `position`. */
+  customPosition: string | null;
   sort: Sort | null;
   pageSize: number;
   page: number;
@@ -82,6 +87,7 @@ export const DEFAULT_ADVANCED: Advanced = {
   tags_match: "any",
   untagged_only: false,
   featured_only: false,
+  flagged_only: false,
   exclude_field: [],
   keep_also_ai: true,
   education_score_min: null,
@@ -117,6 +123,8 @@ export const DEFAULT_FILTERS: Filters = {
   q: "",
   position: [],
   positionsMatch: "any",
+  savedPosition: null,
+  customPosition: null,
   sort: null,
   pageSize: DEFAULT_PAGE_SIZE,
   page: 1,
@@ -175,11 +183,17 @@ export function filtersFromParams(params: URLSearchParams): Filters {
     ADVANCED_KEYS.map((key) => [key, readAdvanced(params, key)]),
   ) as unknown as Advanced;
   const allowed = (PAGE_SIZES as readonly number[]).includes(size) ? size : DEFAULT_PAGE_SIZE;
+  // Read as written, even when several name a position: the API refuses that with a message the
+  // page shows, rather than this guessing which one was meant.
+  const savedPosition = params.get("saved_position") || null;
+  const customPosition = params.get("custom_position") || null;
   return {
     ...advanced,
     q: params.get("q") ?? "",
     position: [...new Set(params.getAll("position").filter(Boolean))],
     positionsMatch: match(params.get("positions_match"), "any"),
+    savedPosition,
+    customPosition,
     sort: sort && SORTS.has(sort) ? (sort as Sort) : null,
     pageSize: view === "cards" ? Math.min(allowed, MOST_CARDS) : allowed,
     page: positiveInt(params.get("page"), 1),
@@ -196,6 +210,8 @@ export function paramsFromFilters(filters: Filters): URLSearchParams {
   for (const role of filters.position) params.append("position", role);
   if (filters.position.length > 1 && filters.positionsMatch === "all")
     params.set("positions_match", "all");
+  if (filters.savedPosition) params.set("saved_position", filters.savedPosition);
+  if (filters.customPosition) params.set("custom_position", filters.customPosition);
   if (filters.sort) params.set("sort", filters.sort);
   for (const key of ADVANCED_KEYS) {
     const value = filters[key];
@@ -240,6 +256,20 @@ function advancedQuery(filters: Advanced): Record<string, unknown> {
   return query;
 }
 
+/** Whether a position decides the list, and so its order: the file's, a saved one or a draft. */
+export function hasPosition(filters: Filters): boolean {
+  return Boolean(filters.position.length || filters.savedPosition || filters.customPosition);
+}
+
+/** A change that makes `own` the list's position, in place of whichever one it had. */
+export function ownPosition(own: { saved: string } | { custom: string }): Partial<Filters> {
+  return {
+    position: [],
+    savedPosition: "saved" in own ? own.saved : null,
+    customPosition: "custom" in own ? own.custom : null,
+  };
+}
+
 /** The `GET /candidates` query for a state, unpaged when `paged` is false. */
 export function searchQuery(filters: Filters, paged = true): Record<string, unknown> {
   const q = filters.q.trim();
@@ -249,8 +279,10 @@ export function searchQuery(filters: Filters, paged = true): Record<string, unkn
     position: filters.position.length ? filters.position : undefined,
     positions_match:
       filters.position.length > 1 && filters.positionsMatch === "all" ? "all" : undefined,
+    saved_position: filters.savedPosition || undefined,
+    custom_position: filters.customPosition || undefined,
     // The position's own order wins in the API, so none is sent with one.
-    sort: filters.position.length ? undefined : effectiveSort(filters).sort,
+    sort: hasPosition(filters) ? undefined : effectiveSort(filters).sort,
     in_field_only: !filters.includeOutOfField || undefined,
     limit: paged ? filters.pageSize : undefined,
     offset: paged ? (filters.page - 1) * filters.pageSize : undefined,
@@ -383,6 +415,7 @@ export function appliedFilters(filters: Filters, labels: Labels = {}): Applied[]
     chips.push({ id: "tags_match", label: "Every tag", remove: { tags_match: "any" } });
   if (!filters.tag.length) flag("untagged_only", "Untagged only");
   flag("featured_only", "Featured only");
+  flag("flagged_only", "Integrity warnings only");
   if (filters.includeOutOfField)
     chips.push({
       id: "out_of_field",

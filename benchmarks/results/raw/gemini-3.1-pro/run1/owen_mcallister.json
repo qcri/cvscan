@@ -1,0 +1,132 @@
+{
+  "cv": "owen_mcallister",
+  "model": "gemini-3.1-pro",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-pro-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "e4dd912a704a6b3b6c9d62029f80cb3c0a12f7dc5a663b75d1546994457e33c2",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Owen McAllister",
+    "email": "owen.mcallister@example.com",
+    "phone": "+44 7700 900555",
+    "location": "Glasgow, United Kingdom",
+    "links": [],
+    "headline": "History teacher turned data analyst: nine years of explaining things, four of SQL.",
+    "education": [
+      {
+        "institution": "University of Glasgow",
+        "institution_country": "United Kingdom",
+        "degree": "MA (Hons) History",
+        "degree_level": "masters",
+        "field_of_study": "History",
+        "discipline": "humanities",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2007,
+        "end_year": 2011,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Merchant City Code School",
+        "institution_country": "United Kingdom",
+        "degree": "Data Analytics Bootcamp (12 weeks)",
+        "degree_level": "other",
+        "field_of_study": "Data Analytics",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2021,
+        "end_year": 2021,
+        "in_progress": false,
+        "conferred_degree": false
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Clydebank Housing Trust",
+        "title": "Data Analyst",
+        "seniority": "mid",
+        "start": "2021-11",
+        "end": "present",
+        "is_current": true,
+        "location": "Glasgow",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "nonprofit",
+        "summary": "Builds the repairs and arrears dashboards used by the board."
+      },
+      {
+        "employer": "Merchant City Code School",
+        "title": "Data Analytics Bootcamp",
+        "seniority": "unknown",
+        "start": "2021",
+        "end": "2021",
+        "is_current": false,
+        "location": null,
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "other",
+        "summary": "Completed a 12-week data analytics bootcamp."
+      },
+      {
+        "employer": "Westerton Academy",
+        "title": "History Teacher",
+        "seniority": "mid",
+        "start": "2012-08",
+        "end": "2021-06",
+        "is_current": false,
+        "location": "Glasgow",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "other",
+        "summary": "Taught history to S1-S6 and ran the school's exam data reporting."
+      }
+    ],
+    "skills": [
+      "Excel",
+      "Power BI",
+      "Python",
+      "SQL",
+      "Tableau"
+    ],
+    "languages": [
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Owen McAllister is a career changer transitioning from nine years as a history teacher to data analytics. Following a 12-week bootcamp in 2021, he has been working as a Data Analyst at Clydebank Housing Trust for over two years, building dashboards using SQL and Power BI. His profile shows strong employment stability and communication skills from his teaching background. Reviewers should note his lack of a formal degree in a computing field and verify the depth of his technical capabilities beyond dashboard creation.",
+    "interview_questions": [
+      "Can you walk me through a complex SQL query you wrote for the repairs dashboard and explain how you optimized it?",
+      "How have you applied Python in your current role, given your summary primarily highlights SQL and BI tools?",
+      "Are you involved in the underlying data modeling or ETL processes, or is your work strictly focused on front-end reporting?",
+      "What challenges did you face when transitioning from a teaching career into a dedicated data role, and how did you address them?",
+      "What is your approach to handling data quality issues or anomalies when generating reports for the board?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4766,
+    "output_tokens": 2688
+  },
+  "seconds": 31.33,
+  "run": 1
+}

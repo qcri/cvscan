@@ -1,0 +1,133 @@
+{
+  "cv": "helen_park",
+  "model": "gemini-3.1-flash-lite",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "e42f2e40111275c9eb67f3b1b2f1f8dfd50cdbf0a5df8da2f91bcabc17dc789b",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Helen Park",
+    "email": "helen.park@example.org",
+    "phone": null,
+    "location": "Edinburgh, United Kingdom",
+    "links": [],
+    "headline": "Lecturer in machine learning working on probabilistic models for scientific data.",
+    "education": [
+      {
+        "institution": "University of Cambridge",
+        "institution_country": "United Kingdom",
+        "degree": "PhD Computer Science",
+        "degree_level": "doctorate",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2015,
+        "end_year": 2019,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "University of Oxford",
+        "institution_country": "United Kingdom",
+        "degree": "MEng Engineering Science",
+        "degree_level": "masters",
+        "field_of_study": "Engineering Science",
+        "discipline": "engineering",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2011,
+        "end_year": 2015,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "University of Edinburgh",
+        "title": "Lecturer in Machine Learning",
+        "seniority": "senior",
+        "start": "2022",
+        "end": "present",
+        "is_current": true,
+        "location": "Edinburgh, UK",
+        "is_internship": false,
+        "leads": true,
+        "ai_work": true,
+        "sector": "academia",
+        "summary": "Teaches probabilistic machine learning and supervises PhD students and MSc dissertations."
+      },
+      {
+        "employer": "University of Cambridge",
+        "title": "Postdoctoral Research Associate",
+        "seniority": "mid",
+        "start": "2019",
+        "end": "2021",
+        "is_current": false,
+        "location": "Cambridge, UK",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": true,
+        "sector": "academia",
+        "summary": "Developed scalable Gaussian process methods for climate data."
+      },
+      {
+        "employer": "Fathom Labs",
+        "title": "Research Intern",
+        "seniority": "intern",
+        "start": "2017-06",
+        "end": "2017-09",
+        "is_current": false,
+        "location": "London, UK",
+        "is_internship": true,
+        "leads": false,
+        "ai_work": true,
+        "sector": "industry",
+        "summary": "Prototyped uncertainty estimates for a demand forecasting model."
+      }
+    ],
+    "skills": [
+      "Python",
+      "JAX",
+      "PyTorch",
+      "Bayesian inference",
+      "Gaussian processes"
+    ],
+    "languages": [
+      "English",
+      "Korean"
+    ],
+    "certifications": [],
+    "publications_count": 6,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Helen Park is an academic researcher specialising in probabilistic machine learning, with a strong background in Bayesian inference and Gaussian processes. Her profile shows a clear trajectory from engineering studies to advanced research roles in climate data at prestigious UK universities. The reviewer should note her successful transition from a PhD and postdoc to a lectureship involving PhD supervision and a substantial research grant. Her publication record in top-tier machine learning venues like NeurIPS and ICML is impressive for her career stage. There are no notable gaps or irregularities in her career progression.",
+    "interview_questions": [
+      "Could you elaborate on the transition from developing prototypes in industry to managing a long-term research agenda with PhD students in academia?",
+      "How have you balanced your teaching commitments with the execution of your current research grant?",
+      "What specific challenges have you encountered in applying Gaussian processes to large-scale climate datasets?",
+      "Beyond your current focus, which emerging areas of machine learning do you believe will most significantly impact climate informatics over the next five years?",
+      "Can you describe a situation where you had to adjust your research methodology based on limitations found during the validation of your neural surrogates?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 5028,
+    "output_tokens": 1595
+  },
+  "seconds": 8.74,
+  "run": 1
+}

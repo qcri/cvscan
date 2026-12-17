@@ -1,0 +1,136 @@
+{
+  "cv": "camille_durand",
+  "model": "claude-opus-5",
+  "config": {
+    "provider": "foundry",
+    "model": "claude-opus-5",
+    "endpoint": "a68bfe962ff8e770",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "d0b9d60940d56d129387df849b35f5183525ed5aac8dbe62ca143166e4785ad5",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Camille Durand",
+    "email": "camille.durand@example.org",
+    "phone": "+33 6 55 50 12 34",
+    "location": "Lyon, France",
+    "links": [],
+    "headline": "Ingénieure data, cinq ans de pipelines et d'entrepôts de données.",
+    "education": [
+      {
+        "institution": "Université Claude Bernard Lyon 1",
+        "institution_country": "France",
+        "degree": "Master Informatique",
+        "degree_level": "masters",
+        "field_of_study": "Informatique",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2017,
+        "end_year": 2019,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Université Claude Bernard Lyon 1",
+        "institution_country": "France",
+        "degree": "Licence Informatique",
+        "degree_level": "bachelors",
+        "field_of_study": "Informatique",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2014,
+        "end_year": 2017,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Rhône Analytique SAS",
+        "title": "Ingénieure data senior",
+        "seniority": "senior",
+        "start": "2021-03",
+        "end": "present",
+        "is_current": true,
+        "location": "Lyon",
+        "is_internship": false,
+        "leads": null,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Conçoit l'entrepôt de données client et ses pipelines Airflow."
+      },
+      {
+        "employer": "Brasserie Numérique",
+        "title": "Ingénieure data",
+        "seniority": "mid",
+        "start": "2019-09",
+        "end": "2021-02",
+        "is_current": false,
+        "location": "Lyon",
+        "is_internship": false,
+        "leads": null,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "A migré les rapports de vente vers Snowflake et dbt."
+      },
+      {
+        "employer": "Rhône Analytique SAS",
+        "title": "Stagiaire data engineering",
+        "seniority": "intern",
+        "start": "2019-02",
+        "end": "2019-07",
+        "is_current": false,
+        "location": "Lyon",
+        "is_internship": true,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Stage de fin d'études sur l'ingestion de données Spark."
+      }
+    ],
+    "skills": [
+      "Python",
+      "Spark",
+      "Airflow",
+      "SQL",
+      "dbt",
+      "Snowflake",
+      "Docker"
+    ],
+    "languages": [
+      "French",
+      "English",
+      "Spanish"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": 5.0,
+    "analysis": "Camille Durand is a French data engineer with roughly five years of experience building data pipelines and warehouses, currently a senior data engineer at Rhône Analytique SAS since March 2021. The career path is coherent: an internship at Rhône Analytique, a mid-level role at Brasserie Numérique migrating sales reporting to Snowflake and dbt, then a return to the first employer at senior level. Education is squarely in computing, with a Master and Licence in Informatique from Université Claude Bernard Lyon 1, and there are no unexplained gaps. The stack listed (Python, Spark, Airflow, SQL, dbt, Snowflake, Docker) matches the work described, though the CV gives no team-leadership evidence, so the 'senior' title appears to reflect individual contribution rather than management. A reviewer may want to check the depth of the senior role, as the description is a single line, and that the five-year claim counts the internship period.",
+    "interview_questions": [
+      "What was your specific design ownership of the client data warehouse at Rhône Analytique, and what alternatives did you reject?",
+      "How many Airflow DAGs do you run in production, and how do you handle backfills and failure recovery?",
+      "What drove the migration to Snowflake and dbt at Brasserie Numérique, and what did it cost in time and money?",
+      "Does your senior title involve mentoring or leading other engineers, or is it an individual contributor role?",
+      "Where do you use Spark today versus SQL in the warehouse, and how do you decide between them?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 6865,
+    "output_tokens": 1332
+  },
+  "seconds": 15.64,
+  "run": 1
+}

@@ -1,0 +1,132 @@
+{
+  "cv": "rafael_costa",
+  "model": "gpt-6.1-sol",
+  "config": {
+    "provider": "azure-openai",
+    "model": "gpt-6.1-sol",
+    "endpoint": "f1dca6550003d846",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "f8339949fbac68000799038daeac34eaaed898b01f64d70b5f0222f794b6836c",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Rafael Costa",
+    "email": "rafael.costa@example.com",
+    "phone": "+55 11 5555 0134",
+    "location": "São Paulo, Brazil",
+    "links": [],
+    "headline": "Senior engineer in fintech; also teaches software engineering part-time.",
+    "education": [
+      {
+        "institution": "Universidade de São Paulo",
+        "institution_country": "Brazil",
+        "degree": "Bacharelado em Ciência da Computação",
+        "degree_level": "bachelors",
+        "field_of_study": "Ciência da Computação",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2010,
+        "end_year": 2013,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Paulista Fintech",
+        "title": "Senior Software Engineer",
+        "seniority": "senior",
+        "start": "2018-05",
+        "end": "present",
+        "is_current": true,
+        "location": "São Paulo",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Leads design of the instant-payments ledger."
+      },
+      {
+        "employer": "Universidade Presbiteriana Mackenzie",
+        "title": "Part-time Lecturer, Software Engineering",
+        "seniority": "mid",
+        "start": "2020-02",
+        "end": "2023-12",
+        "is_current": false,
+        "location": "São Paulo",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "academia",
+        "summary": "Taught the evening software engineering course."
+      },
+      {
+        "employer": "Self-employed",
+        "title": "Freelance Software Consultant",
+        "seniority": "mid",
+        "start": "2019-03",
+        "end": "2021-06",
+        "is_current": false,
+        "location": "Remote",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built inventory APIs for three small retailers."
+      },
+      {
+        "employer": "Ipiranga Logística",
+        "title": "Software Engineer",
+        "seniority": "mid",
+        "start": "2014-01",
+        "end": "2018-04",
+        "is_current": false,
+        "location": "São Paulo",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Wrote the route planning service in Python."
+      }
+    ],
+    "skills": [
+      "Python",
+      "Go",
+      "AWS",
+      "Kafka",
+      "PostgreSQL",
+      "Terraform"
+    ],
+    "languages": [
+      "Portuguese",
+      "English",
+      "Spanish"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Rafael is a senior software engineer whose current work centers on designing an instant-payments ledger, with earlier experience building a Python route planning service and inventory APIs. His computer science bachelor's degree and sustained employment at Paulista Fintech support his software engineering profile. He also taught software engineering part-time while holding his industry role, and his freelance consulting overlapped with both positions. The CV does not describe team management, production scale, measurable outcomes, or how most of his listed technologies were used, so those areas merit clarification.",
+    "interview_questions": [
+      "What ledger architecture decisions did you personally own, and how did you address consistency, idempotency, and recovery from payment failures?",
+      "How much of your current role involves hands-on implementation versus design coordination, and what authority do you have over other engineers?",
+      "Which of Go, AWS, Kafka, PostgreSQL, and Terraform have you used in production, and what systems did you build or operate with them?",
+      "What transaction volumes, reliability targets, and measurable results can you share for the instant-payments ledger?",
+      "How did you divide your responsibilities among your fintech role, freelance projects, and part-time teaching during their overlapping dates?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 5296,
+    "output_tokens": 1096
+  },
+  "seconds": 16.42,
+  "run": 2
+}

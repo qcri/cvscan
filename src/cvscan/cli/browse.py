@@ -13,10 +13,12 @@ from rich.console import JustifyMethod
 from rich.markup import escape
 from rich.table import Table
 
-from ..models import DEGREE_ABBREVIATIONS, POSITIONS, ROLE_LABELS, Candidate, DegreeLevel
+from .. import profiles
+from ..models import DEGREE_ABBREVIATIONS, POSITIONS, ROLE_LABELS, Candidate, DegreeLevel, IntegrityKind
 from ..rankings import load_table
 from ..scoring import breakdown_lines, is_ongoing_role
-from ..search import ROLE_PRESETS, Role, SearchQuery, SkillsMatch, Sort, for_role
+from ..search import ROLE_PRESETS, Role, SearchQuery, SkillsMatch, Sort, describe_custom, for_custom, for_role
+from ..services.positions import PositionNotFound, find_position
 from .common import DEFAULT_DB, DbOption, _existing, _one, console, errors
 from .ingest import _print_sources
 
@@ -68,7 +70,17 @@ def search(
         bool,
         typer.Option(
             "--featured-only",
-            help="Keep only featured CVs: a top-tier institution or a well-known technology employer.",
+            help="Keep only featured CVs: by default a top-tier institution or a well-known technology employer "
+            "(the `featured` rule in the profiles file).",
+            # Out of the help where the profiles file turns the label off; refused below if given.
+            hidden=not profiles.FEATURED.enabled,
+        ),
+    ] = False,
+    flagged_only: Annotated[
+        bool,
+        typer.Option(
+            "--flagged-only",
+            help="Only CVs carrying integrity flags: hidden text, invisible characters, or wording addressed to an AI.",
         ),
     ] = False,
     in_field_only: Annotated[
@@ -81,6 +93,12 @@ def search(
     role: Annotated[
         Role | None,
         typer.Option("--role", help="Shortlist for a position: sets the years band and the ranking."),
+    ] = None,
+    saved: Annotated[
+        str | None,
+        typer.Option(
+            "--saved", help="Shortlist for a saved position, by id (`cvscan position list`). Not with --role."
+        ),
     ] = None,
     sort: Annotated[Sort | None, typer.Option("--sort")] = None,
     limit: Annotated[int, typer.Option("--limit", min=0, help="Maximum rows to show.")] = 25,
@@ -116,6 +134,7 @@ def search(
         publications_min=publications_min,
         in_field_only=in_field_only,
         featured_only=featured_only,
+        flagged_only=flagged_only,
         h_index_min=h_index_min,
         doctorate_only=doctorate_only,
         tags=tag or [],
@@ -125,10 +144,24 @@ def search(
         limit=limit,
         offset=offset,
     )
+    if role is not None and saved is not None:
+        errors.print("[red]Name one position: --role or --saved, not both.[/]")
+        raise typer.Exit(2)
+    if featured_only and not profiles.FEATURED.enabled:
+        errors.print("[red]--featured-only: the Featured label is turned off in the profiles file.[/]")
+        raise typer.Exit(2)
     if role is not None:
         query = for_role(query, role)
         errors.print(f"[dim]{escape(ROLE_PRESETS[role].label)}: {escape(ROLE_PRESETS[role].describe())}[/]")
     store = _existing(db)
+    if saved is not None:
+        try:
+            own = find_position(store, saved).position
+        except PositionNotFound as exc:
+            errors.print(f"[red]{escape(str(exc))}.[/] `cvscan position list` shows the saved ones.")
+            raise typer.Exit(1) from None
+        query = for_custom(query, own)
+        errors.print(f"[dim]{escape(own.label)}: {escape(describe_custom(own))}[/]")
     candidates = store.search(query)
     total = store.count_matching(query)
 
@@ -163,9 +196,14 @@ def _marked(candidate: Candidate) -> str:
 
     `★` is the Featured label. `⌕` says there is no document behind this record -- it was built
     from a web search -- which a reviewer scanning a result table has to be able to see without
-    opening it, because every number on the row means something weaker for such a profile.
+    opening it, because every number on the row means something weaker for such a profile. `⚠`
+    says the CV tried to game the screening; `cvscan show` says how.
     """
-    carried = (("[green]★[/]", candidate.featured), ("[yellow]⌕[/]", candidate.from_search))
+    carried = (
+        ("[green]★[/]", candidate.featured),
+        ("[yellow]⌕[/]", candidate.from_search),
+        ("[red]⚠[/]", bool(candidate.integrity_warnings)),
+    )
     marks = "".join(mark for mark, on in carried if on)
     return f"{marks} {candidate.display_name}" if marks else candidate.display_name
 
@@ -260,6 +298,16 @@ def show(
                 f"[dim]{sourced.confidence:.0%} confident this is one person · "
                 f"{len(sourced.kept)} source(s) kept · {sourced.namesakes_rejected} namesake(s) rejected[/]"
             )
+    if warnings := candidate.integrity_warnings:
+        # Above the scores, like the web-search notice: it changes how everything below should be read.
+        console.print("\n[red]⚠ This CV looks like it tries to manipulate automated screening.[/]")
+        for flag in warnings:
+            console.print(f"  [red]-[/] {escape(flag.detail)}")
+            if flag.excerpt:
+                console.print(f"    [dim]{escape(flag.excerpt)}[/]")
+    for flag in candidate.integrity_flags:
+        if flag.kind is IntegrityKind.not_checked:
+            console.print(f"\n[dim]{escape(flag.detail)}[/]")
     if candidate.featured:
         console.print(f"\n[green]★ Featured[/] [dim]for {', '.join(candidate.featured_for)}[/]")
 

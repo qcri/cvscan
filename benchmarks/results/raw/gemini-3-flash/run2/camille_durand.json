@@ -1,0 +1,136 @@
+{
+  "cv": "camille_durand",
+  "model": "gemini-3-flash",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3-flash-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "d0b9d60940d56d129387df849b35f5183525ed5aac8dbe62ca143166e4785ad5",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Camille Durand",
+    "email": "camille.durand@example.org",
+    "phone": "+33 6 55 50 12 34",
+    "location": "Lyon, France",
+    "links": [],
+    "headline": "Ingénieure data, cinq ans de pipelines et d'entrepôts de données.",
+    "education": [
+      {
+        "institution": "Université Claude Bernard Lyon 1",
+        "institution_country": "France",
+        "degree": "Master Informatique",
+        "degree_level": "masters",
+        "field_of_study": "Informatique",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2017,
+        "end_year": 2019,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Université Claude Bernard Lyon 1",
+        "institution_country": "France",
+        "degree": "Licence Informatique",
+        "degree_level": "bachelors",
+        "field_of_study": "Informatique",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2014,
+        "end_year": 2017,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Rhône Analytique SAS",
+        "title": "Ingénieure data senior",
+        "seniority": "senior",
+        "start": "2021-03",
+        "end": "present",
+        "is_current": true,
+        "location": "Lyon",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Designed the customer data warehouse and its Airflow pipelines."
+      },
+      {
+        "employer": "Brasserie Numérique",
+        "title": "Ingénieure data",
+        "seniority": "mid",
+        "start": "2019-09",
+        "end": "2021-02",
+        "is_current": false,
+        "location": "Lyon",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Migrated sales reports to Snowflake and dbt."
+      },
+      {
+        "employer": "Rhône Analytique SAS",
+        "title": "Stagiaire data engineering",
+        "seniority": "intern",
+        "start": "2019-02",
+        "end": "2019-07",
+        "is_current": false,
+        "location": "Lyon",
+        "is_internship": true,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "End-of-studies internship focused on Spark data ingestion."
+      }
+    ],
+    "skills": [
+      "Python",
+      "Spark",
+      "Airflow",
+      "SQL",
+      "dbt",
+      "Snowflake",
+      "Docker"
+    ],
+    "languages": [
+      "Français",
+      "Anglais",
+      "Espagnol"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": 5.0,
+    "analysis": "Camille Durand is a data engineer with five years of experience, specializing in data warehousing and pipeline orchestration. She has a solid progression from an internship to a senior role at Rhône Analytique SAS, demonstrating local stability in the Lyon tech ecosystem. Her technical profile is focused on the modern data stack, including tools like Snowflake, dbt, and Airflow. Her academic background is consistent, with a Master's degree in Computer Science from a reputable local university.",
+    "interview_questions": [
+      "Can you describe a specific challenge you faced while migrating sales reports to Snowflake and dbt?",
+      "How do you handle data quality and testing within your Airflow pipelines at Rhône Analytique?",
+      "Given your background in Spark, in what scenarios would you choose Spark over dbt for data transformations?",
+      "What specific architectural decisions did you make when designing the customer data warehouse?",
+      "Your profile shows a quick progression to 'senior' within two years of your Master's; what additional responsibilities did you take on to earn that title?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4846,
+    "output_tokens": 1167
+  },
+  "seconds": 7.35,
+  "run": 2
+}

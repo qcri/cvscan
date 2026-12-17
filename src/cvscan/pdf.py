@@ -7,7 +7,7 @@ import hashlib
 import logging
 import os
 from collections.abc import Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from io import BytesIO
 from pathlib import Path
 from stat import S_ISREG
@@ -15,6 +15,9 @@ from tempfile import SpooledTemporaryFile
 from typing import IO
 
 from pypdf import PdfReader
+
+from .hidden import HiddenText, Visibility, page_pictures, unmarkable, visibility, visible_only
+from .integrity import Invisible, normalised
 
 logger = logging.getLogger(__name__)
 
@@ -38,18 +41,40 @@ class PdfDocument:
     path: Path
     sha256: str
     page_count: int
+    #: The text layer, with hidden text marked as such (`cvscan.hidden.MARK`) and invisible characters
+    #: inside words removed (`cvscan.integrity`). For a PDF with neither -- nearly all of them --
+    #: exactly what the text layer holds.
     text: str
+    #: What is marked in `text` because nobody reading the page could see it, and worth a flag.
+    hidden: tuple[HiddenText, ...] = ()
+    #: What is marked in `text` only because a clipping path cuts it off: not flagged on its own.
+    clipped: tuple[HiddenText, ...] = ()
+    #: What was removed from `text` because it was invisible and splitting words.
+    invisible: Invisible = field(default_factory=Invisible)
+    #: Pictures of the PDF's pages, when it is scanned and hides text: what it is sent to the model as.
+    without_hidden: bytes | None = None
+    #: Hidden text was marked in `text`. A scanned CV with some is never sent as the file itself.
+    marked: bool = False
+    #: Which pages could not be checked for hidden text, and why, if any could not: too many pages,
+    #: too much work on one, or a file the renderer cannot open. Those pages are read as they stand,
+    #: and the candidate carries a note saying so (`IntegrityKind.not_checked`).
+    unchecked: str = ""
 
     @property
     def has_text_layer(self) -> bool:
         if self.page_count == 0:
             return False
-        dense = len("".join(self.text.split()))
+        # Counted on what a reader can see: hidden text does not make a scan into a text layer.
+        dense = len("".join(visible_only(self.text).split()))
         return dense / self.page_count >= MIN_CHARS_PER_PAGE
 
     def as_base64(self) -> str:
-        """The raw PDF, base64 encoded for an API `document` block."""
-        return base64.standard_b64encode(self.path.read_bytes()).decode("ascii")
+        """The PDF, base64 encoded for an API `document` block -- as pictures of its pages, if it hides text."""
+        if self.marked and self.without_hidden is None:
+            # The file's text layer holds text no reader can see, and the model would read it unmarked.
+            raise PdfError(f"{self.path.name}: hides text, and could not be copied without it")
+        data = self.without_hidden if self.without_hidden is not None else self.path.read_bytes()
+        return base64.standard_b64encode(data).decode("ascii")
 
 
 #: A verified copy is held in memory up to this size and spooled to disk beyond it, so serving a
@@ -84,15 +109,43 @@ def read_pdf(path: str | Path) -> PdfDocument:
     try:
         # Parse the bytes already in hand rather than reading the file a second time.
         reader = PdfReader(BytesIO(data))
-        pages = [page.extract_text() or "" for page in reader.pages]
+        pages = [unmarkable(page.extract_text() or "") for page in reader.pages]
     except Exception as exc:  # pypdf raises a wide range of parse errors
         raise PdfError(f"{path}: {exc}") from exc
-    return PdfDocument(
+    seen = _visible(path, data, pages)
+    text, invisible = normalised("\n".join(seen.pages if seen else pages).strip())
+    doc = PdfDocument(
         path=path,
         sha256=hashlib.sha256(data).hexdigest(),
         page_count=len(pages),
-        text="\n".join(pages).strip(),
+        text=text,
+        hidden=tuple(seen.hidden) if seen else (),
+        clipped=tuple(seen.clipped) if seen else (),
+        invisible=invisible,
+        marked=bool(seen and seen.marked),
+        unchecked=seen.unchecked if seen else "",
     )
+    if not doc.marked or doc.has_text_layer:
+        return doc
+    try:
+        return replace(doc, without_hidden=page_pictures(data))
+    except Exception as exc:  # `as_base64` refuses to send the original instead
+        logger.warning("%s: could not render the pages of a scan that hides text: %s", path.name, exc)
+        return doc
+
+
+def _visible(path: Path, data: bytes, pages: list[str]) -> Visibility | None:
+    """What a reader of this PDF cannot see, or None if every page was checked and hides nothing.
+
+    A PDF the renderer cannot open is read as it always was, labelled unchecked: the text layer is
+    still the best account of the CV there is, and refusing the CV over a malformed file would lose a
+    real candidate -- but nor is it passed as checked.
+    """
+    try:
+        return visibility(data, pages)
+    except Exception as exc:  # pypdf, and a hostile file, can fail in more ways than are worth naming
+        logger.warning("%s: could not check for hidden text: %s", path.name, exc)
+        return Visibility(pages=list(pages), hidden=[], unchecked="the renderer could not open it", marked=False)
 
 
 @dataclass(frozen=True, slots=True)

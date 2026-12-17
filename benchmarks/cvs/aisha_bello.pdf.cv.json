@@ -1,0 +1,78 @@
+{
+  "document_kind": "cv",
+  "full_name": "Aisha Bello",
+  "email": "aisha.bello@example.org",
+  "phone": "+234 801 555 0123",
+  "location": "Lagos, Nigeria",
+  "links": [],
+  "headline": "QA engineer for e-commerce and payments.",
+  "education": [
+    {
+      "institution": "University of Lagos",
+      "institution_country": "Nigeria",
+      "degree": "BSc Computer Science",
+      "degree_level": "bachelors",
+      "field_of_study": "Computer Science",
+      "discipline": "computing",
+      "gpa_raw": null,
+      "gpa_value": null,
+      "gpa_scale": null,
+      "gpa_fraction": null,
+      "honors": null,
+      "start_year": 2014,
+      "end_year": 2018,
+      "in_progress": false,
+      "conferred_degree": true
+    }
+  ],
+  "experience": [
+    {
+      "employer": "Lekki Commerce",
+      "title": "QA Engineer",
+      "seniority": "mid",
+      "start": "2021-04",
+      "end": "present",
+      "is_current": true,
+      "location": "Lagos",
+      "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
+      "summary": "Owns release testing for the checkout and payments flows."
+    },
+    {
+      "employer": "Ikeja Systems",
+      "title": "Software Tester",
+      "seniority": "junior",
+      "start": "2018-09",
+      "end": "2021-03",
+      "is_current": false,
+      "location": "Lagos",
+      "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
+      "summary": "Tested banking apps manually and with Selenium."
+    }
+  ],
+  "skills": [
+    "Selenium",
+    "Python",
+    "SQL",
+    "Postman",
+    "JIRA",
+    "Git"
+  ],
+  "languages": [
+    "English",
+    "Hausa",
+    "Yoruba"
+  ],
+  "certifications": [],
+  "publications_count": null,
+  "h_index": null,
+  "stated_years_experience": null,
+  "analysis": null,
+  "interview_questions": [],
+  "transcript": null
+}

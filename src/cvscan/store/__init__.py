@@ -12,7 +12,7 @@ One `Store` class, assembled in `core` from a mixin per aggregate:
 - `maintenance`: the owed-rebuild guard, rescoring, re-indexing, the profiles-file check.
 - `candidates`, `queries`: writing and reading candidates; search, duplicates and facets.
 - `documents`: kept original PDFs and the other documents a candidate sent.
-- `interviews`, `dossiers`, `judgements`, `vectors`, `tags`, `chats`: one aggregate each.
+- `interviews`, `dossiers`, `judgements`, `vectors`, `tags`, `chats`, `positions`: one aggregate each.
 - `records`, `errors`: the small values and the exceptions the store hands back.
 """
 
@@ -21,6 +21,7 @@ from .chats import ABOUT_ONE
 from .core import Store
 from .documents import MOST_A_CV_CAN_BE
 from .errors import ProfilesMismatch, StoreError, StoreNotFound, StoreUnusable, StoreUpgradePending
+from .positions import LabelTaken
 from .records import Attachment, ChatMessage, ChatSession, Facets, InterviewSummary
 from .schema import (
     ADDED_COLUMNS,
@@ -51,6 +52,7 @@ __all__ = [
     "ChatSession",
     "Facets",
     "InterviewSummary",
+    "LabelTaken",
     "ProfilesMismatch",
     "Store",
     "StoreError",

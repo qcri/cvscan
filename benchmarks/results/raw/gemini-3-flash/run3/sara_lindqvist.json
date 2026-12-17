@@ -1,0 +1,89 @@
+{
+  "cv": "sara_lindqvist",
+  "model": "gemini-3-flash",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3-flash-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "42daf8be5797eb1413b9ab7e91ba266310cd50a7f53f91ddf3844119db239b45",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Sara Lindqvist",
+    "email": "sara.lindqvist@example.com",
+    "phone": null,
+    "location": "Stockholm, Sweden",
+    "links": [],
+    "headline": "Recent graduate looking for a first computer vision role.",
+    "education": [
+      {
+        "institution": "KTH Royal Institute of Technology",
+        "institution_country": "Sweden",
+        "degree": "MSc Machine Learning",
+        "degree_level": "masters",
+        "field_of_study": "Machine Learning",
+        "discipline": "computing",
+        "gpa_raw": "4.6/5.0",
+        "gpa_value": 4.6,
+        "gpa_scale": 5.0,
+        "gpa_fraction": 0.92,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2024,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Ericsson",
+        "title": "Machine Learning Intern",
+        "seniority": "intern",
+        "start": "2023-06",
+        "end": "2023-12",
+        "is_current": false,
+        "location": "Stockholm, Sweden",
+        "is_internship": true,
+        "leads": false,
+        "ai_work": true,
+        "sector": "industry",
+        "summary": "Worked on anomaly detection for radio telemetry using machine learning techniques."
+      }
+    ],
+    "skills": [
+      "Python",
+      "PyTorch",
+      "OpenCV",
+      "NumPy",
+      "Computer Vision",
+      "Git"
+    ],
+    "languages": [
+      "Swedish",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": 1,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Sara Lindqvist is a recent graduate from KTH Royal Institute of Technology with an MSc in Machine Learning. She has a strong academic record (GPA 4.6/5.0) and practical experience from a six-month machine learning internship at Ericsson focused on anomaly detection. Her technical toolkit is well-aligned with computer vision roles, featuring Python, PyTorch, and OpenCV. While her professional experience is limited to one internship, she already has a peer-reviewed publication. This is a solid entry-level profile for a computer vision position.",
+    "interview_questions": [
+      "Could you describe the specific machine learning models you used for anomaly detection during your internship at Ericsson?",
+      "What was the subject of your peer-reviewed publication, and what was your specific contribution to it?",
+      "How have you applied OpenCV or computer vision techniques in your academic projects or personal work?",
+      "Can you explain the radio telemetry data you worked with and what constituted an 'anomaly' in that context?",
+      "How do you stay current with the latest developments in deep learning and computer vision outside of your formal degree?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4706,
+    "output_tokens": 754
+  },
+  "seconds": 6.0,
+  "run": 3
+}

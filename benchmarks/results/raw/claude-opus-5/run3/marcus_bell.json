@@ -1,0 +1,102 @@
+{
+  "cv": "marcus_bell",
+  "model": "claude-opus-5",
+  "config": {
+    "provider": "foundry",
+    "model": "claude-opus-5",
+    "endpoint": "a68bfe962ff8e770",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "356aaa0f638acea88f52548df4dd7299f7db566e41ac0e05dbe505b2fa2eacdd",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Marcus Bell",
+    "email": "marcus.bell@example.com",
+    "phone": null,
+    "location": "Austin, United States",
+    "links": [],
+    "headline": "Infrastructure engineer. Career break 2019-2021 for full-time caregiving.",
+    "education": [
+      {
+        "institution": "Austin Community College",
+        "institution_country": "United States",
+        "degree": "Associate of Applied Science, Network Administration",
+        "degree_level": "associate",
+        "field_of_study": "Network Administration",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2008,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Indeed",
+        "title": "Infrastructure Engineer",
+        "seniority": "mid",
+        "start": "2021-09",
+        "end": "present",
+        "is_current": true,
+        "location": "Austin, TX",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Runs the internal build fleet and its capacity planning."
+      },
+      {
+        "employer": "Dell",
+        "title": "Systems Administrator",
+        "seniority": "mid",
+        "start": "2010-03",
+        "end": "2019-01",
+        "is_current": false,
+        "location": "Round Rock, TX",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Maintained storage and virtualization estates for internal engineering."
+      }
+    ],
+    "skills": [
+      "Linux",
+      "Ansible",
+      "VMware",
+      "Bash",
+      "Networking",
+      "Jenkins"
+    ],
+    "languages": [
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Marcus Bell is an infrastructure engineer with roughly eleven years of combined experience: nearly nine years as a systems administrator at Dell and three-plus years running an internal build fleet at Indeed. The 2019-2021 gap is explicitly explained as a full-time caregiving break, so it is accounted for rather than unexplained. Tenures are long and stable, which suggests reliability, though the profile shows no title progression beyond individual-contributor engineer and no stated leadership scope. Education is an associate degree in network administration rather than a bachelor's, which may matter against degree-based requirements. The skill list is traditional infrastructure (Linux, VMware, Ansible, Jenkins) with no cloud platform or container orchestration named, which is worth probing for a modern platform role.",
+    "interview_questions": [
+      "How did you re-establish currency with infrastructure tooling after the 2021 return from your caregiving break?",
+      "What changed technically in moving from Dell's storage and virtualization estates to Indeed's build fleet?",
+      "Can you describe the capacity planning model you use for the build fleet and how you validate it?",
+      "Have you worked with cloud platforms or container orchestration in production, since neither appears in your skills list?",
+      "Over nearly nine years at Dell, what was the largest project you owned end to end and who else was involved?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 6697,
+    "output_tokens": 1005
+  },
+  "seconds": 12.77,
+  "run": 3
+}

@@ -1,0 +1,102 @@
+{
+  "cv": "marcus_bell",
+  "model": "gemini-3.1-flash-lite",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "356aaa0f638acea88f52548df4dd7299f7db566e41ac0e05dbe505b2fa2eacdd",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Marcus Bell",
+    "email": "marcus.bell@example.com",
+    "phone": null,
+    "location": "Austin, United States",
+    "links": [],
+    "headline": "Infrastructure engineer",
+    "education": [
+      {
+        "institution": "Austin Community College",
+        "institution_country": null,
+        "degree": "Associate of Applied Science, Network Administration",
+        "degree_level": "associate",
+        "field_of_study": "Network Administration",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2008,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Indeed",
+        "title": "Infrastructure Engineer",
+        "seniority": "mid",
+        "start": "2021-09",
+        "end": null,
+        "is_current": false,
+        "location": null,
+        "is_internship": false,
+        "leads": null,
+        "ai_work": null,
+        "sector": null,
+        "summary": null
+      },
+      {
+        "employer": "Dell",
+        "title": "Systems Administrator",
+        "seniority": "mid",
+        "start": "2010-03",
+        "end": null,
+        "is_current": false,
+        "location": null,
+        "is_internship": false,
+        "leads": null,
+        "ai_work": null,
+        "sector": null,
+        "summary": null
+      }
+    ],
+    "skills": [
+      "Linux",
+      "Ansible",
+      "VMware",
+      "Bash",
+      "Networking",
+      "Jenkins"
+    ],
+    "languages": [
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Marcus Bell is an experienced infrastructure engineer with a strong background in virtualization and build systems, currently at Indeed. His profile shows consistent professional growth over a long career, though it includes a two-year career break for caregiving that is clearly documented. His technical stack is well-defined and aligns with core infrastructure management, particularly around Linux and virtualization. Reviewers should note his decade of experience at Dell, which demonstrates stability and institutional knowledge, followed by his transition into large-scale build fleet operations.",
+    "interview_questions": [
+      "Could you describe the most significant technical challenge you faced while managing the internal build fleet at Indeed?",
+      "How have you evolved your approach to capacity planning for build systems since joining your current company?",
+      "What specific improvements did you implement in the virtualization estate during your tenure at Dell?",
+      "How do you ensure the security and efficiency of the build pipeline when integrating new services or dependencies?",
+      "In what ways have you had to adapt your infrastructure management strategies as the scale of your environments grew over the last decade?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4725,
+    "output_tokens": 535
+  },
+  "seconds": 3.12,
+  "run": 3
+}

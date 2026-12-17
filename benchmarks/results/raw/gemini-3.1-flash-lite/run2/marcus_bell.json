@@ -1,0 +1,84 @@
+{
+  "cv": "marcus_bell",
+  "model": "gemini-3.1-flash-lite",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "356aaa0f638acea88f52548df4dd7299f7db566e41ac0e05dbe505b2fa2eacdd",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Marcus Bell",
+    "email": "marcus.bell@example.com",
+    "phone": null,
+    "location": "Austin, United States",
+    "links": [],
+    "headline": "Infrastructure engineer.",
+    "education": [],
+    "experience": [
+      {
+        "employer": "Indeed",
+        "title": "Infrastructure Engineer",
+        "seniority": "mid",
+        "start": "2021-09",
+        "end": "present",
+        "is_current": true,
+        "location": "Austin, TX",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Runs the internal build fleet and its capacity planning."
+      },
+      {
+        "employer": "Dell",
+        "title": "Systems Administrator",
+        "seniority": "mid",
+        "start": "2010-03",
+        "end": "2019-01",
+        "is_current": false,
+        "location": "Round Rock, TX",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Maintained storage and virtualization estates for internal engineering."
+      }
+    ],
+    "skills": [
+      "Linux",
+      "Ansible",
+      "VMware",
+      "Bash",
+      "Networking",
+      "Jenkins"
+    ],
+    "languages": [
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Marcus Bell is an experienced infrastructure engineer with a strong background in systems administration and build fleet management. He demonstrates stable tenure in his roles at established companies like Dell and Indeed, with a clear focus on core infrastructure tasks such as capacity planning and virtualization. A two-year career break for caregiving is noted, which explains the gap between his tenure at Dell and his current role. His profile is consistent and highlights practical, hands-on expertise in infrastructure automation and system maintenance.",
+    "interview_questions": [
+      "Could you describe the most significant challenge you faced while managing the build fleet capacity at Indeed?",
+      "How have you utilized Ansible to improve consistency in your infrastructure deployments?",
+      "What specific strategies did you use to maintain large-scale storage and virtualization estates at Dell?",
+      "How did your systems administration experience prepare you for the requirements of your current infrastructure engineering role?",
+      "What is your approach to troubleshooting complex networking issues in a high-traffic production environment?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4725,
+    "output_tokens": 1213
+  },
+  "seconds": 7.05,
+  "run": 2
+}

@@ -34,6 +34,15 @@ export function useCapabilities() {
   });
 }
 
+/**
+ * Whether the Featured label is on in this deployment (the profiles file's `featured` rule). Taken
+ * as on until the capabilities say otherwise, which is what every deployment had before it was a
+ * setting; with it off no candidate is featured, so nothing shows in the moment before they load.
+ */
+export function useFeaturedOn(): boolean {
+  return useCapabilities().data?.featured?.ready !== false;
+}
+
 export function useFieldsOfWork() {
   return useQuery({
     queryKey: ["fields-of-work"],
@@ -434,5 +443,13 @@ export function useCandidateLines(id: string) {
           signal,
         }),
       ),
+  });
+}
+
+/** The positions saved in the database, beside the profiles file's. */
+export function useSavedPositions() {
+  return useQuery({
+    queryKey: ["saved-positions"],
+    queryFn: async ({ signal }) => unwrap(await api.GET("/saved-positions", { signal })),
   });
 }

@@ -1,0 +1,105 @@
+{
+  "cv": "fatima_zahra_alaoui",
+  "model": "claude-opus-5",
+  "config": {
+    "provider": "foundry",
+    "model": "claude-opus-5",
+    "endpoint": "a68bfe962ff8e770",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "8807749b1c08dea3c1bbfb96be444a6ba1a72c45f6b6e3a2e8f380e3dd666cb2",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Fatima Zahra Alaoui",
+    "email": "fz.alaoui@example.com",
+    "phone": null,
+    "location": "Casablanca, Morocco",
+    "links": [],
+    "headline": "Full-stack developer, self-taught, five years shipping product.",
+    "education": [
+      {
+        "institution": "Institut Spécialisé de Technologie Appliquée",
+        "institution_country": "Morocco",
+        "degree": "Diploma in Software Development",
+        "degree_level": "diploma",
+        "field_of_study": "Software Development",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2019,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Chari",
+        "title": "Full-Stack Developer",
+        "seniority": "mid",
+        "start": "2021-02",
+        "end": "present",
+        "is_current": true,
+        "location": "Casablanca, Morocco",
+        "is_internship": false,
+        "leads": null,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Ships the merchant ordering app end to end."
+      },
+      {
+        "employer": "Freelance",
+        "title": "Web Developer",
+        "seniority": "mid",
+        "start": "2019-06",
+        "end": "2021-01",
+        "is_current": false,
+        "location": "Remote",
+        "is_internship": false,
+        "leads": null,
+        "ai_work": false,
+        "sector": "other",
+        "summary": "Delivered storefronts and dashboards for small retailers."
+      }
+    ],
+    "skills": [
+      "TypeScript",
+      "React",
+      "Node.js",
+      "PostgreSQL",
+      "Docker",
+      "Next.js",
+      "Python"
+    ],
+    "languages": [
+      "Arabic",
+      "French",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": 5.0,
+    "analysis": "A self-taught full-stack developer with roughly five years of continuous product work, currently shipping a merchant ordering app at Chari in Casablanca since February 2021. The stack listed (TypeScript, React, Node.js, PostgreSQL, Docker, Next.js) is coherent with the roles described, and there are no gaps between the freelance period and the current post. Formal education is a 2019 technical diploma in software development rather than a degree, so depth in fundamentals would be worth probing. The CV is very brief: it gives no team size, scale, or measurable outcomes, and the freelance period's clients are described only generically. Nothing here suggests leadership experience, so the profile reads as an individual contributor at mid level.",
+    "interview_questions": [
+      "Walk me through the architecture of the Chari merchant ordering app and which parts you personally owned end to end.",
+      "How is Docker used in your current work — local development only, or deployed production infrastructure?",
+      "What is the largest traffic or data volume your PostgreSQL work has had to handle, and what did you change to cope with it?",
+      "You list Python alongside the JavaScript stack; where has it been used in production rather than for scripting?",
+      "Being self-taught, how have you filled in areas like algorithms, concurrency or security, and where do you still feel the gaps?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 6709,
+    "output_tokens": 1005
+  },
+  "seconds": 12.17,
+  "run": 2
+}

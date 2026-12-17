@@ -1,0 +1,120 @@
+{
+  "cv": "tomas_rivera",
+  "model": "gemini-3-flash",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3-flash-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "9d266264e33627b0417adb65e51cecffc32c32713a0a08f785d8c00a333bfe82",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Tomás Rivera",
+    "email": "tomas.rivera@example.com",
+    "phone": "+34 600 555 012",
+    "location": "Madrid, Spain",
+    "links": [
+      "https://example.com/tomasrivera"
+    ],
+    "headline": "Backend engineer who likes payments, queues and boring, reliable systems.",
+    "education": [
+      {
+        "institution": "Universidad Politécnica de Madrid",
+        "institution_country": "Spain",
+        "degree": "Grado en Ingeniería Informática",
+        "degree_level": "bachelors",
+        "field_of_study": "Ingeniería Informática",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2013,
+        "end_year": 2017,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Meseta Payments",
+        "title": "Backend Engineer",
+        "seniority": "mid",
+        "start": "2022-02",
+        "end": "present",
+        "is_current": true,
+        "location": "Madrid",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Owns the card settlement service and its reconciliation jobs."
+      },
+      {
+        "employer": "Tajo Mobility",
+        "title": "Software Engineer",
+        "seniority": "mid",
+        "start": "2019-07",
+        "end": "2022-01",
+        "is_current": false,
+        "location": "Madrid",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built the trip pricing API in Kotlin and Spring Boot."
+      },
+      {
+        "employer": "Ebro Digital",
+        "title": "Junior Developer",
+        "seniority": "junior",
+        "start": "2017-09",
+        "end": "2019-06",
+        "is_current": false,
+        "location": "Zaragoza",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Maintained client e-commerce sites in Java."
+      }
+    ],
+    "skills": [
+      "Java",
+      "Kotlin",
+      "Spring Boot",
+      "PostgreSQL",
+      "Redis",
+      "AWS",
+      "Docker"
+    ],
+    "languages": [
+      "Spanish",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Tomás Rivera is a backend engineer with approximately six years of experience, primarily focused on Java and Kotlin ecosystems within Spanish tech companies. His current role at Meseta Payments involves critical card settlement and reconciliation services, demonstrating experience with high-reliability payment systems. His career shows a steady progression from a junior developer role in Zaragoza to mid-level engineering positions in Madrid. The profile is technically focused on established, reliable technologies like Spring Boot and PostgreSQL, with consistent tenures at each employer.",
+    "interview_questions": [
+      "Could you describe the most challenging reconciliation discrepancy you handled at Meseta Payments and how you resolved it?",
+      "What architectural decisions did you make when building the trip pricing API at Tajo Mobility to ensure its scalability?",
+      "What motivated your transition from Java-based e-commerce maintenance to Kotlin-based mobility services?",
+      "How do you approach testing and reliability in the 'boring' systems you prefer to build?",
+      "Can you detail your experience with AWS and Docker in a production environment across your last two roles?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4795,
+    "output_tokens": 987
+  },
+  "seconds": 6.54,
+  "run": 2
+}

@@ -3,6 +3,7 @@
 import {
   ChevronLeft,
   ChevronRight,
+  FilePlus2,
   Loader2,
   MessageSquareText,
   SlidersHorizontal,
@@ -27,12 +28,15 @@ import {
   appliedFilters,
   DEFAULT_FILTERS,
   effectiveSort,
+  hasPosition,
   listKey,
   MOST_CARDS,
+  ownPosition,
   PAGE_SIZES,
   withoutAdvanced,
   type Filters,
 } from "@/lib/filters";
+import { parsePositionParam, positionParam } from "@/lib/own-position";
 import { indexPositions } from "@/lib/present";
 import {
   useCandidates,
@@ -42,10 +46,12 @@ import {
   useFieldsOfWork,
   useHiddenOutOfField,
   usePositions,
+  useSavedPositions,
 } from "@/lib/queries";
 import { CandidateCard } from "./card";
 import { DescribeComposer } from "./describe";
 import { FiltersDialog } from "./filters-dialog";
+import { PositionEditor, type DraftContext, type EditorSubject } from "./position-editor";
 import { OrderControl, PositionPicker, SearchBox, ViewToggle } from "./query-bar";
 import { ListActions, SelectionBar } from "./selection-bar";
 import { SimilarList } from "./similar-list";
@@ -139,14 +145,20 @@ function LeftOutLine({ count, onShow }: { count: number; onShow: () => void }) {
 }
 
 export function CandidatesPage() {
-  const { filters, update, query } = useFilters();
+  const { filters, update, query, stale: staleAddress } = useFilters();
   const wide = useMedia(WIDE);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [describing, setDescribing] = useState(false);
+  /** The position being drafted or edited, if the editor is open. */
+  const [editing, setEditing] = useState<EditorSubject | null>(null);
+  /** What came with the draft the list is ranked with (its quotes), keyed by that draft. */
+  const [drafted, setDrafted] = useState<{ param: string; context: DraftContext } | null>(null);
   const selection = useSelection();
+  const saved = useSavedPositions();
   const facets = useFacets();
   const positions = usePositions();
   const capabilities = useCapabilities();
+  const featuredOn = capabilities.data?.featured?.ready !== false;
   const fields = useFieldsOfWork();
   const positionIndex = useMemo(() => indexPositions(positions.data), [positions.data]);
   const results = useCandidates(filters);
@@ -196,6 +208,11 @@ export function CandidatesPage() {
     else selection.setMany(ids, on);
   };
 
+  // A filter the page no longer offers leaves the address too, on the same page of the list.
+  useEffect(() => {
+    if (staleAddress) update({ page: filters.page });
+  }, [staleAddress, filters.page, update]);
+
   // A page past the end (the list shrank under a bookmark): go to the last one that exists.
   useEffect(() => {
     // Only on this query's own results: a placeholder's page count belongs to the last query.
@@ -204,6 +221,31 @@ export function CandidatesPage() {
 
   const resetAll = () =>
     update({ ...DEFAULT_FILTERS, view: filters.view, pageSize: filters.pageSize });
+
+  const draft = parsePositionParam(filters.customPosition);
+  const savedView = saved.data?.find((one) => one.id === filters.savedPosition);
+  const ownControl = filters.savedPosition
+    ? {
+        label: savedView?.position.label ?? filters.savedPosition,
+        rule: results.data?.rule,
+        saved: true,
+        featuredFirst: featuredOn && savedView?.position.featured_first !== false,
+        onEdit: () => savedView && setEditing({ kind: "saved", saved: savedView }),
+      }
+    : draft
+      ? {
+          label: draft.label,
+          rule: results.data?.rule,
+          saved: false,
+          featuredFirst: featuredOn && draft.featured_first !== false,
+          onEdit: () =>
+            setEditing({
+              kind: "draft",
+              draft,
+              context: drafted?.param === filters.customPosition ? drafted.context : undefined,
+            }),
+        }
+      : undefined;
 
   if (filters.similar)
     return (
@@ -224,11 +266,32 @@ export function CandidatesPage() {
           value={filters.position}
           match={filters.positionsMatch}
           onChange={(position, positionsMatch) =>
-            update({ position, positionsMatch: positionsMatch ?? filters.positionsMatch })
+            update({
+              position,
+              positionsMatch: positionsMatch ?? filters.positionsMatch,
+              savedPosition: null,
+              customPosition: null,
+            })
           }
           unavailable={positions.isError}
+          saved={saved.data}
+          savedValue={filters.savedPosition}
+          draftLabel={draft?.label ?? null}
+          onPickSaved={(id) => update(ownPosition({ saved: id }))}
+          onDraft={() => setEditing({ kind: "new" })}
           className="w-full md:w-auto md:min-w-72"
         />
+        {!editing && (
+          <Button
+            variant="ghost"
+            className="h-9 justify-start px-2 font-normal text-muted-foreground max-md:hidden"
+            onClick={() => setEditing({ kind: "new" })}
+            data-testid="draft-open"
+          >
+            <FilePlus2 data-icon="inline-start" />
+            Draft from a job ad
+          </Button>
+        )}
         {!describing && (
           <Button
             variant="ghost"
@@ -242,10 +305,49 @@ export function CandidatesPage() {
         )}
       </div>
 
+      {editing && (
+        <PositionEditor
+          key={
+            editing.kind === "saved"
+              ? `saved:${editing.saved.id}`
+              : editing.kind === "draft"
+                ? `draft:${positionParam(editing.draft)}`
+                : "new"
+          }
+          subject={editing}
+          capability={capabilities.data?.extraction}
+          rankingWith={filters.customPosition}
+          onRank={(position, context) => {
+            const param = positionParam(position);
+            if (context) setDrafted({ param, context });
+            update(ownPosition({ custom: param }));
+          }}
+          onSaved={(view) => {
+            update(ownPosition({ saved: view.id }));
+            setEditing(null);
+          }}
+          onDeleted={(id) => {
+            if (filters.savedPosition === id) update({ savedPosition: null });
+            setEditing(null);
+          }}
+          onClose={() => setEditing(null)}
+          knownSkills={(facets.data?.skills ?? []).map(([skill]) => skill)}
+          filteredSkills={filters.skill}
+          onAddSkill={(skill) => update({ skill: [...new Set([...filters.skill, skill])] })}
+        />
+      )}
+
       {describing && (
         <DescribeComposer
           filters={filters}
-          onApply={update}
+          onApply={(change) =>
+            // A reading that names rungs replaces a saved position or a draft, as picking one does.
+            update(
+              change.position?.length
+                ? { ...change, savedPosition: null, customPosition: null }
+                : change,
+            )
+          }
           positions={positionIndex}
           labels={labels}
           capability={capabilities.data?.extraction}
@@ -272,6 +374,7 @@ export function CandidatesPage() {
           filters={filters}
           positions={positionIndex}
           onSort={(sort) => update({ sort })}
+          own={ownControl}
           className="max-md:order-last max-md:w-full md:w-52"
         />
         <ViewToggle
@@ -357,7 +460,7 @@ export function CandidatesPage() {
                       {(filters.page - 1) * filters.pageSize + items.length}
                     </>
                   )}
-                  {fellBack && !filters.position.length && (
+                  {fellBack && !hasPosition(filters) && (
                     <> · best match needs search text, so ranked by score</>
                   )}
                 </>

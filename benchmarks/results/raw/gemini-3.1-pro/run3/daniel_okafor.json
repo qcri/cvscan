@@ -1,0 +1,122 @@
+{
+  "cv": "daniel_okafor",
+  "model": "gemini-3.1-pro",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-pro-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "7d7f937abe49f7bcf053d2de4aa3c5446a1ed834fc46a64601dc1fae608d27b2",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Daniel Okafor",
+    "email": "d.okafor@example.com",
+    "phone": "+44 7700 900123",
+    "location": "London, United Kingdom",
+    "links": [
+      "https://linkedin.com/in/danielokafor"
+    ],
+    "headline": "Platform engineering lead. Kubernetes, observability, cost control at scale.",
+    "education": [
+      {
+        "institution": "Imperial College London",
+        "institution_country": "UK",
+        "degree": "MEng Computing",
+        "degree_level": "masters",
+        "field_of_study": "Computing",
+        "discipline": "computing",
+        "gpa_raw": "First Class Honours",
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": 0.9,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2013,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Monzo",
+        "title": "Staff Platform Engineer",
+        "seniority": "lead",
+        "start": "2019-05",
+        "end": "present",
+        "is_current": true,
+        "location": "London, UK",
+        "is_internship": false,
+        "leads": true,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Owns the multi-tenant Kubernetes platform and the service mesh migration."
+      },
+      {
+        "employer": "Skyscanner",
+        "title": "Senior Site Reliability Engineer",
+        "seniority": "senior",
+        "start": "2016-02",
+        "end": "2019-04",
+        "is_current": false,
+        "location": "Edinburgh, UK",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Ran the incident programme and cut alert noise by three quarters."
+      },
+      {
+        "employer": "Rackspace",
+        "title": "Systems Engineer",
+        "seniority": "mid",
+        "start": "2013-09",
+        "end": "2016-01",
+        "is_current": false,
+        "location": "London, UK",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Automated fleet provisioning across three regions."
+      }
+    ],
+    "skills": [
+      "AWS",
+      "Go",
+      "Istio",
+      "Kubernetes",
+      "Linux",
+      "Prometheus",
+      "Python",
+      "Terraform"
+    ],
+    "languages": [
+      "English"
+    ],
+    "certifications": [
+      "Certified Kubernetes Administrator"
+    ],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Daniel is a Staff Platform Engineer with over ten years of steady career progression in infrastructure, from Systems Engineer to Staff level. He has worked at well-known technology companies (Monzo, Skyscanner, Rackspace) focusing on Kubernetes, observability, and systems automation. His practical experience is backed by a First Class Honours Master's degree in Computing from Imperial College London. His profile is exceptionally strong for senior platform or SRE roles, with no unexplained gaps or inconsistencies.",
+    "interview_questions": [
+      "What specific strategies did you employ to enforce cost control mechanisms on the multi-tenant Kubernetes platform at Monzo?",
+      "Can you describe the technical challenges you faced during the service mesh migration and how you resolved them?",
+      "At your level as a Staff Engineer, how do you balance hands-on technical contribution with mentoring and guiding the engineering strategy?",
+      "When reducing alert noise by 75% at Skyscanner, how did you ensure that critical incidents were not inadvertently masked?",
+      "How do you approach multi-region fleet provisioning automation differently today compared to your time at Rackspace given modern tooling?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4808,
+    "output_tokens": 2079
+  },
+  "seconds": 28.08,
+  "run": 3
+}

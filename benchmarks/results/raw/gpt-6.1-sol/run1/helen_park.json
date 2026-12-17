@@ -1,0 +1,134 @@
+{
+  "cv": "helen_park",
+  "model": "gpt-6.1-sol",
+  "config": {
+    "provider": "azure-openai",
+    "model": "gpt-6.1-sol",
+    "endpoint": "f1dca6550003d846",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "e42f2e40111275c9eb67f3b1b2f1f8dfd50cdbf0a5df8da2f91bcabc17dc789b",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Helen Park",
+    "email": "helen.park@example.org",
+    "phone": null,
+    "location": "Edinburgh, United Kingdom",
+    "links": [],
+    "headline": "Lecturer in machine learning working on probabilistic models for scientific data.",
+    "education": [
+      {
+        "institution": "University of Cambridge",
+        "institution_country": "United Kingdom",
+        "degree": "PhD Computer Science",
+        "degree_level": "doctorate",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2015,
+        "end_year": 2019,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "University of Oxford",
+        "institution_country": "United Kingdom",
+        "degree": "MEng Engineering Science",
+        "degree_level": "masters",
+        "field_of_study": "Engineering Science",
+        "discipline": "engineering",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2011,
+        "end_year": 2015,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "University of Edinburgh",
+        "title": "Lecturer in Machine Learning",
+        "seniority": "lead",
+        "start": "2022",
+        "end": "present",
+        "is_current": true,
+        "location": "Edinburgh, UK",
+        "is_internship": false,
+        "leads": true,
+        "ai_work": true,
+        "sector": "academia",
+        "summary": "Teaches probabilistic machine learning and supervises four PhD students."
+      },
+      {
+        "employer": "University of Cambridge",
+        "title": "Postdoctoral Research Associate",
+        "seniority": "mid",
+        "start": "2019",
+        "end": "2021",
+        "is_current": false,
+        "location": "Cambridge, UK",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": true,
+        "sector": "academia",
+        "summary": "Developed scalable Gaussian process methods for climate data."
+      },
+      {
+        "employer": "Fathom Labs",
+        "title": "Research Intern",
+        "seniority": "intern",
+        "start": "2017-06",
+        "end": "2017-09",
+        "is_current": false,
+        "location": "London, UK",
+        "is_internship": true,
+        "leads": false,
+        "ai_work": true,
+        "sector": "industry",
+        "summary": "Prototyped uncertainty estimates for a demand forecasting model."
+      }
+    ],
+    "skills": [
+      "Python",
+      "JAX",
+      "PyTorch",
+      "Bayesian inference",
+      "Gaussian processes",
+      "Machine learning"
+    ],
+    "languages": [
+      "English",
+      "Korean"
+    ],
+    "certifications": [],
+    "publications_count": 6,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Helen Park is an academic machine learning researcher focused on probabilistic models for scientific data, with a Cambridge computer science PhD and postdoctoral experience developing scalable Gaussian process methods. Her strengths include six listed publications, doctoral supervision, and teaching probabilistic machine learning at undergraduate and master's levels. The CV also lists a GBP 240,000 Early Career Research Grant for 2023–2026, although her specific role on the grant is not stated. Her experience is predominantly academic; the industry entry describes a research prototype, and the CV does not establish production deployment experience or quantify the performance of her methods.",
+    "interview_questions": [
+      "What were your specific intellectual and implementation contributions to the listed Gaussian process publications?",
+      "What dataset sizes, computational costs, and accuracy improvements demonstrate the scalability of your climate-data methods?",
+      "How much hands-on research coding do you currently do, and how have you used JAX and PyTorch in that work?",
+      "What is your role on the GBP 240,000 Early Career Research Grant, including responsibility for its research direction, budget, and delivery?",
+      "Did the demand forecasting uncertainty prototype at Fathom Labs progress beyond experimentation, and how was its calibration and practical value evaluated?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 5495,
+    "output_tokens": 1105
+  },
+  "seconds": 16.4,
+  "run": 1
+}

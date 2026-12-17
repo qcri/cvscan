@@ -1,0 +1,118 @@
+{
+  "cv": "owen_mcallister",
+  "model": "gemini-3-flash",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3-flash-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "e4dd912a704a6b3b6c9d62029f80cb3c0a12f7dc5a663b75d1546994457e33c2",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Owen McAllister",
+    "email": "owen.mcallister@example.com",
+    "phone": "+44 7700 900555",
+    "location": "Glasgow, United Kingdom",
+    "links": [],
+    "headline": "History teacher turned data analyst: nine years of explaining things, four of SQL.",
+    "education": [
+      {
+        "institution": "University of Glasgow",
+        "institution_country": "United Kingdom",
+        "degree": "MA (Hons) History",
+        "degree_level": "masters",
+        "field_of_study": "History",
+        "discipline": "humanities",
+        "gpa_raw": "Hons",
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": 0.78,
+        "honors": "Hons",
+        "start_year": 2007,
+        "end_year": 2011,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Merchant City Code School",
+        "institution_country": "United Kingdom",
+        "degree": "Data Analytics Bootcamp (12 weeks)",
+        "degree_level": "other",
+        "field_of_study": "Data Analytics",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2021,
+        "end_year": 2021,
+        "in_progress": false,
+        "conferred_degree": false
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Clydebank Housing Trust",
+        "title": "Data Analyst",
+        "seniority": "mid",
+        "start": "2021-11",
+        "end": "present",
+        "is_current": true,
+        "location": "Glasgow",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "nonprofit",
+        "summary": "Builds repairs and arrears dashboards used by the board of directors."
+      },
+      {
+        "employer": "Westerton Academy",
+        "title": "History Teacher",
+        "seniority": "mid",
+        "start": "2012-08",
+        "end": "2021-06",
+        "is_current": false,
+        "location": "Glasgow",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "academia",
+        "summary": "Taught history to secondary students and managed the school's exam data reporting."
+      }
+    ],
+    "skills": [
+      "SQL",
+      "Python",
+      "Power BI",
+      "Excel",
+      "Tableau"
+    ],
+    "languages": [
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Owen is a career changer who transitioned from history teaching to data analysis in 2021. He brings nearly a decade of professional experience, including a significant period managing exam data reporting within an academic setting. His current role at Clydebank Housing Trust involves practical dashboard construction for organizational leadership using standard BI tools. While his technical experience in data is relatively recent (since 2021), he demonstrates a solid foundation in SQL and Power BI.",
+    "interview_questions": [
+      "How has your background in history teaching influenced your approach to data storytelling and presenting to boards?",
+      "Could you describe a specific instance where your repairs or arrears dashboards led to a change in organizational strategy?",
+      "Your headline mentions four years of SQL, but your dedicated data role began in late 2021; how much of your SQL work was self-taught or part of your teaching role?",
+      "What specific libraries or frameworks do you use in Python for your data analysis work at Clydebank?",
+      "Why did you choose the Merchant City Code School bootcamp specifically for your transition into data analytics?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4766,
+    "output_tokens": 1046
+  },
+  "seconds": 7.57,
+  "run": 2
+}

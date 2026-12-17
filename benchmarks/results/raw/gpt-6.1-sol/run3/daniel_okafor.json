@@ -1,0 +1,129 @@
+{
+  "cv": "daniel_okafor",
+  "model": "gpt-6.1-sol",
+  "config": {
+    "provider": "azure-openai",
+    "model": "gpt-6.1-sol",
+    "endpoint": "f1dca6550003d846",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "7d7f937abe49f7bcf053d2de4aa3c5446a1ed834fc46a64601dc1fae608d27b2",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Daniel Okafor",
+    "email": "d.okafor@example.com",
+    "phone": "+44 7700 900123",
+    "location": "London, United Kingdom",
+    "links": [
+      "https://linkedin.com/in/danielokafor"
+    ],
+    "headline": "Platform engineering lead. Kubernetes, observability, cost control at scale.",
+    "education": [
+      {
+        "institution": "Imperial College London",
+        "institution_country": "United Kingdom",
+        "degree": "MEng Computing",
+        "degree_level": "masters",
+        "field_of_study": "Computing",
+        "discipline": "computing",
+        "gpa_raw": "First Class Honours",
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": 0.9,
+        "honors": "First Class Honours",
+        "start_year": null,
+        "end_year": 2013,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Monzo",
+        "title": "Staff Platform Engineer",
+        "seniority": "lead",
+        "start": "2019-05",
+        "end": "present",
+        "is_current": true,
+        "location": "London, UK",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Owns the multi-tenant Kubernetes platform and the service mesh migration."
+      },
+      {
+        "employer": "Skyscanner",
+        "title": "Senior Site Reliability Engineer",
+        "seniority": "senior",
+        "start": "2016-02",
+        "end": "2019-04",
+        "is_current": false,
+        "location": "Edinburgh, UK",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Ran the incident programme and cut alert noise by three quarters."
+      },
+      {
+        "employer": "Rackspace",
+        "title": "Systems Engineer",
+        "seniority": "mid",
+        "start": "2013-09",
+        "end": "2016-01",
+        "is_current": false,
+        "location": "London, UK",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Automated fleet provisioning across three regions."
+      }
+    ],
+    "skills": [
+      "Kubernetes",
+      "Go",
+      "Terraform",
+      "Prometheus",
+      "AWS",
+      "Linux",
+      "Python",
+      "Istio",
+      "Platform engineering",
+      "Site reliability engineering",
+      "Observability",
+      "Cost control",
+      "Service mesh",
+      "Incident management",
+      "Fleet provisioning"
+    ],
+    "languages": [
+      "English"
+    ],
+    "certifications": [
+      "Certified Kubernetes Administrator"
+    ],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Daniel's record progresses from systems engineering through site reliability engineering to staff-level platform ownership at Monzo, with consecutive roles since 2013. His strongest evidence includes ownership of a multi-tenant Kubernetes platform, a three-quarter reduction in alert noise at Skyscanner, and fleet provisioning automation across three regions at Rackspace. His MEng Computing with First Class Honours and Certified Kubernetes Administrator certification support the technical profile. The CV does not quantify platform scale or cost savings, and its leadership headline is not accompanied by evidence of people management.",
+    "interview_questions": [
+      "What is the scale of Monzo's multi-tenant Kubernetes platform, and which architectural decisions have you personally made to enforce tenant isolation and reliability?",
+      "What prompted the service mesh migration, and how have you validated its rollout safety and operational benefits?",
+      "How did you measure the three-quarter reduction in alert noise at Skyscanner while ensuring that actionable incidents were still detected?",
+      "What measurable infrastructure cost reductions have you delivered, and what reliability or performance trade-offs did they involve?",
+      "How does your staff-level role divide between hands-on engineering, technical direction, and people leadership, and where have you used Go or Terraform in production?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 5290,
+    "output_tokens": 1050
+  },
+  "seconds": 16.81,
+  "run": 3
+}

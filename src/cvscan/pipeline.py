@@ -36,6 +36,7 @@ from .chat import (
 from .extract import ExtractionError, Extractor, Reviewer, sidecar_path
 from .focus import Focus, Judge, classify
 from .focus import fingerprint as read_from_record
+from .integrity import integrity_flags
 from .models import UPLOAD_SOURCE_PREFIX, Candidate, DocumentKind, ExtractedCV, SuppliedDocument, written_on
 from .pdf import PdfDocument, PdfError, content_hash, discover, document_at, is_pdf, open_document, read_pdf
 from .research import stamp
@@ -233,6 +234,7 @@ def ingest(
             raw_text=raw_text,
             source_pages=doc.page_count,
             extraction_model=extractor.name,
+            integrity_flags=integrity_flags(doc, cv),
         )
         # A publication record already looked up for this document survives its re-extraction. It
         # was confirmed against an ORCID rather than read off the CV, so a new extraction is no

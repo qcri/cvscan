@@ -49,6 +49,9 @@ CREATE TABLE IF NOT EXISTS candidates (
     effective_h_index   INTEGER,
     education_score     REAL    NOT NULL DEFAULT 0,
     experience_score    REAL    NOT NULL DEFAULT 0,
+    -- 1 when the CV carries integrity flags (hidden text, invisible characters, wording addressed to
+    -- an AI), for the filter that finds them. Rows read before the check existed are 0: unchecked.
+    integrity_flagged   INTEGER NOT NULL DEFAULT 0,
     doc                 TEXT    NOT NULL
 );
 
@@ -285,6 +288,18 @@ CREATE TABLE IF NOT EXISTS embeddings (
     computed_at  TEXT NOT NULL
 );
 
+-- Positions of the reviewer's own (`profiles.SavedPosition`), kept beside the profiles file's.
+-- Read against the stored measures when a shortlist asks for one, so nothing in `candidates` is
+-- written or rescored for them. `label_norm` is the casefolded label, unique so two saved positions
+-- cannot be one choice in a picker.
+CREATE TABLE IF NOT EXISTS saved_positions (
+    id         TEXT PRIMARY KEY,
+    label_norm TEXT NOT NULL UNIQUE,
+    doc        TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_education_name ON education(display_name, candidate_id);
 CREATE INDEX IF NOT EXISTS idx_education_country ON education(country);
 CREATE INDEX IF NOT EXISTS idx_experience_employer ON experience(employer);
@@ -304,6 +319,7 @@ CREATE INDEX IF NOT EXISTS idx_candidates_in_field ON candidates(education_in_fi
 CREATE INDEX IF NOT EXISTS idx_candidates_featured ON candidates(featured);
 CREATE INDEX IF NOT EXISTS idx_candidates_holds_doctorate ON candidates(holds_doctorate);
 CREATE INDEX IF NOT EXISTS idx_candidates_h_index ON candidates(h_index);
+CREATE INDEX IF NOT EXISTS idx_candidates_integrity ON candidates(integrity_flagged);
 CREATE INDEX IF NOT EXISTS idx_tags_norm ON tags(tag_norm);
 
 CREATE VIRTUAL TABLE IF NOT EXISTS candidates_fts USING fts5(
@@ -338,6 +354,9 @@ ADDED_COLUMNS: dict[str, dict[str, str]] = {
         "leadership_years": "leadership_years REAL NOT NULL DEFAULT 0",
         "research_years": "research_years REAL NOT NULL DEFAULT 0",
         "effective_h_index": "effective_h_index INTEGER",
+        # No re-index and no version bump: every row written before this column existed was read
+        # before the check existed, and 0 -- nothing found -- is all the store can say about it.
+        "integrity_flagged": "integrity_flagged INTEGER NOT NULL DEFAULT 0",
     },
     # The fingerprint of the record a judgement was made from. Stores judged before it existed
     # carry '' and are treated as unjudged, because a judgement whose provenance the database

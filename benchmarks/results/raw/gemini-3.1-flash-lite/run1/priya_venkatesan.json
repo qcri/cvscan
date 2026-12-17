@@ -1,0 +1,105 @@
+{
+  "cv": "priya_venkatesan",
+  "model": "gemini-3.1-flash-lite",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "494a822f99f596685dafe977bb07a01f6a9dcc1879dd0dfb01ec139239698c4e",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Priya Venkatesan",
+    "email": "priya.v@example.com",
+    "phone": null,
+    "location": "Bengaluru, India",
+    "links": [],
+    "headline": "Data scientist, three years in demand forecasting and pricing.",
+    "education": [
+      {
+        "institution": "Indian Institute of Technology Bombay",
+        "institution_country": "India",
+        "degree": "B.Tech Electrical Engineering",
+        "degree_level": "bachelors",
+        "field_of_study": "Electrical Engineering",
+        "discipline": "engineering",
+        "gpa_raw": "8.6/10",
+        "gpa_value": 8.6,
+        "gpa_scale": 10.0,
+        "gpa_fraction": 0.86,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2021,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Flipkart",
+        "title": "Data Scientist II",
+        "seniority": "mid",
+        "start": "2022-07",
+        "end": "present",
+        "is_current": true,
+        "location": "Bengaluru, India",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": true,
+        "sector": "industry",
+        "summary": "Owns demand forecasting for two grocery categories."
+      },
+      {
+        "employer": "Swiggy",
+        "title": "Data Analyst",
+        "seniority": "mid",
+        "start": "2021-08",
+        "end": "2022-06",
+        "is_current": false,
+        "location": "Bengaluru, India",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built pricing dashboards and ran A/B analyses."
+      }
+    ],
+    "skills": [
+      "Python",
+      "pandas",
+      "scikit-learn",
+      "SQL",
+      "Airflow",
+      "Tableau",
+      "Statistics"
+    ],
+    "languages": [
+      "Tamil",
+      "Hindi",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": 3.0,
+    "analysis": "Priya Venkatesan is a data professional with three years of industry experience focusing on demand forecasting and pricing at major consumer platforms, Flipkart and Swiggy. Her background includes both analytics and data science, moving from dashboard development to more complex forecasting tasks. Her academic foundation is an Electrical Engineering degree from a top-tier institution, the Indian Institute of Technology Bombay. The candidate shows a consistent career progression, and her skill set is well-aligned with modern data science practices. Reviewers should assess her depth of technical experience in production environments to determine if she is ready for more senior responsibilities.",
+    "interview_questions": [
+      "How do you evaluate the performance of your demand forecasting models in a real-time grocery environment?",
+      "Can you detail a specific scenario where an A/B test result at Swiggy contradicted your initial hypothesis?",
+      "How do you ensure data quality and reliability when managing complex forecasting pipelines?",
+      "How do you balance statistical accuracy with business requirements when setting prices?",
+      "What specific improvements or modifications have you implemented for the grocery forecasting models at Flipkart?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4735,
+    "output_tokens": 1766
+  },
+  "seconds": 8.59,
+  "run": 1
+}

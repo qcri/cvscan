@@ -1,0 +1,120 @@
+{
+  "cv": "tomas_rivera",
+  "model": "gemini-3-flash",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3-flash-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "9d266264e33627b0417adb65e51cecffc32c32713a0a08f785d8c00a333bfe82",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Tomás Rivera",
+    "email": "tomas.rivera@example.com",
+    "phone": "+34 600 555 012",
+    "location": "Madrid, Spain",
+    "links": [
+      "https://example.com/tomasrivera"
+    ],
+    "headline": "Backend engineer who likes payments, queues and boring, reliable systems.",
+    "education": [
+      {
+        "institution": "Universidad Politécnica de Madrid",
+        "institution_country": "Spain",
+        "degree": "Grado en Ingeniería Informática",
+        "degree_level": "bachelors",
+        "field_of_study": "Ingeniería Informática",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2013,
+        "end_year": 2017,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Meseta Payments",
+        "title": "Backend Engineer",
+        "seniority": "mid",
+        "start": "2022-02",
+        "end": "present",
+        "is_current": true,
+        "location": "Madrid",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Owns the card settlement service and its reconciliation jobs."
+      },
+      {
+        "employer": "Tajo Mobility",
+        "title": "Software Engineer",
+        "seniority": "mid",
+        "start": "2019-07",
+        "end": "2022-01",
+        "is_current": false,
+        "location": "Madrid",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built the trip pricing API in Kotlin and Spring Boot."
+      },
+      {
+        "employer": "Ebro Digital",
+        "title": "Junior Developer",
+        "seniority": "junior",
+        "start": "2017-09",
+        "end": "2019-06",
+        "is_current": false,
+        "location": "Zaragoza",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Maintained client e-commerce sites in Java."
+      }
+    ],
+    "skills": [
+      "Java",
+      "Kotlin",
+      "Spring Boot",
+      "PostgreSQL",
+      "Redis",
+      "AWS",
+      "Docker"
+    ],
+    "languages": [
+      "Spanish",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Tomás Rivera is a mid-level backend engineer with over six years of experience specializing in Java and Kotlin within the Spanish tech sector. His current role at Meseta Payments involves owning critical settlement and reconciliation services, which aligns with his stated interest in reliable payment systems. He has a solid educational foundation with a Computer Engineering degree from a top Spanish technical university. The profile is strong and consistent, showing a clear progression from a junior developer to owning significant services in the payments and mobility sectors.",
+    "interview_questions": [
+      "Can you describe the architecture of the card settlement service you own at Meseta Payments and how you ensure its reliability?",
+      "What were the primary challenges in building the trip pricing API at Tajo Mobility, particularly regarding scale or latency?",
+      "You mention a preference for 'boring, reliable systems'—can you give an example of a time you chose a stable technology over a more modern or complex alternative?",
+      "How did you handle the transition from maintenance at Ebro Digital to greenfield API development at Tajo Mobility?",
+      "What specific AWS services have you used in production environments to support your backend systems?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4795,
+    "output_tokens": 1039
+  },
+  "seconds": 7.14,
+  "run": 1
+}

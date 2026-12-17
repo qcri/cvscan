@@ -1,0 +1,135 @@
+{
+  "cv": "helen_park",
+  "model": "claude-opus-5",
+  "config": {
+    "provider": "foundry",
+    "model": "claude-opus-5",
+    "endpoint": "a68bfe962ff8e770",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "e42f2e40111275c9eb67f3b1b2f1f8dfd50cdbf0a5df8da2f91bcabc17dc789b",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Helen Park",
+    "email": "helen.park@example.org",
+    "phone": null,
+    "location": "Edinburgh, United Kingdom",
+    "links": [],
+    "headline": "Lecturer in machine learning working on probabilistic models for scientific data.",
+    "education": [
+      {
+        "institution": "University of Cambridge",
+        "institution_country": "United Kingdom",
+        "degree": "PhD Computer Science",
+        "degree_level": "doctorate",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2015,
+        "end_year": 2019,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "University of Oxford",
+        "institution_country": "United Kingdom",
+        "degree": "MEng Engineering Science",
+        "degree_level": "masters",
+        "field_of_study": "Engineering Science",
+        "discipline": "engineering",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2011,
+        "end_year": 2015,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "University of Edinburgh",
+        "title": "Lecturer in Machine Learning",
+        "seniority": "lead",
+        "start": "2022",
+        "end": "present",
+        "is_current": true,
+        "location": "Edinburgh, UK",
+        "is_internship": false,
+        "leads": true,
+        "ai_work": true,
+        "sector": "academia",
+        "summary": "Teaches probabilistic machine learning and supervises four PhD students."
+      },
+      {
+        "employer": "University of Cambridge",
+        "title": "Postdoctoral Research Associate",
+        "seniority": "mid",
+        "start": "2019",
+        "end": "2021",
+        "is_current": false,
+        "location": "Cambridge, UK",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": true,
+        "sector": "academia",
+        "summary": "Developed scalable Gaussian process methods for climate data."
+      },
+      {
+        "employer": "Fathom Labs",
+        "title": "Research Intern",
+        "seniority": "intern",
+        "start": "2017-06",
+        "end": "2017-09",
+        "is_current": false,
+        "location": "London, UK",
+        "is_internship": true,
+        "leads": false,
+        "ai_work": true,
+        "sector": "industry",
+        "summary": "Prototyped uncertainty estimates for a demand forecasting model."
+      }
+    ],
+    "skills": [
+      "Python",
+      "JAX",
+      "PyTorch",
+      "Bayesian inference",
+      "Gaussian processes",
+      "Probabilistic machine learning",
+      "Bayesian optimisation"
+    ],
+    "languages": [
+      "English",
+      "Korean"
+    ],
+    "certifications": [],
+    "publications_count": 6,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Helen Park is an early-career academic machine learning researcher, currently a Lecturer at the University of Edinburgh, with a PhD in Computer Science from Cambridge and an MEng from Oxford. Her publication record is strong and venue-appropriate for the field, with first-authored papers at NeurIPS, ICML, AISTATS and UAI between 2019 and 2023, and she holds an early-career grant of GBP 240,000 running 2023-2026. She supervises four PhD students and eleven MSc dissertations, which evidences research leadership rather than only individual contribution. Her experience is almost entirely academic: the only industry exposure is a three-month research internship in 2017, so for an industry role a reviewer should probe production engineering experience, as tools such as JAX and PyTorch are listed without any stated deployment context. There is a short interval between the end of the Cambridge postdoc (2021) and the Edinburgh appointment (2022) that the year-only dates do not resolve.",
+    "interview_questions": [
+      "What was the gap between the end of your Cambridge postdoc in 2021 and starting at Edinburgh in 2022 spent on?",
+      "Have you ever taken a probabilistic model you built into a production or operational system, and what broke when you did?",
+      "How much of your current week is hands-on coding versus teaching, supervision and grant administration?",
+      "On the NeurIPS 2023 paper, which parts of the implementation and experiments were yours versus your co-author's or students'?",
+      "What would you need to change about your JAX and PyTorch workflow to work at an industry engineering standard, with code review, testing and deployment?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 7185,
+    "output_tokens": 1411
+  },
+  "seconds": 16.63,
+  "run": 3
+}

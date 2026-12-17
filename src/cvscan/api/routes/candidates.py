@@ -8,11 +8,14 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import StreamingResponse
+from pydantic import ValidationError
 
 from ...focus import FieldOfWork
 from ...interpret import within_positions
 from ...models import UPLOAD_SOURCE_PREFIX, Candidate, DegreeLevel, basename
-from ...search import DEFAULT_TAGS_MATCH, Role, SearchQuery, SkillsMatch, Sort, for_role
+from ...profiles import CustomPosition
+from ...search import DEFAULT_TAGS_MATCH, Role, SearchQuery, SkillsMatch, Sort, describe_custom, for_custom, for_role
+from ...services.positions import PositionNotFound, find_position
 from ..deps import (
     StoreDep,
     file_chunks,
@@ -74,7 +77,18 @@ def search_candidates(
         bool, Query(description="Drop CVs whose education scored zero (out of field, or academic only).")
     ] = False,
     featured_only: Annotated[
-        bool, Query(description="Keep only featured CVs: a top-tier institution or employer.")
+        bool,
+        Query(
+            description="Keep only featured CVs, by the profiles file's `featured` rule (by default a top-tier "
+            "institution or employer). Matches nobody when that rule is turned off: see `GET /capabilities`."
+        ),
+    ] = False,
+    flagged_only: Annotated[
+        bool,
+        Query(
+            description="Only CVs carrying integrity flags: hidden text, invisible characters, or wording "
+            "addressed to an AI."
+        ),
     ] = False,
     h_index_min: Annotated[int | None, Query(description="Only CVs stating an h-index of at least this.")] = None,
     doctorate_only: Annotated[bool, Query(description="Only candidates with a computing-related doctorate.")] = False,
@@ -110,6 +124,21 @@ def search_candidates(
     keep_also_ai: Annotated[
         bool, Query(description="With `exclude_field`: keep those whose CV still shows real machine learning work.")
     ] = True,
+    saved_position: Annotated[
+        str | None,
+        Query(
+            description="Shortlist for a saved position (`GET /saved-positions`), by id: its rule replaces the "
+            "years and doctorate filters and the sort. Not with `role`, `position` or `custom_position`."
+        ),
+    ] = None,
+    custom_position: Annotated[
+        str | None,
+        Query(
+            description="Shortlist for a position that is not saved, such as a draft from `POST /positions/draft`: "
+            "a `CustomPosition` as JSON. Applied as `saved_position` is. Not with `role`, `position` or "
+            "`saved_position`."
+        ),
+    ] = None,
 ) -> SearchResponse:
     query = SearchQuery(
         q=q,
@@ -139,6 +168,7 @@ def search_candidates(
         publications_min=publications_min,
         in_field_only=in_field_only,
         featured_only=featured_only,
+        flagged_only=flagged_only,
         h_index_min=h_index_min,
         doctorate_only=doctorate_only,
         tags=tag or [],
@@ -153,7 +183,10 @@ def search_candidates(
         limit=limit,
         offset=offset,
     )
-    if position:
+    own = _own_position(store, saved_position, custom_position, file_positions=bool(position) or role is not None)
+    if own is not None:
+        query = for_custom(query, own)
+    elif position:
         # The newer, repeatable form. Unlike `role` alone, it keeps a years bound sent alongside
         # where that is tighter than the positions' bands -- as a sentence read by `interpret` does.
         query, _ = within_positions(query, [*([role] if role is not None else []), *position])
@@ -168,7 +201,43 @@ def search_candidates(
         offset=offset,
         items=found,
         tags=store.tags_for_many([candidate.id for candidate in found]),
+        rule=_sentence(describe_custom(own)) if own is not None else None,
     )
+
+
+def _sentence(rule: str) -> str:
+    return rule[:1].upper() + rule[1:] + "."
+
+
+def _own_position(
+    store: StoreDep, saved: str | None, custom: str | None, *, file_positions: bool
+) -> CustomPosition | None:
+    """The position of one's own a search names, if any: 404 for an unknown id, 422 for a bad one.
+
+    One position decides a shortlist, so naming one of these beside any other is refused rather than
+    resolved by a precedence the caller would have to know.
+    """
+    if saved is None and custom is None:
+        return None
+    if (saved is not None and custom is not None) or file_positions:
+        raise HTTPException(
+            status_code=422,
+            detail="name one position: `role`/`position`, `saved_position` or `custom_position`, not several",
+        )
+    if saved is not None:
+        try:
+            return find_position(store, saved).position
+        except PositionNotFound as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+    try:
+        return CustomPosition.model_validate_json(custom or "")
+    except ValidationError as exc:
+        problems = "; ".join(
+            f"{'.'.join(str(part) for part in error['loc']) or 'position'}: {error['msg']}" for error in exc.errors()
+        )
+        raise HTTPException(
+            status_code=422, detail=f"custom_position is not a position cvscan can use: {problems}"
+        ) from exc
 
 
 @router.get("/candidates/{candidate_id}", tags=["candidates"], summary="One candidate in full")

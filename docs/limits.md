@@ -9,6 +9,10 @@
   from strangers as what it is — untrusted text that an agent with a shell is reading. The
   containment is the container; `cvscan.chat.confined()` reports whether the machine could do
   better. Worth revisiting when the harness leaves developer preview.
+- **A CV can try to manipulate the model reading it.** Hidden text, invisible characters and
+  wording addressed to an AI are found when the PDF is read, kept from the model where hidden, and
+  flagged; text covered by a later shape or a clipping path, and fewer than three hidden words, are
+  not. See [CVs that try to manipulate the model](security-model.md).
 - **A research dossier is a judgement about a real person, from public pages written by strangers.**
   cvscan holds it to what its sources can carry — per-source verdicts, a confidence ceiling enforced
   in code, and a URL on every claim — but a `corroborated` verdict is still an inference, and an

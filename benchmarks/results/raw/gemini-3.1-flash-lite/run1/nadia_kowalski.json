@@ -1,0 +1,118 @@
+{
+  "cv": "nadia_kowalski",
+  "model": "gemini-3.1-flash-lite",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "5ebf03344c576380ce6c8f6caf8f3238749cf95211185a6adbf5731becf72d78",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Nadia Kowalski",
+    "email": "nadia.kowalski@example.org",
+    "phone": "+48 22 555 0199",
+    "location": "Warsaw, Poland",
+    "links": [],
+    "headline": "QA engineer who automates the boring checks so people can test the interesting ones.",
+    "education": [
+      {
+        "institution": "Warsaw University of Technology",
+        "institution_country": null,
+        "degree": "BEng Computer Science",
+        "degree_level": "bachelors",
+        "field_of_study": null,
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2007,
+        "end_year": null,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Vistula Software",
+        "title": "QA Automation Engineer",
+        "seniority": "mid",
+        "start": "2022-03",
+        "end": null,
+        "is_current": false,
+        "location": null,
+        "is_internship": false,
+        "leads": null,
+        "ai_work": null,
+        "sector": null,
+        "summary": null
+      },
+      {
+        "employer": "Mazovia Games",
+        "title": "QA Engineer",
+        "seniority": "mid",
+        "start": "2017-01",
+        "end": null,
+        "is_current": false,
+        "location": null,
+        "is_internship": false,
+        "leads": null,
+        "ai_work": null,
+        "sector": null,
+        "summary": null
+      },
+      {
+        "employer": "Praga Telecom Services",
+        "title": "Junior Tester",
+        "seniority": "junior",
+        "start": "2011-10",
+        "end": null,
+        "is_current": false,
+        "location": null,
+        "is_internship": false,
+        "leads": null,
+        "ai_work": null,
+        "sector": null,
+        "summary": null
+      }
+    ],
+    "skills": [
+      "Selenium",
+      "Cypress",
+      "Python",
+      "Java",
+      "Jenkins",
+      "Postman",
+      "JIRA"
+    ],
+    "languages": [
+      "Polish",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Nadia Kowalski is a QA Engineer with roughly eight years of professional experience across the software, gaming, and telecommunications sectors. She has demonstrated a transition from manual testing to specialized test automation, currently focusing on the Cypress framework. Reviewers should note two distinct career gaps, 2014–2017 and 2019–2022, which are not explained in the document. Given her experience level, her progression to automation engineering is steady, but further technical detail regarding her automation workflow would be beneficial to assess her current proficiency.",
+    "interview_questions": [
+      "Could you provide context regarding the career gaps from 2014 to 2017 and 2019 to 2022?",
+      "How do you prioritize which manual test suites are most critical to automate?",
+      "What specific challenges have you encountered while maintaining complex Cypress suites in a customer-facing environment?",
+      "Can you share an example of a technical hurdle you faced in your work at Vistula Software and how you overcame it?",
+      "How do you ensure your automated tests maintain high coverage without creating significant maintenance overhead for the team?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4785,
+    "output_tokens": 1679
+  },
+  "seconds": 7.99,
+  "run": 1
+}

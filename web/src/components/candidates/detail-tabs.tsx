@@ -9,6 +9,7 @@ import {
   MapPin,
   Phone,
   RotateCw,
+  TriangleAlert,
 } from "lucide-react";
 import { useEffect, useMemo, type ReactNode } from "react";
 import { IconButton } from "@/components/icon-button";
@@ -25,7 +26,14 @@ import {
   useScoring,
 } from "@/lib/queries";
 import { useMedia, WIDE } from "@/hooks/use-media";
-import { Chips } from "./badges";
+import {
+  Chips,
+  IntegrityList,
+  integrityHeadline,
+  integritySummary,
+  integrityWarnings,
+  notCheckedNote,
+} from "./badges";
 import { SourceRow } from "./investigate";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
@@ -161,9 +169,32 @@ function SourcingPanel({ sourced }: { sourced: NonNullable<Candidate["sourced"]>
 export function Overview({ candidate }: { candidate: Candidate }) {
   const cv = candidate.cv;
   const research = useCandidateLines(candidate.id).data?.research_summary ?? "";
+  const warnings = integrityWarnings(candidate.integrity_flags ?? []);
+  const unchecked = notCheckedNote(candidate.integrity_flags ?? []);
   return (
     <div className="space-y-6">
       {candidate.sourced && <SourcingPanel sourced={candidate.sourced} />}
+      {!!warnings.length && (
+        <section
+          className="rounded-md border border-red-200 bg-red-50/60 p-3"
+          aria-label="Integrity warning"
+          data-testid="integrity-panel"
+        >
+          <p className="flex items-center gap-1.5 text-sm font-medium text-red-800">
+            <TriangleAlert className="size-4 shrink-0" aria-hidden />
+            {integrityHeadline(warnings)}
+          </p>
+          <p className="mt-0.5 mb-2.5 text-[13px] text-muted-foreground">
+            {integritySummary(warnings)}
+          </p>
+          <IntegrityList flags={warnings} />
+        </section>
+      )}
+      {unchecked && (
+        <p className="text-[13px] text-muted-foreground" data-testid="integrity-not-checked">
+          {unchecked.detail}
+        </p>
+      )}
       {cv.analysis && (
         <p className="max-w-[75ch] text-[15px] leading-relaxed text-foreground/90">{cv.analysis}</p>
       )}

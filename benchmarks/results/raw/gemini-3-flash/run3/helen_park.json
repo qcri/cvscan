@@ -1,0 +1,133 @@
+{
+  "cv": "helen_park",
+  "model": "gemini-3-flash",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3-flash-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "e42f2e40111275c9eb67f3b1b2f1f8dfd50cdbf0a5df8da2f91bcabc17dc789b",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Helen Park",
+    "email": "helen.park@example.org",
+    "phone": null,
+    "location": "Edinburgh, United Kingdom",
+    "links": [],
+    "headline": "Lecturer in machine learning working on probabilistic models for scientific data.",
+    "education": [
+      {
+        "institution": "University of Cambridge",
+        "institution_country": "United Kingdom",
+        "degree": "PhD Computer Science",
+        "degree_level": "doctorate",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2015,
+        "end_year": 2019,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "University of Oxford",
+        "institution_country": "United Kingdom",
+        "degree": "MEng Engineering Science",
+        "degree_level": "masters",
+        "field_of_study": "Engineering Science",
+        "discipline": "engineering",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2011,
+        "end_year": 2015,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "University of Edinburgh",
+        "title": "Lecturer in Machine Learning",
+        "seniority": "manager",
+        "start": "2022",
+        "end": "present",
+        "is_current": true,
+        "location": "Edinburgh, UK",
+        "is_internship": false,
+        "leads": true,
+        "ai_work": true,
+        "sector": "academia",
+        "summary": "Lecturer in Machine Learning teaching probabilistic ML and supervising four PhD students."
+      },
+      {
+        "employer": "University of Cambridge",
+        "title": "Postdoctoral Research Associate",
+        "seniority": "mid",
+        "start": "2019",
+        "end": "2021",
+        "is_current": false,
+        "location": "Cambridge, UK",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": true,
+        "sector": "academia",
+        "summary": "Developed scalable Gaussian process methods for climate data as a Postdoctoral Research Associate."
+      },
+      {
+        "employer": "Fathom Labs",
+        "title": "Research Intern",
+        "seniority": "intern",
+        "start": "2017-06",
+        "end": "2017-09",
+        "is_current": false,
+        "location": "London, UK",
+        "is_internship": true,
+        "leads": false,
+        "ai_work": true,
+        "sector": "industry",
+        "summary": "Prototyped uncertainty estimates for a demand forecasting model."
+      }
+    ],
+    "skills": [
+      "Python",
+      "JAX",
+      "PyTorch",
+      "Bayesian inference",
+      "Gaussian processes"
+    ],
+    "languages": [
+      "English",
+      "Korean"
+    ],
+    "certifications": [],
+    "publications_count": 6,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Helen Park is a Lecturer in Machine Learning at the University of Edinburgh with a strong academic background in probabilistic modeling. Her research focuses on Gaussian processes and Bayesian inference, evidenced by a solid publication record in top-tier AI venues like NeurIPS and ICML. She has successfully transitioned from a PhD and Postdoc at the University of Cambridge to a faculty position, securing a significant early-career research grant. Her technical expertise is focused on modern ML frameworks like JAX and PyTorch applied to scientific domains.",
+    "interview_questions": [
+      "How have you balanced the technical development of scalable Gaussian processes with the practical requirements of climate science stakeholders?",
+      "Could you describe your leadership style when supervising PhD students and MSc dissertations?",
+      "Your recent work uses JAX; how does it specifically enable your research in probabilistic modeling compared to other frameworks?",
+      "What are the most significant challenges you anticipate addressing with your £240,000 Early Career Research Grant?",
+      "How did your industry internship at Fathom Labs influence your current academic research agenda?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 5028,
+    "output_tokens": 1124
+  },
+  "seconds": 7.69,
+  "run": 3
+}

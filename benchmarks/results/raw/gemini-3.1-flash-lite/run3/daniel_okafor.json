@@ -1,0 +1,122 @@
+{
+  "cv": "daniel_okafor",
+  "model": "gemini-3.1-flash-lite",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "7d7f937abe49f7bcf053d2de4aa3c5446a1ed834fc46a64601dc1fae608d27b2",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Daniel Okafor",
+    "email": "d.okafor@example.com",
+    "phone": "+44 7700 900123",
+    "location": "London, United Kingdom",
+    "links": [
+      "https://linkedin.com/in/danielokafor"
+    ],
+    "headline": "Platform engineering lead. Kubernetes, observability, cost control at scale.",
+    "education": [
+      {
+        "institution": "Imperial College London",
+        "institution_country": "United Kingdom",
+        "degree": "MEng Computing",
+        "degree_level": "masters",
+        "field_of_study": "Computing",
+        "discipline": "computing",
+        "gpa_raw": "First Class Honours",
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": 0.9,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2013,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Monzo",
+        "title": "Staff Platform Engineer",
+        "seniority": "lead",
+        "start": "2019-05",
+        "end": "present",
+        "is_current": true,
+        "location": "London, UK",
+        "is_internship": false,
+        "leads": true,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Owns the multi-tenant Kubernetes platform and the service mesh migration."
+      },
+      {
+        "employer": "Skyscanner",
+        "title": "Senior Site Reliability Engineer",
+        "seniority": "senior",
+        "start": "2016-02",
+        "end": "2019-04",
+        "is_current": false,
+        "location": "Edinburgh, UK",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Ran the incident programme and cut alert noise by three quarters."
+      },
+      {
+        "employer": "Rackspace",
+        "title": "Systems Engineer",
+        "seniority": "mid",
+        "start": "2013-09",
+        "end": "2016-01",
+        "is_current": false,
+        "location": "London, UK",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Automated fleet provisioning across three regions."
+      }
+    ],
+    "skills": [
+      "Kubernetes",
+      "Go",
+      "Terraform",
+      "Prometheus",
+      "AWS",
+      "Linux",
+      "Python",
+      "Istio"
+    ],
+    "languages": [
+      "English"
+    ],
+    "certifications": [
+      "Certified Kubernetes Administrator"
+    ],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Daniel Okafor is a seasoned platform engineering leader with over a decade of experience in large-scale infrastructure, Kubernetes orchestration, and observability. His career shows a clear upward trajectory from systems engineering at Rackspace to staff-level leadership at Monzo, where he has demonstrated expertise in complex migrations and multi-tenant platforms. His profile is particularly strong in the domains of site reliability and infrastructure automation, supported by a degree from Imperial College London. Reviewers should focus on the scale and technical depth of his service mesh migration work at Monzo and his approach to balancing infrastructure costs against performance at scale.",
+    "interview_questions": [
+      "How do you approach the trade-offs between infrastructure cost control and system performance at the scale you managed at Monzo?",
+      "Describe the most challenging technical hurdle during the service mesh migration you led and how you resolved it.",
+      "How do you maintain team engagement and operational excellence while managing complex incident response programs?",
+      "Can you detail your strategy for ensuring multi-tenant isolation and security within a large-scale Kubernetes deployment?",
+      "What specific observability patterns have you found most effective for diagnosing issues in distributed microservices environments?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4808,
+    "output_tokens": 1598
+  },
+  "seconds": 9.9,
+  "run": 3
+}

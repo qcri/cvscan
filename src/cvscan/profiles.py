@@ -30,6 +30,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 #: Environment variable naming a profiles file to use in place of the shipped one.
 PROFILES_ENV = "CVSCAN_PROFILES"
+#: Environment variable naming an employer table, which wins over the file's `featured.employers`.
+EMPLOYERS_ENV = "CVSCAN_EMPLOYERS"
 
 #: What an id may look like: lower case, words joined by hyphens. Ids are stored with each
 #: candidate and typed on the command line, so they are kept plain.
@@ -91,6 +93,55 @@ class Thresholds(_Strict):
         return {name: value for name in MEASURES if (value := getattr(self, name)) is not None}
 
 
+#: The defaults of the Featured rule, which reproduce what cvscan did before the rule was a setting.
+FEATURED_RANK = 60
+FEATURED_MORE_THAN_MONTHS = 12
+
+
+class Featured(_Strict):
+    """The Featured label: which CVs are marked to be read first, and whether any are.
+
+    It changes no score. A CV is featured by any route that is on -- a qualifying degree from an
+    institution ranked `institution_rank` or better, or more than `employer_more_than_months` at an
+    employer in the employer table -- or, at a rung with an `h_index_bar`, by that bar alone. The
+    defaults are cvscan's own rule; an organisation that wants none of it sets `enabled` to false.
+    """
+
+    enabled: bool = Field(
+        default=True, description="False turns the label off everywhere: no CV is featured and nothing reads first."
+    )
+    institution_rank: int | None = Field(
+        default=FEATURED_RANK,
+        ge=1,
+        description="A qualifying degree from an institution at this world rank or better features a CV. "
+        "Null turns this route off.",
+    )
+    employer_more_than_months: int | None = Field(
+        default=FEATURED_MORE_THAN_MONTHS,
+        ge=0,
+        description="More than this many months at one employer in the employer table, internships left out, "
+        "features a CV. Null turns this route off.",
+    )
+    employers: str | None = Field(
+        default=None,
+        min_length=1,
+        description="The employer table, in the format of the bundled one. A relative path is read from the "
+        "folder of this file. CVSCAN_EMPLOYERS, when set, wins over it.",
+    )
+
+    def describe(self) -> str:
+        """The rule in words, for a surface that says what earns the label."""
+        if not self.enabled:
+            return "turned off in the profiles file (featured.enabled)"
+        routes = []
+        if self.institution_rank is not None:
+            routes.append(f"a qualifying degree from a world top-{self.institution_rank} institution")
+        if self.employer_more_than_months is not None:
+            routes.append(f"more than {self.employer_more_than_months} months at an employer in the employer table")
+        said = " or ".join(routes) if routes else "no route but a position's h-index bar"
+        return f"{said}; at a position with an h-index bar, that bar alone"
+
+
 class Position(_Strict):
     id: str = Field(pattern=ID_PATTERN, description="Stored with each candidate; keep it once candidates exist.")
     label: str = Field(min_length=1, description="How the position is written on cards, shortlists and prompts.")
@@ -108,6 +159,10 @@ class Position(_Strict):
         default=None, ge=0, description="Publications expected at this rung; shown beside the count, decides nothing."
     )
     show_employer: bool = Field(default=True, description="Show where the candidate works on their card.")
+    featured_first: bool = Field(
+        default=True,
+        description="Read featured candidates first in this position's shortlist. False ranks by `sort` alone.",
+    )
 
 
 class Ladder(_Strict):
@@ -179,6 +234,7 @@ class Measures:
 
 
 class Profiles(_Strict):
+    featured: Featured = Field(default_factory=Featured, description="The Featured label's rule.")
     ladders: list[Ladder] = Field(min_length=1)
 
     @model_validator(mode="after")
@@ -219,8 +275,17 @@ class Profiles(_Strict):
                 yield ladder, position
 
     def fingerprint(self) -> str:
-        """Changes whenever anything that decides a placement or a label changes."""
-        return hashlib.sha256(self.model_dump_json().encode()).hexdigest()[:16]
+        """Changes whenever anything that decides a placement or a label changes.
+
+        Two settings are left out so that a file which does not use them fingerprints exactly as it
+        did before they existed, and an existing store is not rescored for nothing: `featured` while
+        it holds the defaults (it decides the stored label, so any other value is in), and every
+        position's `featured_first`, which only orders a shortlist when it is read.
+        """
+        exclude: dict[str, object] = {"ladders": {"__all__": {"positions": {"__all__": {"featured_first"}}}}}
+        if self.featured == Featured():
+            exclude["featured"] = True
+        return hashlib.sha256(self.model_dump_json(exclude=exclude).encode()).hexdigest()[:16]  # type: ignore[arg-type]
 
     def place(self, measures: Measures) -> list[str]:
         """The id of the position the candidate reaches on each ladder that admits them."""
@@ -236,6 +301,81 @@ class Profiles(_Strict):
                     reached = position
             placed.append(reached.id)
         return placed
+
+
+#: What a doctorate rule can say, for a ladder in the file and for a position of the reviewer's own.
+Doctorate = Literal["any", "excluded", "required"]
+
+
+def label_key(label: str) -> str:
+    """A label as two are compared: spaces collapsed, case folded. One rule for every picker."""
+    return " ".join(label.split()).casefold()
+
+
+#: The longest job description a position is drafted from, in characters: a long advert is a few
+#: thousand, and the whole of it goes to the model.
+MOST_OF_A_JOB_DESCRIPTION = 20_000
+
+
+class CustomPosition(_Strict):
+    """A position of the reviewer's own, kept in the database rather than in the profiles file.
+
+    The fields a file position decides a shortlist with, under the same names and rules: a label,
+    the ladder's doctorate rule, the thresholds a candidate must exceed, and the order. Read against
+    the measures every candidate already has stored, when a shortlist is asked for, so it places
+    nobody and rescores nothing: adding, editing or deleting one leaves every stored score as it was.
+
+    It stands alone rather than on a ladder, so it has no rung above it and no upper bound: "over
+    five years" is everybody with more than five. The display settings of a rung (`h_index_bar`,
+    `publications_bar`, `show_employer`, a ladder's `research`) are left out, because they are read
+    off the rung a candidate is stored at, which a position of one's own never is.
+    """
+
+    label: str = Field(min_length=1, max_length=120, description="How the position is written in pickers and lists.")
+    doctorate: Doctorate = Field(
+        default="any",
+        description="'excluded': a finished doctorate of any kind rules a candidate out. 'required': only "
+        "a finished doctorate in computing or mathematics lets one in. 'any': doctorates are not considered.",
+    )
+    more_than: Thresholds = Field(default_factory=Thresholds)
+    sort: Sort = Field(
+        default=Sort.experience_then_education, description="How a shortlist for this position is ranked."
+    )
+    featured_first: bool = Field(
+        default=True,
+        description="Read featured candidates first in this position's shortlist. False ranks by `sort` alone.",
+    )
+
+    @model_validator(mode="after")
+    def _a_real_order(self) -> CustomPosition:
+        # Relevance ranks by search text, which a position does not carry.
+        if self.sort is Sort.relevance:
+            raise ValueError("a position cannot rank by relevance; it carries no search text")
+        if not self.label.strip():
+            raise ValueError("the label is blank")
+        return self
+
+
+class Quote(_Strict):
+    """The words in a job description one part of a drafted position rests on."""
+
+    field: Literal["label", "doctorate", "years", "ai_years", "leadership_years"] = Field(
+        description="The part of the position this quote is for."
+    )
+    quote: str = Field(min_length=1, max_length=500, description="The job description's own words, verbatim.")
+
+
+class SavedPosition(_Strict):
+    """A position of one's own as the store keeps it: the rules, and the quotes they were drafted from."""
+
+    id: str = Field(pattern=ID_PATTERN, description="Chosen by cvscan when it is saved, and kept after.")
+    position: CustomPosition
+    evidence: list[Quote] = Field(
+        default_factory=list, description="The job description's words behind each part, when it was drafted."
+    )
+    job_description: str | None = Field(
+        default=None, max_length=MOST_OF_A_JOB_DESCRIPTION, description="The job description it was drafted from."
+    )
 
 
 def shipped_text() -> str:
@@ -255,16 +395,40 @@ def parse_profiles(text: str, *, origin: str = "profiles file") -> Profiles:
 
 
 def load_profiles(path: str | Path | None = None) -> Profiles:
-    """The profiles at `path`, else at `$CVSCAN_PROFILES`, else the shipped ones."""
+    """The profiles at `path`, else at `$CVSCAN_PROFILES`, else the shipped ones.
+
+    A relative `featured.employers` is resolved against the folder the file is in, so the file and
+    its employer table can be kept and moved together.
+    """
     path = path or os.environ.get(PROFILES_ENV) or None
     if path is None:
-        return parse_profiles(shipped_text(), origin="the shipped profiles.json")
+        origin = "the shipped profiles.json"
+        profiles = parse_profiles(shipped_text(), origin=origin)
+        return _with_employer_table(profiles, Path(__file__).parent / "data", origin)
     try:
         text = Path(path).read_text(encoding="utf-8")
     except OSError as exc:
         raise ProfilesError(f"cannot read the profiles file {path} ({PROFILES_ENV}): {exc}") from exc
-    return parse_profiles(text, origin=f"the profiles file {path}")
+    origin = f"the profiles file {path}"
+    return _with_employer_table(parse_profiles(text, origin=origin), Path(path).parent, origin)
+
+
+def _with_employer_table(profiles: Profiles, folder: Path, origin: str) -> Profiles:
+    """`profiles` with a relative `featured.employers` resolved against `folder`, and checked."""
+    table = profiles.featured.employers
+    if table is None:
+        return profiles
+    if not Path(table).is_absolute():
+        table = str((folder / table).resolve())
+        profiles = profiles.model_copy(update={"featured": profiles.featured.model_copy(update={"employers": table})})
+    if not os.environ.get(EMPLOYERS_ENV) and not Path(table).is_file():
+        # Said now rather than at the first CV scored, which would fail every ingest one by one --
+        # unless the environment names another table, which is the one that will be read.
+        raise ProfilesError(f"{origin} names an employer table that is not a file: {table}")
+    return profiles
 
 
 #: The profiles in force, read once at startup.
 PROFILES: Profiles = load_profiles()
+#: Their Featured rule.
+FEATURED: Featured = PROFILES.featured

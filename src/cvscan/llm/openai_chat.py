@@ -39,6 +39,7 @@ from .base import (
     Reply,
     joined,
     matches,
+    usage_of,
 )
 from .http import status_error, unreachable
 
@@ -156,16 +157,18 @@ def _answer(data: dict[str, Any], call: Call) -> Reply:
         raise TypeError(f"message content is {type(content).__name__}, not text")
     text = content or ""
     finish = choices[0].get("finish_reason") or "end"
+    counted = data.get("usage") or {}
+    usage = usage_of(counted.get("prompt_tokens"), counted.get("completion_tokens"))
     if message.get("refusal"):
-        return Reply(text=text, stop="refusal", refusal=str(message["refusal"]))
+        return Reply(text=text, stop="refusal", refusal=str(message["refusal"]), usage=usage)
     if finish == "length":
-        return Reply(text=text, stop="max_tokens")
+        return Reply(text=text, stop="max_tokens", usage=usage)
     if finish == "content_filter":
-        return Reply(text=text, stop="refusal", refusal="content_filter")
+        return Reply(text=text, stop="refusal", refusal="content_filter", usage=usage)
     parsed = None
     if call.schema is not None and text:
         try:
             parsed = call.schema.model_validate_json(text)
         except ValidationError:
             parsed = None  # `core` searches the text for an object that does validate
-    return Reply(text=text, stop="end" if finish == "stop" else finish, parsed=parsed)
+    return Reply(text=text, stop="end" if finish == "stop" else finish, parsed=parsed, usage=usage)

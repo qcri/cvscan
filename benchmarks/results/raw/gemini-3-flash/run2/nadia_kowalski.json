@@ -1,0 +1,118 @@
+{
+  "cv": "nadia_kowalski",
+  "model": "gemini-3-flash",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3-flash-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "5ebf03344c576380ce6c8f6caf8f3238749cf95211185a6adbf5731becf72d78",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Nadia Kowalski",
+    "email": "nadia.kowalski@example.org",
+    "phone": "+48 22 555 0199",
+    "location": "Warsaw, Poland",
+    "links": [],
+    "headline": "QA engineer who automates the boring checks so people can test the interesting ones.",
+    "education": [
+      {
+        "institution": "Warsaw University of Technology",
+        "institution_country": "Poland",
+        "degree": "BEng Computer Science",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2007,
+        "end_year": 2011,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Vistula Software",
+        "title": "QA Automation Engineer",
+        "seniority": "mid",
+        "start": "2022-03",
+        "end": "present",
+        "is_current": true,
+        "location": "Warsaw",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Maintains the Cypress suite for the customer portal."
+      },
+      {
+        "employer": "Mazovia Games",
+        "title": "QA Engineer",
+        "seniority": "mid",
+        "start": "2017-01",
+        "end": "2019-08",
+        "is_current": false,
+        "location": "Warsaw",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Tested multiplayer releases and wrote Selenium checks for the store."
+      },
+      {
+        "employer": "Praga Telecom Services",
+        "title": "Junior Tester",
+        "seniority": "junior",
+        "start": "2011-10",
+        "end": "2014-05",
+        "is_current": false,
+        "location": "Warsaw",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Ran manual regression tests on billing software."
+      }
+    ],
+    "skills": [
+      "Selenium",
+      "Cypress",
+      "Python",
+      "Java",
+      "Jenkins",
+      "Postman",
+      "JIRA"
+    ],
+    "languages": [
+      "Polish",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Nadia Kowalski is an experienced QA Engineer with a career spanning over a decade, primarily focused on automation. She has a solid technical foundation with a BEng in Computer Science from Warsaw University of Technology. Her experience covers various industries, including software, gaming, and telecommunications, with her recent roles highlighting proficiency in modern tools like Cypress and Selenium. While her career started in 2011, there are notable gaps between 2014-2017 and 2019-2022 that should be clarified. Her current role demonstrates hands-on experience in maintaining automated suites for customer-facing portals.",
+    "interview_questions": [
+      "Can you explain the three-year gap in your employment history between 2014 and 2017?",
+      "What led to the gap in your professional experience between 2019 and 2022?",
+      "In your current role at Vistula Software, have you had experience designing automation frameworks from scratch, or exclusively maintaining existing ones?",
+      "Your profile lists Python and Java; which projects or roles have required you to use these languages in a production environment?",
+      "How did your approach to testing differ when working on multiplayer releases at Mazovia Games compared to billing software at Praga Telecom?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4785,
+    "output_tokens": 1060
+  },
+  "seconds": 6.36,
+  "run": 2
+}

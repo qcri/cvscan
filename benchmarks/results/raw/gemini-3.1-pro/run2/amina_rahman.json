@@ -1,0 +1,141 @@
+{
+  "cv": "amina_rahman",
+  "model": "gemini-3.1-pro",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-pro-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "83742c3cb1c3744c824da44eccecd1fb685edfda22782f57314863a084205805",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Amina Rahman",
+    "email": "amina.rahman@example.com",
+    "phone": "+974 5555 0142",
+    "location": "Doha, Qatar",
+    "links": [
+      "https://github.com/aminarahman"
+    ],
+    "headline": "NLP research engineer working on Arabic language models and retrieval systems.",
+    "education": [
+      {
+        "institution": "Hamad Bin Khalifa University",
+        "institution_country": null,
+        "degree": "PhD Computer Science",
+        "degree_level": "doctorate",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": "3.92/4.0",
+        "gpa_value": 3.92,
+        "gpa_scale": 4.0,
+        "gpa_fraction": 0.98,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2020,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Qatar University",
+        "institution_country": null,
+        "degree": "BSc Computer Engineering",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Engineering",
+        "discipline": "computing",
+        "gpa_raw": "3.71/4.0",
+        "gpa_value": 3.71,
+        "gpa_scale": 4.0,
+        "gpa_fraction": 0.9275,
+        "honors": "Dean's List, all semesters",
+        "start_year": null,
+        "end_year": 2016,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Northwind Research Institute",
+        "title": "Senior Research Scientist",
+        "seniority": "lead",
+        "start": "2021-03",
+        "end": "present",
+        "is_current": true,
+        "location": "Doha, Qatar",
+        "is_internship": false,
+        "leads": true,
+        "ai_work": true,
+        "sector": "industry",
+        "summary": "Leads Arabic LLM evaluation work and a retrieval pipeline over classical Arabic texts."
+      },
+      {
+        "employer": "Peninsula Telecom",
+        "title": "Machine Learning Engineer",
+        "seniority": "mid",
+        "start": "2020-01",
+        "end": "2021-02",
+        "is_current": false,
+        "location": "Doha, Qatar",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": true,
+        "sector": "industry",
+        "summary": "Built churn models and an Arabic support-ticket classifier."
+      },
+      {
+        "employer": "Northwind Research Institute",
+        "title": "Research Intern",
+        "seniority": "intern",
+        "start": "2015-06",
+        "end": "2015-09",
+        "is_current": false,
+        "location": null,
+        "is_internship": true,
+        "leads": false,
+        "ai_work": true,
+        "sector": "industry",
+        "summary": "Annotated a dialectal Arabic corpus and ran baseline experiments."
+      }
+    ],
+    "skills": [
+      "Python",
+      "PyTorch",
+      "Transformers",
+      "Arabic NLP",
+      "Retrieval-Augmented Generation",
+      "Kubernetes",
+      "SQL",
+      "Docker"
+    ],
+    "languages": [
+      "Arabic",
+      "English",
+      "French"
+    ],
+    "certifications": [
+      "AWS Certified Machine Learning - Specialty"
+    ],
+    "publications_count": 14,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Amina is an NLP research engineer with a strong academic and practical background in Arabic language models, holding a PhD in Computer Science. Her profile is excellent, showcasing progressive experience from a Machine Learning Engineer to a Senior Research Scientist where she currently leads LLM evaluation efforts. She possesses a robust technical stack including PyTorch, Transformers, and RAG, backed by 14 peer-reviewed publications. The only slight anomaly is the relatively short one-year tenure at Peninsula Telecom before returning to the institute where she previously interned, though this is common for researchers transitioning back to R&D environments.",
+    "interview_questions": [
+      "Could you walk me through the architecture and specific challenges of the retrieval pipeline you built for classical Arabic texts?",
+      "What specific metrics and benchmarks are you using to evaluate Arabic LLMs at Northwind Research Institute?",
+      "How did you handle the nuances of Arabic dialects when building the support-ticket classifier at Peninsula Telecom?",
+      "Can you share an experience where you had to troubleshoot and scale a model deployment using Kubernetes and Docker?",
+      "What motivated your transition from a corporate ML engineering role at Peninsula Telecom back to a research-focused environment at Northwind?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4866,
+    "output_tokens": 2872
+  },
+  "seconds": 31.66,
+  "run": 2
+}

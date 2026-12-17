@@ -1,0 +1,121 @@
+{
+  "cv": "nadia_kowalski",
+  "model": "gpt-6.1-sol",
+  "config": {
+    "provider": "azure-openai",
+    "model": "gpt-6.1-sol",
+    "endpoint": "f1dca6550003d846",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "5ebf03344c576380ce6c8f6caf8f3238749cf95211185a6adbf5731becf72d78",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Nadia Kowalski",
+    "email": "nadia.kowalski@example.org",
+    "phone": "+48 22 555 0199",
+    "location": "Warsaw, Poland",
+    "links": [],
+    "headline": "QA engineer who automates the boring checks so people can test the interesting ones.",
+    "education": [
+      {
+        "institution": "Warsaw University of Technology",
+        "institution_country": "Poland",
+        "degree": "BEng Computer Science",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2007,
+        "end_year": 2011,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Vistula Software",
+        "title": "QA Automation Engineer",
+        "seniority": "mid",
+        "start": "2022-03",
+        "end": "present",
+        "is_current": true,
+        "location": "Warsaw",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Maintains the Cypress suite for the customer portal."
+      },
+      {
+        "employer": "Mazovia Games",
+        "title": "QA Engineer",
+        "seniority": "mid",
+        "start": "2017-01",
+        "end": "2019-08",
+        "is_current": false,
+        "location": "Warsaw",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Tested multiplayer releases and wrote Selenium checks for the store."
+      },
+      {
+        "employer": "Praga Telecom Services",
+        "title": "Junior Tester",
+        "seniority": "junior",
+        "start": "2011-10",
+        "end": "2014-05",
+        "is_current": false,
+        "location": "Warsaw",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Ran manual regression tests on billing software."
+      }
+    ],
+    "skills": [
+      "Selenium",
+      "Cypress",
+      "Python",
+      "Java",
+      "Jenkins",
+      "Postman",
+      "Jira",
+      "Test automation",
+      "Manual regression testing",
+      "Multiplayer game testing"
+    ],
+    "languages": [
+      "Polish",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Nadia is a QA engineer with hands-on experience in Cypress, Selenium, and manual regression testing across customer portals, multiplayer games, and billing software. Her computer science bachelor's degree and progression from junior testing to automation support her technical QA profile. The CV leaves unexplained gaps between May 2014 and January 2017, and between August 2019 and March 2022. Her current role describes suite maintenance but gives no evidence of broader test architecture ownership or measurable improvements, so the scope of her automation expertise warrants clarification.",
+    "interview_questions": [
+      "What were you doing during the periods between May 2014 and January 2017, and between August 2019 and March 2022?",
+      "What parts of the Cypress suite have you designed or substantially improved, rather than only maintained?",
+      "Can you describe a flaky automated test you diagnosed and fixed, including how you verified the fix?",
+      "How have you used Python, Java, Jenkins, and Postman in your QA work beyond listing them as skills?",
+      "How did you decide which multiplayer or billing regression checks to automate and which to keep manual?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 5264,
+    "output_tokens": 921
+  },
+  "seconds": 13.92,
+  "run": 1
+}

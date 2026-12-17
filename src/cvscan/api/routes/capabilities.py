@@ -6,6 +6,7 @@ import os
 
 from fastapi import APIRouter
 
+from ... import profiles
 from ...chat import confined
 from ...extract import (
     Backend,
@@ -108,4 +109,5 @@ def capabilities(settings: SettingsDep, chat: ChatSettingsDep, embed: EmbedderDe
             ready=lookup_enabled(),
             detail="ORCID lookups are on" if lookup_enabled() else f"turned off ({SCHOLAR_FLAG})",
         ),
+        featured=Capability(ready=profiles.FEATURED.enabled, detail=profiles.FEATURED.describe()),
     )

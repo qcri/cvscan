@@ -1,0 +1,118 @@
+{
+  "cv": "owen_mcallister",
+  "model": "claude-opus-5",
+  "config": {
+    "provider": "foundry",
+    "model": "claude-opus-5",
+    "endpoint": "a68bfe962ff8e770",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "e4dd912a704a6b3b6c9d62029f80cb3c0a12f7dc5a663b75d1546994457e33c2",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Owen McAllister",
+    "email": "owen.mcallister@example.com",
+    "phone": "+44 7700 900555",
+    "location": "Glasgow, United Kingdom",
+    "links": [],
+    "headline": "History teacher turned data analyst: nine years of explaining things, four of SQL.",
+    "education": [
+      {
+        "institution": "University of Glasgow",
+        "institution_country": "United Kingdom",
+        "degree": "MA (Hons) History",
+        "degree_level": "bachelors",
+        "field_of_study": "History",
+        "discipline": "humanities",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2007,
+        "end_year": 2011,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Merchant City Code School",
+        "institution_country": "United Kingdom",
+        "degree": "Data Analytics Bootcamp (12 weeks)",
+        "degree_level": "other",
+        "field_of_study": "Data Analytics",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2021,
+        "in_progress": false,
+        "conferred_degree": false
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Clydebank Housing Trust",
+        "title": "Data Analyst",
+        "seniority": "mid",
+        "start": "2021-11",
+        "end": "present",
+        "is_current": true,
+        "location": "Glasgow",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "nonprofit",
+        "summary": "Builds the repairs and arrears dashboards used by the board."
+      },
+      {
+        "employer": "Westerton Academy",
+        "title": "History Teacher",
+        "seniority": "mid",
+        "start": "2012-08",
+        "end": "2021-06",
+        "is_current": false,
+        "location": "Glasgow",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "other",
+        "summary": "Taught history to S1-S6 and ran the school's exam data reporting."
+      }
+    ],
+    "skills": [
+      "SQL",
+      "Python",
+      "Power BI",
+      "Excel",
+      "Tableau"
+    ],
+    "languages": [
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": 4.0,
+    "analysis": "Owen McAllister is a career changer: nine years teaching history before moving into a data analyst role at a housing trust in November 2021, giving roughly four years of analytics work rather than the nine years of total work experience the headline might suggest. His formal education is an MA (Hons) in History, with his only technical training a 12-week data analytics bootcamp in 2021, so there is no computing or quantitative degree behind the toolset listed. The current role is described only as building repairs and arrears dashboards, which suggests reporting and BI work rather than engineering; Python and Tableau are listed with no stated project to evidence them. There is a short gap between leaving teaching in June 2021 and starting in November 2021, plausibly covered by the bootcamp. In his favour, the move is a clean single transition with over three years of continuous tenure in the analyst role and visible output used at board level.",
+    "interview_questions": [
+      "Which parts of the repairs and arrears dashboards did you build yourself, from data model through to the SQL and the visual layer?",
+      "How do you use Python in your current work, and can you describe a specific script or pipeline you wrote and still maintain?",
+      "You list both Power BI and Tableau — where has each been used in production, and which do you consider yourself strongest in?",
+      "How complex do your SQL queries get, and can you walk through a query or model you had to optimise?",
+      "What were you doing between leaving Westerton Academy in June 2021 and starting at Clydebank Housing Trust in November 2021?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 13494,
+    "output_tokens": 2409
+  },
+  "seconds": 29.03,
+  "run": 2
+}

@@ -1,0 +1,47 @@
+{
+  "cv": "sara_lindqvist",
+  "model": "gemini-3.1-flash-lite",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "42daf8be5797eb1413b9ab7e91ba266310cd50a7f53f91ddf3844119db239b45",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Sara Lindqvist",
+    "email": null,
+    "phone": null,
+    "location": "Stockholm, Sweden",
+    "links": [],
+    "headline": null,
+    "education": [],
+    "experience": [],
+    "skills": [
+      "Python",
+      "PyTorch",
+      "OpenCV",
+      "NumPy",
+      "Computer Vision",
+      "Git"
+    ],
+    "languages": [],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Sara Lindqvist is a recent graduate with an MSc in Machine Learning from KTH Royal Institute of Technology and experience in machine learning through an internship at Ericsson. Her background in anomaly detection for telemetry, combined with a peer-reviewed publication, provides a solid foundation for a junior machine learning role. Reviewers should focus on the technical details of her internship contributions and the specific domain of her research to evaluate her readiness for a computer vision position.",
+    "interview_questions": [],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 9412,
+    "output_tokens": 1803
+  },
+  "seconds": 13.2,
+  "run": 1
+}

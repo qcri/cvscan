@@ -1,0 +1,122 @@
+{
+  "cv": "youssef_haddad",
+  "model": "gpt-6.1-sol",
+  "config": {
+    "provider": "azure-openai",
+    "model": "gpt-6.1-sol",
+    "endpoint": "f1dca6550003d846",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "e6137184516e40727bd31832362c64748846331e5bfec6af8b786ee3f8c2f92d",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Youssef Haddad",
+    "email": "y.haddad@example.com",
+    "phone": null,
+    "location": "Beirut, Lebanon",
+    "links": [],
+    "headline": "Backend engineer moving into engineering management.",
+    "education": [
+      {
+        "institution": "American University of Beirut",
+        "institution_country": "Lebanon",
+        "degree": "MSc Computer Science",
+        "degree_level": "masters",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": "86%",
+        "gpa_value": 86.0,
+        "gpa_scale": 100.0,
+        "gpa_fraction": 0.86,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2015,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Beirut Arab University",
+        "institution_country": "Lebanon",
+        "degree": "BSc Computer Science",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": "Very Good",
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": 0.85,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2013,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Anghami",
+        "title": "Engineering Manager",
+        "seniority": "manager",
+        "start": "2021-01",
+        "end": "present",
+        "is_current": true,
+        "location": "Beirut, Lebanon",
+        "is_internship": false,
+        "leads": true,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Manages two backend squads covering catalogue and playback."
+      },
+      {
+        "employer": "Murex",
+        "title": "Senior Software Engineer",
+        "seniority": "senior",
+        "start": "2015-09",
+        "end": "2019-06",
+        "is_current": false,
+        "location": "Beirut, Lebanon",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built pricing services for fixed income desks."
+      }
+    ],
+    "skills": [
+      "Java",
+      "Kotlin",
+      "Spring Boot",
+      "PostgreSQL",
+      "Kafka",
+      "gRPC",
+      "AWS"
+    ],
+    "languages": [
+      "Arabic",
+      "English",
+      "French"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Youssef combines backend engineering experience at Murex with management of two backend squads at Anghami. His computer science bachelor's and master's degrees support the technical profile, and he lists a Java/Kotlin backend stack. The current role describes management responsibilities but does not establish how much hands-on engineering he still performs or quantify delivery outcomes. The period between June 2019 and January 2021 is unexplained, and the headline's description of moving into management should be clarified given his ongoing Engineering Manager role.",
+    "interview_questions": [
+      "What were you doing between leaving Murex in June 2019 and joining Anghami in January 2021?",
+      "How much hands-on coding and architecture work do you currently perform alongside managing the two backend squads?",
+      "What measurable delivery, reliability or team-development outcomes have you achieved as Engineering Manager at Anghami?",
+      "Which of Java, Kotlin, Spring Boot, PostgreSQL, Kafka, gRPC and AWS have you used in production, and what technical decisions did you own?",
+      "Given your existing Engineering Manager role, what does moving into engineering management mean for the responsibilities you want in your next position?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 5230,
+    "output_tokens": 1006
+  },
+  "seconds": 14.82,
+  "run": 3
+}

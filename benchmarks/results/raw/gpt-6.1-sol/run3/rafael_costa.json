@@ -1,0 +1,136 @@
+{
+  "cv": "rafael_costa",
+  "model": "gpt-6.1-sol",
+  "config": {
+    "provider": "azure-openai",
+    "model": "gpt-6.1-sol",
+    "endpoint": "f1dca6550003d846",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "f8339949fbac68000799038daeac34eaaed898b01f64d70b5f0222f794b6836c",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Rafael Costa",
+    "email": "rafael.costa@example.com",
+    "phone": "+55 11 5555 0134",
+    "location": "São Paulo, Brazil",
+    "links": [],
+    "headline": "Senior engineer in fintech; also teaches software engineering part-time.",
+    "education": [
+      {
+        "institution": "Universidade de São Paulo",
+        "institution_country": "Brazil",
+        "degree": "Bacharelado em Ciência da Computação",
+        "degree_level": "bachelors",
+        "field_of_study": "Ciência da Computação",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2010,
+        "end_year": 2013,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Paulista Fintech",
+        "title": "Senior Software Engineer",
+        "seniority": "senior",
+        "start": "2018-05",
+        "end": "present",
+        "is_current": true,
+        "location": "São Paulo",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Leads design of the instant-payments ledger."
+      },
+      {
+        "employer": "Universidade Presbiteriana Mackenzie",
+        "title": "Part-time Lecturer, Software Engineering",
+        "seniority": "mid",
+        "start": "2020-02",
+        "end": "2023-12",
+        "is_current": false,
+        "location": "São Paulo",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "academia",
+        "summary": "Taught the evening software engineering course."
+      },
+      {
+        "employer": "Self-employed",
+        "title": "Freelance Software Consultant",
+        "seniority": "mid",
+        "start": "2019-03",
+        "end": "2021-06",
+        "is_current": false,
+        "location": "Remote",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built inventory APIs for three small retailers."
+      },
+      {
+        "employer": "Ipiranga Logística",
+        "title": "Software Engineer",
+        "seniority": "mid",
+        "start": "2014-01",
+        "end": "2018-04",
+        "is_current": false,
+        "location": "São Paulo",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Wrote the route planning service in Python."
+      }
+    ],
+    "skills": [
+      "Python",
+      "Go",
+      "AWS",
+      "Kafka",
+      "PostgreSQL",
+      "Terraform",
+      "Software Engineering",
+      "API Development",
+      "Instant Payments",
+      "Route Planning"
+    ],
+    "languages": [
+      "Portuguese",
+      "English",
+      "Spanish"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Rafael is a senior software engineer whose current fintech role involves leading the design of an instant-payments ledger. His record also includes Python route-planning development, freelance inventory API delivery, and part-time university teaching in software engineering. A computer science bachelor's degree and sustained employment at Paulista Fintech support his technical profile, although the CV does not quantify system scale or delivery outcomes. The headline describes teaching as ongoing, but the listed lecturer position ended in December 2023; his hands-on responsibilities and production use of the listed technologies also merit clarification.",
+    "interview_questions": [
+      "What ledger design decisions did you personally own, and how did you validate correctness under concurrent payments and failures?",
+      "How much of your current role involves hands-on implementation versus design coordination, and do you have responsibility for other engineers?",
+      "Which of Go, AWS, Kafka, PostgreSQL, and Terraform have you used in production, and what did you personally build or operate with them?",
+      "How did you manage the overlapping fintech, freelance, and teaching commitments, and are you still teaching after the listed December 2023 end date?",
+      "What measurable reliability, performance, or business outcomes resulted from your ledger, inventory API, or route-planning work?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 5296,
+    "output_tokens": 1158
+  },
+  "seconds": 18.2,
+  "run": 3
+}

@@ -1,4 +1,7 @@
-"""Resolve employer names against the bundled top-employer table.
+"""Resolve employer names against the top-employer table.
+
+The bundled table (`data/top_employers.tsv`) is an opinionated example -- big tech, frontier AI
+labs, companies known for a hard technical interview -- meant to be replaced with your own.
 
 The same problem as institutions, one size smaller: the table is a list of names rather than a
 ranking, and the question is only "is this one of them?". Employer names on CVs carry corporate
@@ -18,7 +21,11 @@ from pathlib import Path
 
 from rapidfuzz import fuzz, process
 
+from . import profiles
 from .rankings import normalize
+
+#: Environment variable naming an employer table to use in place of the bundled one.
+EMPLOYERS_ENV = profiles.EMPLOYERS_ENV
 
 #: A typo should still match, a different company should not. Deliberately stricter than the
 #: institution cutoffs: those disambiguate within one domain ("University of X" vs "X University"),
@@ -116,13 +123,15 @@ def parse_table(text: str) -> list[tuple[str, tuple[str, ...]]]:
     return rows
 
 
-def load_table(path: str | None = None) -> EmployerTable:
-    """Load the employer table, from `path`, `$CVSCAN_EMPLOYERS`, or the bundled TSV.
+def load_table(path: str | None = None, *, rule: profiles.Featured | None = None) -> EmployerTable:
+    """Load the employer table, from `path`, `$CVSCAN_EMPLOYERS`, the Featured rule's `employers`
+    (`rule`, else the profiles file's), or the bundled TSV, in that order.
 
     Keyed on what the environment resolved to for the same reason `rankings.load_table` is: keyed
     on the argument, a first call with no path would pin the bundled table for the process.
     """
-    return _load_resolved(path or os.environ.get("CVSCAN_EMPLOYERS") or None)
+    configured = (rule or profiles.FEATURED).employers
+    return _load_resolved(path or os.environ.get(EMPLOYERS_ENV) or configured or None)
 
 
 @lru_cache(maxsize=4)

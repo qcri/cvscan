@@ -1,0 +1,116 @@
+{
+  "cv": "maya_goldberg",
+  "model": "claude-opus-5",
+  "config": {
+    "provider": "foundry",
+    "model": "claude-opus-5",
+    "endpoint": "a68bfe962ff8e770",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "f4bdb709d28b6ec869b3b8a57e2ef172ab8d09eaf6380881364c88755b03d54c",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Maya Goldberg",
+    "email": "maya.goldberg@example.org",
+    "phone": "+1 617 555 0182",
+    "location": "Boston, United States",
+    "links": [],
+    "headline": "Computer science student looking for a new-graduate software role from mid-2027.",
+    "education": [
+      {
+        "institution": "Northeastern University",
+        "institution_country": "United States",
+        "degree": "B.S. Computer Science",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": "3.8/4.0",
+        "gpa_value": 3.8,
+        "gpa_scale": 4.0,
+        "gpa_fraction": 0.95,
+        "honors": null,
+        "start_year": 2023,
+        "end_year": 2027,
+        "in_progress": true,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Harborview Health Tech",
+        "title": "Software Engineering Co-op",
+        "seniority": "intern",
+        "start": "2025-07",
+        "end": "2025-12",
+        "is_current": false,
+        "location": "Boston, MA",
+        "is_internship": true,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built React screens for a patient scheduling application."
+      },
+      {
+        "employer": "Northeastern University",
+        "title": "Teaching Assistant, Fundamentals of Computer Science",
+        "seniority": "junior",
+        "start": "2024-09",
+        "end": "present",
+        "is_current": true,
+        "location": "Boston, MA",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "academia",
+        "summary": "Runs weekly labs and grades assignments for 60 students."
+      },
+      {
+        "employer": "Back Bay Analytics",
+        "title": "Data Intern",
+        "seniority": "intern",
+        "start": "2024-06",
+        "end": "2024-08",
+        "is_current": false,
+        "location": "Boston, MA",
+        "is_internship": true,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Cleaned survey data and automated a weekly SQL report."
+      }
+    ],
+    "skills": [
+      "Python",
+      "Java",
+      "React",
+      "SQL",
+      "Git"
+    ],
+    "languages": [
+      "English",
+      "Hebrew"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Maya Goldberg is an undergraduate computer science student at Northeastern University, graduating in 2027, seeking a new-graduate software role. The profile is coherent for her stage: a strong stated GPA (3.8/4.0), a six-month software engineering co-op building React front-end work in health tech, an earlier data internship, and an ongoing teaching assistantship that shows sustained commitment alongside study. All experience to date is internship, co-op or teaching, so there is no evidence of independent ownership of production systems, and the React and SQL exposure is brief by nature of the co-op format. A reviewer should note she is not available until mid-2027 and that the CV gives no projects, publications or links to verify code quality.",
+    "interview_questions": [
+      "What part of the patient scheduling app did you own end to end during the Harborview co-op, and what was shipped to users?",
+      "How did you handle state management and testing in the React screens you built?",
+      "Can you describe the weekly SQL report you automated at Back Bay Analytics and what broke when the data changed?",
+      "Which parts of your Python and Java experience come from coursework versus production or team settings?",
+      "Given your expected 2027 graduation, what is your availability for further co-ops or an internship before then?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 6794,
+    "output_tokens": 1111
+  },
+  "seconds": 13.59,
+  "run": 2
+}

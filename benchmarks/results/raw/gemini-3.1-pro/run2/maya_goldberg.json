@@ -1,0 +1,116 @@
+{
+  "cv": "maya_goldberg",
+  "model": "gemini-3.1-pro",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-pro-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "f4bdb709d28b6ec869b3b8a57e2ef172ab8d09eaf6380881364c88755b03d54c",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Maya Goldberg",
+    "email": "maya.goldberg@example.org",
+    "phone": "+1 617 555 0182",
+    "location": "Boston, United States",
+    "links": [],
+    "headline": "Computer science student looking for a new-graduate software role from mid-2027.",
+    "education": [
+      {
+        "institution": "Northeastern University",
+        "institution_country": "United States",
+        "degree": "B.S. Computer Science",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": "3.8/4.0",
+        "gpa_value": 3.8,
+        "gpa_scale": 4.0,
+        "gpa_fraction": 0.95,
+        "honors": null,
+        "start_year": 2023,
+        "end_year": 2027,
+        "in_progress": true,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Harborview Health Tech",
+        "title": "Software Engineering Co-op",
+        "seniority": "intern",
+        "start": "2025-07",
+        "end": "2025-12",
+        "is_current": false,
+        "location": "Boston, MA",
+        "is_internship": true,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built React screens for the patient scheduling app."
+      },
+      {
+        "employer": "Northeastern University",
+        "title": "Teaching Assistant, Fundamentals of Computer Science",
+        "seniority": "junior",
+        "start": "2024-09",
+        "end": "present",
+        "is_current": true,
+        "location": "Boston, MA",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "academia",
+        "summary": "Runs weekly labs and grades assignments for 60 students."
+      },
+      {
+        "employer": "Back Bay Analytics",
+        "title": "Data Intern",
+        "seniority": "intern",
+        "start": "2024-06",
+        "end": "2024-08",
+        "is_current": false,
+        "location": "Boston, MA",
+        "is_internship": true,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Cleaned survey data and automated a weekly SQL report."
+      }
+    ],
+    "skills": [
+      "Python",
+      "Java",
+      "React",
+      "SQL",
+      "Git"
+    ],
+    "languages": [
+      "English",
+      "Hebrew"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Maya Goldberg is a computer science undergraduate at Northeastern University expected to graduate in mid-2027. She presents a strong early-career profile with a 3.8 GPA and practical experience across academic and industry settings. Her upcoming software engineering co-op and previous data internship demonstrate a foundational command of core development tools like React, Python, and SQL. There are no concerning gaps; her progression is well-aligned with a student seeking a new-graduate software role.",
+    "interview_questions": [
+      "Can you walk me through a specific React component you built for the patient scheduling app and how you managed its state?",
+      "When cleaning survey data at Back Bay Analytics, what types of inconsistencies did you most commonly encounter and how did you resolve them?",
+      "What steps did you take to ensure the automated weekly SQL report ran efficiently and reliably?",
+      "How has teaching computer science fundamentals to 60 students shaped the way you approach writing and documenting your own code?",
+      "Which of the languages you listed (Python, Java) do you feel most comfortable using for backend development, and why?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4798,
+    "output_tokens": 2582
+  },
+  "seconds": 26.39,
+  "run": 2
+}

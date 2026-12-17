@@ -1,0 +1,121 @@
+{
+  "cv": "lena_hoffmann",
+  "model": "gemini-3.1-flash-lite",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "9a9a07a053883f7c07b5bd3dc46a38e087152779c73caff130376cfb43d032e3",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Lena Hoffmann",
+    "email": "lena.hoffmann@example.org",
+    "phone": "+49 30 5550 1234",
+    "location": "Berlin, Deutschland",
+    "links": [],
+    "headline": "Backend-Entwicklerin mit Schwerpunkt verteilte Systeme.",
+    "education": [
+      {
+        "institution": "Technische Universität Berlin",
+        "institution_country": "Germany",
+        "degree": "M.Sc. Informatik",
+        "degree_level": "masters",
+        "field_of_study": "Informatik",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2015,
+        "end_year": 2017,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Universität Potsdam",
+        "institution_country": "Germany",
+        "degree": "B.Sc. Informatik",
+        "degree_level": "bachelors",
+        "field_of_study": "Informatik",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2012,
+        "end_year": 2015,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Spreeufer Logistik GmbH",
+        "title": "Senior Backend-Entwicklerin",
+        "seniority": "senior",
+        "start": "2021-04",
+        "end": "present",
+        "is_current": true,
+        "location": "Berlin",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Responsible for tracking systems based on Kafka and Go."
+      },
+      {
+        "employer": "Havelsoft AG",
+        "title": "Softwareentwicklerin",
+        "seniority": "mid",
+        "start": "2017-09",
+        "end": "2021-03",
+        "is_current": false,
+        "location": "Potsdam",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Developed Java-based services for energy provider billing."
+      }
+    ],
+    "skills": [
+      "Go",
+      "Java",
+      "Kafka",
+      "PostgreSQL",
+      "Kubernetes",
+      "gRPC",
+      "Terraform"
+    ],
+    "languages": [
+      "Deutsch",
+      "Englisch"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Lena Hoffmann is a backend developer specializing in distributed systems with significant experience using Go and Java. Her professional background reflects a steady progression from a software developer role into a senior position, currently managing high-scale messaging architectures with Kafka. Her education is solid and directly relevant to her technical field. A recruiter should note that her recent role involves critical infrastructure (tracking systems), which points toward hands-on architectural experience rather than purely management.",
+    "interview_questions": [
+      "Could you elaborate on the specific challenges you faced while migrating or maintaining the Kafka-based tracking system at Spreeufer Logistik?",
+      "How have you handled concurrency and state management when building distributed services in Go compared to your earlier experience with Java?",
+      "Can you describe a situation where you had to debug a complex failure in a production environment involving Kubernetes and gRPC?",
+      "What criteria do you use when choosing between different infrastructure-as-code patterns using Terraform?",
+      "Given your background, what architectural trade-offs do you consider most critical when designing systems for high-throughput logistics applications?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4790,
+    "output_tokens": 904
+  },
+  "seconds": 4.03,
+  "run": 3
+}

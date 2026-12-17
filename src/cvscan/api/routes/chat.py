@@ -18,6 +18,7 @@ from ...models import Candidate
 from ...pipeline import answer as run_answer
 from ...pipeline import claim_conversation
 from ...services.listing import candidate_groups
+from ...services.positions import saved_groups
 from ...store import ChatSession, Store
 from ..deps import (
     AgentDep,
@@ -143,10 +144,11 @@ def list_chats(
 
 @router.get("/chat-groups", tags=["chat"], summary="The groups a conversation can be about")
 def chat_groups(store: StoreDep) -> list[ChatGroup]:
-    """Everyone, then each position people hold in the ladders' order, then Featured and No open
-    position: `services.listing.candidate_groups` over the whole store. Only groups with somebody
-    in them; nothing for an empty store."""
-    return [ChatGroup(name=name, ids=ids) for name, ids in candidate_groups(list(store.iter_candidates())).items()]
+    """Everyone, then each position people hold in the ladders' order, then the saved positions
+    somebody fits, then Featured and No open position: `services.listing.candidate_groups` over the
+    whole store. Only groups with somebody in them; nothing for an empty store."""
+    groups = candidate_groups(list(store.iter_candidates()), saved_groups(store))
+    return [ChatGroup(name=name, ids=ids) for name, ids in groups.items()]
 
 
 @router.get("/chats/{session_id}", tags=["chat"], summary="One conversation with its transcript")

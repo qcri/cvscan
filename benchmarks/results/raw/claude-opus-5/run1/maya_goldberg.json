@@ -1,0 +1,110 @@
+{
+  "cv": "maya_goldberg",
+  "model": "claude-opus-5",
+  "config": {
+    "provider": "foundry",
+    "model": "claude-opus-5",
+    "endpoint": "a68bfe962ff8e770",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "f4bdb709d28b6ec869b3b8a57e2ef172ab8d09eaf6380881364c88755b03d54c",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Maya Goldberg",
+    "email": "maya.goldberg@example.org",
+    "phone": "+1 617 555 0182",
+    "location": "Boston, United States",
+    "links": [],
+    "headline": "Computer science student looking for a new-graduate software role from mid-2027.",
+    "education": [
+      {
+        "institution": "Northeastern University",
+        "institution_country": "United States",
+        "degree": "B.S. Computer Science",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": "3.8/4.0",
+        "gpa_value": 3.8,
+        "gpa_scale": 4.0,
+        "gpa_fraction": 0.95,
+        "honors": null,
+        "start_year": 2023,
+        "end_year": 2027,
+        "in_progress": true,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Harborview Health Tech",
+        "title": "Software Engineering Co-op",
+        "seniority": "intern",
+        "start": "2025-07",
+        "end": "2025-12",
+        "is_current": false,
+        "location": "Boston, MA",
+        "is_internship": true,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built React screens for the patient scheduling app."
+      },
+      {
+        "employer": "Northeastern University",
+        "title": "Teaching Assistant, Fundamentals of Computer Science",
+        "seniority": "junior",
+        "start": "2024-09",
+        "end": "present",
+        "is_current": true,
+        "location": "Boston, MA",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "academia",
+        "summary": "Runs weekly labs and grades assignments for 60 students."
+      },
+      {
+        "employer": "Back Bay Analytics",
+        "title": "Data Intern",
+        "seniority": "intern",
+        "start": "2024-06",
+        "end": "2024-08",
+        "is_current": false,
+        "location": "Boston, MA",
+        "is_internship": true,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Cleaned survey data and automated a weekly SQL report."
+      }
+    ],
+    "skills": [
+      "Python",
+      "Java",
+      "React",
+      "SQL",
+      "Git"
+    ],
+    "languages": [
+      "English",
+      "Hebrew"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Maya Goldberg is an undergraduate computer science student at Northeastern University (expected 2027) seeking a new-graduate software role from mid-2027, so she is not available for immediate full-time hire. Her record is strong for her stage: a 3.8/4.0 GPA, a six-month software engineering co-op building React front-end work in health tech, a data internship, and an ongoing teaching assistantship covering introductory CS. All experience to date is internship, co-op or teaching, so there is no evidence yet of independent production ownership or work at scale. The skill list (Python, Java, React, SQL, Git) is plausible for the roles described but the CV gives no detail on testing, deployment or system design. A reviewer should confirm the target start date and whether another co-op cycle falls before graduation.",
+    "interview_questions": [],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 6794,
+    "output_tokens": 979
+  },
+  "seconds": 11.31,
+  "run": 1
+}

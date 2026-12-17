@@ -1,0 +1,105 @@
+{
+  "cv": "fatima_zahra_alaoui",
+  "model": "gemini-3.1-pro",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-pro-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "8807749b1c08dea3c1bbfb96be444a6ba1a72c45f6b6e3a2e8f380e3dd666cb2",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Fatima Zahra Alaoui",
+    "email": "fz.alaoui@example.com",
+    "phone": null,
+    "location": "Casablanca, Morocco",
+    "links": [],
+    "headline": "Full-stack developer, self-taught, five years shipping product.",
+    "education": [
+      {
+        "institution": "Institut Specialise de Technologie Appliquee",
+        "institution_country": null,
+        "degree": "Diploma in Software Development",
+        "degree_level": "diploma",
+        "field_of_study": "Software Development",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2019,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Chari",
+        "title": "Full-Stack Developer",
+        "seniority": "mid",
+        "start": "2021-02",
+        "end": "present",
+        "is_current": true,
+        "location": "Casablanca, Morocco",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Ships the merchant ordering app end to end."
+      },
+      {
+        "employer": "Freelance",
+        "title": "Web Developer",
+        "seniority": "junior",
+        "start": "2019-06",
+        "end": "2021-01",
+        "is_current": false,
+        "location": "Remote",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Delivered storefronts and dashboards for small retailers."
+      }
+    ],
+    "skills": [
+      "TypeScript",
+      "React",
+      "Node.js",
+      "PostgreSQL",
+      "Docker",
+      "Next.js",
+      "Python"
+    ],
+    "languages": [
+      "Arabic",
+      "French",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": 5.0,
+    "analysis": "Fatima Zahra Alaoui is a full-stack developer with 5 years of practical product-shipping experience. Her profile shows a straightforward career path from freelance web development to a mid-level full-stack role at Chari. Strong points include a clear focus on modern web stack technologies (TypeScript, React, Node.js) and continuous employment. A reviewer might want to probe the depth of her architectural experience, given she holds a diploma rather than a traditional bachelor's degree, and verify the complexity of the systems she built while freelancing.",
+    "interview_questions": [
+      "Can you describe the architecture of the merchant ordering app you ship end-to-end at Chari?",
+      "How do you approach state management and performance optimization in your React applications?",
+      "What was the most complex technical challenge you faced while delivering dashboards for small retailers?",
+      "How do you ensure security and scalability when deploying Node.js and PostgreSQL backends?",
+      "As a primarily self-taught developer, how do you go about learning and adopting new architectural patterns?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4732,
+    "output_tokens": 2199
+  },
+  "seconds": 26.7,
+  "run": 2
+}

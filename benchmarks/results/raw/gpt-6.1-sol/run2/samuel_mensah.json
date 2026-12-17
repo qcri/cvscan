@@ -1,0 +1,139 @@
+{
+  "cv": "samuel_mensah",
+  "model": "gpt-6.1-sol",
+  "config": {
+    "provider": "azure-openai",
+    "model": "gpt-6.1-sol",
+    "endpoint": "f1dca6550003d846",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "1f757fba92271487874a16df1467b9660c5f5371f8b8bd53c5b84a6e745b7746",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Samuel Mensah",
+    "email": "samuel.mensah@example.com",
+    "phone": "+233 20 555 0177",
+    "location": "Accra, Ghana",
+    "links": [],
+    "headline": "Network engineer: enterprise routing, campus networks and their security.",
+    "education": [
+      {
+        "institution": "University of Ghana",
+        "institution_country": "Ghana",
+        "degree": "MSc Information Technology",
+        "degree_level": "masters",
+        "field_of_study": "Information Technology",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2019,
+        "end_year": 2021,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Kwame Nkrumah University of Science and Technology",
+        "institution_country": "Ghana",
+        "degree": "BSc Computer Engineering",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Engineering",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2012,
+        "end_year": 2016,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Volta Connect",
+        "title": "Network Engineer",
+        "seniority": "mid",
+        "start": "2020-10",
+        "end": "present",
+        "is_current": true,
+        "location": "Accra",
+        "is_internship": false,
+        "leads": null,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": null
+      },
+      {
+        "employer": "Osu Data Services",
+        "title": "Network Support Technician",
+        "seniority": "junior",
+        "start": "2017-02",
+        "end": "2020-09",
+        "is_current": false,
+        "location": "Accra",
+        "is_internship": false,
+        "leads": null,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": null
+      },
+      {
+        "employer": "Tema Harbour Logistics",
+        "title": "IT Intern",
+        "seniority": "intern",
+        "start": "2016-06",
+        "end": "2016-12",
+        "is_current": false,
+        "location": "Tema",
+        "is_internship": true,
+        "leads": null,
+        "ai_work": null,
+        "sector": "industry",
+        "summary": null
+      }
+    ],
+    "skills": [
+      "Cisco IOS",
+      "BGP",
+      "OSPF",
+      "Linux",
+      "Python",
+      "Network Security",
+      "Enterprise Routing",
+      "Campus Networks"
+    ],
+    "languages": [
+      "English",
+      "Twi"
+    ],
+    "certifications": [
+      "CCNA",
+      "CCNP Enterprise"
+    ],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Samuel presents a networking-focused profile covering enterprise routing, campus networks and security rather than software development. His career progresses from an IT internship to network support and then a Network Engineer role at Volta Connect, held since October 2020. An MSc in Information Technology, a BSc in Computer Engineering, and listed CCNA and CCNP Enterprise certifications support his technical background. The CV provides no role responsibilities, project outcomes or network scale, so the depth of his hands-on engineering work and use of the listed technologies should be verified.",
+    "interview_questions": [
+      "What is the scale and complexity of the networks you support at Volta Connect, and which design and operational responsibilities do you personally own?",
+      "Can you describe a production routing incident involving BGP or OSPF, including your diagnosis, corrective action and outcome?",
+      "What campus network security controls have you implemented, and how did you verify their effectiveness?",
+      "How have you used Python and Linux in your networking work, and what operational improvements resulted?",
+      "What additional responsibilities distinguish your Network Engineer role from your previous Network Support Technician role?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 5274,
+    "output_tokens": 1017
+  },
+  "seconds": 14.4,
+  "run": 2
+}

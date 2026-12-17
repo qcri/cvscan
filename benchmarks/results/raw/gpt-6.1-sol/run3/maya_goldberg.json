@@ -1,0 +1,116 @@
+{
+  "cv": "maya_goldberg",
+  "model": "gpt-6.1-sol",
+  "config": {
+    "provider": "azure-openai",
+    "model": "gpt-6.1-sol",
+    "endpoint": "f1dca6550003d846",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "f4bdb709d28b6ec869b3b8a57e2ef172ab8d09eaf6380881364c88755b03d54c",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Maya Goldberg",
+    "email": "maya.goldberg@example.org",
+    "phone": "+1 617 555 0182",
+    "location": "Boston, United States",
+    "links": [],
+    "headline": "Computer science student looking for a new-graduate software role from mid-2027.",
+    "education": [
+      {
+        "institution": "Northeastern University",
+        "institution_country": "United States",
+        "degree": "B.S. Computer Science",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": "3.8/4.0",
+        "gpa_value": 3.8,
+        "gpa_scale": 4.0,
+        "gpa_fraction": 0.95,
+        "honors": null,
+        "start_year": 2023,
+        "end_year": 2027,
+        "in_progress": true,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Northeastern University",
+        "title": "Teaching Assistant, Fundamentals of Computer Science",
+        "seniority": "junior",
+        "start": "2024-09",
+        "end": "present",
+        "is_current": true,
+        "location": "Boston, MA",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "academia",
+        "summary": "Runs weekly labs and grades assignments for 60 students."
+      },
+      {
+        "employer": "Harborview Health Tech",
+        "title": "Software Engineering Co-op",
+        "seniority": "intern",
+        "start": "2025-07",
+        "end": "2025-12",
+        "is_current": false,
+        "location": "Boston, MA",
+        "is_internship": true,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built React screens for the patient scheduling app."
+      },
+      {
+        "employer": "Back Bay Analytics",
+        "title": "Data Intern",
+        "seniority": "intern",
+        "start": "2024-06",
+        "end": "2024-08",
+        "is_current": false,
+        "location": "Boston, MA",
+        "is_internship": true,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Cleaned survey data and automated a weekly SQL report."
+      }
+    ],
+    "skills": [
+      "Python",
+      "Java",
+      "React",
+      "SQL",
+      "Git"
+    ],
+    "languages": [
+      "English",
+      "Hebrew"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Maya is a computer science undergraduate expecting to graduate in 2027 and seeking a new-graduate software role from mid-2027. Her strengths include a 3.8/4.0 GPA, hands-on React development during a software engineering co-op, and SQL report automation during a data internship. Her ongoing teaching assistant role includes weekly labs and grading for 60 students. The CV does not describe testing, deployment, or the scope of her individual software contributions, so those areas merit clarification.",
+    "interview_questions": [
+      "Which patient scheduling feature did you personally implement, and how did you handle its state management and API integration?",
+      "How did you test the React screens you built, and were they deployed for actual users?",
+      "How did you validate the survey data and confirm that the automated SQL report produced correct results?",
+      "Can you describe a substantial project using Python or Java and explain the technical decisions you made?",
+      "How did you balance your ongoing teaching assistant responsibilities with the July–December 2025 co-op?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 5274,
+    "output_tokens": 940
+  },
+  "seconds": 13.74,
+  "run": 3
+}

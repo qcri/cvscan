@@ -102,27 +102,43 @@ requirement was not checked.
 
 ## The Featured label
 
-A CV is **featured** when either of two things is true:
+What earns the label is each organisation's call, so it is set in the positions file's `featured`
+block ([The Featured rule](positions.md#the-featured-rule)), which can also turn it off entirely.
+With no block, a CV is **featured** when either of two things is true:
 
-- a qualifying degree from an institution in the **world top 60** (`FEATURED_RANK` in `scoring.py`), or
-- **more than a year** at an employer in the bundled **top-employer table**
-  (`src/cvscan/data/top_employers.tsv`) — big tech, the frontier AI labs, and companies known for a
-  hard technical interview. An internship never counts, however long, and neither does a stint of a
-  year or less: passing an interview is not the signal, the work holding up over time is. One
-  employer's roles are merged first, so a promotion reads as one tenure rather than two short
-  stints, and the reason states it — *"Google (3.2 yrs)"*.
+- a qualifying degree from an institution in the **world top 60** (`institution_rank`), or
+- **more than a year** (`employer_more_than_months`: 12) at an employer in the **top-employer table**
+  (`src/cvscan/data/top_employers.tsv` unless replaced). The bundled table is an opinionated
+  example — big tech, the frontier AI labs, and companies known for a hard technical interview —
+  meant to be replaced with your own. An internship never counts, however long, and neither does a
+  stint of a year or less: passing an interview is not the signal, the work holding up over time
+  is. One employer's roles are merged first, so a promotion reads as one tenure rather than two
+  short stints, and the reason states it — *"Google (3.2 yrs)"*.
+
+Either route can be set to `null` to turn it off. On a rung with an `h_index_bar` the h-index is the
+only route ([positions](positions.md#shortlisting-for-a-position)).
 
 It changes no score, and it is never given to a CV that is [out of field](#when-education-counts-for-nothing) — the label exists to move a CV to the top of a shortlist, and a candidate who did not
 study the field does not belong there on the strength of where they studied it. It does two things:
 the label appears next to the name **stating what earned it** (*"★ featured · Stanford University
 (#2), Cruise"*), and **shortlisting for a position reads featured candidates first** — within the position's band, and with the position's own ranking still
-deciding the order inside the featured group and inside the rest. Nobody is hidden by it; the
-`--featured-only` flag (`?featured_only=true`) is there when you do want only those.
+deciding the order inside the featured group and inside the rest. A position with
+`featured_first: false` ranks by its own rule alone. Nobody is hidden by it; the
+`--featured-only` flag (`?featured_only=true`) is there when you do want only those. Likewise
+`--flagged-only` (`?flagged_only=true`) lists only the CVs carrying an integrity warning ([CVs that
+try to manipulate the model](security-model.md)), which never changes a score.
 
 The reasons are stated rather than reduced to a star, because this label moves a CV up the list:
 "featured for Google" can be disagreed with, a star cannot. Both halves are data you can replace —
-`CVSCAN_RANKINGS` for the institutions, `CVSCAN_EMPLOYERS` for the employers, same format as the
-bundled files. The employer table is a judgment call, not a ranking, and it is meant to be edited.
+`CVSCAN_RANKINGS` for the institutions, and for the employers `featured.employers` in the positions
+file or `CVSCAN_EMPLOYERS` (which wins), same format as the bundled files. The employer table is a
+judgment call, not a ranking, and it is meant to be edited.
+
+**When a change takes effect.** The label is worked out when a CV is scored and stored with it. A
+changed `featured` block changes what the store records about the positions file, so the store
+rescores itself the next time it is opened, from the saved extractions (CPU only, no model calls).
+A block that states the defaults counts as none. Editing a ranking or employer table in place is not
+seen: run `cvscan rescore`.
 
 Both gates above override it: a CV whose education scores zero is never featured, whatever it says
 about where the candidate studied or worked.

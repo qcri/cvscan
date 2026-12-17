@@ -1,0 +1,102 @@
+{
+  "cv": "marcus_bell",
+  "model": "gemini-3-flash",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3-flash-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "356aaa0f638acea88f52548df4dd7299f7db566e41ac0e05dbe505b2fa2eacdd",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Marcus Bell",
+    "email": "marcus.bell@example.com",
+    "phone": null,
+    "location": "Austin, United States",
+    "links": [],
+    "headline": "Infrastructure engineer. Career break 2019-2021 for full-time caregiving.",
+    "education": [
+      {
+        "institution": "Austin Community College",
+        "institution_country": "United States",
+        "degree": "Associate of Applied Science, Network Administration",
+        "degree_level": "associate",
+        "field_of_study": "Network Administration",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2008,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Indeed",
+        "title": "Infrastructure Engineer",
+        "seniority": "mid",
+        "start": "2021-09",
+        "end": "present",
+        "is_current": true,
+        "location": "Austin, TX",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Runs the internal build fleet and handles capacity planning for the organization."
+      },
+      {
+        "employer": "Dell",
+        "title": "Systems Administrator",
+        "seniority": "mid",
+        "start": "2010-03",
+        "end": "2019-01",
+        "is_current": false,
+        "location": "Round Rock, TX",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Maintained storage and virtualization estates for internal engineering departments."
+      }
+    ],
+    "skills": [
+      "Linux",
+      "Ansible",
+      "VMware",
+      "Bash",
+      "Networking",
+      "Jenkins"
+    ],
+    "languages": [
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Marcus Bell is an experienced infrastructure engineer and systems administrator with a strong background in hardware, virtualization, and build automation. His career is marked by a long-term tenure at Dell (nearly nine years) and a current role at Indeed managing build fleets. He has a two-year career break for caregiving between 2019 and 2021, which is clearly stated, and he successfully returned to the field in a technical capacity. His expertise is rooted in Linux, Ansible, and VMware, supported by an Associate's degree in Network Administration.",
+    "interview_questions": [
+      "How did you manage the transition back into a high-scale infrastructure role at Indeed after your two-year career break?",
+      "Can you describe the scale of the build fleet you currently manage and the primary bottlenecks you face in capacity planning?",
+      "Given your background in VMware at Dell, how have you seen virtualization needs evolve in the context of modern build pipelines?",
+      "What specific challenges have you encountered when scaling Ansible for fleet-wide automation?",
+      "How do you approach capacity planning differently for a build fleet compared to traditional storage or virtualization estates?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4725,
+    "output_tokens": 872
+  },
+  "seconds": 6.09,
+  "run": 3
+}

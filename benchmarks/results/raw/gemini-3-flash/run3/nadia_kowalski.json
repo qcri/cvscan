@@ -1,0 +1,118 @@
+{
+  "cv": "nadia_kowalski",
+  "model": "gemini-3-flash",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3-flash-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "5ebf03344c576380ce6c8f6caf8f3238749cf95211185a6adbf5731becf72d78",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Nadia Kowalski",
+    "email": "nadia.kowalski@example.org",
+    "phone": "+48 22 555 0199",
+    "location": "Warsaw, Poland",
+    "links": [],
+    "headline": "QA engineer who automates the boring checks so people can test the interesting ones.",
+    "education": [
+      {
+        "institution": "Warsaw University of Technology",
+        "institution_country": "Poland",
+        "degree": "BEng Computer Science",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2007,
+        "end_year": 2011,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Vistula Software",
+        "title": "QA Automation Engineer",
+        "seniority": "mid",
+        "start": "2022-03",
+        "end": "present",
+        "is_current": true,
+        "location": "Warsaw",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Maintains the Cypress suite for the customer portal."
+      },
+      {
+        "employer": "Mazovia Games",
+        "title": "QA Engineer",
+        "seniority": "mid",
+        "start": "2017-01",
+        "end": "2019-08",
+        "is_current": false,
+        "location": "Warsaw",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Tested multiplayer releases and wrote Selenium checks for the store."
+      },
+      {
+        "employer": "Praga Telecom Services",
+        "title": "Junior Tester",
+        "seniority": "junior",
+        "start": "2011-10",
+        "end": "2014-05",
+        "is_current": false,
+        "location": "Warsaw",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Ran manual regression tests on billing software."
+      }
+    ],
+    "skills": [
+      "Selenium",
+      "Cypress",
+      "Python",
+      "Java",
+      "Jenkins",
+      "Postman",
+      "JIRA"
+    ],
+    "languages": [
+      "Polish",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Nadia Kowalski is an experienced QA professional with a career spanning over a decade, progressing from manual testing to QA automation. She has solid foundational knowledge from a BEng in Computer Science and has worked with industry-standard tools like Selenium and Cypress. Notably, there are significant gaps in her employment history, specifically a two-year gap between her first and second roles (2014–2017) and a two-and-a-half-year gap between her second and third roles (2019–2022). Her current role at Vistula Software demonstrates specialized experience in modern end-to-end testing frameworks.",
+    "interview_questions": [
+      "Can you explain the two-and-a-half-year gap between your roles at Mazovia Games and Vistula Software?",
+      "What accounted for the time between your role at Praga Telecom Services and joining Mazovia Games in 2017?",
+      "Your current role focuses on Cypress; how would you compare its effectiveness to the Selenium-based testing you did at Mazovia Games?",
+      "Could you describe a complex automation challenge you solved while maintaining the suite at Vistula Software?",
+      "While your history includes Python and Java, which language have you used most extensively for writing test scripts in a production environment?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4785,
+    "output_tokens": 1064
+  },
+  "seconds": 6.36,
+  "run": 3
+}

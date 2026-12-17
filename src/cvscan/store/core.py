@@ -19,6 +19,7 @@ from .interviews import InterviewsMixin
 from .judgements import JudgementsMixin
 from .maintenance import MaintenanceMixin
 from .migrations import _upgrade
+from .positions import PositionsMixin
 from .queries import QueriesMixin
 from .schema import NEEDS_SQLITE, SCHEMA
 from .tags import TagsMixin
@@ -36,6 +37,7 @@ class Store(
     VectorsMixin,
     TagsMixin,
     ChatsMixin,
+    PositionsMixin,
 ):
     """Thin, synchronous SQLite wrapper. One connection per operation, WAL enabled."""
 

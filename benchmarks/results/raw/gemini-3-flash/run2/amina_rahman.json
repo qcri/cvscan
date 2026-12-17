@@ -1,0 +1,141 @@
+{
+  "cv": "amina_rahman",
+  "model": "gemini-3-flash",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3-flash-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "83742c3cb1c3744c824da44eccecd1fb685edfda22782f57314863a084205805",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Amina Rahman",
+    "email": "amina.rahman@example.com",
+    "phone": "+974 5555 0142",
+    "location": "Doha, Qatar",
+    "links": [
+      "https://github.com/aminarahman"
+    ],
+    "headline": "NLP research engineer working on Arabic language models and retrieval systems.",
+    "education": [
+      {
+        "institution": "Hamad Bin Khalifa University",
+        "institution_country": "Qatar",
+        "degree": "PhD Computer Science",
+        "degree_level": "doctorate",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": "3.92/4.0",
+        "gpa_value": 3.92,
+        "gpa_scale": 4.0,
+        "gpa_fraction": 0.98,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2020,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Qatar University",
+        "institution_country": "Qatar",
+        "degree": "BSc Computer Engineering",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Engineering",
+        "discipline": "computing",
+        "gpa_raw": "3.71/4.0",
+        "gpa_value": 3.71,
+        "gpa_scale": 4.0,
+        "gpa_fraction": 0.9275,
+        "honors": "Dean's List, all semesters",
+        "start_year": null,
+        "end_year": 2016,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Northwind Research Institute",
+        "title": "Senior Research Scientist",
+        "seniority": "senior",
+        "start": "2021-03",
+        "end": "present",
+        "is_current": true,
+        "location": "Doha, Qatar",
+        "is_internship": false,
+        "leads": true,
+        "ai_work": true,
+        "sector": "academia",
+        "summary": "Leads Arabic LLM evaluation work and a retrieval pipeline over classical Arabic texts."
+      },
+      {
+        "employer": "Peninsula Telecom",
+        "title": "Machine Learning Engineer",
+        "seniority": "mid",
+        "start": "2020-01",
+        "end": "2021-02",
+        "is_current": false,
+        "location": "Doha, Qatar",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": true,
+        "sector": "industry",
+        "summary": "Built churn models and an Arabic support-ticket classifier."
+      },
+      {
+        "employer": "Northwind Research Institute",
+        "title": "Research Intern",
+        "seniority": "intern",
+        "start": "2015-06",
+        "end": "2015-09",
+        "is_current": false,
+        "location": null,
+        "is_internship": true,
+        "leads": false,
+        "ai_work": true,
+        "sector": "academia",
+        "summary": "Annotated a dialectal Arabic corpus and ran baseline experiments."
+      }
+    ],
+    "skills": [
+      "Python",
+      "PyTorch",
+      "Transformers",
+      "Arabic NLP",
+      "Retrieval-Augmented Generation",
+      "Kubernetes",
+      "SQL",
+      "Docker"
+    ],
+    "languages": [
+      "Arabic",
+      "English",
+      "French"
+    ],
+    "certifications": [
+      "AWS Certified Machine Learning - Specialty"
+    ],
+    "publications_count": 14,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Amina Rahman is a highly qualified NLP research engineer with a strong focus on Arabic language models. She holds a PhD in Computer Science from Hamad Bin Khalifa University and currently leads LLM evaluation and retrieval work at Northwind Research Institute. Her background combines high-level academic research with industry experience in machine learning at Peninsula Telecom. With 14 peer-reviewed publications and a specialty certification from AWS, her profile is exceptionally strong for roles involving Arabic-specific NLP or retrieval-augmented generation. There are no concerning gaps or misalignments in her seniority and educational trajectory.",
+    "interview_questions": [
+      "What were the most significant challenges in evaluating Arabic LLMs compared to English ones?",
+      "Could you describe the architecture of the retrieval pipeline you built for classical Arabic texts?",
+      "How did you handle the linguistic differences between dialectal and classical Arabic in your research?",
+      "What specific metrics did you use to evaluate the performance of your support-ticket classifier at Peninsula Telecom?",
+      "In your RAG work, what strategies have you found most effective for reducing hallucination in Arabic-language outputs?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4866,
+    "output_tokens": 1264
+  },
+  "seconds": 7.31,
+  "run": 2
+}

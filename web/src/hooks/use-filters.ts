@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo } from "react";
 import { filtersFromParams, MOST_CARDS, paramsFromFilters, type Filters } from "@/lib/filters";
+import { useFeaturedOn } from "@/lib/queries";
 
 /** The list's own address, with its state. */
 export function listHref(query: URLSearchParams | string): string {
@@ -27,7 +28,12 @@ export function useFilters() {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const filters = useMemo(() => filtersFromParams(new URLSearchParams(params)), [params]);
+  const featuredOn = useFeaturedOn();
+  const read = useMemo(() => filtersFromParams(new URLSearchParams(params)), [params]);
+  // A bookmark from before the Featured label was turned off must not keep a filter the page no
+  // longer offers, and which would match nobody: it is dropped here, and from the URL by `stale`.
+  const stale = !featuredOn && read.featured_only;
+  const filters = useMemo(() => (stale ? { ...read, featured_only: false } : read), [read, stale]);
 
   /** Change filters. Anything but a page change starts again from page one. */
   const update = useCallback(
@@ -45,5 +51,5 @@ export function useFilters() {
   );
 
   const query = useMemo(() => paramsFromFilters(filters), [filters]);
-  return { filters, update, query };
+  return { filters, update, query, stale };
 }

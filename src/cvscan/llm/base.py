@@ -137,6 +137,15 @@ class Reply:
     stop: Stop = "end"
     refusal: str | None = None
     parsed: BaseModel | None = None
+    #: Tokens the provider reported for this request, as (input, output); None when it reported none.
+    usage: tuple[int, int] | None = None
+
+
+def usage_of(input_tokens: object, output_tokens: object) -> tuple[int, int] | None:
+    """A provider's token counts as `Reply.usage`, or None unless both are whole numbers."""
+    if isinstance(input_tokens, int) and isinstance(output_tokens, int):
+        return (input_tokens, output_tokens)
+    return None
 
 
 class Adapter(Protocol):

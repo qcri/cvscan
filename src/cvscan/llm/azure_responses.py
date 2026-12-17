@@ -22,7 +22,7 @@ from typing import Any, Literal
 
 import httpx
 
-from .base import Call, LLMBadReply, LLMRejected, PdfPart, Prompt, Reply, schema_rejection
+from .base import Call, LLMBadReply, LLMRejected, PdfPart, Prompt, Reply, schema_rejection, usage_of
 from .http import status_error, unreachable
 
 logger = logging.getLogger(__name__)
@@ -121,4 +121,6 @@ def _answer(data: dict[str, Any]) -> Reply:
         stop, refused = "refusal", incomplete or "incomplete"
     else:
         stop = "end_turn"
-    return Reply(text="".join(texts), stop=stop, refusal=refused)
+    counted = data.get("usage") or {}
+    usage = usage_of(counted.get("input_tokens"), counted.get("output_tokens"))
+    return Reply(text="".join(texts), stop=stop, refusal=refused, usage=usage)

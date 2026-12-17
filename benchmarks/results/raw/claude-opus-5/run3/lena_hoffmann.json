@@ -1,0 +1,121 @@
+{
+  "cv": "lena_hoffmann",
+  "model": "claude-opus-5",
+  "config": {
+    "provider": "foundry",
+    "model": "claude-opus-5",
+    "endpoint": "a68bfe962ff8e770",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "9a9a07a053883f7c07b5bd3dc46a38e087152779c73caff130376cfb43d032e3",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Lena Hoffmann",
+    "email": "lena.hoffmann@example.org",
+    "phone": "+49 30 5550 1234",
+    "location": "Berlin, Deutschland",
+    "links": [],
+    "headline": "Backend-Entwicklerin mit Schwerpunkt verteilte Systeme.",
+    "education": [
+      {
+        "institution": "Technische Universität Berlin",
+        "institution_country": "Deutschland",
+        "degree": "M.Sc. Informatik",
+        "degree_level": "masters",
+        "field_of_study": "Informatik",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2015,
+        "end_year": 2017,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Universität Potsdam",
+        "institution_country": "Deutschland",
+        "degree": "B.Sc. Informatik",
+        "degree_level": "bachelors",
+        "field_of_study": "Informatik",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2012,
+        "end_year": 2015,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Spreeufer Logistik GmbH",
+        "title": "Senior Backend-Entwicklerin",
+        "seniority": "senior",
+        "start": "2021-04",
+        "end": "present",
+        "is_current": true,
+        "location": "Berlin",
+        "is_internship": false,
+        "leads": null,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Verantwortet die Sendungsverfolgung auf Basis von Kafka und Go."
+      },
+      {
+        "employer": "Havelsoft AG",
+        "title": "Softwareentwicklerin",
+        "seniority": "mid",
+        "start": "2017-09",
+        "end": "2021-03",
+        "is_current": false,
+        "location": "Potsdam",
+        "is_internship": false,
+        "leads": null,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Entwickelte Java-Dienste für die Abrechnung von Energieversorgern."
+      }
+    ],
+    "skills": [
+      "Go",
+      "Java",
+      "Kafka",
+      "PostgreSQL",
+      "Kubernetes",
+      "gRPC",
+      "Terraform"
+    ],
+    "languages": [
+      "Deutsch",
+      "Englisch"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Lena Hoffmann is a backend developer with roughly seven years of continuous industry experience in Germany, currently senior at a logistics company where she owns shipment tracking built on Kafka and Go. Her education is squarely in computing: a B.Sc. and M.Sc. in Informatik from Universität Potsdam and TU Berlin, with no gaps between study and employment. Tenures are long and stable (3.5 years at Havelsoft, 4+ years at Spreeufer), which supports the senior title. The CV is terse: it states no grades, no team-leadership scope, and no measurable outcomes, so the depth behind the listed technologies (Kubernetes, Terraform, gRPC) is unverified. A reviewer should probe whether the senior role includes any technical leadership or is individual contribution only.",
+    "interview_questions": [
+      "Which of Kubernetes, Terraform and gRPC have you run in production yourself, and in which of the two roles?",
+      "What does 'verantwortet' mean in practice for the shipment-tracking system — do you lead a team, mentor, or own it as an individual contributor?",
+      "Can you describe the Kafka topology behind the tracking system and the throughput and failure modes you had to design for?",
+      "What drove the move from Havelsoft's Java billing services to Go at Spreeufer, and how did you handle that language transition?",
+      "What is the most significant architectural decision you made in the last two years, and what would you do differently now?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 6819,
+    "output_tokens": 1272
+  },
+  "seconds": 14.93,
+  "run": 3
+}

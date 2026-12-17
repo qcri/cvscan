@@ -24,6 +24,7 @@ from .routes import (
     ingest,
     interviews,
     meta,
+    positions,
     research,
     scholar,
     similar,
@@ -102,4 +103,5 @@ for module in (candidates, tags, meta, ingest, research, documents, interviews, 
 # After the rest: what a client needs to present candidates, for the web front end.
 app.include_router(views.router)
 app.include_router(words.router)
+app.include_router(positions.router)
 app.include_router(export.router)

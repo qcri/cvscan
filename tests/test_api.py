@@ -154,7 +154,7 @@ class TestHealth:
 class TestSearch:
     def test_empty_store_returns_an_empty_page(self, client):
         body = client.get("/candidates").json()
-        assert body == {"total": 0, "limit": 50, "offset": 0, "items": [], "tags": {}}
+        assert body == {"total": 0, "limit": 50, "offset": 0, "items": [], "tags": {}, "rule": None}
 
     def test_returns_scored_candidates(self, client):
         seed(client, full_name="Amina Rahman")

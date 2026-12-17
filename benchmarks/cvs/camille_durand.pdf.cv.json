@@ -1,0 +1,110 @@
+{
+  "document_kind": "cv",
+  "full_name": "Camille Durand",
+  "email": "camille.durand@example.org",
+  "phone": "+33 6 55 50 12 34",
+  "location": "Lyon, France",
+  "links": [],
+  "headline": "Ingénieure data, cinq ans de pipelines et d'entrepôts de données.",
+  "education": [
+    {
+      "institution": "Université Claude Bernard Lyon 1",
+      "institution_country": "France",
+      "degree": "Master Informatique",
+      "degree_level": "masters",
+      "field_of_study": "Informatique",
+      "discipline": "computing",
+      "gpa_raw": null,
+      "gpa_value": null,
+      "gpa_scale": null,
+      "gpa_fraction": null,
+      "honors": null,
+      "start_year": 2017,
+      "end_year": 2019,
+      "in_progress": false,
+      "conferred_degree": true
+    },
+    {
+      "institution": "Université Claude Bernard Lyon 1",
+      "institution_country": "France",
+      "degree": "Licence Informatique",
+      "degree_level": "bachelors",
+      "field_of_study": "Informatique",
+      "discipline": "computing",
+      "gpa_raw": null,
+      "gpa_value": null,
+      "gpa_scale": null,
+      "gpa_fraction": null,
+      "honors": null,
+      "start_year": 2014,
+      "end_year": 2017,
+      "in_progress": false,
+      "conferred_degree": true
+    }
+  ],
+  "experience": [
+    {
+      "employer": "Rhône Analytique SAS",
+      "title": "Ingénieure data senior",
+      "seniority": "senior",
+      "start": "2021-03",
+      "end": "present",
+      "is_current": true,
+      "location": "Lyon",
+      "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
+      "summary": "Conçoit l'entrepôt de données client et ses pipelines Airflow."
+    },
+    {
+      "employer": "Brasserie Numérique",
+      "title": "Ingénieure data",
+      "seniority": "mid",
+      "start": "2019-09",
+      "end": "2021-02",
+      "is_current": false,
+      "location": "Lyon",
+      "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
+      "summary": "A migré les rapports de vente vers Snowflake et dbt."
+    },
+    {
+      "employer": "Rhône Analytique SAS",
+      "title": "Stagiaire data engineering",
+      "seniority": "intern",
+      "start": "2019-02",
+      "end": "2019-07",
+      "is_current": false,
+      "location": "Lyon",
+      "is_internship": true,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
+      "summary": "Stage de fin d'études sur l'ingestion de données Spark."
+    }
+  ],
+  "skills": [
+    "Python",
+    "Spark",
+    "Airflow",
+    "SQL",
+    "dbt",
+    "Snowflake",
+    "Docker"
+  ],
+  "languages": [
+    "Français",
+    "Anglais",
+    "Espagnol"
+  ],
+  "certifications": [],
+  "publications_count": null,
+  "h_index": null,
+  "stated_years_experience": 5.0,
+  "analysis": null,
+  "interview_questions": [],
+  "transcript": null
+}

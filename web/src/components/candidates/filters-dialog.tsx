@@ -20,7 +20,7 @@ import {
   type Advanced,
   type Filters,
 } from "@/lib/filters";
-import type { CandidateQuery } from "@/lib/queries";
+import { useFeaturedOn, type CandidateQuery } from "@/lib/queries";
 import {
   CheckRow,
   Field,
@@ -69,6 +69,7 @@ const SECTIONS = {
     "tags_match",
     "untagged_only",
     "featured_only",
+    "flagged_only",
     "exclude_field",
     "keep_also_ai",
   ],
@@ -126,6 +127,7 @@ export function FiltersDialog({
 }) {
   const [draft, setDraft] = useState(filters);
   const [openedWith, setOpenedWith] = useState<Filters | null>(null);
+  const featuredOn = useFeaturedOn();
   // Each opening starts from what the list shows now.
   if (open && openedWith !== filters) {
     setOpenedWith(filters);
@@ -197,11 +199,19 @@ export function FiltersDialog({
                 onChange={(untagged_only) => set({ untagged_only })}
                 help="Candidates nobody has tagged yet: what is left to triage. Off while a tag is chosen."
               />
+              {featuredOn && (
+                <CheckRow
+                  label="Featured only"
+                  checked={draft.featured_only}
+                  onChange={(featured_only) => set({ featured_only })}
+                  help="A degree from a top-ranked institution or a role at a well-known technology employer, as the profiles file defines them."
+                />
+              )}
               <CheckRow
-                label="Featured only"
-                checked={draft.featured_only}
-                onChange={(featured_only) => set({ featured_only })}
-                help="A degree from a top-ranked institution or a role at a well-known technology employer, as the profiles file defines them."
+                label="Integrity warnings only"
+                checked={draft.flagged_only}
+                onChange={(flagged_only) => set({ flagged_only })}
+                help="CVs that look like they try to game automated screening: text hidden from a reader, invisible characters splitting words, or wording addressed to an AI. Only CVs read since the check was added are checked."
               />
               <CheckRow
                 label="Include CVs left out by the field rule"

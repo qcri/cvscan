@@ -1,0 +1,118 @@
+{
+  "cv": "owen_mcallister",
+  "model": "gemini-3-flash",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3-flash-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "e4dd912a704a6b3b6c9d62029f80cb3c0a12f7dc5a663b75d1546994457e33c2",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Owen McAllister",
+    "email": "owen.mcallister@example.com",
+    "phone": "+44 7700 900555",
+    "location": "Glasgow, United Kingdom",
+    "links": [],
+    "headline": "History teacher turned data analyst: nine years of explaining things, four of SQL.",
+    "education": [
+      {
+        "institution": "University of Glasgow",
+        "institution_country": "United Kingdom",
+        "degree": "MA (Hons) History",
+        "degree_level": "masters",
+        "field_of_study": "History",
+        "discipline": "humanities",
+        "gpa_raw": "Honours",
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": 0.78,
+        "honors": "Hons",
+        "start_year": 2007,
+        "end_year": 2011,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Merchant City Code School",
+        "institution_country": "United Kingdom",
+        "degree": "Data Analytics Bootcamp (12 weeks)",
+        "degree_level": "other",
+        "field_of_study": "Data Analytics",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2021,
+        "end_year": 2021,
+        "in_progress": false,
+        "conferred_degree": false
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Clydebank Housing Trust",
+        "title": "Data Analyst",
+        "seniority": "mid",
+        "start": "2021-11",
+        "end": "present",
+        "is_current": true,
+        "location": "Glasgow",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "nonprofit",
+        "summary": "Develops repairs and arrears dashboards for board-level reporting."
+      },
+      {
+        "employer": "Westerton Academy",
+        "title": "History Teacher",
+        "seniority": "mid",
+        "start": "2012-08",
+        "end": "2021-06",
+        "is_current": false,
+        "location": "Glasgow",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "academia",
+        "summary": "Taught history to students and managed the school's examination data reporting systems."
+      }
+    ],
+    "skills": [
+      "SQL",
+      "Python",
+      "Power BI",
+      "Excel",
+      "Tableau"
+    ],
+    "languages": [
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Owen is a career switcher who transitioned from secondary education to data analytics in 2021. He brings nine years of professional experience as a history teacher, during which he gained early data experience managing exam reporting. Since completing a bootcamp, he has spent over two years as a Data Analyst in the housing sector, focusing on board-level reporting and dashboards. His profile is strongest for roles requiring clear communication and practical visualization skills in SQL and Power BI.",
+    "interview_questions": [
+      "What specific SQL techniques or libraries in Python did you use to build the repairs and arrears dashboards?",
+      "Can you describe the transition from the 12-week bootcamp directly into a Data Analyst role at the Housing Trust?",
+      "How did your experience managing exam data reporting at Westerton Academy prepare you for a formal data career?",
+      "The summary mentions 'four years of SQL' but your formal analyst role began in late 2021; where did the other two years of SQL practice occur?",
+      "How do you approach translating complex data findings for the board at Clydebank Housing Trust?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4766,
+    "output_tokens": 1027
+  },
+  "seconds": 6.76,
+  "run": 1
+}

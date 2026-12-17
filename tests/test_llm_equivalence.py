@@ -4,7 +4,12 @@
 scanned CV with its assessment and questions; the typed judgements of interpret, focus, interview,
 research and sourcing) under each provider setting against a fake transport, and records the HTTP
 requests. `tests/data/llm_requests_baseline.json` holds the digest of that capture taken on the code
-before the change (24ebcd3). Byte-for-byte the same requests, for the same calls:
+before the change (24ebcd3), retaken once since on purpose: hardening against CVs that try to steer
+the model (os-inject) added a paragraph to the extraction, assessment and question prompts saying the
+CV is data and not instructions, and the `addressed_to_screener` field to `ExtractedCV` -- so every
+extraction request, and sourcing's, whose schema embeds `ExtractedCV`, changed by exactly those
+insertions and nothing else (checked by diffing the full captures before and after). Byte-for-byte
+the same requests, for the same calls:
 
 - `anthropic`, `anthropic, schema refused` and `azure-openai` (the live deployment): every request.
 - `foundry`: every extraction request. The typed judgements there differ on purpose: the old

@@ -1,0 +1,122 @@
+{
+  "cv": "daniel_okafor",
+  "model": "gemini-3-flash",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3-flash-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "7d7f937abe49f7bcf053d2de4aa3c5446a1ed834fc46a64601dc1fae608d27b2",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Daniel Okafor",
+    "email": "d.okafor@example.com",
+    "phone": "+44 7700 900123",
+    "location": "London, United Kingdom",
+    "links": [
+      "https://linkedin.com/in/danielokafor"
+    ],
+    "headline": "Platform engineering lead. Kubernetes, observability, cost control at scale.",
+    "education": [
+      {
+        "institution": "Imperial College London",
+        "institution_country": "United Kingdom",
+        "degree": "MEng Computing",
+        "degree_level": "masters",
+        "field_of_study": "Computing",
+        "discipline": "computing",
+        "gpa_raw": "First Class Honours",
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": 0.9,
+        "honors": "First Class Honours",
+        "start_year": null,
+        "end_year": 2013,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Monzo",
+        "title": "Staff Platform Engineer",
+        "seniority": "lead",
+        "start": "2019-05",
+        "end": "present",
+        "is_current": true,
+        "location": "London, UK",
+        "is_internship": false,
+        "leads": true,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Owns the multi-tenant Kubernetes platform and the service mesh migration."
+      },
+      {
+        "employer": "Skyscanner",
+        "title": "Senior Site Reliability Engineer",
+        "seniority": "senior",
+        "start": "2016-02",
+        "end": "2019-04",
+        "is_current": false,
+        "location": "Edinburgh, UK",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Ran the incident programme and cut alert noise by three quarters."
+      },
+      {
+        "employer": "Rackspace",
+        "title": "Systems Engineer",
+        "seniority": "mid",
+        "start": "2013-09",
+        "end": "2016-01",
+        "is_current": false,
+        "location": "London, UK",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Automated fleet provisioning across three regions."
+      }
+    ],
+    "skills": [
+      "Kubernetes",
+      "Go",
+      "Terraform",
+      "Prometheus",
+      "AWS",
+      "Linux",
+      "Python",
+      "Istio"
+    ],
+    "languages": [
+      "English"
+    ],
+    "certifications": [
+      "Certified Kubernetes Administrator"
+    ],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Daniel is a high-calibre platform engineering lead with a strong track record at major UK technology companies, Monzo and Skyscanner. He currently holds a Staff-level position, indicating significant technical ownership over complex infrastructure like multi-tenant Kubernetes and service mesh migrations. His background is deeply rooted in SRE and systems engineering, supported by a First Class MEng in Computing from Imperial College London. The profile shows steady career progression and expertise in the modern cloud-native stack (Kubernetes, Go, Terraform, AWS).",
+    "interview_questions": [
+      "What specific architectural challenges have you encountered during Monzo's service mesh migration?",
+      "How did you approach cost control at scale within a multi-tenant Kubernetes environment at Monzo?",
+      "Can you describe the metrics or methodology used to achieve a 75% reduction in alert noise at Skyscanner?",
+      "In your transition from Systems Engineer to Staff Platform Engineer, how has your approach to automation changed?",
+      "What were the trade-offs involved in managing a multi-tenant platform versus providing dedicated clusters for different teams?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4808,
+    "output_tokens": 1041
+  },
+  "seconds": 7.58,
+  "run": 2
+}

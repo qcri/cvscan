@@ -1,0 +1,120 @@
+{
+  "cv": "tomas_rivera",
+  "model": "claude-opus-5",
+  "config": {
+    "provider": "foundry",
+    "model": "claude-opus-5",
+    "endpoint": "a68bfe962ff8e770",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "9d266264e33627b0417adb65e51cecffc32c32713a0a08f785d8c00a333bfe82",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Tomás Rivera",
+    "email": "tomas.rivera@example.com",
+    "phone": "+34 600 555 012",
+    "location": "Madrid, Spain",
+    "links": [
+      "https://example.com/tomasrivera"
+    ],
+    "headline": "Backend engineer who likes payments, queues and boring, reliable systems.",
+    "education": [
+      {
+        "institution": "Universidad Politécnica de Madrid",
+        "institution_country": "Spain",
+        "degree": "Grado en Ingeniería Informática",
+        "degree_level": "bachelors",
+        "field_of_study": "Ingeniería Informática (Computer Engineering)",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2013,
+        "end_year": 2017,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Meseta Payments",
+        "title": "Backend Engineer",
+        "seniority": "mid",
+        "start": "2022-02",
+        "end": "present",
+        "is_current": true,
+        "location": "Madrid",
+        "is_internship": false,
+        "leads": null,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Owns the card settlement service and its reconciliation jobs."
+      },
+      {
+        "employer": "Tajo Mobility",
+        "title": "Software Engineer",
+        "seniority": "mid",
+        "start": "2019-07",
+        "end": "2022-01",
+        "is_current": false,
+        "location": "Madrid",
+        "is_internship": false,
+        "leads": null,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built the trip pricing API in Kotlin and Spring Boot."
+      },
+      {
+        "employer": "Ebro Digital",
+        "title": "Junior Developer",
+        "seniority": "junior",
+        "start": "2017-09",
+        "end": "2019-06",
+        "is_current": false,
+        "location": "Zaragoza",
+        "is_internship": false,
+        "leads": null,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Maintained client e-commerce sites in Java."
+      }
+    ],
+    "skills": [
+      "Java",
+      "Kotlin",
+      "Spring Boot",
+      "PostgreSQL",
+      "Redis",
+      "AWS",
+      "Docker"
+    ],
+    "languages": [
+      "Spanish",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Tomás Rivera is a backend engineer with a continuous ~7-year career in Spain since completing a computer engineering degree at Universidad Politécnica de Madrid, currently owning a card settlement and reconciliation service at Meseta Payments. The profile is coherent and gap-free: junior developer, then software engineer on a pricing API, then ownership of a payments-critical service, with a consistent JVM stack (Java, Kotlin, Spring Boot) plus PostgreSQL, Redis, AWS and Docker. Tenures are reasonable (roughly two years each at the first two employers, three-plus years at the current one). The CV is sparse: each role has only a single line, with no scale, traffic, team size or measurable outcomes, and no evidence of leadership or mentoring. A reviewer should probe depth of distributed-systems and payments work, since the stated interest in queues is not backed by any named messaging technology.",
+    "interview_questions": [
+      "Walk me through the card settlement service at Meseta Payments — what does its architecture look like and what volumes does it handle?",
+      "How do you handle reconciliation failures or partial settlement discrepancies, and what did you build to make those jobs recoverable?",
+      "Your profile mentions queues but no messaging technology is listed — what have you run in production, and how did you handle idempotency and retries?",
+      "What has been your scope beyond coding at Meseta Payments: do you mentor, review, or set technical direction for others?",
+      "Which parts of your AWS and Docker experience are production operational work versus using an existing platform built by others?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 6821,
+    "output_tokens": 1253
+  },
+  "seconds": 15.35,
+  "run": 1
+}

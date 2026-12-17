@@ -44,6 +44,10 @@ class PositionView(BaseModel):
     sort: Sort
     research: bool = Field(description="Whether this ladder reads the published record.")
     show_employer: bool = Field(description="Whether a card at this position names where the candidate works.")
+    featured_first: bool = Field(
+        description="Whether this position's shortlist reads featured candidates first: its own setting, and "
+        "false whenever the Featured label is turned off."
+    )
     h_index_bar: int | None = None
     publications_bar: int | None = None
 
@@ -90,6 +94,7 @@ def positions() -> list[PositionView]:
                 sort=position.sort,
                 research=ladder.research,
                 show_employer=position.show_employer,
+                featured_first=ROLE_PRESETS[role].featured_first,
                 h_index_bar=position.h_index_bar,
                 publications_bar=position.publications_bar,
             )

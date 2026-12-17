@@ -1,0 +1,138 @@
+{
+  "cv": "ingrid_solberg",
+  "model": "gemini-3.1-pro",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-pro-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "d089591028220e31677aeff1dffca36025aa6e5b41cda727abe9276b631632ff",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Ingrid Solberg",
+    "email": "ingrid.solberg@example.org",
+    "phone": "+47 22 55 50 10",
+    "location": "Oslo, Norway",
+    "links": [],
+    "headline": "DevOps engineer: infrastructure as code, Kubernetes and keeping cloud bills honest.",
+    "education": [
+      {
+        "institution": "University of Oslo",
+        "institution_country": null,
+        "degree": "MSc Informatics",
+        "degree_level": "masters",
+        "field_of_study": "Informatics",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2011,
+        "end_year": 2013,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Norwegian University of Science and Technology",
+        "institution_country": null,
+        "degree": "BSc Informatics",
+        "degree_level": "bachelors",
+        "field_of_study": "Informatics",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2008,
+        "end_year": 2011,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Fjordline Cloud AS",
+        "title": "Sr. DevOps Engineer",
+        "seniority": "senior",
+        "start": "2020-01",
+        "end": "present",
+        "is_current": true,
+        "location": "Oslo",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Owns the Terraform estate across AWS and Azure."
+      },
+      {
+        "employer": "Nordlys Media",
+        "title": "DevOps Engineer",
+        "seniority": "mid",
+        "start": "2016-08",
+        "end": "2019-12",
+        "is_current": false,
+        "location": "Oslo",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Moved the streaming backend onto Kubernetes."
+      },
+      {
+        "employer": "University of Oslo",
+        "title": "Systems Administrator",
+        "seniority": "mid",
+        "start": "2013-06",
+        "end": "2016-07",
+        "is_current": false,
+        "location": "Oslo",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "academia",
+        "summary": "Ran the department's servers and backups."
+      }
+    ],
+    "skills": [
+      "AWS",
+      "Azure",
+      "Terraform",
+      "Ansible",
+      "Docker",
+      "Kubernetes",
+      "Python",
+      "Bash"
+    ],
+    "languages": [
+      "Norwegian",
+      "English"
+    ],
+    "certifications": [
+      "AWS Certified DevOps Engineer - Professional"
+    ],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Ingrid Solberg is an experienced DevOps engineer with a solid track record in cloud infrastructure, containerization, and infrastructure as code. Her strongest points are her continuous career progression in systems and cloud engineering, proven hands-on experience with industry-standard tools like Terraform, Kubernetes, AWS, and Azure, and a strong academic foundation with an MSc in Informatics. Her profile shows excellent stability with multi-year tenures in all her roles. This is a very strong and relevant profile for a Senior DevOps or Cloud Infrastructure position.",
+    "interview_questions": [
+      "Can you walk us through the scale and complexity of the Terraform estate you manage at Fjordline Cloud?",
+      "What specific strategies or tools have you implemented to successfully keep cloud bills honest?",
+      "What were the biggest technical challenges when migrating the Nordlys Media streaming backend to Kubernetes?",
+      "How do you manage configuration and secrets across multiple cloud providers like AWS and Azure?",
+      "How do you ensure reliability and security when automating infrastructure deployments?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4830,
+    "output_tokens": 1989
+  },
+  "seconds": 47.62,
+  "run": 1
+}

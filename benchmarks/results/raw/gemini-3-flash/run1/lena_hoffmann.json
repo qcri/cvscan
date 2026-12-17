@@ -1,0 +1,121 @@
+{
+  "cv": "lena_hoffmann",
+  "model": "gemini-3-flash",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3-flash-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "9a9a07a053883f7c07b5bd3dc46a38e087152779c73caff130376cfb43d032e3",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Lena Hoffmann",
+    "email": "lena.hoffmann@example.org",
+    "phone": "+49 30 5550 1234",
+    "location": "Berlin, Deutschland",
+    "links": [],
+    "headline": "Backend-Entwicklerin mit Schwerpunkt verteilte Systeme.",
+    "education": [
+      {
+        "institution": "Technische Universität Berlin",
+        "institution_country": "Deutschland",
+        "degree": "M.Sc. Informatik",
+        "degree_level": "masters",
+        "field_of_study": "Informatik",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2015,
+        "end_year": 2017,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Universität Potsdam",
+        "institution_country": "Deutschland",
+        "degree": "B.Sc. Informatik",
+        "degree_level": "bachelors",
+        "field_of_study": "Informatik",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2012,
+        "end_year": 2015,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Spreeufer Logistik GmbH",
+        "title": "Senior Backend-Entwicklerin",
+        "seniority": "senior",
+        "start": "2021-04",
+        "end": "present",
+        "is_current": true,
+        "location": "Berlin",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Verantwortet die Sendungsverfolgung auf Basis von Kafka und Go."
+      },
+      {
+        "employer": "Havelsoft AG",
+        "title": "Softwareentwicklerin",
+        "seniority": "mid",
+        "start": "2017-09",
+        "end": "2021-03",
+        "is_current": false,
+        "location": "Potsdam",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Entwickelte Java-Dienste für die Abrechnung von Energieversorgern."
+      }
+    ],
+    "skills": [
+      "Go",
+      "Java",
+      "Kafka",
+      "PostgreSQL",
+      "Kubernetes",
+      "gRPC",
+      "Terraform"
+    ],
+    "languages": [
+      "Deutsch",
+      "Englisch"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Lena Hoffmann is a Berlin-based Backend Developer with a clear specialization in distributed systems, moving from Java-based services at Havelsoft AG to high-throughput streaming with Go and Kafka at Spreeufer Logistik GmbH. She holds both a Bachelor's and Master's in Computer Science from reputable German technical universities, providing a solid academic foundation. Her recent transition to a Senior role coincides with three years of professional experience, which is relatively rapid but matches her focus on modern cloud-native technologies like Kubernetes and gRPC. The profile is strong for backend roles requiring expertise in concurrency and infrastructure automation.",
+    "interview_questions": [
+      "You moved into a Senior role with roughly three and a half years of experience; what specific responsibilities did you take on to justify that seniority?",
+      "Can you describe the architecture of the shipment tracking system you built with Kafka and Go?",
+      "How do you handle schema evolution or data consistency in your current Kafka-based services?",
+      "What specific challenges did you face when migrating from Java-based monolithic services to Go microservices?",
+      "You list Terraform and Kubernetes; were you responsible for managing the infrastructure yourself, or was there a dedicated DevOps team?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4790,
+    "output_tokens": 1054
+  },
+  "seconds": 5.92,
+  "run": 1
+}

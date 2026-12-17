@@ -112,8 +112,8 @@ class CandidatesMixin(StoreBase):
                    location, headline, primary_institution, best_degree_level, best_world_rank, gpa_fraction,
                    publications_count, education_in_field, positions, field_doctorate, holds_doctorate, h_index,
                    featured, years_experience, ai_years, leadership_years, research_years, effective_h_index,
-                   education_score, experience_score, doc)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   education_score, experience_score, doc, integrity_flagged)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 candidate.id,
                 candidate.source_path,
@@ -147,6 +147,7 @@ class CandidatesMixin(StoreBase):
                 candidate.education_score.total,
                 candidate.experience_score.total,
                 candidate.model_dump_json(),
+                int(bool(candidate.integrity_warnings)),
             ),
         )
 

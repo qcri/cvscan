@@ -1,0 +1,141 @@
+{
+  "cv": "amina_rahman",
+  "model": "claude-opus-5",
+  "config": {
+    "provider": "foundry",
+    "model": "claude-opus-5",
+    "endpoint": "a68bfe962ff8e770",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "83742c3cb1c3744c824da44eccecd1fb685edfda22782f57314863a084205805",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Amina Rahman",
+    "email": "amina.rahman@example.com",
+    "phone": "+974 5555 0142",
+    "location": "Doha, Qatar",
+    "links": [
+      "https://github.com/aminarahman"
+    ],
+    "headline": "NLP research engineer working on Arabic language models and retrieval systems.",
+    "education": [
+      {
+        "institution": "Hamad Bin Khalifa University",
+        "institution_country": "Qatar",
+        "degree": "PhD Computer Science",
+        "degree_level": "doctorate",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": "3.92/4.0",
+        "gpa_value": 3.92,
+        "gpa_scale": 4.0,
+        "gpa_fraction": 0.98,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2020,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Qatar University",
+        "institution_country": "Qatar",
+        "degree": "BSc Computer Engineering",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Engineering",
+        "discipline": "computing",
+        "gpa_raw": "3.71/4.0",
+        "gpa_value": 3.71,
+        "gpa_scale": 4.0,
+        "gpa_fraction": 0.93,
+        "honors": "Dean's List, all semesters",
+        "start_year": null,
+        "end_year": 2016,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Northwind Research Institute",
+        "title": "Senior Research Scientist",
+        "seniority": "senior",
+        "start": "2021-03",
+        "end": "present",
+        "is_current": true,
+        "location": "Doha, Qatar",
+        "is_internship": false,
+        "leads": true,
+        "ai_work": true,
+        "sector": "academia",
+        "summary": "Leads Arabic LLM evaluation work and a retrieval pipeline over classical Arabic texts."
+      },
+      {
+        "employer": "Peninsula Telecom",
+        "title": "Machine Learning Engineer",
+        "seniority": "mid",
+        "start": "2020-01",
+        "end": "2021-02",
+        "is_current": false,
+        "location": "Doha, Qatar",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": true,
+        "sector": "industry",
+        "summary": "Built churn models and an Arabic support-ticket classifier."
+      },
+      {
+        "employer": "Northwind Research Institute",
+        "title": "Research Intern",
+        "seniority": "intern",
+        "start": "2015-06",
+        "end": "2015-09",
+        "is_current": false,
+        "location": null,
+        "is_internship": true,
+        "leads": false,
+        "ai_work": true,
+        "sector": "academia",
+        "summary": "Annotated a dialectal Arabic corpus and ran baseline experiments."
+      }
+    ],
+    "skills": [
+      "Python",
+      "PyTorch",
+      "Transformers",
+      "Arabic NLP",
+      "Retrieval-Augmented Generation",
+      "Kubernetes",
+      "SQL",
+      "Docker"
+    ],
+    "languages": [
+      "Arabic",
+      "English",
+      "French"
+    ],
+    "certifications": [
+      "AWS Certified Machine Learning - Specialty"
+    ],
+    "publications_count": 14,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Amina Rahman is an NLP research engineer specialising in Arabic language models and retrieval, currently a Senior Research Scientist leading Arabic LLM evaluation at Northwind Research Institute. Her education is strongly aligned — a PhD in Computer Science (GPA 3.92/4.0) and a BSc in Computer Engineering with Dean's List standing — and 14 peer-reviewed publications support the research claim. Post-PhD industry tenure is relatively short: roughly one year at Peninsula Telecom before moving into her current role in 2021, so total full-time experience since 2020 is modest relative to the 'Senior' title. The CV gives no dates for when the PhD began and shows a gap between the 2015 internship and the 2016 BSc completion and the 2020 start at Peninsula Telecom, presumably doctoral study, though the document does not say so. Infrastructure skills (Kubernetes, Docker, SQL) are listed without any described production use, which is worth probing.",
+    "interview_questions": [
+      "What were you doing between your BSc in 2016 and joining Peninsula Telecom in 2020, and did your PhD overlap with any paid work?",
+      "Your Senior Research Scientist title came after about a year of industry experience — what scope and responsibilities came with that step up?",
+      "How many people do you lead on the Arabic LLM evaluation work, and are you still writing code day to day?",
+      "Can you describe the architecture of the retrieval pipeline over classical Arabic texts, including how you handled tokenisation and dialect or orthographic variation?",
+      "Where have you used Kubernetes and Docker in production, and what did you own in that deployment?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 6945,
+    "output_tokens": 1520
+  },
+  "seconds": 16.83,
+  "run": 3
+}

@@ -1,0 +1,18 @@
+{
+  "cv": "aisha_bello",
+  "model": "gemini-3.1-pro",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-pro-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "cab2a4642e4d4b019738988ef58ae40da938a4e359d1cf6a09653f9eebcc1196",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": null,
+  "error": "aisha_bello.pdf: no usable text layer (a scanned PDF?), and gemini-3.1-pro-preview is served by a provider that does not read PDFs. Run it through OCR first, or use a provider that reads PDFs (anthropic, foundry or azure-openai).",
+  "usage": null,
+  "seconds": 0.0,
+  "run": 3
+}

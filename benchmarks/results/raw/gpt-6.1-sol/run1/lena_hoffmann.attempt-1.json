@@ -1,0 +1,18 @@
+{
+  "cv": "lena_hoffmann",
+  "model": "gpt-6.1-sol",
+  "config": {
+    "provider": "azure-openai",
+    "model": "gpt-6.1-sol",
+    "endpoint": "f1dca6550003d846",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "9a9a07a053883f7c07b5bd3dc46a38e087152779c73caff130376cfb43d032e3",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": null,
+  "error": "lena_hoffmann.pdf: could not reach the API: ReadTimeout: The read operation timed out Or ingest from a directory holding .cv.json sidecars.",
+  "usage": null,
+  "seconds": 601.56,
+  "run": 1
+}

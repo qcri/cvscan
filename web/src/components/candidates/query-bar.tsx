@@ -1,6 +1,6 @@
 "use client";
 
-import { Briefcase, ChevronDown, LayoutList, Rows3, Search, X } from "lucide-react";
+import { Briefcase, ChevronDown, FilePlus2, LayoutList, Rows3, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "cn";
 import { IconButton } from "@/components/icon-button";
@@ -24,8 +24,15 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useMedia, WIDE } from "@/hooks/use-media";
-import type { PositionView } from "@/lib/api/types";
-import { effectiveSort, SORT_OPTIONS, type Filters, type Match, type View } from "@/lib/filters";
+import type { PositionView, SavedPositionView } from "@/lib/api/types";
+import {
+  effectiveSort,
+  hasPosition,
+  SORT_OPTIONS,
+  type Filters,
+  type Match,
+  type View,
+} from "@/lib/filters";
 import type { PositionIndex } from "@/lib/present";
 import { MatchToggle } from "./controls";
 
@@ -134,6 +141,11 @@ export function PositionPicker({
   match,
   onChange,
   unavailable,
+  saved,
+  savedValue,
+  draftLabel,
+  onPickSaved,
+  onDraft,
   className,
 }: {
   positions: PositionView[] | undefined;
@@ -141,14 +153,28 @@ export function PositionPicker({
   match: Match;
   onChange: (value: string[], match?: Match) => void;
   unavailable: boolean;
+  /** The positions saved in the database, listed after the file's. */
+  saved?: SavedPositionView[];
+  /** The saved position the list is for, if one is. */
+  savedValue?: string | null;
+  /** The label of the unsaved draft the list is ranked with, if it is. */
+  draftLabel?: string | null;
+  onPickSaved?: (id: string) => void;
+  /** Open "draft a position from a job ad". */
+  onDraft?: () => void;
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
   const labels = new Map<string, string>(
     (positions ?? []).map((position) => [position.role, position.label]),
   );
-  const said =
-    value.length === 0
+  const savedLabel = savedValue
+    ? (saved?.find((one) => one.id === savedValue)?.position.label ?? savedValue)
+    : null;
+  const own = savedLabel ?? (draftLabel ? `Draft: ${draftLabel}` : null);
+  const said = own
+    ? own
+    : value.length === 0
       ? "Any position"
       : value.length === 1
         ? (labels.get(value[0]) ?? value[0])
@@ -162,7 +188,7 @@ export function PositionPicker({
           variant="outline"
           className={cn(
             "h-9 justify-between gap-2 bg-card font-normal",
-            value.length > 0 && "border-primary/30 text-foreground",
+            (value.length > 0 || own) && "border-primary/30 text-foreground",
             className,
           )}
           aria-label={`Shortlist for: ${said}`}
@@ -172,7 +198,7 @@ export function PositionPicker({
           <span className="flex min-w-0 items-center gap-2">
             <Briefcase className="text-muted-foreground" />
             <span className="text-muted-foreground max-sm:hidden">Shortlist for</span>
-            <span className={cn("truncate", value.length ? "font-medium" : "")}>
+            <span className={cn("truncate", value.length || own ? "font-medium" : "")}>
               {positions ? said : unavailable ? "Positions unavailable" : "Loading…"}
             </span>
           </span>
@@ -186,7 +212,7 @@ export function PositionPicker({
               <CommandItem
                 value="any position"
                 onSelect={() => onChange([])}
-                data-checked={!value.length}
+                data-checked={!value.length && !own}
               >
                 Any position
               </CommandItem>
@@ -205,6 +231,41 @@ export function PositionPicker({
                 ))}
               </CommandGroup>
             ))}
+            {saved && saved.length > 0 && (
+              <CommandGroup heading="Saved positions">
+                {saved.map((one) => (
+                  <CommandItem
+                    key={one.id}
+                    value={`saved ${one.position.label}`}
+                    onSelect={() => {
+                      onPickSaved?.(one.id);
+                      setOpen(false);
+                    }}
+                    data-checked={savedValue === one.id}
+                  >
+                    {one.position.label}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            )}
+            {onDraft && (
+              <>
+                <CommandSeparator />
+                <CommandGroup>
+                  <CommandItem
+                    value="draft a position from a job ad"
+                    onSelect={() => {
+                      onDraft();
+                      setOpen(false);
+                    }}
+                    data-testid="draft-open-picker"
+                  >
+                    <FilePlus2 className="text-muted-foreground" />
+                    Draft a position from a job ad…
+                  </CommandItem>
+                </CommandGroup>
+              </>
+            )}
             {value.length > 1 && (
               <>
                 <CommandSeparator />
@@ -233,13 +294,19 @@ export function OrderControl({
   filters,
   positions,
   onSort,
+  own,
   className,
 }: {
   filters: Filters;
   positions: PositionIndex;
   onSort: (sort: Filters["sort"]) => void;
+  /** With a saved position or a draft: its name, its rule as the API put it, and how to edit it. */
+  own?: OwnControl;
   className?: string;
 }) {
+  if (own && hasPosition(filters) && !filters.position.length) {
+    return <OwnOrder own={own} className={className} />;
+  }
   if (filters.position.length) {
     const chosen = filters.position
       .map((role) => positions.get(role))
@@ -274,7 +341,8 @@ export function OrderControl({
             </div>
           ))}
           <p className="border-t pt-2 text-xs text-muted-foreground">
-            Featured candidates come first. The rules are in the profiles file.
+            {chosen[0]?.featured_first && "Featured candidates come first. "}The rules are in the
+            profiles file.
           </p>
         </PopoverContent>
       </Popover>
@@ -325,5 +393,65 @@ export function ViewToggle({ value, onChange }: { value: View; onChange: (view: 
         </Tooltip>
       ))}
     </ToggleGroup>
+  );
+}
+
+/** A saved position or a draft, as the order control shows it. */
+export interface OwnControl {
+  label: string;
+  /** Its rule as the API put it. */
+  rule: string | null | undefined;
+  saved: boolean;
+  /** Whether its shortlist reads featured candidates first: its own setting, and the label on here. */
+  featuredFirst: boolean;
+  onEdit: () => void;
+}
+
+/** The order control while a saved position or a draft decides the list: its rule, and a way to edit it. */
+function OwnOrder({ own, className }: { own: OwnControl; className?: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="ghost"
+          className={cn("h-9 gap-1 px-2 font-normal text-muted-foreground", className)}
+          data-testid="position-order"
+        >
+          Ordered by the position&apos;s rule
+          <ChevronDown />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-96 max-w-[90vw] space-y-3 text-sm" align="end">
+        <div>
+          <p className="font-medium">
+            {own.label}
+            <span className="font-normal text-muted-foreground">
+              {own.saved ? " · saved position" : " · draft, not saved"}
+            </span>
+          </p>
+          <p className="mt-0.5 leading-relaxed text-muted-foreground" data-testid="position-rule">
+            {own.rule ?? "…"}
+          </p>
+        </div>
+        <div className="flex items-center justify-between gap-2 border-t pt-2">
+          <p className="text-xs text-muted-foreground">
+            {own.featuredFirst && "Featured candidates come first."}
+          </p>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              // Closed first: the editor opens where the popover was.
+              setOpen(false);
+              own.onEdit();
+            }}
+            data-testid="position-edit"
+          >
+            {own.saved ? "Edit or delete" : "Edit or save"}
+          </Button>
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }

@@ -1,0 +1,140 @@
+{
+  "cv": "camille_durand",
+  "model": "gpt-6.1-sol",
+  "config": {
+    "provider": "azure-openai",
+    "model": "gpt-6.1-sol",
+    "endpoint": "f1dca6550003d846",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "d0b9d60940d56d129387df849b35f5183525ed5aac8dbe62ca143166e4785ad5",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Camille Durand",
+    "email": "camille.durand@example.org",
+    "phone": "+33 6 55 50 12 34",
+    "location": "Lyon, France",
+    "links": [],
+    "headline": "Ingénieure data, cinq ans de pipelines et d'entrepôts de données.",
+    "education": [
+      {
+        "institution": "Université Claude Bernard Lyon 1",
+        "institution_country": "France",
+        "degree": "Master Informatique",
+        "degree_level": "masters",
+        "field_of_study": "Informatique",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2017,
+        "end_year": 2019,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Université Claude Bernard Lyon 1",
+        "institution_country": "France",
+        "degree": "Licence Informatique",
+        "degree_level": "bachelors",
+        "field_of_study": "Informatique",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2014,
+        "end_year": 2017,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Rhône Analytique SAS",
+        "title": "Ingénieure data senior",
+        "seniority": "senior",
+        "start": "2021-03",
+        "end": "present",
+        "is_current": true,
+        "location": "Lyon",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Conçoit l'entrepôt de données client et ses pipelines Airflow."
+      },
+      {
+        "employer": "Brasserie Numérique",
+        "title": "Ingénieure data",
+        "seniority": "junior",
+        "start": "2019-09",
+        "end": "2021-02",
+        "is_current": false,
+        "location": "Lyon",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "A migré les rapports de vente vers Snowflake et dbt."
+      },
+      {
+        "employer": "Rhône Analytique SAS",
+        "title": "Stagiaire data engineering",
+        "seniority": "intern",
+        "start": "2019-02",
+        "end": "2019-07",
+        "is_current": false,
+        "location": "Lyon",
+        "is_internship": true,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "A réalisé un stage de fin d'études sur l'ingestion de données Spark."
+      }
+    ],
+    "skills": [
+      "Python",
+      "Spark",
+      "Airflow",
+      "SQL",
+      "dbt",
+      "Snowflake",
+      "Docker",
+      "Data engineering",
+      "Data warehousing",
+      "Data pipelines",
+      "Data ingestion"
+    ],
+    "languages": [
+      "Français",
+      "Anglais",
+      "Espagnol"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": 5.0,
+    "analysis": "Camille Durand présente un profil d'ingénieure data avec cinq ans d'expérience déclarés et un master en informatique. Ses expériences couvrent l'ingestion Spark, la migration de rapports vers Snowflake et dbt, ainsi que la conception d'un entrepôt de données et de pipelines Airflow. Son parcours montre une progression du stage à un poste senior, avec des expériences directement pertinentes pour l'ingénierie des données. Le titre senior apparaît dès mars 2021, après environ dix-huit mois dans un premier poste hors stage ; le niveau d'autonomie et la complexité des projets méritent donc d'être précisés. Le CV ne quantifie pas les volumes traités, les résultats obtenus ni les exigences de fiabilité des systèmes.",
+    "interview_questions": [
+      "Quelles décisions d'architecture avez-vous prises personnellement pour l'entrepôt de données client, et quels compromis les ont motivées ?",
+      "Quels volumes, contraintes de latence et objectifs de fiabilité vos pipelines Airflow doivent-ils respecter, et comment gérez-vous les incidents ?",
+      "Comment avez-vous validé la qualité des données et la concordance des résultats lors de la migration des rapports de vente vers Snowflake et dbt ?",
+      "Quelles responsabilités et réalisations ont justifié votre passage au titre d'ingénieure data senior en mars 2021 ?",
+      "Dans quels projets avez-vous utilisé Python et Docker en production, et quelle était votre responsabilité dans leur développement et leur déploiement ?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 5322,
+    "output_tokens": 1240
+  },
+  "seconds": 20.81,
+  "run": 1
+}

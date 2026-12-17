@@ -1,0 +1,121 @@
+{
+  "cv": "lena_hoffmann",
+  "model": "gemini-3.1-pro",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-pro-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "9a9a07a053883f7c07b5bd3dc46a38e087152779c73caff130376cfb43d032e3",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Lena Hoffmann",
+    "email": "lena.hoffmann@example.org",
+    "phone": "+49 30 5550 1234",
+    "location": "Berlin, Deutschland",
+    "links": [],
+    "headline": "Backend-Entwicklerin mit Schwerpunkt verteilte Systeme.",
+    "education": [
+      {
+        "institution": "Technische Universität Berlin",
+        "institution_country": "Deutschland",
+        "degree": "M.Sc. Informatik",
+        "degree_level": "masters",
+        "field_of_study": "Informatik",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2015,
+        "end_year": 2017,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Universität Potsdam",
+        "institution_country": "Deutschland",
+        "degree": "B.Sc. Informatik",
+        "degree_level": "bachelors",
+        "field_of_study": "Informatik",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2012,
+        "end_year": 2015,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Spreeufer Logistik GmbH",
+        "title": "Senior Backend-Entwicklerin",
+        "seniority": "senior",
+        "start": "2021-04",
+        "end": "present",
+        "is_current": true,
+        "location": "Berlin",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Verantwortet die Sendungsverfolgung auf Basis von Kafka und Go."
+      },
+      {
+        "employer": "Havelsoft AG",
+        "title": "Softwareentwicklerin",
+        "seniority": "mid",
+        "start": "2017-09",
+        "end": "2021-03",
+        "is_current": false,
+        "location": "Potsdam",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Entwickelte Java-Dienste für die Abrechnung von Energieversorgern."
+      }
+    ],
+    "skills": [
+      "Go",
+      "Java",
+      "Kafka",
+      "PostgreSQL",
+      "Kubernetes",
+      "gRPC",
+      "Terraform"
+    ],
+    "languages": [
+      "Deutsch",
+      "Englisch"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Lena Hoffmann is a senior backend developer specializing in distributed systems with a strong foundation in computer science from TU Berlin and Universität Potsdam. She demonstrates consistent career progression over seven years in the industry, transitioning from Java to Go and working with modern tools like Kafka and Kubernetes. Her profile is strong for backend engineering roles requiring high-throughput data processing and modern infrastructure. There are no concerning gaps or short tenures, though it is unclear if she has formal leadership experience despite her senior title.",
+    "interview_questions": [
+      "Can you describe the scale and throughput of the Kafka-based shipment tracking system you managed at Spreeufer Logistik?",
+      "What led to the transition from Java at Havelsoft to Go at Spreeufer, and what were the main challenges?",
+      "How did you ensure fault tolerance and data consistency in the energy billing systems?",
+      "Can you discuss a specific instance where you had to troubleshoot a complex issue within your Kubernetes clusters?",
+      "As a senior developer, how much of your day-to-day involves mentoring junior engineers versus hands-on coding?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4790,
+    "output_tokens": 2483
+  },
+  "seconds": 25.7,
+  "run": 1
+}

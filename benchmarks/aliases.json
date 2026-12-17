@@ -1,0 +1,22 @@
+{
+  "_comment": "Genuine synonyms only: two ways of writing the same thing. Never add an entry to forgive a wrong answer. Each kind maps a canonical name to the variants that mean exactly it. Institutions also take cvscan's own src/cvscan/data/university_aliases.tsv.",
+  "institution": {},
+  "employer": {},
+  "title": {},
+  "skill": {
+    "Retrieval-Augmented Generation": ["RAG"],
+    "Natural Language Processing": ["NLP"],
+    "Kubernetes": ["K8s"],
+    "PostgreSQL": ["Postgres"],
+    "JavaScript": ["JS"],
+    "TypeScript": ["TS"],
+    "scikit-learn": ["sklearn"],
+    "Amazon Web Services": ["AWS"],
+    "Google Cloud Platform": ["GCP", "Google Cloud"],
+    "Microsoft Azure": ["Azure"],
+    "Continuous Integration / Continuous Delivery": ["CI/CD"],
+    "Airflow": ["Apache Airflow"],
+    "Kafka": ["Apache Kafka"],
+    "Spark": ["Apache Spark"]
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "cv": "lena_hoffmann",
+  "model": "gpt-6.1-sol",
+  "config": {
+    "provider": "azure-openai",
+    "model": "gpt-6.1-sol",
+    "endpoint": "f1dca6550003d846",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "9a9a07a053883f7c07b5bd3dc46a38e087152779c73caff130376cfb43d032e3",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Lena Hoffmann",
+    "email": "lena.hoffmann@example.org",
+    "phone": "+49 30 5550 1234",
+    "location": "Berlin, Deutschland",
+    "links": [],
+    "headline": "Backend-Entwicklerin mit Schwerpunkt verteilte Systeme.",
+    "education": [
+      {
+        "institution": "Technische Universität Berlin",
+        "institution_country": "Germany",
+        "degree": "M.Sc. Informatik",
+        "degree_level": "masters",
+        "field_of_study": "Informatik",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2015,
+        "end_year": 2017,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Universität Potsdam",
+        "institution_country": "Germany",
+        "degree": "B.Sc. Informatik",
+        "degree_level": "bachelors",
+        "field_of_study": "Informatik",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2012,
+        "end_year": 2015,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Spreeufer Logistik GmbH",
+        "title": "Senior Backend-Entwicklerin",
+        "seniority": "senior",
+        "start": "2021-04",
+        "end": "present",
+        "is_current": true,
+        "location": "Berlin",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Verantwortet die Sendungsverfolgung auf Basis von Kafka und Go."
+      },
+      {
+        "employer": "Havelsoft AG",
+        "title": "Softwareentwicklerin",
+        "seniority": "mid",
+        "start": "2017-09",
+        "end": "2021-03",
+        "is_current": false,
+        "location": "Potsdam",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Entwickelte Java-Dienste für die Abrechnung von Energieversorgern."
+      }
+    ],
+    "skills": [
+      "Go",
+      "Java",
+      "Apache Kafka",
+      "PostgreSQL",
+      "Kubernetes",
+      "gRPC",
+      "Terraform",
+      "Distributed Systems",
+      "Backend Development"
+    ],
+    "languages": [
+      "Deutsch",
+      "Englisch"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Lena Hoffmann is a backend developer focused on distributed systems, with a current senior role responsible for shipment tracking using Kafka and Go. Her previous role involved developing Java billing services for energy providers, giving her software development experience across two business domains. She holds both bachelor's and master's degrees in computer science, and her employment dates show a direct transition between the two listed roles. The CV lists PostgreSQL, Kubernetes, gRPC and Terraform but does not describe their use in projects, and it gives no system-scale details or measurable outcomes for her current responsibilities.",
+    "interview_questions": [
+      "What architectural decisions have you personally made for the Kafka-and-Go shipment-tracking system, and what trade-offs drove them?",
+      "How does the shipment-tracking system handle duplicate events, ordering and failures, and which parts did you implement yourself?",
+      "What production scale and reliability requirements does your current system support, and what measurable improvements have you delivered?",
+      "How have you used PostgreSQL, Kubernetes, gRPC and Terraform in production, beyond listing them as skills?",
+      "What distinguishes your current senior responsibilities from your earlier developer role in terms of technical ownership, mentoring and hands-on implementation?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 5272,
+    "output_tokens": 959
+  },
+  "seconds": 32.42,
+  "run": 1
+}

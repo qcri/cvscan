@@ -1,0 +1,105 @@
+{
+  "cv": "priya_venkatesan",
+  "model": "gemini-3.1-flash-lite",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "494a822f99f596685dafe977bb07a01f6a9dcc1879dd0dfb01ec139239698c4e",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Priya Venkatesan",
+    "email": "priya.v@example.com",
+    "phone": null,
+    "location": "Bengaluru, India",
+    "links": [],
+    "headline": "Data scientist, three years in demand forecasting and pricing.",
+    "education": [
+      {
+        "institution": "Indian Institute of Technology Bombay",
+        "institution_country": "India",
+        "degree": "B.Tech Electrical Engineering",
+        "degree_level": "bachelors",
+        "field_of_study": "Electrical Engineering",
+        "discipline": "engineering",
+        "gpa_raw": "8.6/10",
+        "gpa_value": 8.6,
+        "gpa_scale": 10.0,
+        "gpa_fraction": 0.86,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2021,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Flipkart",
+        "title": "Data Scientist II",
+        "seniority": "mid",
+        "start": "2022-07",
+        "end": "present",
+        "is_current": true,
+        "location": "Bengaluru, India",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Owns demand forecasting for two grocery categories."
+      },
+      {
+        "employer": "Swiggy",
+        "title": "Data Analyst",
+        "seniority": "junior",
+        "start": "2021-08",
+        "end": "2022-06",
+        "is_current": false,
+        "location": "Bengaluru, India",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built pricing dashboards and ran A/B analyses."
+      }
+    ],
+    "skills": [
+      "Python",
+      "pandas",
+      "scikit-learn",
+      "SQL",
+      "Airflow",
+      "Tableau",
+      "Statistics"
+    ],
+    "languages": [
+      "Tamil",
+      "Hindi",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": 3.0,
+    "analysis": "Priya Venkatesan is a data scientist with approximately three years of professional experience in demand forecasting and pricing, primarily in the Indian e-commerce and delivery sectors. Her background shows a clear progression from data analysis at Swiggy to a Data Scientist II role at Flipkart, demonstrating consistent work in high-volume, production-oriented environments. Her education is in Electrical Engineering from a top-tier institution, which provides a strong quantitative foundation. A reviewer should verify the extent of her experience with production-level machine learning beyond forecasting. Overall, she presents as a solid mid-level candidate with relevant experience in technical domains like demand forecasting and A/B testing.",
+    "interview_questions": [
+      "Could you walk me through the architecture of the demand forecasting model you currently manage at Flipkart?",
+      "What specific statistical techniques do you find most effective for grocery demand forecasting given the high churn and seasonal variance?",
+      "How have you integrated your A/B testing findings into your pricing dashboard strategy during your time at Swiggy?",
+      "When moving from a Data Analyst role to a Data Scientist II, what were the most significant challenges you faced in scaling your models for production use?",
+      "How do you handle data quality issues when integrating inputs from multiple sources for your forecasting models?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4735,
+    "output_tokens": 1240
+  },
+  "seconds": 6.51,
+  "run": 3
+}

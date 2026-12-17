@@ -2,11 +2,14 @@
 
 ## Shortlisting for a position
 
-The positions are not written into the code: they are read from a JSON file, and the one cvscan
-ships — [`src/cvscan/data/profiles.json`](../src/cvscan/data/profiles.json) — describes the two ladders
-below. To hire for something else, see [Your own positions](#your-own-positions).
+The positions are not written into the code: they are read from a JSON file, the **positions
+file**, which is where an organisation's hiring policy lives. The one cvscan ships —
+[`src/cvscan/data/profiles.json`](../src/cvscan/data/profiles.json) — is an **example**: the two
+hiring ladders of one research lab, described below so you can see what a positions file can
+express. Replace it with your own ladders, and your own [Featured rule](#the-featured-rule), before
+you shortlist anybody: see [Your own positions](#your-own-positions).
 
-Two ladders, and they are **exclusive**: a doctorate closes the engineering posts and opens the
+In the example, the two ladders are **exclusive**: a doctorate closes the engineering posts and opens the
 research ones. So a shortlist for Software Engineer never surfaces a PhD, and the research
 shortlists are where a doctorate is read.
 
@@ -110,8 +113,9 @@ Two consequences of the science track, both deliberate:
   that may never appear is not a publication. A paper whose status the CV does not state is counted,
   since a CV listing papers plainly is listing published ones.
 
-Featured is the [label above](scoring.md#the-featured-label): a top-60 institution or a top-tier employer.
-It leads every position's order and filters nobody out.
+Featured is the [label above](scoring.md#the-featured-label): by default a top-60 institution or a
+top-tier employer. It leads every position's order and filters nobody out — unless the position sets
+`featured_first: false`, or the positions file [turns the label off](#the-featured-rule).
 
 ```bash
 cvscan search --role senior-software-engineer
@@ -172,10 +176,49 @@ they all exceed. Strictly exceed: with `"years": 3`, exactly three years stays o
 |---|---|
 | `id`, `label` | As for a ladder. The id is stored with each candidate and used by `--role` and `?role=`, so keep it once candidates exist. Ids are unique across the whole file. |
 | `more_than` | Thresholds, any of `years` (net years of experience), `ai_years` (years of AI work), `leadership_years` (years in a leading role). The first position sets none. Every later one sets at least one, and asks for at least what the one below asks. |
-| `sort` | How its shortlist is ranked: `experience-then-education` (default), `education-then-experience`, `combined`, `education`, `experience`, `years`, `rank`, `name`. Featured candidates always come first. |
+| `sort` | How its shortlist is ranked: `experience-then-education` (default), `education-then-experience`, `combined`, `education`, `experience`, `years`, `rank`, `name`. Featured candidates come first unless `featured_first` is `false`. |
+| `featured_first` | Read featured candidates first in this position's shortlist, with `sort` deciding the order inside each group. Default `true`; `false` ranks by `sort` alone. Read when a shortlist is asked for, so changing it rescores nothing. |
 | `h_index_bar` | Optional. Where set, a candidate at this rung is Featured only with an h-index at or above it, and ingest [looks one up](#looking-up-an-h-index) when the CV gives none. |
 | `publications_bar` | Optional. Shown beside the candidate's publication count; it decides nothing. |
 | `show_employer` | Show where the candidate works beside where they studied (`services.listing.shows_employment`). Default `true`. |
+
+### The Featured rule
+
+The positions file may also carry a top-level `featured` block, beside `ladders`, saying what earns
+the [Featured label](scoring.md#the-featured-label). Leave it out and cvscan applies the defaults
+below, which are its long-standing rule:
+
+```json
+{
+  "featured": {
+    "enabled": true,
+    "institution_rank": 60,
+    "employer_more_than_months": 12,
+    "employers": "top_employers.tsv"
+  },
+  "ladders": [ ... ]
+}
+```
+
+| Featured field | Meaning |
+|---|---|
+| `enabled` | `false` turns the label off everywhere: no candidate is featured, no shortlist reads anyone first, and the web app shows no Featured badge, filter, column, group or "featured first" wording (it asks `GET /capabilities`). `cvscan search --featured-only` is refused and hidden. Default `true`. |
+| `institution_rank` | A qualifying degree from an institution at this world rank or better features a CV. `null` turns this route off. Default `60`. |
+| `employer_more_than_months` | More than this many months at one employer in the employer table, internships left out and that employer's roles merged, features a CV. `null` turns this route off. Default `12`. |
+| `employers` | Optional. The employer table, in the format of the bundled [`top_employers.tsv`](../src/cvscan/data/top_employers.tsv). A relative path is read from the folder the positions file is in; a file that is not there stops cvscan at startup. `CVSCAN_EMPLOYERS`, when set, wins over it. |
+
+A rung's `h_index_bar` is the third route, and on such a rung the only one: it is set per position,
+so it stays on when both routes above are `null`, and goes only with `enabled: false` or by removing
+the bar. The bundled employer table is an opinionated example (big tech, frontier AI labs, companies
+known for a hard technical interview), meant to be replaced with the employers your organisation
+reads first, or emptied by setting `employer_more_than_months` to `null`.
+
+**A changed rule rescores the store,** the same way a changed position does: the label is worked out
+when a CV is scored and stored with it, and the `featured` block is part of what the store records
+about the file. A block that states the defaults counts as no block, so adding one that changes
+nothing rescores nothing. Two things the store cannot see: `featured_first`, which is read when a
+shortlist is asked for and needs no rescore, and the *contents* of the employer table, so after
+editing the table in place run `cvscan rescore` (as with `CVSCAN_EMPLOYERS` and `CVSCAN_RANKINGS`).
 
 A position decided by years alone, with a rung above it also decided by years alone, filters as a
 band of years. Any other position filters on the rung stored for each
@@ -191,6 +234,76 @@ next time it is opened under a different one, every candidate is placed again fr
 extraction. That costs CPU time and no model calls. Every surface that shares a database (the API and
 the CLI) must use the same file, or each will keep re-placing the candidates the other one
 placed.
+
+### Positions from a job ad
+
+Most hiring starts from an advert. Paste one (the web app's **Draft from a job ad**, or
+`cvscan position draft job.txt`) and a model drafts a position from it. You see the draft as
+fields you can edit, rank the list with it straight away, and save it if you want to keep it.
+
+A drafted position has the fields a file position decides a shortlist with, under the same names:
+
+| Field | Meaning |
+|---|---|
+| `label` | The name shown in the picker. |
+| `doctorate` | `"any"`, `"excluded"` or `"required"`, exactly as for a ladder: `"required"` means a finished doctorate in computing or mathematics. |
+| `more_than` | Any of `years`, `ai_years`, `leadership_years`. Strictly more than, as on a ladder, so "5+ years" drafts as `"years": 5` and someone with exactly five stays out. Edit it to 4.9 if that matters to you. |
+| `sort` | How its shortlist is ranked. |
+| `featured_first` | Read featured candidates first, as for a file position. Default `true`, which is what a position saved before the setting existed reads as. The editor shows it as *Featured candidates first*, and hides it when the label is turned off. Drafting from an ad never sets it. |
+
+It stands alone rather than on a ladder, so there is no rung above it and no upper bound: "over
+five years" includes everyone with more. The rung display settings (`h_index_bar`,
+`publications_bar`, `show_employer`, `research`) are not part of it. Those are read off the rung a
+candidate is stored at, and a position of your own places nobody.
+
+**Every rule is quoted from the ad, then checked.** A draft takes two model calls. The first
+reads the ad and returns each rule with the ad's own words for it. cvscan then checks those words
+mechanically: the quote must be in the ad (spacing, case and typography aside), the rule's number
+must be written in the quote ("twenty-five" never becomes 5), and the value must be one a position
+can hold. The quote shown is always the ad's own text. The second call is a verifier. It sees the
+whole ad and every rule that passed, with its quote and line, and says for each whether the ad
+*requires* it (not a preference, a "nice to have" or an alternative), whether it is a minimum (not
+a ceiling or a range), whether the ad negates it, whether the value matches, and whether the field
+is right (AI work, leading people, or net experience). Only a rule it confirms is applied. Every
+other rule stays unset and is shown under its field with its quote and the one-line reason, so
+you can set it by hand if you disagree.
+
+If the verifier cannot run (the model is down, times out, or answers for no rule), nothing is
+applied. The draft says so, and every rule read is shown unchecked under its field. Nothing is
+filled in: a rule the ad does not state stays unset. Editing a drafted rule detaches its quote,
+since the ad no longer says it, and replacing a saved position's ad keeps only the quotes the new
+ad still holds.
+
+Most of an ad is skills, duties and preferences, which a position cannot hold. Those are listed
+back under *not applied*, so you know the position covers part of the ad. Any skill the ad names
+that some CV also lists is offered as a one-click skill filter. `scripts/eval_drafting.py` runs a
+set of tricky ad phrasings against the configured model and prints what each became. It calls a
+real model, so it is not part of the test suite.
+
+**Saved positions live in the database**, next to the file's. They appear in the position picker,
+as groups in Conversations, in `GET /saved-positions` and in `cvscan position list`, and can be
+edited and deleted. The file's positions stay read-only: edit the file for those.
+
+A saved position is read against the figures already stored for every candidate (net years, AI
+years, years leading, the doctorate flags) when a shortlist asks for it. So saving, editing or
+deleting one changes no candidate's placement or score and triggers no rescore. Its id is made
+from its label when it is first saved and does not change after, so a bookmarked shortlist still
+works after a rename. A label already used by a file position, a group (*Everyone*, *Featured*,
+*No open position*) or another saved position is refused.
+
+```bash
+cvscan position draft job.txt                  # print the draft, with each rule's quote
+cvscan position draft job.txt --json > p.json  # edit p.json, then:
+cvscan position save p.json
+cvscan search --saved senior-nlp-engineer
+cvscan position edit senior-nlp-engineer p.json
+cvscan position delete senior-nlp-engineer
+curl "localhost:8000/candidates?saved_position=senior-nlp-engineer"
+curl --get localhost:8000/candidates --data-urlencode 'custom_position={"label":"X","more_than":{"years":4}}'
+```
+
+Drafting needs a model (see [configuration](configuration.md)). A deployment that calls none
+(`CVSCAN_BACKEND=sidecar`) can still save and use positions written by hand.
 
 ### Looking up an h-index
 

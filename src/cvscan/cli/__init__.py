@@ -7,6 +7,7 @@ they were added, and `cvscan --help` reads in the order below rather than module
     common.py    the --db option, the consoles, opening the store, the progress bar
     ingest.py    ingest, profile, documents
     browse.py    search, show, stats, rank, remove, tag, untag, tags
+    positions.py position draft, list, save, show, edit, delete
     scoring.py   rescore, review, focus, scholar
     research.py  research, interview, similar
     chat.py      chat, chats, websearch, query
@@ -20,6 +21,7 @@ import typer
 from .browse import rank, remove, search, show, stats, tag_command, tags_command, untag_command
 from .chat import chat_command, chats_command, query_command, websearch_command
 from .ingest import documents_command, ingest_cmd, profile_command
+from .positions import app as position_app
 from .research import interview_command, research_command, similar_command
 from .scoring import focus_command, rescore_cmd, review, scholar_command
 from .serve import serve_command
@@ -59,5 +61,7 @@ COMMANDS = (
 )
 for name, command in COMMANDS:
     app.command(name=name)(command)
+# A group of its own: `cvscan position draft|list|save|show|edit|delete`.
+app.add_typer(position_app, name="position")
 
 __all__ = ["app"]

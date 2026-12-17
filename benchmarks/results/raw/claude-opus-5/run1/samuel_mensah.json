@@ -1,0 +1,137 @@
+{
+  "cv": "samuel_mensah",
+  "model": "claude-opus-5",
+  "config": {
+    "provider": "foundry",
+    "model": "claude-opus-5",
+    "endpoint": "a68bfe962ff8e770",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "1f757fba92271487874a16df1467b9660c5f5371f8b8bd53c5b84a6e745b7746",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Samuel Mensah",
+    "email": "samuel.mensah@example.com",
+    "phone": "+233 20 555 0177",
+    "location": "Accra, Ghana",
+    "links": [],
+    "headline": "Network engineer: enterprise routing, campus networks and their security.",
+    "education": [
+      {
+        "institution": "University of Ghana",
+        "institution_country": "Ghana",
+        "degree": "MSc Information Technology",
+        "degree_level": "masters",
+        "field_of_study": "Information Technology",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2019,
+        "end_year": 2021,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Kwame Nkrumah University of Science and Technology",
+        "institution_country": "Ghana",
+        "degree": "BSc Computer Engineering",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Engineering",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2012,
+        "end_year": 2016,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Volta Connect",
+        "title": "Network Engineer",
+        "seniority": "mid",
+        "start": "2020-10",
+        "end": "present",
+        "is_current": true,
+        "location": "Accra",
+        "is_internship": false,
+        "leads": null,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": null
+      },
+      {
+        "employer": "Osu Data Services",
+        "title": "Network Support Technician",
+        "seniority": "junior",
+        "start": "2017-02",
+        "end": "2020-09",
+        "is_current": false,
+        "location": "Accra",
+        "is_internship": false,
+        "leads": null,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": null
+      },
+      {
+        "employer": "Tema Harbour Logistics",
+        "title": "IT Intern",
+        "seniority": "intern",
+        "start": "2016-06",
+        "end": "2016-12",
+        "is_current": false,
+        "location": "Tema",
+        "is_internship": true,
+        "leads": null,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": null
+      }
+    ],
+    "skills": [
+      "Cisco IOS",
+      "BGP",
+      "OSPF",
+      "Linux",
+      "Python",
+      "Network Security"
+    ],
+    "languages": [
+      "English",
+      "Twi"
+    ],
+    "certifications": [
+      "CCNA",
+      "CCNP Enterprise"
+    ],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Samuel Mensah is a network engineer with roughly eight years of continuous experience in Ghana, progressing from an IT internship through network support to a current Network Engineer role at Volta Connect since 2020. His skill set is coherent for the stated focus — Cisco IOS, BGP, OSPF, Linux and network security — and is backed by CCNA and CCNP Enterprise certifications. Education is relevant and in-discipline: a BSc in Computer Engineering and an MSc in Information Technology, the latter taken part-time alongside full-time work (2019–2021 overlapping the Osu Data Services and Volta Connect roles), which is worth confirming. Tenures are long and there are no unexplained gaps. The CV gives no detail on scale, responsibilities or achievements in any role, so the depth of the routing and security work, and whether Python is used in production automation, cannot be judged from the document.",
+    "interview_questions": [
+      "What scale of network do you operate at Volta Connect — how many sites, devices and BGP peers are you responsible for?",
+      "Can you walk through a BGP or OSPF incident you diagnosed and resolved end to end?",
+      "How did you manage the MSc at University of Ghana while working full time, and what did it add to your practice?",
+      "Where have you used Python in production — scripts, automation frameworks, or configuration management?",
+      "What does 'network security' mean in your day-to-day work: firewall and ACL administration, segmentation design, or incident response?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 6793,
+    "output_tokens": 1185
+  },
+  "seconds": 14.55,
+  "run": 1
+}

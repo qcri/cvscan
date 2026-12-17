@@ -17,6 +17,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 
+from . import profiles
 from .employers import EmployerTable
 from .employers import load_table as load_employers
 from .models import (
@@ -30,6 +31,7 @@ from .models import (
     Education,
     ExperienceItem,
     ExtractedCV,
+    IntegrityFlag,
     Role,
     ScoreBreakdown,
     Sector,
@@ -41,7 +43,8 @@ from .models import (
     is_ongoing,
     year_month,
 )
-from .profiles import PROFILES, Measures
+from .profiles import FEATURED_MORE_THAN_MONTHS, PROFILES, Featured, Measures
+from .profiles import FEATURED_RANK as FEATURED_RANK
 from .scholar.models import ScholarRecord
 
 #: (inclusive rank ceiling, score). Rank precision beyond the band edge is irrelevant.
@@ -107,10 +110,10 @@ SCORING_VERSION = 29
 #: through a degree is real, but it is not a year of full-time practice, so the reported figure
 #: is *net* experience: overlapping months at a tenth, the rest in full.
 STUDY_OVERLAP_CREDIT = 0.1
-#: A degree from an institution ranked this well, or a long enough role at an employer in the
-#: bundled top-employer table, earns the Featured label. It changes no score: featured CVs are
-#: read first, and 60 is where "world top tier" stops being arguable.
-FEATURED_RANK = 60
+#: The Featured label's rule is set in the profiles file (`featured`; see `profiles.Featured`). By
+#: default a degree from an institution ranked `FEATURED_RANK` or better, or a long enough role at an
+#: employer in the bundled top-employer table, earns it. It changes no score: featured CVs are read
+#: first, and 60 is where "world top tier" stops being arguable.
 #: The h-index and publication count expected at each rung are set per position in the profiles
 #: file (`h_index_bar`, `publications_bar`; see `profiles`). A rung with an h-index bar is judged on
 #: how its published work was received: there the index is the *only* route to the Featured label
@@ -147,11 +150,12 @@ def needs_an_index(candidate: Candidate) -> bool:
     return reached is None or reached < bar[1]
 
 
-#: Months at a top employer before the label is earned, counting that employer's non-internship
-#: roles together so a promotion does not read as two short stints. Strictly more than a year: an
-#: internship or a few months says someone passed an interview, while staying says the work held
-#: up. Internships never count, however long -- that is what makes them internships.
-FEATURED_MIN_MONTHS = 12
+#: Months at a top employer before the label is earned, by default (`employer_more_than_months` in
+#: the profiles file), counting that employer's non-internship roles together so a promotion does
+#: not read as two short stints. Strictly more than a year: an internship or a few months says
+#: someone passed an interview, while staying says the work held up. Internships never count,
+#: however long -- that is what makes them internships.
+FEATURED_MIN_MONTHS = FEATURED_MORE_THAN_MONTHS
 #: Lowest degree level whose institution and grade may drive the education score.
 MINIMUM_SCORING_DEGREE_INDEX = DEGREE_ORDER.index(DegreeLevel.associate)
 
@@ -508,8 +512,12 @@ def featured_reasons(
     today: date | None = None,
     scholar: ScholarRecord | None = None,
     profile: ResearchProfile | None = None,
+    rule: Featured | None = None,
 ) -> list[str]:
     """Why this CV is featured, in the order a reviewer would want to read it.
+
+    `rule` is the profiles file's `featured` block, the one in force when not given. Turned off, no
+    CV is featured; a route set to null is skipped, and the rest are read as below.
 
     Institutions come from the same qualifying-degree set the score uses, so a weekend certificate
     from a top-60 university does not feature a candidate. Employers are matched on every role,
@@ -529,7 +537,8 @@ def featured_reasons(
     featured candidate. The other reasons are still listed once that bar is cleared, because they
     are still why a reviewer reads this one first.
     """
-    if not education_is_in_field(cv) or experience_is_academic_only(cv):
+    rule = rule or profiles.FEATURED
+    if not rule.enabled or not education_is_in_field(cv) or experience_is_academic_only(cv):
         return []
     today = today or date.today()
     # Measured here only when the caller has not measured it already: the scorer places every
@@ -549,16 +558,18 @@ def featured_reasons(
             # A requirement only where every position they fit sets one. A candidate who also fits
             # a position without a bar is read first for that one on the ordinary grounds below.
             return []
-    qualifying = {id(e) for e in qualifying_education(cv)}
-    for edu, match in zip(cv.education, matches, strict=False):
-        rank = match.world_rank
-        if id(edu) in qualifying and rank is not None and rank <= FEATURED_RANK and match.matched_name:
-            reasons.append(f"{match.matched_name} (#{rank})")
-    for name, months in top_employer_tenure(cv, employers, today=today).items():
-        if months > FEATURED_MIN_MONTHS:
-            # The tenure is named too: it is the half of this reason a reviewer would otherwise
-            # have to go and check, and it is what separates a job from an internship.
-            reasons.append(f"{name} ({months / 12:.1f} yrs)")
+    if (top := rule.institution_rank) is not None:
+        qualifying = {id(e) for e in qualifying_education(cv)}
+        for edu, match in zip(cv.education, matches, strict=False):
+            rank = match.world_rank
+            if id(edu) in qualifying and rank is not None and rank <= top and match.matched_name:
+                reasons.append(f"{match.matched_name} (#{rank})")
+    if (least := rule.employer_more_than_months) is not None:
+        for name, months in top_employer_tenure(cv, employers, today=today).items():
+            if months > least:
+                # The tenure is named too: it is the half of this reason a reviewer would otherwise
+                # have to go and check, and it is what separates a job from an internship.
+                reasons.append(f"{name} ({months / 12:.1f} yrs)")
     # De-duplicated on the way out: two degrees from one university are one reason to feature it.
     return list(dict.fromkeys(reasons))
 
@@ -937,6 +948,8 @@ class Scorer:
     today: date | None = None
     rankings_path: str | None = field(default=None)
     employers_path: str | None = field(default=None)
+    #: The Featured rule; the profiles file's when not given.
+    featured: Featured | None = field(default=None)
 
     def match_institutions(self, cv: ExtractedCV) -> list[UniversityMatch]:
         from .rankings import load_table
@@ -955,6 +968,7 @@ class Scorer:
         source_pages: int = 0,
         extraction_model: str | None = None,
         ingested_at: datetime | None = None,
+        integrity_flags: list[IntegrityFlag] | None = None,
     ) -> Candidate:
         # Read once. Sampled per call, a build that crosses midnight could measure years against
         # one day and stamp another, which is the split `scored_as_of` exists to remove.
@@ -983,13 +997,21 @@ class Scorer:
             ai_years=research.ai_years,
             leadership_years=research.leadership_years,
             featured_for=featured_reasons(
-                cv, matches, load_employers(self.employers_path), today=reference, scholar=scholar, profile=research
+                cv,
+                matches,
+                load_employers(self.employers_path, rule=self.featured),
+                today=reference,
+                scholar=scholar,
+                profile=research,
+                rule=self.featured,
             ),
             scholar_h_index=scholar.h_index if scholar else None,
             scholar_source=scholar.source if scholar else None,
             experience_score=experience_score(cv, self.weights, today=reference),
             scored_as_of=reference,
             currently_employed=any(is_ongoing_role(role, today=reference) for role in cv.experience),
+            # Found when the PDF was read, not derived here: carried, never scored.
+            integrity_flags=list(integrity_flags or []),
             # Carried rather than restamped when the caller has one: rescoring is not a new
             # ingestion, and `ingested_at` is provenance a client may be sorting on.
             **({"ingested_at": ingested_at} if ingested_at is not None else {}),

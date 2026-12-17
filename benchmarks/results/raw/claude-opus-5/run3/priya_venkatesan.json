@@ -1,0 +1,105 @@
+{
+  "cv": "priya_venkatesan",
+  "model": "claude-opus-5",
+  "config": {
+    "provider": "foundry",
+    "model": "claude-opus-5",
+    "endpoint": "a68bfe962ff8e770",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "494a822f99f596685dafe977bb07a01f6a9dcc1879dd0dfb01ec139239698c4e",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Priya Venkatesan",
+    "email": "priya.v@example.com",
+    "phone": null,
+    "location": "Bengaluru, India",
+    "links": [],
+    "headline": "Data scientist, three years in demand forecasting and pricing.",
+    "education": [
+      {
+        "institution": "Indian Institute of Technology Bombay",
+        "institution_country": "India",
+        "degree": "B.Tech Electrical Engineering",
+        "degree_level": "bachelors",
+        "field_of_study": "Electrical Engineering",
+        "discipline": "engineering",
+        "gpa_raw": "GPA 8.6/10",
+        "gpa_value": 8.6,
+        "gpa_scale": 10.0,
+        "gpa_fraction": 0.86,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2021,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Flipkart",
+        "title": "Data Scientist II",
+        "seniority": "mid",
+        "start": "2022-07",
+        "end": "present",
+        "is_current": true,
+        "location": "Bengaluru, India",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": true,
+        "sector": "industry",
+        "summary": "Owns demand forecasting for two grocery categories."
+      },
+      {
+        "employer": "Swiggy",
+        "title": "Data Analyst",
+        "seniority": "junior",
+        "start": "2021-08",
+        "end": "2022-06",
+        "is_current": false,
+        "location": "Bengaluru, India",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built pricing dashboards and ran A/B analyses."
+      }
+    ],
+    "skills": [
+      "Python",
+      "pandas",
+      "scikit-learn",
+      "SQL",
+      "Airflow",
+      "Tableau",
+      "Statistics"
+    ],
+    "languages": [
+      "Tamil",
+      "Hindi",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": 3.0,
+    "analysis": "Priya Venkatesan is an early-career data scientist with roughly three years of continuous experience in Indian e-commerce and food delivery, currently owning demand forecasting for two grocery categories at Flipkart. Her degree is a B.Tech in Electrical Engineering from IIT Bombay with a strong 8.6/10 GPA, so her computing and modelling skills appear self-built or on-the-job rather than formally trained, which is worth probing. The career path is coherent — analyst to data scientist — with no gaps, though the first role lasted only eleven months. The CV lists tools (Airflow, scikit-learn) without stating the scale or production context of their use, and gives no quantified business impact for the forecasting work. No leadership scope is claimed, which is consistent with the stated three years.",
+    "interview_questions": [
+      "Can you walk through the forecasting models you own at Flipkart, including how they are trained, deployed and monitored?",
+      "What led you to move from Swiggy to Flipkart after eleven months?",
+      "How did you pick up machine learning given your electrical engineering background — coursework, self-study, or on the job?",
+      "What measurable improvement did your demand forecasts deliver for the two grocery categories?",
+      "How do you use Airflow day to day — do you own production pipelines or consume ones built by an engineering team?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 6722,
+    "output_tokens": 1032
+  },
+  "seconds": 12.73,
+  "run": 3
+}

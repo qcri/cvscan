@@ -13,7 +13,9 @@ import csv
 import io
 from collections.abc import Iterable, Mapping, Sequence
 
+from .. import profiles
 from ..models import POSITIONS, ROLE_LABELS, Candidate, Role, source_label
+from ..profiles import label_key
 from ..scoring import current_or_last_employment, is_ongoing_role
 
 #: The table's columns, in order. The CSV a reviewer sends on is the same table.
@@ -38,6 +40,14 @@ TABLE_COLUMNS = (
     "email",
     "source",
 )
+
+
+def table_columns() -> tuple[str, ...]:
+    """`TABLE_COLUMNS` as this deployment has them: without `featured` when the label is turned off."""
+    if profiles.FEATURED.enabled:
+        return TABLE_COLUMNS
+    return tuple(column for column in TABLE_COLUMNS if column != "featured")
+
 
 #: The chat picker's two cross-cutting groups, after the positions themselves.
 FEATURED_GROUP = "Featured"
@@ -129,7 +139,7 @@ def table_rows(
 def to_csv(rows: Iterable[Mapping[str, object]]) -> str:
     """Rows from `table_rows` as CSV text, header first. A missing value is an empty cell."""
     out = io.StringIO()
-    writer = csv.DictWriter(out, fieldnames=TABLE_COLUMNS, lineterminator="\n")
+    writer = csv.DictWriter(out, fieldnames=table_columns(), lineterminator="\n", extrasaction="ignore")
     writer.writeheader()
     writer.writerows(rows)
     return out.getvalue()
@@ -170,7 +180,9 @@ def research_summary(candidate: Candidate) -> str:
     return f"{ladder} · {said}"
 
 
-def candidate_groups(candidates: Sequence[Candidate]) -> dict[str, list[str]]:
+def candidate_groups(
+    candidates: Sequence[Candidate], saved: Mapping[str, list[str]] | None = None
+) -> dict[str, list[str]]:
     """The groups these candidates fall into, each with the ids in it, for picking who a chat is
     about.
 
@@ -179,15 +191,26 @@ def candidate_groups(candidates: Sequence[Candidate]) -> dict[str, list[str]]:
     position nobody matches is not offered and every group has somebody in it. `fits_roles` is the
     same tag the cards show, so what a reviewer picks is what they were just reading. Empty for no
     candidates.
+
+    `saved` is each saved position's label with the ids it shortlists (`services.positions.saved_groups`),
+    listed after the file's positions. A label that is already a group's is skipped rather than merged.
+
+    No Featured group when the profiles file turns the label off.
     """
     groups: dict[str, list[str]] = {}
+    featured = profiles.FEATURED.enabled
     for candidate in candidates:
         for role in candidate.fits_roles:
             groups.setdefault(ROLE_LABELS[role], []).append(candidate.id)
-        if candidate.featured:
+        if featured and candidate.featured:
             groups.setdefault(FEATURED_GROUP, []).append(candidate.id)
         if not candidate.fits_roles:
             groups.setdefault(NO_POSITION_GROUP, []).append(candidate.id)
     order = [ROLE_LABELS[role] for role in Role] + [FEATURED_GROUP, NO_POSITION_GROUP]
+    taken = {label_key(name) for name in [EVERYONE_GROUP, *order]}
+    mine = {name: ids for name, ids in (saved or {}).items() if ids and label_key(name) not in taken}
+    # The saved positions after the file's, and before Featured and No open position.
+    order = [*order[:-2], *mine, *order[-2:]]
+    groups.update(mine)
     listed = {name: groups[name] for name in order if name in groups}
     return {EVERYONE_GROUP: [candidate.id for candidate in candidates], **listed} if candidates else {}

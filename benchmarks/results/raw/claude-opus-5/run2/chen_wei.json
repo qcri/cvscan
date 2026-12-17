@@ -1,0 +1,104 @@
+{
+  "cv": "chen_wei",
+  "model": "claude-opus-5",
+  "config": {
+    "provider": "foundry",
+    "model": "claude-opus-5",
+    "endpoint": "a68bfe962ff8e770",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "0526d837b8666395a84ff9300ec33fb3be3058567b70ffad6792fc052a664e8b",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Chen Wei",
+    "email": "chen.wei@example.com",
+    "phone": null,
+    "location": "Singapore",
+    "links": [],
+    "headline": "Quantitative developer, ten years across market making and risk.",
+    "education": [
+      {
+        "institution": "National University of Singapore",
+        "institution_country": "Singapore",
+        "degree": "BSc Mathematics",
+        "degree_level": "bachelors",
+        "field_of_study": "Mathematics",
+        "discipline": "mathematics",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2014,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Optiver",
+        "title": "Quantitative Developer",
+        "seniority": "senior",
+        "start": "2018-04",
+        "end": "present",
+        "is_current": true,
+        "location": "Singapore",
+        "is_internship": false,
+        "leads": null,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Owns the low-latency pricing library for APAC options."
+      },
+      {
+        "employer": "DBS Bank",
+        "title": "Risk Analyst",
+        "seniority": "mid",
+        "start": "2014-08",
+        "end": "2018-03",
+        "is_current": false,
+        "location": "Singapore",
+        "is_internship": false,
+        "leads": null,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built counterparty risk models and their daily reporting."
+      }
+    ],
+    "skills": [
+      "C++",
+      "Python",
+      "Rust",
+      "Options Pricing",
+      "Linux",
+      "Statistics",
+      "Redis"
+    ],
+    "languages": [
+      "Mandarin",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": 10.0,
+    "analysis": "Chen Wei is a quantitative developer with roughly a decade of continuous experience in Singapore, split between counterparty risk modelling at DBS Bank and low-latency options pricing at Optiver since 2018. The profile is coherent and gap-free, with a mathematics degree from the National University of Singapore underpinning both roles, and ownership of a production pricing library is a strong concrete signal. A reviewer should note that the CV claims ten years of experience while the dated roles run from 2014, so the total is approximate. The CV gives no indication of team leadership or people management, so this reads as a strong individual-contributor record rather than a lead profile. Skills such as Rust and Redis are listed without any described production context, which is worth probing.",
+    "interview_questions": [
+      "Can you describe the architecture of the low-latency pricing library you own at Optiver and what latency targets it meets?",
+      "Where have you used Rust in production, as opposed to C++, and what drove that choice?",
+      "How did your work on counterparty risk models at DBS differ in rigour and tooling from your current market-making work?",
+      "Have you led or mentored other engineers, or has your work at Optiver been entirely individual contribution?",
+      "What role does Redis play in your systems, and what trade-offs did you hit using it in a latency-sensitive path?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 6677,
+    "output_tokens": 977
+  },
+  "seconds": 12.47,
+  "run": 2
+}

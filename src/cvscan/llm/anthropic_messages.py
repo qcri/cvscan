@@ -25,6 +25,7 @@ from .base import (
     Prompt,
     Reply,
     schema_rejection,
+    usage_of,
 )
 
 FIRST_PARTY_HINT = "Set ANTHROPIC_API_KEY, or run `ant auth login`."
@@ -114,7 +115,9 @@ def _reply(response: Any) -> Reply:
     text = "".join(block.text for block in getattr(response, "content", None) or [] if block.type == "text")
     stop = getattr(response, "stop_reason", None) or "end"
     refusal = getattr(getattr(response, "stop_details", None), "category", None) if stop == "refusal" else None
-    return Reply(text=text, stop=stop, refusal=refusal, parsed=getattr(response, "parsed_output", None))
+    counted = getattr(response, "usage", None)
+    usage = usage_of(getattr(counted, "input_tokens", None), getattr(counted, "output_tokens", None))
+    return Reply(text=text, stop=stop, refusal=refusal, parsed=getattr(response, "parsed_output", None), usage=usage)
 
 
 def foundry_base_url(raw: str) -> str:

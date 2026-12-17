@@ -1,0 +1,122 @@
+{
+  "cv": "youssef_haddad",
+  "model": "gemini-3.1-flash-lite",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "e6137184516e40727bd31832362c64748846331e5bfec6af8b786ee3f8c2f92d",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Youssef Haddad",
+    "email": "y.haddad@example.com",
+    "phone": null,
+    "location": "Beirut, Lebanon",
+    "links": [],
+    "headline": "Backend engineer moving into engineering management.",
+    "education": [
+      {
+        "institution": "American University of Beirut",
+        "institution_country": "Lebanon",
+        "degree": "MSc Computer Science",
+        "degree_level": "masters",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": "86%",
+        "gpa_value": 86.0,
+        "gpa_scale": 100.0,
+        "gpa_fraction": 0.86,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2015,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Beirut Arab University",
+        "institution_country": "Lebanon",
+        "degree": "BSc Computer Science",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": "Very Good",
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": 0.8,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2013,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Anghami",
+        "title": "Engineering Manager",
+        "seniority": "manager",
+        "start": "2021-01",
+        "end": "present",
+        "is_current": true,
+        "location": "Beirut, Lebanon",
+        "is_internship": false,
+        "leads": true,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Manages two backend squads covering catalogue and playback."
+      },
+      {
+        "employer": "Murex",
+        "title": "Senior Software Engineer",
+        "seniority": "senior",
+        "start": "2015-09",
+        "end": "2019-06",
+        "is_current": false,
+        "location": "Beirut, Lebanon",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built pricing services for fixed income desks."
+      }
+    ],
+    "skills": [
+      "Java",
+      "Kotlin",
+      "Spring Boot",
+      "PostgreSQL",
+      "Kafka",
+      "gRPC",
+      "AWS"
+    ],
+    "languages": [
+      "Arabic",
+      "English",
+      "French"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Youssef Haddad is a software engineer with significant technical experience transitioning into engineering management, currently managing two backend squads at Anghami. His background includes several years as a Senior Software Engineer at Murex, indicating a solid technical foundation. A reviewer should note the approximately 18-month gap between his role at Murex (ended 2019-06) and Anghami (started 2021-01). The profile demonstrates clear progression from individual contributor to management roles. The candidate possesses strong technical skills relevant to backend development and cloud infrastructure.",
+    "interview_questions": [
+      "Could you elaborate on what you were doing during the professional gap between June 2019 and January 2021?",
+      "How have you adapted your technical decision-making process now that you are primarily responsible for team management?",
+      "Can you describe a specific instance where you had to mentor a struggling team member and the outcome of that intervention?",
+      "How do you balance your time between maintaining high-level technical oversight and the administrative demands of a manager?",
+      "Which of your technical skills do you find most critical to support your team's current development of catalogue and playback services?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4744,
+    "output_tokens": 974
+  },
+  "seconds": 4.2,
+  "run": 1
+}

@@ -1,0 +1,108 @@
+{
+  "cv": "priya_venkatesan",
+  "model": "gpt-6.1-sol",
+  "config": {
+    "provider": "azure-openai",
+    "model": "gpt-6.1-sol",
+    "endpoint": "f1dca6550003d846",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "494a822f99f596685dafe977bb07a01f6a9dcc1879dd0dfb01ec139239698c4e",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Priya Venkatesan",
+    "email": "priya.v@example.com",
+    "phone": null,
+    "location": "Bengaluru, India",
+    "links": [],
+    "headline": "Data scientist, three years in demand forecasting and pricing.",
+    "education": [
+      {
+        "institution": "Indian Institute of Technology Bombay",
+        "institution_country": "India",
+        "degree": "B.Tech Electrical Engineering",
+        "degree_level": "bachelors",
+        "field_of_study": "Electrical Engineering",
+        "discipline": "engineering",
+        "gpa_raw": "8.6/10",
+        "gpa_value": 8.6,
+        "gpa_scale": 10.0,
+        "gpa_fraction": 0.86,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2021,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Flipkart",
+        "title": "Data Scientist II",
+        "seniority": "mid",
+        "start": "2022-07",
+        "end": "present",
+        "is_current": true,
+        "location": "Bengaluru, India",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": null,
+        "sector": "industry",
+        "summary": "Owns demand forecasting for two grocery categories."
+      },
+      {
+        "employer": "Swiggy",
+        "title": "Data Analyst",
+        "seniority": "junior",
+        "start": "2021-08",
+        "end": "2022-06",
+        "is_current": false,
+        "location": "Bengaluru, India",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built pricing dashboards and ran A/B analyses."
+      }
+    ],
+    "skills": [
+      "Python",
+      "pandas",
+      "scikit-learn",
+      "SQL",
+      "Apache Airflow",
+      "Tableau",
+      "Statistics",
+      "Demand Forecasting",
+      "Pricing Analytics",
+      "A/B Testing"
+    ],
+    "languages": [
+      "Tamil",
+      "Hindi",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": 3.0,
+    "analysis": "Priya is a data scientist with stated experience of three years in demand forecasting and pricing, currently owning forecasts for two grocery categories at Flipkart. Her earlier Swiggy role adds pricing dashboard and A/B analysis experience, and she lists Python, SQL, scikit-learn, Airflow and Tableau. She holds a B.Tech in Electrical Engineering from Indian Institute of Technology Bombay with a GPA of 8.6/10, so her degree is in engineering rather than computing. The CV does not specify forecasting methods, production implementation or measurable business outcomes, which are important areas to establish in an interview. Her Swiggy tenure lasted less than a year before she moved to Flipkart.",
+    "interview_questions": [
+      "Which forecasting methods and baselines have you used for the two grocery categories, and how did you evaluate their performance?",
+      "What measurable business improvements resulted from your forecasting work, and how did you attribute those improvements to your forecasts?",
+      "Which parts of the production forecasting pipeline did you personally implement, and where did you use scikit-learn and Airflow?",
+      "How did you design and analyze a pricing A/B test at Swiggy, including the choice of metrics and treatment of statistical uncertainty?",
+      "What prompted your move from Swiggy to Flipkart after less than a year, and how did your responsibilities change?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 5223,
+    "output_tokens": 894
+  },
+  "seconds": 12.99,
+  "run": 1
+}

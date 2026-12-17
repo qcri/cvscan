@@ -1,0 +1,150 @@
+{
+  "cv": "kenji_watanabe",
+  "model": "claude-opus-5",
+  "config": {
+    "provider": "foundry",
+    "model": "claude-opus-5",
+    "endpoint": "a68bfe962ff8e770",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "c17dacc9e4303df92a36be3ffc73879f4ed62d5f878a4053d7ee5cc7831cbcc9",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Kenji Watanabe",
+    "email": "kenji.watanabe@example.com",
+    "phone": "+81 3 5555 0147",
+    "location": "Tokyo, Japan",
+    "links": [],
+    "headline": "Engineering leader for retail platforms; fourteen years from engineer to director.",
+    "education": [
+      {
+        "institution": "Keio University",
+        "institution_country": "Japan",
+        "degree": "MSc Computer Science",
+        "degree_level": "masters",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2010,
+        "end_year": 2012,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Keio University",
+        "institution_country": "Japan",
+        "degree": "BEng Information Engineering",
+        "degree_level": "bachelors",
+        "field_of_study": "Information Engineering",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2006,
+        "end_year": 2010,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Sakura Retail Tech",
+        "title": "Director of Engineering",
+        "seniority": "director",
+        "start": "2022-04",
+        "end": "present",
+        "is_current": true,
+        "location": "Tokyo",
+        "is_internship": false,
+        "leads": true,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Runs four teams of 38 engineers across checkout, search and inventory."
+      },
+      {
+        "employer": "Sakura Retail Tech",
+        "title": "Engineering Manager",
+        "seniority": "manager",
+        "start": "2019-01",
+        "end": "2022-03",
+        "is_current": false,
+        "location": "Tokyo",
+        "is_internship": false,
+        "leads": true,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Managed the search team through its migration to GCP."
+      },
+      {
+        "employer": "Sakura Retail Tech",
+        "title": "Senior Software Engineer",
+        "seniority": "senior",
+        "start": "2016-06",
+        "end": "2018-12",
+        "is_current": false,
+        "location": "Tokyo",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Rebuilt the product catalogue service in Go."
+      },
+      {
+        "employer": "Kanda Systems",
+        "title": "Software Engineer",
+        "seniority": "mid",
+        "start": "2012-04",
+        "end": "2016-05",
+        "is_current": false,
+        "location": "Tokyo",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built order management systems for wholesale clients in Java."
+      }
+    ],
+    "skills": [
+      "Java",
+      "Go",
+      "GCP",
+      "Kubernetes",
+      "BigQuery",
+      "Spanner"
+    ],
+    "languages": [
+      "Japanese",
+      "English"
+    ],
+    "certifications": [
+      "Google Cloud Professional Cloud Architect"
+    ],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": 14.0,
+    "analysis": "Kenji Watanabe is a retail-platform engineering leader with a clean fourteen-year progression from software engineer to director, almost all of it at one employer since 2016, with no gaps in the record. The technical grounding is solid and specific: a catalogue service rebuilt in Go, a search team migrated to GCP, and Java order-management work earlier in his career. Education is a BEng and MSc in computing from Keio University, well matched to the work. A reviewer should note that the last six years have been managerial — currently four teams and 38 engineers — so recent hands-on depth with the listed tools such as Kubernetes, BigQuery and Spanner is not evidenced beyond team ownership. The CV also gives no quantified outcomes for the GCP migration or the catalogue rebuild, and no indication of scope outside a single company since 2016.",
+    "interview_questions": [
+      "How much code have you written or reviewed yourself since moving into management in 2019?",
+      "What were the measurable outcomes of the search team's move to GCP, in cost, latency or reliability?",
+      "Which of Kubernetes, BigQuery and Spanner have you run in production yourself rather than through your teams?",
+      "How did your responsibilities change from engineering manager of one team to director of four, and what did you have to learn?",
+      "Having spent nearly a decade at Sakura Retail Tech, what would you want to do differently in a new organization?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 6891,
+    "output_tokens": 1392
+  },
+  "seconds": 15.75,
+  "run": 3
+}

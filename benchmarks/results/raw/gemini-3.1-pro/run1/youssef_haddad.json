@@ -1,0 +1,122 @@
+{
+  "cv": "youssef_haddad",
+  "model": "gemini-3.1-pro",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-pro-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "e6137184516e40727bd31832362c64748846331e5bfec6af8b786ee3f8c2f92d",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Youssef Haddad",
+    "email": "y.haddad@example.com",
+    "phone": null,
+    "location": "Beirut, Lebanon",
+    "links": [],
+    "headline": "Backend engineer moving into engineering management.",
+    "education": [
+      {
+        "institution": "American University of Beirut",
+        "institution_country": "Lebanon",
+        "degree": "MSc Computer Science",
+        "degree_level": "masters",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": "86%",
+        "gpa_value": 86.0,
+        "gpa_scale": 100.0,
+        "gpa_fraction": 0.86,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2015,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Beirut Arab University",
+        "institution_country": "Lebanon",
+        "degree": "BSc Computer Science",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": "Very Good",
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": 0.8,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2013,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Anghami",
+        "title": "Engineering Manager",
+        "seniority": "manager",
+        "start": "2021-01",
+        "end": "present",
+        "is_current": true,
+        "location": "Beirut, Lebanon",
+        "is_internship": false,
+        "leads": true,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Manages two backend squads covering catalogue and playback."
+      },
+      {
+        "employer": "Murex",
+        "title": "Senior Software Engineer",
+        "seniority": "senior",
+        "start": "2015-09",
+        "end": "2019-06",
+        "is_current": false,
+        "location": "Beirut, Lebanon",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built pricing services for fixed income desks."
+      }
+    ],
+    "skills": [
+      "AWS",
+      "Java",
+      "Kafka",
+      "Kotlin",
+      "PostgreSQL",
+      "Spring Boot",
+      "gRPC"
+    ],
+    "languages": [
+      "Arabic",
+      "English",
+      "French"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Youssef is a backend engineer who has successfully transitioned into engineering management, currently leading two squads at Anghami. His profile shows a strong technical foundation with a Master's degree in Computer Science and years of hands-on backend development at Murex using enterprise technologies like Java, Spring Boot, and Kafka. The strongest point in his favor is his clear career progression from a senior individual contributor to a management role at a well-known tech company. However, a reviewer should look twice at the 18-month gap in employment between June 2019 and January 2021, which the CV leaves unexplained.",
+    "interview_questions": [
+      "Can you walk me through the gap in your employment history between June 2019 and January 2021?",
+      "How did you handle the transition from a senior individual contributor to an Engineering Manager at Anghami?",
+      "Given your recent management focus, how do you stay current with hands-on technologies like Kotlin and Kafka?",
+      "What were the primary architectural challenges your teams faced when scaling catalogue and playback services at Anghami?",
+      "Could you describe a complex technical trade-off you had to navigate while building pricing services at Murex?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4744,
+    "output_tokens": 2150
+  },
+  "seconds": 25.33,
+  "run": 1
+}

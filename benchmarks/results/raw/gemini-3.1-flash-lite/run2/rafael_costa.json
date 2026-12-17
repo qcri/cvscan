@@ -1,0 +1,47 @@
+{
+  "cv": "rafael_costa",
+  "model": "gemini-3.1-flash-lite",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "f8339949fbac68000799038daeac34eaaed898b01f64d70b5f0222f794b6836c",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Rafael Costa",
+    "email": null,
+    "phone": "+55 11 5555 0134",
+    "location": "São Paulo, Brazil",
+    "links": [],
+    "headline": null,
+    "education": [],
+    "experience": [],
+    "skills": [
+      "Python",
+      "Go",
+      "AWS",
+      "Kafka",
+      "PostgreSQL",
+      "Terraform"
+    ],
+    "languages": [],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Rafael Costa is an experienced Software Engineer with a strong background in fintech and backend systems, including Go, Python, and AWS. He has demonstrated a steady career progression from software engineer to a lead role, while simultaneously maintaining academic interests through a part-time lecturing position. His recent tenure at Paulista Fintech highlights his technical leadership in payment systems. Reviewers should note the overlap in his experience sections, particularly between his full-time role, freelance work, and teaching commitments, and inquire about his capacity for focused contributions.",
+    "interview_questions": [],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 9636,
+    "output_tokens": 2459
+  },
+  "seconds": 17.32,
+  "run": 2
+}

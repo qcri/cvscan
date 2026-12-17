@@ -30,6 +30,10 @@ class SearchResponse(BaseModel):
         "rather than inside them: a tag is the reviewer's own annotation, not part of the "
         "extraction, and it outlives the record being re-extracted or rescored.",
     )
+    rule: str | None = Field(
+        default=None,
+        description="With `saved_position` or `custom_position`: the rule that position applied, in words.",
+    )
 
 
 class TagRequest(BaseModel):
@@ -382,6 +386,10 @@ class Capabilities(BaseModel):
     embeddings: Capability
     scholar: Capability
     interview: Capability = Field(description="Whether a virtual interview can run here.")
+    featured: Capability = Field(
+        description="Whether the Featured label is on (the profiles file's `featured` rule). When it is not, no "
+        "candidate is featured and a client shows no badge, filter or 'featured first'."
+    )
 
 
 # ------------------------------------------------------------------------- readings

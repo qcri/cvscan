@@ -1,0 +1,122 @@
+{
+  "cv": "youssef_haddad",
+  "model": "gemini-3.1-pro",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-pro-preview",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "e6137184516e40727bd31832362c64748846331e5bfec6af8b786ee3f8c2f92d",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Youssef Haddad",
+    "email": "y.haddad@example.com",
+    "phone": null,
+    "location": "Beirut, Lebanon",
+    "links": [],
+    "headline": "Backend engineer moving into engineering management.",
+    "education": [
+      {
+        "institution": "American University of Beirut",
+        "institution_country": "Lebanon",
+        "degree": "MSc Computer Science",
+        "degree_level": "masters",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": "86%",
+        "gpa_value": 86.0,
+        "gpa_scale": 100.0,
+        "gpa_fraction": 0.86,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2015,
+        "in_progress": false,
+        "conferred_degree": true
+      },
+      {
+        "institution": "Beirut Arab University",
+        "institution_country": "Lebanon",
+        "degree": "BSc Computer Science",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": "Very Good",
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": 0.8,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2013,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Anghami",
+        "title": "Engineering Manager",
+        "seniority": "manager",
+        "start": "2021-01",
+        "end": "present",
+        "is_current": true,
+        "location": "Beirut, Lebanon",
+        "is_internship": false,
+        "leads": true,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Manages two backend squads covering catalogue and playback."
+      },
+      {
+        "employer": "Murex",
+        "title": "Senior Software Engineer",
+        "seniority": "senior",
+        "start": "2015-09",
+        "end": "2019-06",
+        "is_current": false,
+        "location": "Beirut, Lebanon",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Built pricing services for fixed income desks."
+      }
+    ],
+    "skills": [
+      "AWS",
+      "Java",
+      "Kafka",
+      "Kotlin",
+      "PostgreSQL",
+      "Spring Boot",
+      "gRPC"
+    ],
+    "languages": [
+      "Arabic",
+      "English",
+      "French"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Youssef Haddad is an engineering manager with a background in backend software engineering, primarily using Java, Kotlin, and Spring Boot. He has leadership experience managing two backend squads at Anghami and solid technical foundations from his time as a Senior Software Engineer at Murex. The strongest point in his favor is his clear progression from a senior individual contributor role at a prominent fintech company into formal engineering management at a major regional tech company. However, a reviewer should look twice at the unexplained employment gap between June 2019 and January 2021.",
+    "interview_questions": [
+      "Can you walk us through what you were doing between your roles at Murex and Anghami from June 2019 to January 2021?",
+      "How do you balance technical decision-making with people management now that you oversee two backend squads?",
+      "What challenges did you face when transitioning from a hands-on Senior Software Engineer to an Engineering Manager?",
+      "Could you elaborate on the architecture of the pricing services you built at Murex and how you ensured their reliability?",
+      "How have you applied your experience with Kafka and gRPC to scale the catalogue and playback systems at Anghami?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 4744,
+    "output_tokens": 2492
+  },
+  "seconds": 26.02,
+  "run": 3
+}

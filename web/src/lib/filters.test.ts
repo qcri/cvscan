@@ -133,6 +133,14 @@ describe("applied filters", () => {
     expect(chips[0].remove).toEqual({ tag: ["b"] });
   });
 
+  it("names the integrity filter, and removing it clears it", () => {
+    const chips = appliedFilters(set({ flagged_only: true }));
+    expect(chips.map((chip) => chip.label)).toEqual(["Integrity warnings only"]);
+    expect(chips[0].remove).toEqual({ flagged_only: false });
+    expect(searchQuery(set({ flagged_only: true })).flagged_only).toBe(true);
+    expect(searchQuery(set({})).flagged_only).toBeUndefined();
+  });
+
   it("says a rank as a ceiling and a range in both directions", () => {
     const labels = appliedFilters(set({ max_world_rank: 100, years_min: 5, gpa_max: 0.9 })).map(
       (chip) => chip.label,

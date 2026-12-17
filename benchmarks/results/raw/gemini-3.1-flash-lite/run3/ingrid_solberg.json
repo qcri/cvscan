@@ -1,0 +1,21 @@
+{
+  "cv": "ingrid_solberg",
+  "model": "gemini-3.1-flash-lite",
+  "config": {
+    "provider": "openai",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "33a1415d3407ef60",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "d089591028220e31677aeff1dffca36025aa6e5b41cda727abe9276b631632ff",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": null,
+  "error": "ingrid_solberg.pdf: the reply reached the 16000-token budget before the record was finished; raise --max-tokens (CVSCAN_MAX_TOKENS) for a CV this long",
+  "usage": {
+    "input_tokens": 4830,
+    "output_tokens": 15985
+  },
+  "seconds": 30.23,
+  "run": 3
+}

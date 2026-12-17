@@ -14,7 +14,11 @@ cvscan query SQL         ask the store in read-only SQL; --schema prints the tab
                          (this is what the chat agent runs as `cvquery`)
 cvscan focus             decide each candidate's field of work, so a shortlist can
                          exclude the kinds it is not hiring; --again re-decides all
-cvscan search            filter and free-text search
+cvscan search            filter and free-text search; --role or --saved shortlists for a position
+cvscan position draft F  draft a position from a job advert, each rule quoted from it;
+                         --save keeps it, --json prints it to edit
+cvscan position list     every position, the file's and the saved, with how many fit;
+                         also save, show, edit and delete for saved positions
 cvscan show NAME         one candidate in full, with the score breakdown
 cvscan stats             counts and facets across the store
 cvscan rescore           recompute rankings and scores from stored extractions

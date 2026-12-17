@@ -28,6 +28,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from . import profiles
 from .focus import FIELD_MEANINGS, FieldOfWork
 from .models import ROLE_LABELS, DegreeLevel, Role
 from .search import ROLE_PRESETS, SearchQuery, SkillsMatch, Sort, for_roles
@@ -468,7 +469,8 @@ def narrowed_by(query: SearchQuery, request: Request) -> tuple[SearchQuery, list
         changes["keep_also_ai"] = request.keep_also_ai and query.keep_also_ai
     if request.current_role_only:
         changes["current_role_only"] = True
-    if request.featured_only:
+    # Not when the label is turned off: nobody is featured, and "the standouts" would match nobody.
+    if request.featured_only and profiles.FEATURED.enabled:
         changes["featured_only"] = True
         changes["sort"] = Sort.combined
     return replace(query, **changes), conflicts

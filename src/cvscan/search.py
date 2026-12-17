@@ -12,9 +12,10 @@ from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from typing import Any
 
+from . import profiles
 from .focus.models import FieldOfWork
 from .models import POSITIONS, ROLE_BANDS, ROLE_LABELS, ROLE_LADDERS, DegreeLevel, Role
-from .profiles import Sort
+from .profiles import CustomPosition, Position, Sort
 
 #: The CV's repeated string fields, each indexed in a table of its own: `{table: value column}`.
 #: The table name is also the field name on `ExtractedCV`. Writes and filters are driven from here
@@ -66,6 +67,15 @@ _ORDER_BY: dict[Sort, str] = {
     Sort.name: "COALESCE(c.full_name, source_label(c.source_path)) COLLATE NOCASE ASC",
     Sort.education_then_experience: "c.education_score DESC, c.experience_score DESC",
     Sort.experience_then_education: "c.experience_score DESC, c.education_score DESC",
+}
+
+
+#: The column each threshold of a position is read from. The same figures `scoring.research_profile`
+#: places candidates by: net years, AI years and years leading.
+_MEASURE_COLUMNS: dict[str, str] = {
+    "years": "c.years_experience",
+    "ai_years": "c.ai_years",
+    "leadership_years": "c.leadership_years",
 }
 
 
@@ -129,6 +139,9 @@ class SearchQuery:
     #: "a software or senior software engineer" means) or every one of them -- someone who is both
     #: a Senior Software Engineer and a Principal Scientist, for a post that straddles the two.
     positions_match: SkillsMatch = SkillsMatch.any
+    #: A position of the reviewer's own (`profiles.CustomPosition`): its doctorate rule and its
+    #: thresholds, read off the measures stored for every candidate. Set by `for_custom`.
+    custom: CustomPosition | None = None
     #: Keep only candidates holding a computing-related doctorate -- which is to say, only those
     #: the research ladder applies to at all.
     doctorate_only: bool = False
@@ -138,6 +151,9 @@ class SearchQuery:
     h_index_min: int | None = None
     #: Keep only featured candidates -- a top-tier institution or a top-tier employer.
     featured_only: bool = False
+    #: Only candidates whose CV carries integrity flags: hidden text, invisible characters, wording
+    #: addressed to an AI. For a reviewer who wants to see who tried to game the screening.
+    flagged_only: bool = False
     #: Read featured candidates first, with `sort` deciding the order inside each group. Set by
     #: the position presets: shortlisting for a role is exactly when the strongest CVs should be
     #: at the top of the page rather than wherever the score puts them.
@@ -346,6 +362,17 @@ def build_sql(query: SearchQuery) -> tuple[str, list[Any]]:
         where.append("(" + joiner.join("instr(c.positions, ?) > 0" for _ in wanted) + ")")
         params.extend(f",{role.value}," for role in wanted)
 
+    if query.custom is not None:
+        # The same rule `profiles.Profiles.place` applies to a rung, over the columns the scorer
+        # stored the measures in: the doctorate flags, then strictly more than each threshold.
+        if query.custom.doctorate == "required":
+            where.append("c.field_doctorate = 1")
+        elif query.custom.doctorate == "excluded":
+            where.append("c.holds_doctorate = 0")
+        for name, threshold in query.custom.more_than.set().items():
+            where.append(f"{_MEASURE_COLUMNS[name]} > ?")
+            params.append(threshold)
+
     if query.doctorate_only:
         where.append("c.field_doctorate = 1")
 
@@ -364,6 +391,9 @@ def build_sql(query: SearchQuery) -> tuple[str, list[Any]]:
 
     if query.featured_only:
         where.append("c.featured = 1")
+
+    if query.flagged_only:
+        where.append("c.integrity_flagged = 1")
 
     if query.featured_first:
         # Ahead of every other term, not instead of them: within the featured block, and within
@@ -428,6 +458,22 @@ DOCTORATE_PHRASES: dict[str, str] = {
 }
 
 
+def reads_featured_first(position: Position | CustomPosition) -> bool:
+    """Whether this position's shortlist reads featured candidates first.
+
+    Its own `featured_first`, unless the profiles file has turned the Featured label off, when
+    there is nothing to read first and no rule should say there is.
+    """
+    return profiles.FEATURED.enabled and position.featured_first
+
+
+def _ranking(sort: Sort, featured_first: bool) -> str:
+    """The order part of a position's rule in words."""
+    if featured_first:
+        return f"featured first, then {SORT_DESCRIPTIONS[sort]}"
+    return f"ranked by {SORT_DESCRIPTIONS[sort]}"
+
+
 @dataclass(frozen=True, slots=True)
 class RolePreset:
     """What a position looks for, and what to rank the candidates for it by.
@@ -449,9 +495,13 @@ class RolePreset:
         """The net-experience band, or None for a rung decided on more than years."""
         return ROLE_BANDS.get(self.role)
 
+    @property
+    def featured_first(self) -> bool:
+        return reads_featured_first(POSITIONS[self.role])
+
     def describe(self) -> str:
         """The requirement in words, for a surface that has to say what it applied."""
-        ranking = f"featured first, then {SORT_DESCRIPTIONS[self.sort]}"
+        ranking = _ranking(self.sort, self.featured_first)
         doctorate = DOCTORATE_PHRASES.get(ROLE_LADDERS[self.role].doctorate)
         if self.band is not None:
             lower, upper = self.band
@@ -465,12 +515,27 @@ class RolePreset:
                 band = f"over {lower:g} up to {upper:g} years"
             parts = [one for one in (doctorate, f"net experience {band}") if one]
             return ", ".join([*parts, ranking])
-        needs = [THRESHOLD_PHRASES[name].format(value) for name, value in POSITIONS[self.role].more_than.set().items()]
-        parts = [one for one in (doctorate, *needs) if one]
-        if not parts:
-            return f"anyone, {ranking}"
-        said = parts[0] if len(parts) == 1 else f"{', '.join(parts[:-1])} and {parts[-1]}"
-        return f"{said}, {ranking}"
+        return _requirement(
+            ROLE_LADDERS[self.role].doctorate, POSITIONS[self.role].more_than.set(), self.sort, self.featured_first
+        )
+
+
+def _requirement(doctorate_rule: str, needs: dict[str, float], sort: Sort, featured_first: bool) -> str:
+    """A rule that is not a band of years, in words: the doctorate, each threshold, the order."""
+    ranking = _ranking(sort, featured_first)
+    doctorate = DOCTORATE_PHRASES.get(doctorate_rule)
+    parts = [
+        one for one in (doctorate, *(THRESHOLD_PHRASES[name].format(value) for name, value in needs.items())) if one
+    ]
+    if not parts:
+        return f"anyone, {ranking}"
+    said = parts[0] if len(parts) == 1 else f"{', '.join(parts[:-1])} and {parts[-1]}"
+    return f"{said}, {ranking}"
+
+
+def describe_custom(position: CustomPosition) -> str:
+    """A position of one's own's rule in words, as `RolePreset.describe` says a file position's."""
+    return _requirement(position.doctorate, position.more_than.set(), position.sort, reads_featured_first(position))
 
 
 #: Shortlisting rules per position, from the profiles file: each ranks by its own `sort`, within
@@ -500,12 +565,34 @@ def for_roles(query: SearchQuery, roles: Sequence[Role]) -> SearchQuery:
     return replace(
         query,
         positions=wanted,
+        custom=None,
         years_min=None,
         years_max=None,
         doctorate_only=False,
         exclude_doctorate=False,
         sort=preset.sort,
-        featured_first=True,
+        featured_first=preset.featured_first,
+    )
+
+
+def for_custom(query: SearchQuery, position: CustomPosition) -> SearchQuery:
+    """`query` shortlisted for a position of one's own, leaving its other filters alone.
+
+    As `for_role` does for a file position: the position's requirement replaces any years bound,
+    rung or doctorate filter the caller set, because each is an answer to "which level is being
+    hired for" and two answers intersect to nobody.
+    """
+    return replace(
+        query,
+        custom=position,
+        positions=[],
+        years_min=None,
+        years_min_exclusive=False,
+        years_max=None,
+        doctorate_only=False,
+        exclude_doctorate=False,
+        sort=position.sort,
+        featured_first=reads_featured_first(position),
     )
 
 
@@ -524,10 +611,11 @@ def for_role(query: SearchQuery, role: Role) -> SearchQuery:
         return replace(
             query,
             positions=[role],
+            custom=None,
             years_min=None,
             years_max=None,
             sort=preset.sort,
-            featured_first=True,
+            featured_first=preset.featured_first,
             doctorate_only=False,
             exclude_doctorate=False,
         )
@@ -539,7 +627,7 @@ def for_role(query: SearchQuery, role: Role) -> SearchQuery:
         years_min_exclusive=lower is not None,
         years_max=upper,
         sort=preset.sort,
-        featured_first=True,
+        featured_first=preset.featured_first,
         # The ladder's doctorate rule is part of the requirement, said as the filters that state it.
         doctorate_only=doctorate == "required",
         exclude_doctorate=doctorate == "excluded",
@@ -547,4 +635,5 @@ def for_role(query: SearchQuery, role: Role) -> SearchQuery:
         # an OR over the rungs somebody asked for *before* this one -- and two different answers to
         # "which position" almost always intersect to nobody.
         positions=[],
+        custom=None,
     )

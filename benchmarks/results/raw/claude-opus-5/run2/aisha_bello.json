@@ -1,0 +1,104 @@
+{
+  "cv": "aisha_bello",
+  "model": "claude-opus-5",
+  "config": {
+    "provider": "foundry",
+    "model": "claude-opus-5",
+    "endpoint": "a68bfe962ff8e770",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "cab2a4642e4d4b019738988ef58ae40da938a4e359d1cf6a09653f9eebcc1196",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Aisha Bello",
+    "email": "aisha.bello@example.org",
+    "phone": "+234 801 555 0123",
+    "location": "Lagos, Nigeria",
+    "links": [],
+    "headline": "QA engineer for e-commerce and payments.",
+    "education": [
+      {
+        "institution": "University of Lagos",
+        "institution_country": "Nigeria",
+        "degree": "BSc Computer Science",
+        "degree_level": "bachelors",
+        "field_of_study": "Computer Science",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": 2014,
+        "end_year": 2018,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Lekki Commerce",
+        "title": "QA Engineer",
+        "seniority": "mid",
+        "start": "2021-04",
+        "end": "present",
+        "is_current": true,
+        "location": "Lagos",
+        "is_internship": false,
+        "leads": null,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Owns release testing for the checkout and payments flows."
+      },
+      {
+        "employer": "Ikeja Systems",
+        "title": "Software Tester",
+        "seniority": "junior",
+        "start": "2018-09",
+        "end": "2021-03",
+        "is_current": false,
+        "location": "Lagos",
+        "is_internship": false,
+        "leads": null,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Tested banking apps manually and with Selenium."
+      }
+    ],
+    "skills": [
+      "Selenium",
+      "Python",
+      "SQL",
+      "Postman",
+      "JIRA",
+      "Git"
+    ],
+    "languages": [
+      "English",
+      "Hausa",
+      "Yoruba"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": null,
+    "analysis": "Aisha Bello is a QA engineer with roughly six continuous years of testing experience in Nigerian e-commerce and banking software, currently owning release testing for checkout and payments flows at Lekki Commerce. Her background is coherent: a BSc in Computer Science from the University of Lagos followed directly by two testing roles with no gaps, and a toolset (Selenium, Python, SQL, Postman, JIRA, Git) that matches the work described. The CV is very brief, so the depth of automation work is unclear — the earlier role mentions manual testing 'and with Selenium', but nothing states whether she has built or maintained an automation framework or CI pipelines. There is no mention of test strategy ownership, mentoring or leadership, so she reads as an individual contributor at mid level. A reviewer may want evidence of the scope of 'owns release testing' — team size, release cadence and whether payments testing included integration with third-party providers.",
+    "interview_questions": [
+      "What does 'owning release testing' for checkout and payments involve day to day, and who else is involved in the release decision?",
+      "Have you built or maintained a Selenium automation framework from scratch, or extended one someone else wrote?",
+      "How do you use Python in your testing work beyond driving Selenium scripts?",
+      "How do you test payment flows safely — what do you use for third-party provider sandboxes, test data and idempotency or failure cases?",
+      "Are your test suites run in a CI pipeline, and if so what triggers them and who acts on failures?"
+    ],
+    "transcript": "Aisha Bello\naisha.bello@example.org · +234 801 555 0123 · Lagos, Nigeria\n\nQA engineer for e-commerce and payments.\n\nEXPERIENCE\nQA Engineer, Lekki Commerce\n2021-04 – Present | Lagos\nOwns release testing for the checkout and payments flows.\n\nSoftware Tester, Ikeja Systems\n2018-09 – 2021-03 | Lagos\nTested banking apps manually and with Selenium.\n\nEDUCATION\nBSc Computer Science, University of Lagos\n2014 – 2018\n\nSKILLS\nSelenium, Python, SQL, Postman, JIRA, Git\n\nLANGUAGES\nEnglish, Hausa, Yoruba"
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 8076,
+    "output_tokens": 1332
+  },
+  "seconds": 15.74,
+  "run": 2
+}

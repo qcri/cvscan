@@ -58,6 +58,7 @@ class Filters(BaseModel):
     publications_min: int | None = Field(default=None, ge=0)
     in_field_only: bool = False
     featured_only: bool = False
+    flagged_only: bool = False
     h_index_min: int | None = None
     doctorate_only: bool = False
     tag: list[str] = Field(default_factory=list)
@@ -98,6 +99,7 @@ class Filters(BaseModel):
             publications_min=self.publications_min,
             in_field_only=self.in_field_only,
             featured_only=self.featured_only,
+            flagged_only=self.flagged_only,
             h_index_min=self.h_index_min,
             doctorate_only=self.doctorate_only,
             tags=list(self.tag),
@@ -137,6 +139,7 @@ class Filters(BaseModel):
             publications_min=query.publications_min,
             in_field_only=query.in_field_only,
             featured_only=query.featured_only,
+            flagged_only=query.flagged_only,
             h_index_min=query.h_index_min,
             doctorate_only=query.doctorate_only,
             tag=list(query.tags),

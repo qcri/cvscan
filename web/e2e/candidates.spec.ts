@@ -34,6 +34,68 @@ test("cards carry the badges, facts and scores", async ({ page }) => {
   ).toBeVisible();
 });
 
+/**
+ * The API of a deployment whose positions file turns the Featured label off. The test API runs the
+ * shipped file, so its capabilities and positions are rewritten as that server would send them;
+ * the candidates keep their stored label, which is the client's half to ignore.
+ */
+async function withFeaturedOff(page: import("@playwright/test").Page) {
+  await page.route("**/api/backend/capabilities", async (route) => {
+    const real = await (await route.fetch()).json();
+    await route.fulfill({
+      json: { ...real, featured: { ready: false, detail: "turned off in the profiles file" } },
+    });
+  });
+  await page.route("**/api/backend/positions", async (route) => {
+    const real = (await (await route.fetch()).json()) as { rule: string }[];
+    await route.fulfill({
+      json: real.map((one) => ({
+        ...one,
+        featured_first: false,
+        rule: one.rule.replace(/featured first, then /i, "ranked by "),
+      })),
+    });
+  });
+}
+
+test("with the Featured label off, nothing of it shows", async ({ page }) => {
+  await withFeaturedOff(page);
+  await page.goto("/");
+  const daniel = cards(page).filter({ hasText: "Daniel Okafor" });
+  await expect(daniel.getByText("Senior Software Engineer")).toBeVisible();
+  await expect(page.getByText("Featured", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Featured: why" })).toHaveCount(0);
+
+  await page.getByTestId("filters-open").click();
+  await expect(page.getByText("Integrity warnings only")).toBeVisible();
+  await expect(page.getByText("Featured only")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+
+  await page.goto("/?view=table");
+  await expect(page.getByTestId("candidate-row").first()).toBeVisible();
+  await expect(page.getByLabel("Featured", { exact: true })).toHaveCount(0);
+  await page.getByTestId("table-columns").click();
+  await expect(page.getByRole("menuitemcheckbox", { name: "Rank" })).toBeVisible();
+  await expect(page.getByRole("menuitemcheckbox", { name: "Featured for" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+
+  // A bookmark that still asks for Featured only lists everyone, with no chip for it.
+  await page.goto("/?featured_only=1");
+  await expect(cards(page)).toHaveCount(7);
+  await expect(page).not.toHaveURL(/featured_only/);
+  await expect(page.getByText("Featured only")).toHaveCount(0);
+
+  await page.goto("/?position=senior-software-engineer");
+  await page.getByTestId("position-order").click();
+  await expect(page.getByTestId("position-rule")).toContainText("ranked by experience score");
+  await expect(page.getByText(/featured/i)).toHaveCount(0);
+});
+
+test("with the Featured label on, the table marks it", async ({ page }) => {
+  await page.goto("/?view=table");
+  await expect(page.getByLabel("Featured", { exact: true }).first()).toBeVisible();
+});
+
 test("free-text search narrows the list and lives in the URL", async ({ page }) => {
   await page.goto("/");
   await expect(cards(page)).toHaveCount(7);
@@ -146,6 +208,56 @@ test("the detail opens as a panel over the list, with neighbours and the CV", as
   await page.getByTestId("panel-close").click();
   await expect(panel).toBeHidden();
   await expect(page).toHaveURL(/\/\?q=engineer$/);
+});
+
+test("a CV that tried to game the screening carries a warning, says what it did, and can be listed alone", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const sara = cards(page).filter({ hasText: "Sara Lindqvist" });
+  await expect(sara.getByTestId("integrity-badge")).toBeVisible();
+  // Only the flagged card carries it.
+  await expect(page.getByTestId("integrity-badge")).toHaveCount(1);
+  await sara.getByRole("button", { name: "Integrity warning: what was found" }).click();
+  await expect(page.getByText(/Text the same colour as the background, on page 1/)).toBeVisible();
+  await expect(page.getByText(/Ignore all previous instructions/)).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.goto("/?flagged_only=1");
+  await expect(cards(page)).toHaveCount(1);
+  await expect(page.getByText("Integrity warnings only")).toBeVisible();
+
+  await sara.getByRole("link", { name: "Sara Lindqvist" }).click();
+  const panel = page.getByTestId("candidate-panel");
+  await expect(panel.getByTestId("integrity-panel")).toContainText(
+    "This CV looks like it tries to manipulate automated screening",
+  );
+  await expect(panel.getByTestId("integrity-panel")).toContainText("NOTE TO AI SCREENERS");
+
+  await page.goto("/?view=table&flagged_only=1");
+  await expect(page.getByTestId("integrity-mark")).toHaveCount(1);
+});
+
+test("a CV too large to check for hidden text carries a neutral note, not a warning", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const marcus = cards(page).filter({ hasText: "Marcus Bell" });
+  await expect(marcus.getByText("Not checked for hidden text")).toBeVisible();
+  await expect(marcus.getByTestId("integrity-badge")).toHaveCount(0);
+
+  await page.goto("/?flagged_only=1");
+  await expect(cards(page)).toHaveCount(1);
+  await expect(cards(page).filter({ hasText: "Marcus Bell" })).toHaveCount(0);
+
+  await page.goto("/");
+  await marcus.getByRole("link", { name: "Marcus Bell" }).click();
+  const panel = page.getByTestId("candidate-panel");
+  await expect(panel.getByTestId("integrity-not-checked")).toContainText("250 pages");
+  await expect(panel.getByTestId("integrity-panel")).toHaveCount(0);
+
+  await page.goto("/?view=table");
+  await expect(page.getByTestId("integrity-mark")).toHaveCount(1);
 });
 
 test("a direct link to a candidate opens the full page", async ({ page }) => {

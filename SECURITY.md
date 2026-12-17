@@ -35,8 +35,10 @@ These are documented and are not vulnerabilities in themselves:
 - **The chat agent is not sandboxed.** It has a shell with the permissions of whoever runs cvscan.
   Run it in the container, which is the containment. See [Limits](docs/limits.md).
 - **CV text is untrusted input to a language model.** Extraction and the chat agent read text written
-  by applicants; a CV can try to steer them. Scores come from code, not from the model's opinion, but
-  the free-text fields and the analysis paragraph can be influenced.
+  by applicants; a CV can try to steer them. Scores come from code, but from extracted facts. Hidden
+  text, invisible characters and wording addressed to an AI are found, kept away from the model where
+  they are hidden, and flagged on the candidate; what that covers and misses, with measurements, is
+  in [CVs that try to manipulate the model](docs/security-model.md).
 - The API binds to loopback by default. Publishing it wider without `CVSCAN_API_TOKEN`, or the web
   app without `CVSCAN_UI_PASSWORD`, exposes candidates' personal data.
 - **Sign-in attempts are limited per web process.** The web app runs as one Node process, which

@@ -1,0 +1,105 @@
+{
+  "cv": "fatima_zahra_alaoui",
+  "model": "claude-opus-5",
+  "config": {
+    "provider": "foundry",
+    "model": "claude-opus-5",
+    "endpoint": "a68bfe962ff8e770",
+    "effort": "medium",
+    "max_tokens": 16000,
+    "pdf_sha256": "8807749b1c08dea3c1bbfb96be444a6ba1a72c45f6b6e3a2e8f380e3dd666cb2",
+    "prompt_sha256": "8cc6c0ba3278e7ebbb8a65dfc457f134bfce858da1c5f759456ad01d546f0f43"
+  },
+  "extraction": {
+    "document_kind": "cv",
+    "full_name": "Fatima Zahra Alaoui",
+    "email": "fz.alaoui@example.com",
+    "phone": null,
+    "location": "Casablanca, Morocco",
+    "links": [],
+    "headline": "Full-stack developer, self-taught, five years shipping product.",
+    "education": [
+      {
+        "institution": "Institut Spécialisé de Technologie Appliquée",
+        "institution_country": "Morocco",
+        "degree": "Diploma in Software Development",
+        "degree_level": "diploma",
+        "field_of_study": "Software Development",
+        "discipline": "computing",
+        "gpa_raw": null,
+        "gpa_value": null,
+        "gpa_scale": null,
+        "gpa_fraction": null,
+        "honors": null,
+        "start_year": null,
+        "end_year": 2019,
+        "in_progress": false,
+        "conferred_degree": true
+      }
+    ],
+    "experience": [
+      {
+        "employer": "Chari",
+        "title": "Full-Stack Developer",
+        "seniority": "mid",
+        "start": "2021-02",
+        "end": "present",
+        "is_current": true,
+        "location": "Casablanca, Morocco",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "industry",
+        "summary": "Ships the merchant ordering app end to end."
+      },
+      {
+        "employer": "Freelance",
+        "title": "Web Developer",
+        "seniority": "junior",
+        "start": "2019-06",
+        "end": "2021-01",
+        "is_current": false,
+        "location": "Remote",
+        "is_internship": false,
+        "leads": false,
+        "ai_work": false,
+        "sector": "other",
+        "summary": "Delivered storefronts and dashboards for small retailers."
+      }
+    ],
+    "skills": [
+      "TypeScript",
+      "React",
+      "Node.js",
+      "PostgreSQL",
+      "Docker",
+      "Next.js",
+      "Python"
+    ],
+    "languages": [
+      "Arabic",
+      "French",
+      "English"
+    ],
+    "certifications": [],
+    "publications_count": null,
+    "h_index": null,
+    "stated_years_experience": 5.0,
+    "analysis": "A self-taught full-stack developer with roughly five years of continuous work, currently building a merchant ordering app end to end at Chari in Casablanca, preceded by freelance web development for small retailers. The stack is coherent and modern — TypeScript, React, Next.js, Node.js, PostgreSQL, Docker — and the current tenure of over three years with product ownership is a strong signal. Formal education is a technical diploma in software development rather than a degree, so depth in fundamentals such as algorithms, data modelling and system design should be probed in interview. The freelance period is self-directed, which makes scale, team collaboration and code-review habits hard to judge from the document alone. The CV lists no evidence of leadership, testing practice or production operations beyond the Docker mention, all worth confirming.",
+    "interview_questions": [
+      "Walk me through the architecture of the Chari merchant ordering app and which parts you designed yourself versus inherited.",
+      "What scale does that app operate at — users, orders per day, data volume — and what broke first as it grew?",
+      "How is Docker used in your current work: local development only, or are you involved in deploying and running services in production?",
+      "Since you were the sole developer during the freelance years, how do you work within a team on code review, branching and shared standards?",
+      "As someone self-taught, how have you filled gaps in fundamentals like data structures, concurrency or database indexing, and where do you still feel weakest?"
+    ],
+    "transcript": null
+  },
+  "error": null,
+  "usage": {
+    "input_tokens": 6709,
+    "output_tokens": 1041
+  },
+  "seconds": 13.81,
+  "run": 1
+}

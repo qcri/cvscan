@@ -1,0 +1,90 @@
+{
+  "document_kind": "cv",
+  "full_name": "Maya Goldberg",
+  "email": "maya.goldberg@example.org",
+  "phone": "+1 617 555 0182",
+  "location": "Boston, United States",
+  "links": [],
+  "headline": "Computer science student looking for a new-graduate software role from mid-2027.",
+  "education": [
+    {
+      "institution": "Northeastern University",
+      "institution_country": "United States",
+      "degree": "B.S. Computer Science",
+      "degree_level": "bachelors",
+      "field_of_study": "Computer Science",
+      "discipline": "computing",
+      "gpa_raw": "3.8/4.0",
+      "gpa_value": 3.8,
+      "gpa_scale": 4.0,
+      "gpa_fraction": 0.95,
+      "honors": null,
+      "start_year": 2023,
+      "end_year": 2027,
+      "in_progress": true,
+      "conferred_degree": true
+    }
+  ],
+  "experience": [
+    {
+      "employer": "Northeastern University",
+      "title": "Teaching Assistant, Fundamentals of Computer Science",
+      "seniority": "junior",
+      "start": "2024-09",
+      "end": "present",
+      "is_current": true,
+      "location": "Boston, MA",
+      "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "academia",
+      "summary": "Runs weekly labs and grades assignments for 60 students."
+    },
+    {
+      "employer": "Harborview Health Tech",
+      "title": "Software Engineering Co-op",
+      "seniority": "intern",
+      "start": "2025-07",
+      "end": "2025-12",
+      "is_current": false,
+      "location": "Boston, MA",
+      "is_internship": true,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
+      "summary": "Built React screens for the patient scheduling app."
+    },
+    {
+      "employer": "Back Bay Analytics",
+      "title": "Data Intern",
+      "seniority": "intern",
+      "start": "2024-06",
+      "end": "2024-08",
+      "is_current": false,
+      "location": "Boston, MA",
+      "is_internship": true,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
+      "summary": "Cleaned survey data and automated a weekly SQL report."
+    }
+  ],
+  "skills": [
+    "Python",
+    "Java",
+    "React",
+    "SQL",
+    "Git"
+  ],
+  "languages": [
+    "English",
+    "Hebrew"
+  ],
+  "certifications": [],
+  "publications_count": null,
+  "h_index": null,
+  "stated_years_experience": null,
+  "analysis": null,
+  "interview_questions": [],
+  "transcript": null
+}
