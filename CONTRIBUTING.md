@@ -118,6 +118,5 @@ in that feature's `models` module.
 
 ## Licence
 
-cvscan is licensed under the [PolyForm Shield License 1.0.0](LICENSE): free for any purpose,
-commercial use included, except providing a product that competes with it. By contributing you agree that your contribution is
-licensed under the same terms as the rest of the project.
+cvscan is licensed under the [Apache License 2.0](LICENSE). As section 5 of the licence says, a
+contribution you submit is licensed under the same terms, unless you state otherwise.

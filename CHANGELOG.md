@@ -44,8 +44,7 @@ First public release.
   is one class.
 
 ### Notes
-- Licensed under the PolyForm Shield License 1.0.0: free for any use, commercial use included,
-  except providing a product that competes with cvscan. No warranty and no liability.
+- Licensed under the Apache License 2.0. No warranty and no liability.
 - No university ranking ships with cvscan: published rankings are licensed. Import the one you hold
   with `scripts/import_rankings.py` and point `CVSCAN_RANKINGS` at it. Curated institution aliases
   ship in `cvscan/data/university_aliases.tsv`.

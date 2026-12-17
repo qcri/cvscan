@@ -3,8 +3,8 @@ name = "cvscan"
 version = "0.1.0"
 description = "Ingest PDF CVs, extract structured fields, score education and experience, then filter and search."
 readme = "README.md"
-license = "LicenseRef-PolyForm-Shield-1.0.0"
-license-files = ["LICENSE"]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.12"
 authors = [
     { name = "Ummar Abbas", email = "uabbas@hbku.edu.qa" },
