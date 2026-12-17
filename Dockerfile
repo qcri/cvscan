@@ -17,7 +17,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
     uv sync --locked --no-install-project --no-dev --extra chat
 
-COPY pyproject.toml uv.lock README.md ./
+COPY pyproject.toml uv.lock README.md LICENSE NOTICE ./
 COPY src ./src
 # `--extra chat` carries the DeepSeek Harness runtime behind the API's chat routes and `cvscan chat`.
 # It is a bundled executable of about 57 MB, which is why it is an extra rather than a dependency --

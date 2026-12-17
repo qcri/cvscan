@@ -4,10 +4,10 @@
 
 **Screen a pile of CVs the way a careful reviewer would, and show your working.**
 
-Self-hosted · explainable scores · your own positions · CLI, REST API and web app · free to use, including at work
+Self-hosted · explainable scores · your own positions · CLI, REST API and web app · open source (Apache 2.0)
 
 [![CI](https://github.com/qcri/cvscan/actions/workflows/ci.yml/badge.svg)](https://github.com/qcri/cvscan/actions/workflows/ci.yml)
-[![Licence: PolyForm Shield](https://img.shields.io/badge/licence-PolyForm%20Shield-blue)](LICENSE)
+[![Licence: Apache 2.0](https://img.shields.io/badge/licence-Apache%202.0-blue)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](pyproject.toml)
 [![Any LLM](https://img.shields.io/badge/LLM-any%20OpenAI--compatible%2C%20Anthropic%2C%20Azure-green)](docs/configuration.md)
 
@@ -187,15 +187,13 @@ Please read the [code of conduct](CODE_OF_CONDUCT.md), and report security probl
 
 ## Licence
 
-cvscan is source-available under the [PolyForm Shield License 1.0.0](LICENSE). You may use, change
-and share it for **any purpose**, commercial ones included: a company or a recruitment agency may
-screen its candidates with it. The one thing the licence does not allow is using cvscan to provide a
-product that competes with it, such as selling or hosting a CV-screening product built on it. To ask
-about that, write to [uabbas@hbku.edu.qa](mailto:uabbas@hbku.edu.qa).
+cvscan is open source under the [Apache License 2.0](LICENSE). You may use, change and share it
+for any purpose, commercial ones included, as long as you keep the licence and the [NOTICE](NOTICE)
+file with it and say which files you changed.
 
 The software comes as is, without any warranty, and the authors are not liable for any damages
-arising from its use; see *No Liability* in the [licence](LICENSE). Screening decisions remain yours:
-read [Responsible use](#responsible-use).
+arising from its use; see sections 7 and 8 of the [licence](LICENSE). Screening decisions remain
+yours: read [Responsible use](#responsible-use).
 
 Copyright 2026 Ummar Abbas and the Qatar Computing Research Institute (QCRI), Hamad Bin Khalifa
 University.
