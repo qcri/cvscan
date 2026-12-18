@@ -30,6 +30,7 @@ from ..models import Candidate
 from ..research import Researcher
 from ..similar import Embedder, Vectorise
 from ..store import Store, StoreError
+from .demo import demo_enabled
 
 #: Largest upload accepted per file, in MB, unless `CVSCAN_MAX_UPLOAD_MB` says otherwise.
 DEFAULT_MAX_UPLOAD_MB = 32
@@ -49,6 +50,9 @@ class Settings:
     #: Shared secret every request must carry once set. None leaves the service open, which is
     #: only safe while it is bound to the loopback interface.
     api_token: str | None
+    #: The public demo (`CVSCAN_DEMO`): every request but a read of a listed route is refused.
+    #: See `cvscan.api.demo`.
+    demo: bool = False
 
 
 @lru_cache(maxsize=1)
@@ -71,6 +75,7 @@ def get_settings() -> Settings:
         max_tokens=int(os.environ.get("CVSCAN_MAX_TOKENS") or DEFAULT_MAX_TOKENS),
         max_upload_bytes=int(os.environ.get("CVSCAN_MAX_UPLOAD_MB") or DEFAULT_MAX_UPLOAD_MB) * 1024 * 1024,
         api_token=os.environ.get("CVSCAN_API_TOKEN") or None,
+        demo=demo_enabled(),
     )
 
 

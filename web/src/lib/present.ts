@@ -78,6 +78,22 @@ export function candidateFacts(
   return [...facts, ...researchFacts(candidate, research !== undefined)];
 }
 
+/**
+ * Whether any role of the CV was judged for `flag`, as the API's `ai_work_assessed` and
+ * `leading_assessed` say; worked out from the roles when a record arrives without them.
+ */
+function assessed(candidate: Candidate, flag: "ai_work" | "leads"): boolean {
+  const given = flag === "ai_work" ? candidate.ai_work_assessed : candidate.leading_assessed;
+  if (given !== undefined) return given;
+  const roles = candidate.cv.experience ?? [];
+  return roles.length === 0 || roles.some((role) => role[flag] != null);
+}
+
+/** Why a figure reads "not assessed", and what the ranking does meanwhile. */
+function notAssessed(what: string): string {
+  return `${what} was not assessed for any role on this CV. Re-extracting the CV may fill this in. Rankings and position rules count it as 0 years meanwhile.`;
+}
+
 /** The published record: an h-index wherever one is known; the rest only on the research ladder. */
 export function researchFacts(candidate: Candidate, onResearchLadder: boolean): Fact[] {
   const facts: Fact[] = [];
@@ -95,8 +111,14 @@ export function researchFacts(candidate: Candidate, onResearchLadder: boolean): 
     const publications = candidate.cv.publications_count;
     if (publications != null)
       facts.push({ key: "publications", after: `${publications} publications` });
-    facts.push({ key: "ai-years", after: `${one(candidate.ai_years)} AI yrs` });
-    if (candidate.leadership_years) {
+    facts.push(
+      assessed(candidate, "ai_work")
+        ? { key: "ai-years", after: `${one(candidate.ai_years)} AI yrs` }
+        : { key: "ai-years", after: "AI yrs not assessed", title: notAssessed("AI work") },
+    );
+    if (!assessed(candidate, "leads")) {
+      facts.push({ key: "leading", after: "leading not assessed", title: notAssessed("Leading") });
+    } else if (candidate.leadership_years) {
       facts.push({ key: "leading", after: `${one(candidate.leadership_years)} yrs leading` });
     }
   }

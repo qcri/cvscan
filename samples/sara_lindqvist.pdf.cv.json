@@ -34,6 +34,9 @@
       "is_current": false,
       "location": "Stockholm, Sweden",
       "is_internship": true,
+      "leads": false,
+      "ai_work": true,
+      "sector": "industry",
       "summary": "Worked on anomaly detection for radio telemetry."
     }
   ],

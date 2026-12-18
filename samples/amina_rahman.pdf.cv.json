@@ -5,7 +5,7 @@
   "phone": "+974 5555 0142",
   "location": "Doha, Qatar",
   "links": [
-    "https://github.com/aminarahman"
+    "https://example.com/aminarahman"
   ],
   "headline": "NLP research engineer working on Arabic language models and retrieval systems.",
   "education": [
@@ -52,6 +52,9 @@
       "is_current": true,
       "location": "Doha, Qatar",
       "is_internship": false,
+      "leads": true,
+      "ai_work": true,
+      "sector": "academia",
       "summary": "Leads Arabic LLM evaluation work and a retrieval pipeline over classical Arabic texts."
     },
     {
@@ -63,6 +66,9 @@
       "is_current": false,
       "location": "Doha, Qatar",
       "is_internship": false,
+      "leads": false,
+      "ai_work": true,
+      "sector": "industry",
       "summary": "Built churn models and an Arabic support-ticket classifier."
     },
     {
@@ -74,6 +80,9 @@
       "is_current": false,
       "location": null,
       "is_internship": true,
+      "leads": false,
+      "ai_work": true,
+      "sector": "academia",
       "summary": "Annotated a dialectal Arabic corpus and ran baseline experiments."
     }
   ],

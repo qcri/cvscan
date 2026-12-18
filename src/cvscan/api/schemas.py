@@ -390,6 +390,11 @@ class Capabilities(BaseModel):
         description="Whether the Featured label is on (the profiles file's `featured` rule). When it is not, no "
         "candidate is featured and a client shows no badge, filter or 'featured first'."
     )
+    demo: bool = Field(
+        default=False,
+        description="Whether this is the public read-only demo (CVSCAN_DEMO). Every request but a read is "
+        "refused with 403, and each feature that would change the store or call a model reports not ready.",
+    )
 
 
 # ------------------------------------------------------------------------- readings

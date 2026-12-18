@@ -446,6 +446,8 @@ class TestShow:
         assert "h-index 8 (bar 20)" in line
         assert "31 publications (bar 25)" in line
         assert "Featured" not in line  # the bar was missed, so the label is not claimed
+        # No role says whether it led anyone: not assessed, rather than a 0.0 read as a finding.
+        assert "10.0 yrs of AI work, leading not assessed" in line
 
     def test_unknown_candidate_is_an_error(self, db):
         result = runner.invoke(app, ["show", "Nobody", "--db", str(db)])

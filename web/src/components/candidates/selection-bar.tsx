@@ -26,7 +26,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { Candidate } from "@/lib/api/types";
 import type { Filters } from "@/lib/filters";
-import { allMatchingIds, csvHref, useMatchingIds, useRetag } from "@/lib/queries";
+import { allMatchingIds, csvHref, useDemo, useMatchingIds, useRetag } from "@/lib/queries";
+import { DemoNote } from "@/components/demo";
 import { leavingOut, PartlyFailed, reconcile } from "@/lib/bulk";
 import { handOver, SCOPE_CEILING, type AskScope } from "@/lib/chat";
 import {
@@ -139,6 +140,7 @@ export function SelectionBar({
   const router = useRouter();
   const selection = useSelection();
   const bulk = useBulkTag();
+  const demo = useDemo();
   const all = selection.allMatching === query;
   const matching = useMatchingIds(filters, all && selection.excluded.size > 0, version);
   // One count for the bar, the confirmation and the chat scope: only those left out who still match.
@@ -191,47 +193,53 @@ export function SelectionBar({
           </Button>
         )}
         <div className="ml-auto flex items-center gap-1">
-          <TagPicker
-            onPick={(name) => tag(name, true)}
-            trigger={
-              <Button variant="ghost" size="sm" disabled={all && (stale || counting)}>
-                <Tag data-icon="inline-start" />
-                Tag
+          {demo ? (
+            <DemoNote className="px-1">tagging and asking about a selection are off</DemoNote>
+          ) : (
+            <>
+              <TagPicker
+                onPick={(name) => tag(name, true)}
+                trigger={
+                  <Button variant="ghost" size="sm" disabled={all && (stale || counting)}>
+                    <Tag data-icon="inline-start" />
+                    Tag
+                  </Button>
+                }
+              />
+              <TagPicker
+                heading="Remove"
+                onPick={(name) => tag(name, false)}
+                trigger={
+                  <Button variant="ghost" size="sm" disabled={all && (stale || counting)}>
+                    <TagsIcon data-icon="inline-start" />
+                    Untag
+                  </Button>
+                }
+              />
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={all && (stale || counting)}
+                onClick={async () => {
+                  const ids = all
+                    ? leavingOut(
+                        await allMatchingIds(filters, undefined, SCOPE_CEILING + left),
+                        reconciled?.leftOut ?? [],
+                        SCOPE_CEILING,
+                      )
+                    : [...selection.ids];
+                  askAbout(router, {
+                    ids,
+                    label: all ? "the list" : "the selected candidates",
+                    matched: all ? count : undefined,
+                  });
+                }}
+              >
+                <MessagesSquare data-icon="inline-start" />
+                Ask about these
               </Button>
-            }
-          />
-          <TagPicker
-            heading="Remove"
-            onPick={(name) => tag(name, false)}
-            trigger={
-              <Button variant="ghost" size="sm" disabled={all && (stale || counting)}>
-                <TagsIcon data-icon="inline-start" />
-                Untag
-              </Button>
-            }
-          />
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={all && (stale || counting)}
-            onClick={async () => {
-              const ids = all
-                ? leavingOut(
-                    await allMatchingIds(filters, undefined, SCOPE_CEILING + left),
-                    reconciled?.leftOut ?? [],
-                    SCOPE_CEILING,
-                  )
-                : [...selection.ids];
-              askAbout(router, {
-                ids,
-                label: all ? "the list" : "the selected candidates",
-                matched: all ? count : undefined,
-              });
-            }}
-          >
-            <MessagesSquare data-icon="inline-start" />
-            Ask about these
-          </Button>
+            </>
+          )}
           <IconButton label="Clear the selection" size="icon-sm" onClick={selection.clear}>
             <X />
           </IconButton>
@@ -257,6 +265,7 @@ export function ListActions({
 }) {
   const router = useRouter();
   const bulk = useBulkTag();
+  const demo = useDemo();
   // The list as it was when "Add all" was chosen, so the count asked about is the list tagged.
   const [picking, setPicking] = useState<{ filters: Filters; total: number } | null>(null);
 
@@ -281,27 +290,31 @@ export function ListActions({
             <Download />
             Download this page as CSV ({items.length})
           </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            onSelect={() => setPicking({ filters, total })}
-            disabled={stale || !total}
-          >
-            <Tag />
-            Add all {total.toLocaleString()} to a tag…
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            disabled={stale || !total}
-            onSelect={async () =>
-              askAbout(router, {
-                ids: await allMatchingIds(filters, undefined, SCOPE_CEILING),
-                label: "the list",
-                matched: total,
-              })
-            }
-          >
-            <MessagesSquare />
-            Ask about this list
-          </DropdownMenuItem>
+          {!demo && <DropdownMenuSeparator />}
+          {!demo && (
+            <DropdownMenuItem
+              onSelect={() => setPicking({ filters, total })}
+              disabled={stale || !total}
+            >
+              <Tag />
+              Add all {total.toLocaleString()} to a tag…
+            </DropdownMenuItem>
+          )}
+          {!demo && (
+            <DropdownMenuItem
+              disabled={stale || !total}
+              onSelect={async () =>
+                askAbout(router, {
+                  ids: await allMatchingIds(filters, undefined, SCOPE_CEILING),
+                  label: "the list",
+                  matched: total,
+                })
+              }
+            >
+              <MessagesSquare />
+              Ask about this list
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
       <Dialog open={picking !== null} onOpenChange={(open) => !open && setPicking(null)}>

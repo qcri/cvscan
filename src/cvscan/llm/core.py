@@ -230,7 +230,7 @@ class LLM:
             return reply.parsed
         if enforced and not reply.text.strip():
             raise LLMBadReply(f"model returned no parseable output ({reply.stop})")
-        return validated(schema, reply, candidates or objects_in)
+        return validated(schema, reply, candidates or (lambda text: naming_first(schema, objects_in(text))))
 
     def _exchange(
         self,
@@ -335,9 +335,33 @@ def validated[Model: BaseModel](schema: type[Model], reply: Reply, candidates: C
     raise LLMBadReply(f"no JSON object naming any field of {schema.__name__} in the reply ({reply.stop})")
 
 
+def naming_first(schema: type[BaseModel], payloads: Iterable[dict]) -> list[dict]:
+    """The objects in `payloads` that name a field of `schema`, in their order; all of them when
+    none does.
+
+    A schema whose fields all have defaults validates any object, so order alone decides the
+    answer. An object naming none of the fields -- an example the model echoed, a `{"result": ...}`
+    envelope, an item of the answer's own list -- would validate as an empty answer ahead of the
+    object that holds the answer. Among the objects that do name a field, the given order (the
+    outermost first, from `objects_in`) still decides, so an item that repeats its wrapper's field
+    names does not displace the wrapper. And when an object naming a field fails validation, an
+    unrelated one is not tried after it: a malformed answer is an error, not an empty answer.
+    Field names only: no schema read this way uses aliases.
+    """
+    listed = list(payloads)
+    names = set(schema.model_fields)
+    return [payload for payload in listed if names & payload.keys()] or listed
+
+
 def objects_in(text: str) -> list[dict]:
-    """Every JSON object in a reply, largest first: the answer is the biggest one that validates."""
-    found: list[dict] = []
+    """Every JSON object in a reply, largest first: the answer is the biggest one that validates.
+
+    Largest by the text it spans, not by how many keys it has. An answer wrapping a list --
+    `{"questions": [{...}, {...}]}` -- has one key and items with three; ranked by keys, an item
+    would come first, and since the wrapper's list has a default it validates as an empty answer.
+    An object always spans more text than anything nested in it, so the outermost is tried first.
+    """
+    found: list[tuple[int, dict]] = []
     for start, character in enumerate(text):
         if character != "{":
             continue
@@ -347,6 +371,6 @@ def objects_in(text: str) -> list[dict]:
             except json.JSONDecodeError:
                 continue
             if isinstance(payload, dict):
-                found.append(payload)
+                found.append((end - start, payload))
             break
-    return sorted(found, key=lambda payload: len(payload), reverse=True)
+    return [payload for _, payload in sorted(found, key=lambda pair: pair[0], reverse=True)]

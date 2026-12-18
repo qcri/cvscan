@@ -43,6 +43,19 @@ export function useFeaturedOn(): boolean {
   return useCapabilities().data?.featured?.ready !== false;
 }
 
+/** Set when the web app is built for the demo image, so the demo shows from the first paint. */
+const BUILT_FOR_THE_DEMO = process.env.NEXT_PUBLIC_CVSCAN_DEMO === "1";
+
+/**
+ * Whether this is the public read-only demo, where the API refuses every change and every model call.
+ * Known from the first paint in an app built for the demo; otherwise from the capabilities, and
+ * taken as off until they answer -- a control shown in that moment is still refused by the API.
+ */
+export function useDemo(): boolean {
+  const capabilities = useCapabilities();
+  return BUILT_FOR_THE_DEMO || capabilities.data?.demo === true;
+}
+
 export function useFieldsOfWork() {
   return useQuery({
     queryKey: ["fields-of-work"],

@@ -106,6 +106,29 @@ describe("the facts line", () => {
     );
   });
 
+  it("says a figure no role was judged for is not assessed, with why, rather than 0.0", () => {
+    const facts = candidateFacts(
+      candidate({ fits_roles: ["scientist"], ai_work_assessed: false, leading_assessed: false }),
+      positions,
+    );
+    const shown = facts.map(factText);
+    expect(shown).toEqual(expect.arrayContaining(["AI yrs not assessed", "leading not assessed"]));
+    expect(shown).not.toContain("0.0 AI yrs");
+    expect(facts.find((fact) => fact.key === "ai-years")?.title).toMatch(/count it as 0 years/);
+  });
+
+  it("works it out from the roles when a record comes without the two answers", () => {
+    const role = (flags: object) => ({ employer: "A", seniority: "mid", ...flags });
+    const shown = (experience: object[]) =>
+      candidateFacts(
+        candidate({ fits_roles: ["scientist"] }, { experience } as Partial<Candidate["cv"]>),
+        positions,
+      ).map(factText);
+    expect(shown([role({ ai_work: null, leads: null })])).toContain("AI yrs not assessed");
+    expect(shown([role({ ai_work: false, leads: false })])).toContain("0.0 AI yrs");
+    expect(shown([])).toContain("0.0 AI yrs");
+  });
+
   it("shows an h-index wherever one is known, but publications only for scientists", () => {
     const facts = candidateFacts(
       candidate({ effective_h_index: 3 }, { publications_count: 4 }),

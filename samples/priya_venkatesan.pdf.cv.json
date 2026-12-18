@@ -34,6 +34,9 @@
       "is_current": true,
       "location": "Bengaluru, India",
       "is_internship": false,
+      "leads": false,
+      "ai_work": true,
+      "sector": "industry",
       "summary": "Owns demand forecasting for two grocery categories."
     },
     {
@@ -45,6 +48,9 @@
       "is_current": false,
       "location": "Bengaluru, India",
       "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
       "summary": "Built pricing dashboards and ran A/B analyses."
     }
   ],

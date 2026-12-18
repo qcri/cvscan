@@ -17,6 +17,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { cn } from "cn";
+import { DemoNote } from "@/components/demo";
 import { IconButton } from "@/components/icon-button";
 import { Markdown } from "@/components/markdown";
 import { Button } from "@/components/ui/button";
@@ -58,6 +59,7 @@ import {
   useChat,
   useChatGroups,
   useChats,
+  useDemo,
 } from "@/lib/queries";
 
 const plural = (count: number, one: string) =>
@@ -106,7 +108,7 @@ export function ConversationsPage() {
   };
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-49px)] w-full max-w-6xl">
+    <div className="mx-auto flex h-[calc(100dvh-49px-var(--banner,0px))] w-full max-w-6xl">
       <aside
         className={cn(
           "flex w-full flex-col border-r bg-card/40 md:w-72 md:shrink-0",
@@ -141,15 +143,18 @@ export function ConversationsPage() {
 
 function ChatList({ current }: { current: string | null }) {
   const chats = useChats();
+  const demo = useDemo();
   return (
     <>
       <div className="flex h-12 items-center justify-between border-b px-4">
         <h1 className="text-sm font-medium">Conversations</h1>
-        <IconButton label="New conversation" size="icon-sm" asChild>
-          <Link href="/conversations?new=1">
-            <Plus />
-          </Link>
-        </IconButton>
+        {!demo && (
+          <IconButton label="New conversation" size="icon-sm" asChild>
+            <Link href="/conversations?new=1">
+              <Plus />
+            </Link>
+          </IconButton>
+        )}
       </div>
       <div className="flex-1 overflow-y-auto p-2">
         {chats.isPending ? (
@@ -237,6 +242,20 @@ function Groups({ onPick }: { onPick: (scope: AskScope) => void }) {
 }
 
 function HowToStart({ onPick }: { onPick: (scope: AskScope) => void }) {
+  const demo = useDemo();
+  if (demo) {
+    return (
+      <div className="m-auto max-w-md p-8 text-center" data-testid="how-to-start">
+        <MessagesSquare className="mx-auto size-6 text-muted-foreground" />
+        <h2 className="mt-3 text-sm font-medium">Conversations prepared for the demo</h2>
+        <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+          Open one to read how the chat agent answers questions about a set of candidates from their
+          records. A conversation about one person also shows on their profile.
+        </p>
+        <DemoNote className="mt-3">asking a new question calls a model, so it is off</DemoNote>
+      </div>
+    );
+  }
   return (
     <div className="m-auto max-w-md p-8 text-center" data-testid="how-to-start">
       <MessagesSquare className="mx-auto size-6 text-muted-foreground" />
@@ -413,6 +432,7 @@ function ThreadHeader({ children }: { children: React.ReactNode }) {
 
 function Thread({ id }: { id: string }) {
   const chat = useChat(id);
+  const demo = useDemo();
   const { live, ask, clear } = useAsk(id);
   const bottom = useRef<HTMLDivElement>(null);
   const asked = useRef(false);
@@ -456,7 +476,7 @@ function Thread({ id }: { id: string }) {
       <ThreadHeader>
         <Title session={session} />
         <ScopeChip ids={session.candidate_ids} />
-        <ThreadMenu session={session} />
+        {!demo && <ThreadMenu session={session} />}
       </ThreadHeader>
       <div className="flex-1 overflow-y-auto" data-testid="transcript">
         <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6">
@@ -482,6 +502,7 @@ function Thread({ id }: { id: string }) {
 
 function Title({ session }: { session: ChatSession }) {
   const client = useQueryClient();
+  const demo = useDemo();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(session.title);
   const save = async () => {
@@ -522,17 +543,19 @@ function Title({ session }: { session: ChatSession }) {
   return (
     <div className="flex min-w-0 items-center gap-1">
       <h2 className="truncate text-sm font-medium">{session.title || "New conversation"}</h2>
-      <IconButton
-        label="Rename"
-        size="icon-xs"
-        className="text-muted-foreground"
-        onClick={() => {
-          setDraft(session.title);
-          setEditing(true);
-        }}
-      >
-        <Pencil />
-      </IconButton>
+      {!demo && (
+        <IconButton
+          label="Rename"
+          size="icon-xs"
+          className="text-muted-foreground"
+          onClick={() => {
+            setDraft(session.title);
+            setEditing(true);
+          }}
+        >
+          <Pencil />
+        </IconButton>
+      )}
     </div>
   );
 }
@@ -682,6 +705,7 @@ function LiveAnswer({ live, onDismiss }: { live: Live; onDismiss: () => void }) 
 
 function Composer({ onSend, busy }: { onSend: (question: string) => void; busy: boolean }) {
   const { ready, why } = useChatReady();
+  const demo = useDemo();
   const [draft, setDraft] = useState("");
   const send = () => {
     const question = draft.trim();
@@ -695,6 +719,15 @@ function Composer({ onSend, busy }: { onSend: (question: string) => void; busy: 
       send();
     }
   };
+  if (demo) {
+    return (
+      <div className="shrink-0 border-t bg-background px-3 py-3 sm:px-4">
+        <DemoNote className="mx-auto max-w-3xl px-1">
+          asking a new question calls a model, so it is off
+        </DemoNote>
+      </div>
+    );
+  }
   return (
     <div className="shrink-0 border-t bg-background px-3 py-3 sm:px-4">
       <div className="mx-auto max-w-3xl">

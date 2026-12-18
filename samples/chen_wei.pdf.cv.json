@@ -34,6 +34,9 @@
       "is_current": true,
       "location": "Singapore",
       "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
       "summary": "Owns the low-latency pricing library for APAC options."
     },
     {
@@ -45,6 +48,9 @@
       "is_current": false,
       "location": "Singapore",
       "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
       "summary": "Built counterparty risk models and their daily reporting."
     }
   ],

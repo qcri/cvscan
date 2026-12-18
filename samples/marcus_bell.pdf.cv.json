@@ -34,6 +34,9 @@
       "is_current": true,
       "location": "Austin, TX",
       "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
       "summary": "Runs the internal build fleet and its capacity planning."
     },
     {
@@ -45,6 +48,9 @@
       "is_current": false,
       "location": "Round Rock, TX",
       "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
       "summary": "Maintained storage and virtualization estates for internal engineering."
     }
   ],

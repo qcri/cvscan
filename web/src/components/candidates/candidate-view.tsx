@@ -50,6 +50,7 @@ import {
   useCandidateTags,
   useEmployment,
   usePositions,
+  useDemo,
   useRetag,
 } from "@/lib/queries";
 import { CandidateBadges } from "./badges";
@@ -101,6 +102,7 @@ function useNeighbours(id: string) {
 function TagsLine({ candidate }: { candidate: Candidate }) {
   const tags = useCandidateTags(candidate.id);
   const retag = useRetag();
+  const demo = useDemo();
   const change = async (tag: string, on: boolean) => {
     const outcome = await retag([candidate.id], tag, on);
     if (outcome.failed.length)
@@ -114,27 +116,31 @@ function TagsLine({ candidate }: { candidate: Candidate }) {
           className="inline-flex h-6 items-center gap-0.5 rounded-md border bg-card pr-0.5 pl-2 text-xs"
         >
           {tag}
-          <button
-            type="button"
-            onClick={() => change(tag, false)}
-            aria-label={`Remove the tag ${tag}`}
-            className="relative rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5"
-          >
-            <X className="size-3" />
-          </button>
+          {!demo && (
+            <button
+              type="button"
+              onClick={() => change(tag, false)}
+              aria-label={`Remove the tag ${tag}`}
+              className="relative rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5"
+            >
+              <X className="size-3" />
+            </button>
+          )}
         </li>
       ))}
-      <li>
-        <TagPicker
-          onPick={(tag) => change(tag, true)}
-          trigger={
-            <Button variant="ghost" size="xs" className="h-6 text-xs text-muted-foreground">
-              <Plus data-icon="inline-start" />
-              Tag
-            </Button>
-          }
-        />
-      </li>
+      {!demo && (
+        <li>
+          <TagPicker
+            onPick={(tag) => change(tag, true)}
+            trigger={
+              <Button variant="ghost" size="xs" className="h-6 text-xs text-muted-foreground">
+                <Plus data-icon="inline-start" />
+                Tag
+              </Button>
+            }
+          />
+        </li>
+      )}
     </ul>
   );
 }
@@ -234,6 +240,8 @@ export function CandidateView({
   const [tab, setTab] = useState("overview");
   const [shownFor, setShownFor] = useState(id);
   const [deleting, setDeleting] = useState(false);
+  // The demo has nothing for this menu: a new conversation and a delete are both changes.
+  const demo = useDemo();
   const askAbout = () => {
     if (!candidate.data) return;
     handOver({ ids: [id], label: candidate.data.display_name });
@@ -324,7 +332,7 @@ export function CandidateView({
             </a>
           </IconButton>
         )}
-        {candidate.data && (
+        {candidate.data && !demo && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <IconButton label="More actions" size="icon-sm">

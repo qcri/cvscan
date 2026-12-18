@@ -41,7 +41,8 @@ import {
   type Doctorate,
   type Editable,
 } from "@/lib/own-position";
-import { useFeaturedOn } from "@/lib/queries";
+import { useDemo, useFeaturedOn } from "@/lib/queries";
+import { DemoNote } from "@/components/demo";
 import { CheckRow, Field, NumberInput, TextInput } from "./controls";
 
 /** The longest advert the API takes, in characters. */
@@ -126,7 +127,10 @@ export function PositionEditor({
     subject.kind === "draft" ? subject.draft : saved ? editable(saved.position) : null,
   );
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const ready = capability?.ready !== false;
+  // The demo keeps what reads -- a saved position's rules, ranking with an edit -- and drops
+  // drafting, saving and deleting, whether or not the capabilities have answered yet.
+  const demo = useDemo();
+  const ready = capability?.ready !== false && !demo;
   const featuredOn = useFeaturedOn();
 
   const drafting = useMutation({
@@ -191,7 +195,9 @@ export function PositionEditor({
   const problem = edit ? problemWith(edit) : null;
   const ranking = edit !== null && rankingWith === positionParam(edit);
   const unchanged = saved !== null && edit !== null && samePosition(edit, editable(saved.position));
-  const title = saved ? `Edit ${saved.position.label}` : "Draft a position from a job ad";
+  const title = saved
+    ? `${demo ? "" : "Edit "}${saved.position.label}`
+    : "Draft a position from a job ad";
 
   return (
     <section
@@ -243,12 +249,15 @@ export function PositionEditor({
               {drafting.isPending && <Loader2 className="animate-spin" data-icon="inline-start" />}
               {edit ? "Draft again" : "Draft the position"}
             </Button>
-            {!ready && (
-              <span className="text-[13px] text-muted-foreground">
-                Drafting needs a model, and this deployment calls none. Positions can still be saved
-                from the command line.
-              </span>
-            )}
+            {!ready &&
+              (demo ? (
+                <DemoNote>drafting calls a model, so it is off</DemoNote>
+              ) : (
+                <span className="text-[13px] text-muted-foreground">
+                  Drafting needs a model, and this deployment calls none. Positions can still be
+                  saved from the command line.
+                </span>
+              ))}
           </div>
           {drafting.isError && (
             <p className="text-[13px] text-destructive" role="alert">
@@ -462,17 +471,19 @@ export function PositionEditor({
                 Rank with it
               </Button>
             )}
-            <Button
-              size="sm"
-              variant={saved ? "default" : "outline"}
-              disabled={Boolean(problem) || saving.isPending || unchanged}
-              // Per call, so a reply arriving after this editor closed (or another opened) moves nothing.
-              onClick={() => saving.mutate(edit, { onSuccess: onSaved })}
-            >
-              {saving.isPending && <Loader2 className="animate-spin" data-icon="inline-start" />}
-              {saved ? "Save changes" : "Save as a position"}
-            </Button>
-            {saved && (
+            {!demo && (
+              <Button
+                size="sm"
+                variant={saved ? "default" : "outline"}
+                disabled={Boolean(problem) || saving.isPending || unchanged}
+                // Per call, so a reply arriving after this editor closed (or another opened) moves nothing.
+                onClick={() => saving.mutate(edit, { onSuccess: onSaved })}
+              >
+                {saving.isPending && <Loader2 className="animate-spin" data-icon="inline-start" />}
+                {saved ? "Save changes" : "Save as a position"}
+              </Button>
+            )}
+            {saved && !demo && (
               <Button
                 size="sm"
                 variant="ghost"
@@ -484,8 +495,11 @@ export function PositionEditor({
               </Button>
             )}
             <Button size="sm" variant="ghost" onClick={onClose}>
-              {saved ? "Cancel" : "Discard"}
+              {demo ? "Close" : saved ? "Cancel" : "Discard"}
             </Button>
+            {demo && (
+              <DemoNote className="basis-full">saving and deleting positions are off</DemoNote>
+            )}
           </div>
         </div>
       )}

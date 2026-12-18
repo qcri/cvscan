@@ -156,6 +156,48 @@ class TestTheResearchRecord:
         assert (row["ai_years"], row["leadership_years"]) == (None, None)
 
 
+class TestYearsNoRoleWasJudgedFor:
+    """A CV read before roles carried `ai_work` and `leads` stores 0 for both, for want of an answer.
+    Every surface says so rather than showing the 0 as if it were a finding."""
+
+    def _unjudged(self, **role):
+        fields = {"employer": "A Lab", "sector": Sector.industry, "start": "2012-01", "end": "2024-12"}
+        return _built(
+            education=[
+                make_education(institution="MIT", degree_level=DegreeLevel.doctorate, discipline=Discipline.computing)
+            ],
+            experience=[make_role(**(fields | role))],
+        )
+
+    def test_the_record_says_whether_either_was_judged(self):
+        candidate = self._unjudged()
+        assert (candidate.ai_work_assessed, candidate.leading_assessed) == (False, False)
+        judged = self._unjudged(ai_work=False, leads=True)
+        assert (judged.ai_work_assessed, judged.leading_assessed) == (True, True)
+
+    def test_a_cv_with_no_roles_has_nothing_unjudged(self):
+        """No roles is no years, which is simply true."""
+        candidate = _built(experience=[])
+        assert (candidate.ai_work_assessed, candidate.leading_assessed) == (True, True)
+
+    def test_one_judged_role_is_enough_to_show_the_figure(self):
+        candidate = _built(experience=[make_role(ai_work=True), make_role(start="2010-01", end="2018-12")])
+        assert candidate.ai_work_assessed and not candidate.leading_assessed
+
+    def test_the_summary_and_the_table_say_not_assessed(self):
+        candidate = self._unjudged()
+        assert candidate.research_role is not None
+        assert " — AI work not assessed, leading not assessed" in research_summary(candidate)
+        row = table_row(candidate)
+        assert (row["ai_years"], row["leadership_years"]) == ("not assessed", "not assessed")
+        assert "not assessed,not assessed" in to_csv([row])
+
+    def test_the_stored_figures_and_the_rung_are_unchanged(self):
+        """Display only: what ranks and filters is still the 0."""
+        candidate = self._unjudged()
+        assert (candidate.ai_years, candidate.leadership_years) == (0.0, 0.0)
+
+
 class TestChatGroups:
     """Who a new conversation can be about, a group at a time."""
 

@@ -1136,6 +1136,16 @@ export interface components {
              */
             readonly display_name: string;
             /**
+             * Ai Work Assessed
+             * @description False when the CV has roles and none of them says whether it was AI work, so `ai_years` is 0 for want of an answer rather than because the roles were judged. Display only: the rungs and rules still read the 0.
+             */
+            readonly ai_work_assessed: boolean;
+            /**
+             * Leading Assessed
+             * @description As `ai_work_assessed`, for `leadership_years` and whether a role led people.
+             */
+            readonly leading_assessed: boolean;
+            /**
              * Featured
              * @description Whether this CV is flagged as featured. See `featured_for` for why.
              */
@@ -1184,6 +1194,12 @@ export interface components {
             interview: components["schemas"]["Capability"];
             /** @description Whether the Featured label is on (the profiles file's `featured` rule). When it is not, no candidate is featured and a client shows no badge, filter or 'featured first'. */
             featured: components["schemas"]["Capability"];
+            /**
+             * Demo
+             * @description Whether this is the public read-only demo (CVSCAN_DEMO). Every request but a read is refused with 403, and each feature that would change the store or call a model reports not ready.
+             * @default false
+             */
+            demo: boolean;
         };
         /** Capability */
         Capability: {

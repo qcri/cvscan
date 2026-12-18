@@ -15,6 +15,7 @@ import {
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { cn } from "cn";
+import { DemoNote } from "@/components/demo";
 import { IconButton } from "@/components/icon-button";
 import { useJobs, useRunning } from "@/components/jobs";
 import {
@@ -50,6 +51,7 @@ import type {
 } from "@/lib/api/types";
 import {
   useCapabilities,
+  useDemo,
   useChatsAbout,
   useInterview,
   useInterviewBasis,
@@ -125,6 +127,9 @@ function Notice({ tone = "info", children }: { tone?: "info" | "warn"; children:
  * One kind of investigation's versions: a picker, when each ran, delete, and run. The run is a
  * background job, so the reviewer can carry on while it takes its minute or two.
  */
+/** What the demo says where the run button would be. */
+const RUNS_A_MODEL = "running one calls a model, so this shows only what was prepared";
+
 function Versions({
   title,
   versions,
@@ -152,6 +157,8 @@ function Versions({
   extra?: ReactNode;
 }) {
   const [deleting, setDeleting] = useState<number | null>(null);
+  // The demo shows what is stored and offers nothing that writes or calls a model.
+  const demo = useDemo();
   return (
     <div className="flex flex-wrap items-center gap-2">
       <h3 className="mr-auto text-sm font-semibold">{title}</h3>
@@ -173,7 +180,7 @@ function Versions({
           </SelectContent>
         </Select>
       )}
-      {showing !== null && versions.length > 0 && (
+      {!demo && showing !== null && versions.length > 0 && (
         <IconButton
           label={`Delete version ${showing}`}
           size="icon-sm"
@@ -182,17 +189,19 @@ function Versions({
           <Trash2 />
         </IconButton>
       )}
-      {extra}
-      <Button size="sm" variant="outline" onClick={onRun} disabled={running || !ready}>
-        {running ? (
-          <Loader2 className="animate-spin" data-icon="inline-start" />
-        ) : versions.length ? (
-          <RotateCw data-icon="inline-start" />
-        ) : (
-          <Play data-icon="inline-start" />
-        )}
-        {running ? "Running…" : versions.length ? againLabel : runLabel}
-      </Button>
+      {!demo && extra}
+      {!demo && (
+        <Button size="sm" variant="outline" onClick={onRun} disabled={running || !ready}>
+          {running ? (
+            <Loader2 className="animate-spin" data-icon="inline-start" />
+          ) : versions.length ? (
+            <RotateCw data-icon="inline-start" />
+          ) : (
+            <Play data-icon="inline-start" />
+          )}
+          {running ? "Running…" : versions.length ? againLabel : runLabel}
+        </Button>
+      )}
       <AlertDialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -705,6 +714,7 @@ function ResearchPanel({ candidate, active }: { candidate: Candidate; active: bo
   const label = `Research ${candidate.display_name}`;
   const running = useRunning(label);
   const capability = capabilities.data?.research;
+  const demo = useDemo();
 
   async function run() {
     await start(label, async () => {
@@ -756,9 +766,18 @@ function ResearchPanel({ candidate, active }: { candidate: Candidate; active: bo
         onDelete={remove}
         ready={capability?.ready !== false}
       />
-      {capability && !capability.ready && <Notice>{capability.detail}</Notice>}
+      {demo ? (
+        <DemoNote>{RUNS_A_MODEL}</DemoNote>
+      ) : (
+        capability && !capability.ready && <Notice>{capability.detail}</Notice>
+      )}
       {versions.isPending ? (
         <Skeleton className="h-24 w-full" />
+      ) : !versions.data?.length && demo ? (
+        <p className="text-[13px] text-muted-foreground">
+          None in the demo: research searches the web for the person, and these people are
+          fictional.
+        </p>
       ) : !versions.data?.length ? (
         <p className="text-[13px] text-muted-foreground">
           No research yet. Nothing is looked up until you ask. Research searches the web and GitHub
@@ -799,6 +818,7 @@ function InterviewPanel({ candidate, active }: { candidate: Candidate; active: b
   const running = useRunning(label);
   const chosen = role ?? basis.data?.position ?? CHOOSE;
   const capability = useCapabilities().data?.interview;
+  const demo = useDemo();
 
   async function run() {
     await start(label, async () => {
@@ -877,7 +897,11 @@ function InterviewPanel({ candidate, active }: { candidate: Candidate; active: b
         ready={capability?.ready !== false}
         extra={picker}
       />
-      {capability && !capability.ready && <Notice>{capability.detail}</Notice>}
+      {demo ? (
+        <DemoNote>{RUNS_A_MODEL}</DemoNote>
+      ) : (
+        capability && !capability.ready && <Notice>{capability.detail}</Notice>
+      )}
       <p className="text-xs text-muted-foreground">
         Writes the questions a frontier lab would ask for this position, answers them from
         everything cvscan has gathered, and grades the evidence behind each answer. Nobody is
@@ -887,6 +911,8 @@ function InterviewPanel({ candidate, active }: { candidate: Candidate; active: b
       {told && <Notice>{told}</Notice>}
       {versions.isPending ? (
         <Skeleton className="h-24 w-full" />
+      ) : !versions.data?.length && demo ? (
+        <p className="text-[13px] text-muted-foreground">None prepared for this candidate.</p>
       ) : !versions.data?.length ? (
         <p className="text-[13px] text-muted-foreground">
           No virtual interview yet. Nothing is asked until you ask for it.
@@ -946,18 +972,23 @@ function OwnQuestions({ candidate }: { candidate: Candidate }) {
 /** Every conversation about this candidate alone, which the Conversations list also holds. */
 function TheirConversations({ candidate, onAsk }: { candidate: Candidate; onAsk: () => void }) {
   const chats = useChatsAbout(candidate.id);
+  const demo = useDemo();
   return (
     <section className="space-y-2" aria-label="Conversations about them">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">Conversations about them</h3>
-        <Button size="sm" variant="outline" onClick={onAsk}>
-          Ask about {candidate.display_name}
-        </Button>
+        {!demo && (
+          <Button size="sm" variant="outline" onClick={onAsk}>
+            Ask about {candidate.display_name}
+          </Button>
+        )}
       </div>
       {chats.isPending ? (
         <Skeleton className="h-10 w-full" />
       ) : chats.isError ? (
         <Notice tone="warn">{chats.error.message}</Notice>
+      ) : !chats.data.length && demo ? (
+        <p className="text-[13px] text-muted-foreground">None prepared for this candidate.</p>
       ) : !chats.data.length ? (
         <p className="text-[13px] text-muted-foreground">
           None yet. Answered from this candidate&apos;s record, their CV text and the rest of the

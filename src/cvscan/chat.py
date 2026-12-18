@@ -46,7 +46,7 @@ from pathlib import Path
 from typing import Protocol
 
 from . import profiles
-from .models import ROLE_LABELS, Candidate, basename
+from .models import NOT_ASSESSED, ROLE_LABELS, Candidate, basename
 from .query import MOST_ROWS
 from .store.records import UNTITLED
 from .websearch import BRIDGE_ENV, SearchBridge
@@ -280,8 +280,8 @@ INDEX_COLUMNS: tuple[tuple[str, Callable[[Candidate], object]], ...] = (
     ("education", lambda c: f"{c.education_score.total:.0f}"),
     ("experience", lambda c: f"{c.experience_score.total:.0f}"),
     ("net_years", lambda c: f"{c.years_experience:.1f}"),
-    ("ai_years", lambda c: f"{c.ai_years:.1f}"),
-    ("leading_years", lambda c: f"{c.leadership_years:.1f}"),
+    ("ai_years", lambda c: f"{c.ai_years:.1f}" if c.ai_work_assessed else NOT_ASSESSED),
+    ("leading_years", lambda c: f"{c.leadership_years:.1f}" if c.leading_assessed else NOT_ASSESSED),
     ("h_index", lambda c: "" if c.effective_h_index is None else str(c.effective_h_index)),
     ("publications", lambda c: "" if c.cv.publications_count is None else str(c.cv.publications_count)),
     ("degree", lambda c: c.best_degree_level.value if c.best_degree_level else ""),
@@ -395,7 +395,7 @@ the `candidates` table, which is how `cvquery` reaches them.
   the number. Quote the notes rather than the score when a reviewer asks why.
 - `years_experience` is *net*: months that ran alongside a degree count at a tenth. `research_years`
   counts them in full, `ai_years` and `leadership_years` are the parts of that spent on AI and on
-  leading.
+  leading. "not assessed" means no role was judged for it: never report it as zero years.
 - `fits_roles` lists the position the candidate reaches on each ladder of the profiles file that
   admits them -- empty when none does. In SQL it is the `positions` column, written ",one,two,".
 - `integrity_flags` lists what cvscan found in the PDF that looks like an attempt to game the

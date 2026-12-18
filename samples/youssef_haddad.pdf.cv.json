@@ -50,6 +50,9 @@
       "is_current": true,
       "location": "Beirut, Lebanon",
       "is_internship": false,
+      "leads": true,
+      "ai_work": false,
+      "sector": "industry",
       "summary": "Manages two backend squads covering catalogue and playback."
     },
     {
@@ -61,6 +64,9 @@
       "is_current": false,
       "location": "Beirut, Lebanon",
       "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
       "summary": "Built pricing services for fixed income desks."
     }
   ],

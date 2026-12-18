@@ -13,7 +13,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { api, ApiError, BACKEND, detailOf, unwrap } from "@/lib/api/client";
 import type { Capability, Facets, IngestResponse } from "@/lib/api/types";
 import { degreeLabel } from "@/lib/filters";
-import { useCapabilities, useFacets, useFieldsOfWork } from "@/lib/queries";
+import { useCapabilities, useDemo, useFacets, useFieldsOfWork } from "@/lib/queries";
+import { DemoNote } from "@/components/demo";
 
 const IMPORT = "import";
 
@@ -422,6 +423,7 @@ function CorpusStats({ facets }: { facets: Facets }) {
 /** Where CVs come in: three ways to add them, what each import did, and what the library holds. */
 export function LibraryPage() {
   const capabilities = useCapabilities();
+  const demo = useDemo();
   const facets = useFacets();
   const { jobs } = useJobs();
   const imports = jobs.filter((job) => job.kind === IMPORT);
@@ -431,30 +433,45 @@ export function LibraryPage() {
         <h1 className="text-lg font-semibold tracking-tight">Library</h1>
         <p className="text-[13px] text-muted-foreground">
           {facets.data ? `${facets.data.total.toLocaleString()} CVs in cvscan. ` : ""}
-          Imports run in the background; you can carry on elsewhere and a note appears when each one
-          ends.
+          {!demo &&
+            "Imports run in the background; you can carry on elsewhere and a note appears when each one ends."}
         </p>
       </div>
-      <div className="grid gap-3 md:grid-cols-3">
-        <Upload capability={capabilities.data?.extraction} />
-        <ScanFolder capability={capabilities.data?.server_side_ingest} />
-        <BuildProfile capability={capabilities.data?.web_search} />
-      </div>
-      <section aria-label="Imports">
-        <h2 className="mb-1 text-sm font-semibold">Imports</h2>
-        {imports.length ? (
-          <ul className="divide-y rounded-lg border bg-card px-4" data-testid="imports">
-            {imports.map((job) => (
-              <ImportRow key={job.id} job={job} />
-            ))}
-          </ul>
-        ) : (
-          <p className="text-[13px] text-muted-foreground">
-            Nothing imported in this visit. What each import added, recognised, set aside as not a
-            CV, or could not read is listed here.
+      {demo ? (
+        <div className="rounded-lg border bg-card p-4">
+          <h2 className="text-sm font-semibold">Adding CVs</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            cvscan takes PDFs by upload or from a folder on the server, and can build a profile from
+            a description of a person by searching the public record.
           </p>
-        )}
-      </section>
+          <DemoNote className="mt-2">
+            the eight sample CVs here are fixed, and adding more reads them with a model
+          </DemoNote>
+        </div>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-3">
+          <Upload capability={capabilities.data?.extraction} />
+          <ScanFolder capability={capabilities.data?.server_side_ingest} />
+          <BuildProfile capability={capabilities.data?.web_search} />
+        </div>
+      )}
+      {!demo && (
+        <section aria-label="Imports">
+          <h2 className="mb-1 text-sm font-semibold">Imports</h2>
+          {imports.length ? (
+            <ul className="divide-y rounded-lg border bg-card px-4" data-testid="imports">
+              {imports.map((job) => (
+                <ImportRow key={job.id} job={job} />
+              ))}
+            </ul>
+          ) : (
+            <p className="text-[13px] text-muted-foreground">
+              Nothing imported in this visit. What each import added, recognised, set aside as not a
+              CV, or could not read is listed here.
+            </p>
+          )}
+        </section>
+      )}
       {facets.data && <CorpusStats facets={facets.data} />}
     </main>
   );
