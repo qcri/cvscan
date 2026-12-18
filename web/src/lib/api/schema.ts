@@ -3607,6 +3607,8 @@ export interface operations {
                 keep_also_ai?: boolean;
                 /** @description Shortlist for a saved position (`GET /saved-positions`), by id: its rule replaces the years and doctorate filters and the sort. Not with `role`, `position` or `custom_position`. */
                 saved_position?: string | null;
+                /** @description Instead of the shortlist, the CVs its position left out only because they were never assessed for AI work or for leading (`Candidate.ai_work_assessed`, `leading_assessed`), where the position has a threshold on AI or leading years. Every other filter still applies; with `limit=0`, how many there are. Matches nobody without such a position. */
+                not_assessed_left_out?: boolean;
                 /** @description Shortlist for a position that is not saved, such as a draft from `POST /positions/draft`: a `CustomPosition` as JSON. Applied as `saved_position` is. Not with `role`, `position` or `saved_position`. */
                 custom_position?: string | null;
             };
@@ -5266,6 +5268,8 @@ export interface operations {
                 keep_also_ai?: boolean;
                 /** @description Shortlist for a saved position (`GET /saved-positions`), by id: its rule replaces the years and doctorate filters and the sort. Not with `role`, `position` or `custom_position`. */
                 saved_position?: string | null;
+                /** @description Instead of the shortlist, the CVs its position left out only because they were never assessed for AI work or for leading (`Candidate.ai_work_assessed`, `leading_assessed`), where the position has a threshold on AI or leading years. Every other filter still applies; with `limit=0`, how many there are. Matches nobody without such a position. */
+                not_assessed_left_out?: boolean;
                 /** @description Shortlist for a position that is not saved, such as a draft from `POST /positions/draft`: a `CustomPosition` as JSON. Applied as `saved_position` is. Not with `role`, `position` or `saved_position`. */
                 custom_position?: string | null;
             };
@@ -5375,6 +5379,8 @@ export interface operations {
                 keep_also_ai?: boolean;
                 /** @description Shortlist for a saved position (`GET /saved-positions`), by id: its rule replaces the years and doctorate filters and the sort. Not with `role`, `position` or `custom_position`. */
                 saved_position?: string | null;
+                /** @description Instead of the shortlist, the CVs its position left out only because they were never assessed for AI work or for leading (`Candidate.ai_work_assessed`, `leading_assessed`), where the position has a threshold on AI or leading years. Every other filter still applies; with `limit=0`, how many there are. Matches nobody without such a position. */
+                not_assessed_left_out?: boolean;
                 /** @description Shortlist for a position that is not saved, such as a draft from `POST /positions/draft`: a `CustomPosition` as JSON. Applied as `saved_position` is. Not with `role`, `position` or `saved_position`. */
                 custom_position?: string | null;
             };

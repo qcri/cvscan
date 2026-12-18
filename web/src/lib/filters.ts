@@ -78,6 +78,11 @@ export interface Filters extends Advanced {
   view: View;
   /** Out-of-field CVs are left out unless asked for. */
   includeOutOfField: boolean;
+  /**
+   * Instead of the shortlist, the CVs its position left out only because they were never
+   * assessed for AI work or leading. Informational: nobody joins or leaves the shortlist.
+   */
+  notAssessedLeftOut: boolean;
   /** A candidate whose look-alikes the list shows instead, or null. */
   similar: string | null;
 }
@@ -130,6 +135,7 @@ export const DEFAULT_FILTERS: Filters = {
   page: 1,
   view: "cards",
   includeOutOfField: false,
+  notAssessedLeftOut: false,
   similar: null,
 };
 
@@ -199,6 +205,7 @@ export function filtersFromParams(params: URLSearchParams): Filters {
     page: positiveInt(params.get("page"), 1),
     view,
     includeOutOfField: params.get("out_of_field") === "1",
+    notAssessedLeftOut: params.get("not_assessed") === "1",
     similar: params.get("similar") || null,
   };
 }
@@ -221,6 +228,7 @@ export function paramsFromFilters(filters: Filters): URLSearchParams {
     else params.set(key, String(typeof value === "string" ? value.trim() : value));
   }
   if (filters.includeOutOfField) params.set("out_of_field", "1");
+  if (filters.notAssessedLeftOut) params.set("not_assessed", "1");
   if (filters.similar) params.set("similar", filters.similar);
   if (filters.view === "table") params.set("view", "table");
   if (filters.pageSize !== DEFAULT_PAGE_SIZE) params.set("size", String(filters.pageSize));
@@ -284,6 +292,7 @@ export function searchQuery(filters: Filters, paged = true): Record<string, unkn
     // The position's own order wins in the API, so none is sent with one.
     sort: hasPosition(filters) ? undefined : effectiveSort(filters).sort,
     in_field_only: !filters.includeOutOfField || undefined,
+    not_assessed_left_out: (filters.notAssessedLeftOut && hasPosition(filters)) || undefined,
     limit: paged ? filters.pageSize : undefined,
     offset: paged ? (filters.page - 1) * filters.pageSize : undefined,
   };
@@ -327,7 +336,7 @@ export function activeFilterCount(filters: Filters): number {
 
 /** The advanced filters that are set, reset to their defaults. */
 export function withoutAdvanced(): Partial<Filters> {
-  return { ...DEFAULT_ADVANCED, includeOutOfField: false };
+  return { ...DEFAULT_ADVANCED, includeOutOfField: false, notAssessedLeftOut: false };
 }
 
 // ---------------------------------------------------------------------- applied chips
@@ -421,6 +430,12 @@ export function appliedFilters(filters: Filters, labels: Labels = {}): Applied[]
       id: "out_of_field",
       label: "Including out-of-field CVs",
       remove: { includeOutOfField: false },
+    });
+  if (filters.notAssessedLeftOut && hasPosition(filters))
+    chips.push({
+      id: "not_assessed",
+      label: "Left out: AI work or leading not assessed",
+      remove: { notAssessedLeftOut: false },
     });
   each("exclude_field", (value) => `Not ${field(value).toLowerCase()}`);
   if (filters.exclude_field.length) flag("keep_also_ai", "Also leaving out those with ML work");

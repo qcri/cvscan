@@ -1,0 +1,17 @@
+# The public read-only demo on Render's free tier (docs/demo.md, "Render"). Render reads this file
+# when the repository is connected as a Blueprint. The image is the same single container as the
+# Hugging Face Space: no model key, CVSCAN_DEMO=1, every change and every model call refused.
+services:
+  - type: web
+    name: cvscan-demo
+    runtime: docker
+    plan: free
+    branch: main
+    autoDeploy: true
+    dockerfilePath: ./deploy/huggingface/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/backend/health
+    envVars:
+      # The port the image's web server listens on; Render routes traffic to it.
+      - key: PORT
+        value: "7860"

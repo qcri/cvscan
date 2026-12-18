@@ -1,7 +1,7 @@
 # The public demo
 
 A read-only cvscan over the eight fictional CVs in `samples/`, meant to be published to anyone, for
-example as a Hugging Face Space. Visitors can browse, filter, shortlist, compare and read everything
+example on Render's free tier or as a Hugging Face Space. Visitors can browse, filter, shortlist, compare and read everything
 that was prepared, but they cannot change anything, and the demo never calls a model. It holds no
 model key, so it costs nothing to run and cannot be abused to spend money.
 
@@ -104,12 +104,40 @@ This is a single container. The API runs on loopback (port 8000 inside the conta
 app serves port 7860 and proxies to the API. At start-up the database is copied to `/tmp`, so a
 read-only filesystem is fine. The container runs as uid 1000.
 
+## Publishing it on Render (free)
+
+Publishing is an outward-facing step. Do it only once the owner has approved it.
+
+Render's free web services run a Docker image built from a public repository. `render.yaml` at the
+root of the repository describes the demo: the same image as above, on the free plan, with Render
+routing to port 7860 and checking `/api/backend/health`. A free service sleeps after 15 minutes
+without visitors; the first visit after that waits about a minute while it wakes. The demo needs
+about 130 MB of the free plan's 512 MB.
+
+1. Sign in at [render.com](https://render.com) (a GitHub sign-in is fine).
+2. Either:
+   - **Blueprint** (redeploys on every push to `main`): **New → Blueprint**, connect the
+     repository, and Render reads `render.yaml`. Connecting a repository in an organisation needs
+     Render's GitHub app installed there, which an organisation owner may have to approve.
+   - **Public repository** (no GitHub app): **New → Web Service → Public Git Repository**, paste the
+     repository URL, and set Language **Docker**, Branch `main`, Dockerfile Path
+     `./deploy/huggingface/Dockerfile`, Docker Build Context Directory `.`, Instance Type **Free**,
+     Health Check Path `/api/backend/health`, and one environment variable, `PORT` = `7860`. This
+     form does not redeploy on push: use **Manual Deploy** after a change.
+3. Render builds the image and starts it at `https://<service-name>.onrender.com`. Open it and check
+   the banner, a candidate, an interview and a conversation.
+
+Add no secrets or variables beyond `PORT`, and never a model key.
+
 ## Publishing it as a Hugging Face Space
+
+Docker Spaces need a paid plan (PRO for a personal account, Team or Enterprise for an organisation);
+only static Spaces are free.
 
 Publishing is an outward-facing step. Do it only once the owner has approved it.
 
 1. On huggingface.co, create a Space: **New → Space**, Space SDK **Docker**, a blank template,
-   hardware **CPU basic** (free), and the visibility you want.
+   hardware **CPU basic**, and the visibility you want.
 2. Stage the files the Space needs from a clean checkout of the commit you want to publish:
 
    ```sh

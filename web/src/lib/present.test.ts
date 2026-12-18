@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Candidate, PositionView } from "./api/types";
-import { candidateFacts, factText, gateFlags, indexPositions, scoreTone } from "./present";
+import {
+  candidateFacts,
+  factText,
+  gateFlags,
+  indexPositions,
+  leftOutCount,
+  scoreTone,
+} from "./present";
 
 const positions = indexPositions([
   {
@@ -150,4 +157,13 @@ it("explains a zero education score with the scorer's own note", () => {
     { label: "out of field", why: "No computing degree." },
     { label: "academic only", why: expect.any(String) },
   ]);
+});
+
+describe("leftOutCount", () => {
+  it("says more only beside a list", () => {
+    expect(leftOutCount(1, 0)).toBe("1 CV");
+    expect(leftOutCount(2, 0)).toBe("2 CVs");
+    expect(leftOutCount(1, 3)).toBe("1 more CV");
+    expect(leftOutCount(2, 3)).toBe("2 more CVs");
+  });
 });

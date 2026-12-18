@@ -37,7 +37,7 @@ import {
   type Filters,
 } from "@/lib/filters";
 import { parsePositionParam, positionParam } from "@/lib/own-position";
-import { indexPositions } from "@/lib/present";
+import { indexPositions, leftOutCount } from "@/lib/present";
 import {
   useCandidates,
   useCapabilities,
@@ -45,6 +45,7 @@ import {
   useFacets,
   useFieldsOfWork,
   useHiddenOutOfField,
+  useNotAssessedLeftOut,
   usePositions,
   useSavedPositions,
 } from "@/lib/queries";
@@ -119,10 +120,18 @@ function Pager({
 }
 
 /** "1 more CV left out by the field-of-work rule · Show", with the rule a click away. */
-function LeftOutLine({ count, onShow }: { count: number; onShow: () => void }) {
+function LeftOutLine({
+  count,
+  shown,
+  onShow,
+}: {
+  count: number;
+  shown: number;
+  onShow: () => void;
+}) {
   return (
     <p className="text-[13px] text-muted-foreground" data-testid="hidden-line">
-      {count} more {count === 1 ? "CV" : "CVs"} left out by the{" "}
+      {leftOutCount(count, shown)} left out by the{" "}
       <Popover>
         <PopoverTrigger className="underline decoration-dotted underline-offset-4 hover:text-foreground">
           field-of-work rule
@@ -139,6 +148,55 @@ function LeftOutLine({ count, onShow }: { count: number; onShow: () => void }) {
       ·{" "}
       <Button variant="link" className="h-auto p-0 text-[13px]" onClick={onShow}>
         Show
+      </Button>
+    </p>
+  );
+}
+
+const NOT_ASSESSED_EXPLAINED =
+  "This position asks for more than a number of years of AI work or of leading. These CVs meet " +
+  "the rest of it, but no role on them was assessed for at least one of the two, so that figure " +
+  "counts as 0 years and misses the requirement. Re-extracting a CV may supply the assessment. " +
+  "Showing them changes nobody's place on the shortlist.";
+
+/** "2 more CVs left out because AI work or leading was never assessed · Show". */
+function NotAssessedLine({
+  count,
+  shown,
+  onShow,
+}: {
+  count: number;
+  shown: number;
+  onShow: () => void;
+}) {
+  return (
+    <p className="text-[13px] text-muted-foreground" data-testid="not-assessed-line">
+      {leftOutCount(count, shown)} left out because{" "}
+      <Popover>
+        <PopoverTrigger className="underline decoration-dotted underline-offset-4 hover:text-foreground">
+          AI work or leading was never assessed
+        </PopoverTrigger>
+        <PopoverContent className="w-80 text-sm" align="start">
+          <p className="font-medium">Never assessed</p>
+          <p className="mt-1 text-muted-foreground">{NOT_ASSESSED_EXPLAINED}</p>
+        </PopoverContent>
+      </Popover>{" "}
+      ·{" "}
+      <Button variant="link" className="h-auto p-0 text-[13px]" onClick={onShow}>
+        Show
+      </Button>
+    </p>
+  );
+}
+
+/** Said above the list while it shows those CVs instead of the shortlist, with the way back. */
+function ShowingNotAssessed({ onBack }: { onBack: () => void }) {
+  return (
+    <p className="text-[13px] text-muted-foreground" data-testid="not-assessed-showing">
+      Showing the CVs this position left out because AI work or leading was never assessed on them,
+      not the shortlist ·{" "}
+      <Button variant="link" className="h-auto p-0 text-[13px]" onClick={onBack}>
+        Back to the shortlist
       </Button>
     </p>
   );
@@ -166,6 +224,8 @@ export function CandidatesPage() {
   const ids = useMemo(() => items.map((item) => item.id), [items]);
   const employment = useEmployment(ids);
   const hidden = useHiddenOutOfField(filters, results.data?.total);
+  const notAssessed = useNotAssessedLeftOut(filters);
+  const showingNotAssessed = filters.notAssessedLeftOut && hasPosition(filters);
   const labels = useMemo(
     () => ({ field: (value: string) => fields.data?.get(value)?.label ?? value }),
     [fields.data],
@@ -495,7 +555,20 @@ export function CandidatesPage() {
       )}
 
       {hidden.data ? (
-        <LeftOutLine count={hidden.data} onShow={() => update({ includeOutOfField: true })} />
+        <LeftOutLine
+          count={hidden.data}
+          shown={total}
+          onShow={() => update({ includeOutOfField: true })}
+        />
+      ) : null}
+      {showingNotAssessed ? (
+        <ShowingNotAssessed onBack={() => update({ notAssessedLeftOut: false })} />
+      ) : notAssessed.data ? (
+        <NotAssessedLine
+          count={notAssessed.data}
+          shown={total}
+          onShow={() => update({ notAssessedLeftOut: true })}
+        />
       ) : null}
 
       {results.isError && !results.data ? (
