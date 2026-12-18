@@ -131,6 +131,15 @@ def search_candidates(
             "years and doctorate filters and the sort. Not with `role`, `position` or `custom_position`."
         ),
     ] = None,
+    not_assessed_left_out: Annotated[
+        bool,
+        Query(
+            description="Instead of the shortlist, the CVs its position left out only because they were never "
+            "assessed for AI work or for leading (`Candidate.ai_work_assessed`, `leading_assessed`), where the "
+            "position has a threshold on AI or leading years. Every other filter still applies; with `limit=0`, "
+            "how many there are. Matches nobody without such a position."
+        ),
+    ] = False,
     custom_position: Annotated[
         str | None,
         Query(
@@ -176,6 +185,7 @@ def search_candidates(
         untagged_only=untagged_only,
         exclude_fields=exclude_field or [],
         keep_also_ai=keep_also_ai,
+        not_assessed_left_out=not_assessed_left_out,
         # No sort asked for: rank by relevance when there are terms to rank against, by score
         # otherwise. An explicit `sort` is honoured either way -- "filter by text, order by
         # score" is a real request, and it used to be silently overridden.

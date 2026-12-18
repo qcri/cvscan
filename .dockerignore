@@ -17,6 +17,9 @@ cvscan.db-shm
 *.db
 *.db-wal
 *.db-shm
+# The demo database is build input for deploy/huggingface/Dockerfile, on hosts that read only this
+# file (its own Dockerfile.dockerignore keeps it too). The main image never copies it.
+!deploy/huggingface/demo.db
 
 # Not needed at runtime.
 tests

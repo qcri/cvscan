@@ -38,9 +38,7 @@ export function useFilters() {
   /** Change filters. Anything but a page change starts again from page one. */
   const update = useCallback(
     (change: Partial<Filters>) => {
-      const next = { ...filters, ...change };
-      if (!("page" in change)) next.page = 1;
-      if (next.view === "cards") next.pageSize = Math.min(next.pageSize, MOST_CARDS);
+      const next = changed(filters, change);
       const query = paramsFromFilters(next);
       // On a candidate's page the list is underneath, so the change goes to the list's address.
       const href =
@@ -52,4 +50,28 @@ export function useFilters() {
 
   const query = useMemo(() => paramsFromFilters(filters), [filters]);
   return { filters, update, query, stale };
+}
+
+/** Whether `next` shortlists for a different position than `before`. */
+export function positionChanged(before: Filters, next: Filters): boolean {
+  return (
+    before.savedPosition !== next.savedPosition ||
+    before.customPosition !== next.customPosition ||
+    before.position.join("\n") !== next.position.join("\n") ||
+    (next.position.length > 1 && before.positionsMatch !== next.positionsMatch)
+  );
+}
+
+/**
+ * The filters after `change`: anything but a page change starts again from page one, and another
+ * position starts again from its shortlist, since the left-out view belongs to the position it was
+ * opened for.
+ */
+export function changed(filters: Filters, change: Partial<Filters>): Filters {
+  const next = { ...filters, ...change };
+  if (!("page" in change)) next.page = 1;
+  if (!("notAssessedLeftOut" in change) && positionChanged(filters, next))
+    next.notAssessedLeftOut = false;
+  if (next.view === "cards") next.pageSize = Math.min(next.pageSize, MOST_CARDS);
+  return next;
 }

@@ -7,7 +7,7 @@ import { api, ApiError, BACKEND, detailOf, unwrap } from "./api/client";
 import type { DocumentRow, EmploymentView, Facets, FieldView } from "./api/types";
 import type { paths } from "./api/schema";
 import { forEachId, type EachOutcome } from "./bulk";
-import { searchQuery, type Filters } from "./filters";
+import { hasPosition, searchQuery, type Filters } from "./filters";
 
 export function useFacets() {
   return useQuery({
@@ -102,6 +102,25 @@ export function useHiddenOutOfField(filters: Filters, shown: number | undefined)
     queryFn: async ({ signal }) =>
       unwrap(await api.GET("/candidates", { params: { query }, signal })).total,
     select: (total) => Math.max(0, total - (shown ?? 0)),
+  });
+}
+
+/**
+ * How many CVs the list's position left out only because they were never assessed for AI work or
+ * leading (`not_assessed_left_out`). Asked only while a position decides the list and the list is
+ * the shortlist itself.
+ */
+export function useNotAssessedLeftOut(filters: Filters) {
+  const query = {
+    ...searchQuery({ ...filters, notAssessedLeftOut: true }),
+    limit: 0,
+    offset: 0,
+  } as CandidateQuery;
+  return useQuery({
+    queryKey: ["candidates", "count", query],
+    enabled: hasPosition(filters) && !filters.notAssessedLeftOut,
+    queryFn: async ({ signal }) =>
+      unwrap(await api.GET("/candidates", { params: { query }, signal })).total,
   });
 }
 

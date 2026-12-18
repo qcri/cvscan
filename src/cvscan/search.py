@@ -78,6 +78,58 @@ _MEASURE_COLUMNS: dict[str, str] = {
     "leadership_years": "c.leadership_years",
 }
 
+#: The measures a CV's roles are judged for one by one, with the role flag each is counted from. A
+#: CV read before the flags existed has every role unjudged, stores 0 for the measure, and so fails
+#: any threshold on it without having been assessed (`Candidate.ai_work_assessed`).
+_JUDGED_FLAGS: dict[str, str] = {"ai_years": "ai_work", "leadership_years": "leads"}
+
+
+def _not_assessed(flag: str) -> str:
+    """SQL true when the candidate has roles and none of them carries `flag` -- the stored record's
+    own roles, so a record written before the computed `*_assessed` keys existed reads the same."""
+    return (
+        "(json_array_length(c.doc, '$.cv.experience') > 0 AND NOT EXISTS (SELECT 1 FROM "
+        f"json_each(c.doc, '$.cv.experience') r WHERE json_extract(r.value, '$.{flag}') IS NOT NULL))"
+    )
+
+
+def _rule(doctorate: str, needs: dict[str, float], *, not_assessed_left_out: bool) -> tuple[list[str], list[Any]]:
+    """A position's requirement as WHERE clauses: its doctorate rule, then strictly more than each
+    threshold -- the rule `profiles.Profiles.place` applies.
+
+    With `not_assessed_left_out`, the candidates that rule leaves out only for an AI-work or leading
+    figure their CV was never assessed for: they meet everything else, and miss at least one of
+    those thresholds, each missed one unassessed. No such threshold, no such candidate.
+    """
+    where: list[str] = []
+    params: list[Any] = []
+    if doctorate == "required":
+        where.append("c.field_doctorate = 1")
+    elif doctorate == "excluded":
+        where.append("c.holds_doctorate = 0")
+    judged = {name: value for name, value in needs.items() if name in _JUDGED_FLAGS}
+    for name, threshold in needs.items():
+        if not_assessed_left_out and name in judged:
+            where.append(f"({_MEASURE_COLUMNS[name]} > ? OR {_not_assessed(_JUDGED_FLAGS[name])})")
+        else:
+            where.append(f"{_MEASURE_COLUMNS[name]} > ?")
+        params.append(threshold)
+    if not_assessed_left_out:
+        if not judged:
+            where.append("0")
+        else:
+            where.append("NOT (" + " AND ".join(f"{_MEASURE_COLUMNS[name]} > ?" for name in judged) + ")")
+            params.extend(judged.values())
+    return where, params
+
+
+def reads_unassessed_years(query: SearchQuery) -> bool:
+    """Whether the position this query shortlists for has a threshold on AI or leading years -- the
+    only rules a CV whose roles were never assessed for those can be left out by."""
+    if query.custom is not None:
+        return any(name in _JUDGED_FLAGS for name in query.custom.more_than.set())
+    return any(name in _JUDGED_FLAGS for role in query.positions for name in POSITIONS[role].more_than.set())
+
 
 @dataclass(slots=True)
 class SearchQuery:
@@ -158,6 +210,11 @@ class SearchQuery:
     #: the position presets: shortlisting for a role is exactly when the strongest CVs should be
     #: at the top of the page rather than wherever the score puts them.
     featured_first: bool = False
+    #: Instead of the shortlist, the candidates its position left out only because their CV was
+    #: never assessed for AI work or for leading, where the position's rule has a threshold on one
+    #: (`reads_unassessed_years`). Every other filter still applies. Informational: what a reviewer
+    #: reads to decide whether to re-extract them. Matches nobody without such a position.
+    not_assessed_left_out: bool = False
     sort: Sort = Sort.combined
     limit: int | None = None
     offset: int = 0
@@ -359,19 +416,47 @@ def build_sql(query: SearchQuery) -> tuple[str, list[Any]]:
         # scorer owns, so the stored answer is what to filter on, and several rungs are any of them.
         wanted = list(dict.fromkeys(query.positions))
         joiner = " AND " if query.positions_match is SkillsMatch.all else " OR "
-        where.append("(" + joiner.join("instr(c.positions, ?) > 0" for _ in wanted) + ")")
-        params.extend(f",{role.value}," for role in wanted)
+        placed = "(" + joiner.join("instr(c.positions, ?) > 0" for _ in wanted) + ")"
+        placed_params = [f",{role.value}," for role in wanted]
+        if not query.not_assessed_left_out:
+            where.append(placed)
+            params.extend(placed_params)
+        elif query.positions_match is SkillsMatch.all and len({ROLE_LADDERS[role].id for role in wanted}) < len(wanted):
+            # Two rungs of one ladder: a candidate holds the highest they reach, so nobody fits both,
+            # assessed or not -- the missing assessment is not what keeps anyone out.
+            where.append("0")
+        else:
+            # Not on the shortlist, and kept off it by a rung's AI or leading threshold alone: for
+            # any of the rungs, or -- when every rung must fit -- for each rung they do not hold.
+            rungs: list[str] = []
+            for role in wanted:
+                clauses, rung_params = _rule(
+                    ROLE_LADDERS[role].doctorate, POSITIONS[role].more_than.set(), not_assessed_left_out=True
+                )
+                relaxed = "(" + " AND ".join(clauses) + ")"
+                if query.positions_match is SkillsMatch.all:
+                    rungs.append(f"(instr(c.positions, ?) > 0 OR {relaxed})")
+                    params.append(f",{role.value},")
+                else:
+                    rungs.append(relaxed)
+                params.extend(rung_params)
+            where.append("(" + joiner.join(rungs) + ")")
+            where.append(f"NOT {placed}")
+            params.extend(placed_params)
 
     if query.custom is not None:
         # The same rule `profiles.Profiles.place` applies to a rung, over the columns the scorer
         # stored the measures in: the doctorate flags, then strictly more than each threshold.
-        if query.custom.doctorate == "required":
-            where.append("c.field_doctorate = 1")
-        elif query.custom.doctorate == "excluded":
-            where.append("c.holds_doctorate = 0")
-        for name, threshold in query.custom.more_than.set().items():
-            where.append(f"{_MEASURE_COLUMNS[name]} > ?")
-            params.append(threshold)
+        clauses, rule_params = _rule(
+            query.custom.doctorate,
+            query.custom.more_than.set(),
+            not_assessed_left_out=query.not_assessed_left_out,
+        )
+        where.extend(clauses)
+        params.extend(rule_params)
+    elif query.not_assessed_left_out and not query.positions:
+        # No position, so no rule to have left anybody out.
+        where.append("0")
 
     if query.doctorate_only:
         where.append("c.field_doctorate = 1")

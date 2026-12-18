@@ -181,3 +181,11 @@ export function roleLine(candidate: Candidate, employment?: EmploymentView): str
   const role = (candidate.cv.experience ?? []).find((one) => one.employer === employment.employer);
   return [employment.employer, role?.title].filter(Boolean).join(" · ");
 }
+
+/**
+ * "2 CVs" when the list is empty, "2 more CVs" beside a list: "more" says these are in addition to
+ * what is shown, which reads wrongly under "0 of 8 CVs match".
+ */
+export function leftOutCount(count: number, shown: number): string {
+  return `${count} ${shown > 0 ? "more " : ""}${count === 1 ? "CV" : "CVs"}`;
+}
