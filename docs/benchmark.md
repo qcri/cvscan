@@ -202,8 +202,9 @@ The references are the ground truth, so they were checked by hand against the te
   - `priya_venkatesan`: `gpa_raw` is "GPA 8.6/10" rather than "8.6/10" as written after the label.
   - `daniel_okafor`: the PDF prints "GPA First Class Honours | First Class Honours", a renderer
     quirk of `make_samples.py` (the classification is both the grade and the honours).
-  - None of the 8 sidecars has `sector`, `leads` or `ai_work`, fields added to the schema after
-    they were written. Neither is scored here, but cvscan's research scoring reads them.
+  - `sector`, `leads` and `ai_work` were added to the 8 sidecars after these runs, each role's
+    value being the majority of the 15 extractions here (true only with 8 or more votes for true).
+    None of the three is scored here, but cvscan's research scoring reads them.
 - The new references in `benchmarks/cvs/` were corrected four times after the first run, each a
   mistake in the reference rather than in a model, and the affected CVs re-extracted where the
   page changed:

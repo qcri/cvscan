@@ -18,6 +18,7 @@ from ..models import DEGREE_ABBREVIATIONS, POSITIONS, ROLE_LABELS, Candidate, De
 from ..rankings import load_table
 from ..scoring import breakdown_lines, is_ongoing_role
 from ..search import ROLE_PRESETS, Role, SearchQuery, SkillsMatch, Sort, describe_custom, for_custom, for_role
+from ..services.listing import ladder_years
 from ..services.positions import PositionNotFound, find_position
 from .common import DEFAULT_DB, DbOption, _existing, _one, console, errors
 from .ingest import _print_sources
@@ -333,7 +334,7 @@ def show(
         console.print(
             f"  [dim]{escape(ROLE_LABELS[rung])} record: {index}{_bar(POSITIONS[rung].h_index_bar)}"
             f" · {papers}{_bar(POSITIONS[rung].publications_bar)}"
-            f" · {candidate.ai_years:.1f} yrs of AI work, {candidate.leadership_years:.1f} leading[/]"
+            f" · {ladder_years(candidate)}[/]"
         )
 
     for label, breakdown in (("education", candidate.education_score), ("experience", candidate.experience_score)):

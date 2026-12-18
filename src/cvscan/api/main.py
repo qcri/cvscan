@@ -10,10 +10,12 @@ import secrets
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from ..store import Store
+from .demo import READ_METHOD, REFUSAL, listed, unlisted_plain_route
 from .deps import StoreDep, get_settings
 from .routes import (
     candidates,
@@ -46,6 +48,20 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
+def refuse_unlisted_reads(request: Request) -> None:
+    """In the public demo, refuse a GET unless the route it was routed to is on the demo's list.
+
+    The second of the demo's two checks, on every route the app holds (an app-wide dependency), and
+    on the route actually selected rather than on the path's shape: a new route whose path happens
+    to look like a listed one is still refused until it is listed itself.
+    """
+    if not get_settings().demo:
+        return
+    route = request.scope.get("route")
+    if not listed(request.method, getattr(route, "path", "")):
+        raise HTTPException(status_code=403, detail=REFUSAL)
+
+
 app = FastAPI(
     title="cvscan",
     version="0.1.0",
@@ -55,6 +71,7 @@ app = FastAPI(
         "CLI uses, so the CLI, the API and the web app built on it filter on the same fields."
     ),
     lifespan=lifespan,
+    dependencies=[Depends(refuse_unlisted_reads)],
 )
 
 
@@ -89,6 +106,42 @@ async def require_token(request: Request, call_next):
                 headers={"WWW-Authenticate": "Bearer"},
             )
     return await call_next(request)
+
+
+@app.middleware("http")
+async def refuse_in_demo(request: Request, call_next):
+    """In the public demo, refuse every method but GET, before routing and before a body is read --
+    and a GET any route the route check cannot see would answer (a plain route, a mount, a host).
+
+    The first of the demo's two checks (see `cvscan.api.demo`); `refuse_unlisted_reads` is the second.
+    A middleware for the reason the token check is one: nothing added later can skip it.
+    """
+    if get_settings().demo and (
+        request.method != READ_METHOD or unlisted_plain_route(app.router.routes, request.scope)
+    ):
+        return JSONResponse(status_code=403, content={"detail": REFUSAL})
+    return await call_next(request)
+
+
+class RefuseWebSocketsInDemo:
+    """In the public demo, close every WebSocket before it opens.
+
+    The app has no WebSocket route, and the HTTP middleware above never sees one: this keeps a route
+    added later behind the same default as everything else. Pure ASGI, since that is the only layer
+    a WebSocket passes through before its handler.
+    """
+
+    def __init__(self, inner: ASGIApp) -> None:
+        self.inner = inner
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "websocket" and get_settings().demo:
+            await send({"type": "websocket.close", "code": 1008, "reason": "read-only demo"})
+            return
+        await self.inner(scope, receive, send)
+
+
+app.add_middleware(RefuseWebSocketsInDemo)
 
 
 @app.get("/health", tags=["meta"], summary="Liveness and store size")

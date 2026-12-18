@@ -14,7 +14,7 @@ import io
 from collections.abc import Iterable, Mapping, Sequence
 
 from .. import profiles
-from ..models import POSITIONS, ROLE_LABELS, Candidate, Role, source_label
+from ..models import NOT_ASSESSED, POSITIONS, ROLE_LABELS, Candidate, Role, source_label
 from ..profiles import label_key
 from ..scoring import current_or_last_employment, is_ongoing_role
 
@@ -116,8 +116,13 @@ def table_row(candidate: Candidate, tags: Sequence[str] = ()) -> dict[str, objec
         "publications": candidate.cv.publications_count,
         # The two numbers a research rung is decided on, for the candidates that have a rung. Blank
         # for everyone else: nothing on the engineering ladder is decided by them.
-        "ai_years": candidate.ai_years if on_research_ladder else None,
-        "leadership_years": candidate.leadership_years if on_research_ladder else None,
+        # "not assessed" rather than 0.0 for a CV read before its roles were judged for either.
+        "ai_years": (candidate.ai_years if candidate.ai_work_assessed else NOT_ASSESSED)
+        if on_research_ladder
+        else None,
+        "leadership_years": (candidate.leadership_years if candidate.leading_assessed else NOT_ASSESSED)
+        if on_research_ladder
+        else None,
         "net_years_experience": candidate.years_experience,
         "education_score": candidate.education_score.total,
         "experience_score": candidate.experience_score.total,
@@ -150,6 +155,14 @@ def _bar(bar: int | None) -> str:
     return f" (bar {bar})" if bar is not None else ""
 
 
+def ladder_years(candidate: Candidate) -> str:
+    """The two figures a research rung is decided on, as words: "7.2 yrs of AI work, 5.8 leading",
+    with "not assessed" for one no role of the CV was judged for."""
+    ai = f"{candidate.ai_years:.1f} yrs of AI work" if candidate.ai_work_assessed else f"AI work {NOT_ASSESSED}"
+    leading = f"{candidate.leadership_years:.1f} leading" if candidate.leading_assessed else f"leading {NOT_ASSESSED}"
+    return f"{ai}, {leading}"
+
+
 def research_summary(candidate: Candidate) -> str:
     """Why a scientist sits at this rung, and how their published record reads against its bars.
 
@@ -174,7 +187,7 @@ def research_summary(candidate: Candidate) -> str:
     said = " · ".join(part for part in stated if part)
     # The rung's own basis first: it is what a reviewer questioning the tag wants, and the two
     # numbers are what separate this rung from the one above it.
-    ladder = f"{ROLE_LABELS[rung]} — {candidate.ai_years:.1f} yrs of AI work, {candidate.leadership_years:.1f} leading"
+    ladder = f"{ROLE_LABELS[rung]} — {ladder_years(candidate)}"
     if not said:
         return f"{ladder}. The CV states neither an h-index nor a publication count."
     return f"{ladder} · {said}"

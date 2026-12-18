@@ -689,6 +689,16 @@ def written_on(cv: ExtractedCV, raw_text: str) -> str:
     return "\n".join(one for one in (*(cv.links or []), raw_text or "", cv.transcript or "") if one)
 
 
+#: What every surface says in place of a figure no role of the CV was judged for (see
+#: `Candidate.ai_work_assessed`). Not "0", which would say the roles were judged and found wanting.
+NOT_ASSESSED = "not assessed"
+
+
+def _assessed(cv: ExtractedCV, flag: Literal["ai_work", "leads"]) -> bool:
+    """Whether any role carries `flag` -- or there are no roles, when 0 years is simply true."""
+    return not cv.experience or any(getattr(role, flag) is not None for role in cv.experience)
+
+
 class Candidate(BaseModel):
     """An ingested CV: what was extracted, plus everything cvscan derived from it."""
 
@@ -802,6 +812,22 @@ class Candidate(BaseModel):
     @property
     def display_name(self) -> str:
         return self.cv.full_name or f"(unnamed) {source_label(self.source_path)}"
+
+    @computed_field(  # type: ignore[prop-decorator]  # pydantic's documented form
+        description="False when the CV has roles and none of them says whether it was AI work, so "
+        "`ai_years` is 0 for want of an answer rather than because the roles were judged. Display "
+        "only: the rungs and rules still read the 0."
+    )
+    @property
+    def ai_work_assessed(self) -> bool:
+        return _assessed(self.cv, "ai_work")
+
+    @computed_field(  # type: ignore[prop-decorator]  # pydantic's documented form
+        description="As `ai_work_assessed`, for `leadership_years` and whether a role led people."
+    )
+    @property
+    def leading_assessed(self) -> bool:
+        return _assessed(self.cv, "leads")
 
     @computed_field(  # type: ignore[prop-decorator]  # pydantic's documented form
         description="Whether this CV is flagged as featured. See `featured_for` for why."

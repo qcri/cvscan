@@ -5,7 +5,7 @@
   "phone": "+44 7700 900123",
   "location": "London, United Kingdom",
   "links": [
-    "https://linkedin.com/in/danielokafor"
+    "https://example.com/danielokafor"
   ],
   "headline": "Platform engineering lead. Kubernetes, observability, cost control at scale.",
   "education": [
@@ -36,6 +36,9 @@
       "is_current": true,
       "location": "London, UK",
       "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
       "summary": "Owns the multi-tenant Kubernetes platform and the service mesh migration."
     },
     {
@@ -47,6 +50,9 @@
       "is_current": false,
       "location": "Edinburgh, UK",
       "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
       "summary": "Ran the incident programme and cut alert noise by three quarters."
     },
     {
@@ -58,6 +64,9 @@
       "is_current": false,
       "location": "London, UK",
       "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
       "summary": "Automated fleet provisioning across three regions."
     }
   ],

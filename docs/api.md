@@ -139,6 +139,9 @@ keep working. It is one shared secret, not user accounts — enough to keep a se
 candidates' contact details off the open network, and not a substitute for a proxy that
 authenticates people.
 
+Set `CVSCAN_DEMO=1` for the public read-only demo: every request but a read of a listed route
+answers 403, and `GET /capabilities` reports `demo: true`. See [the public demo](demo.md).
+
 Unset, the API is open, so compose binds it to `127.0.0.1`. It can delete candidates and spend money on extraction, research and chat, so
 put an authenticating reverse proxy in front before setting `CVSCAN_BIND` to anything wider.
 Setting `CVSCAN_CV_ROOT` to an empty value disables server-side path ingest entirely,

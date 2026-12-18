@@ -142,6 +142,7 @@ The code is layered (interfaces → services → core), and CI enforces the laye
 | [REST API](docs/api.md) · [Command line](docs/cli.md) | reference |
 | [Architecture](docs/architecture.md) | how the code is organised |
 | [Limits worth knowing](docs/limits.md) | what the scores are not, and how to use them fairly |
+| [The public demo](docs/demo.md) | read-only mode, the prepared content, publishing it as a Hugging Face Space |
 
 ## Responsible use
 

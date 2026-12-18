@@ -130,6 +130,13 @@ class TestTheWorkspace:
             assert len(cells) == len(header.split("\t")), row
             assert (root / "candidates" / f"{cells[-1]}.json").is_file()
 
+    def test_the_index_says_when_no_role_was_judged_rather_than_zero(self, tmp_path, scorer):
+        person = a_candidate(scorer)
+        assert not person.ai_work_assessed, "the fixture's roles carry no ai_work"
+        header, row = (write_workspace(tmp_path / "ws", [person]) / "index.tsv").read_text().splitlines()
+        cells = dict(zip(header.split("\t"), row.split("\t"), strict=True))
+        assert (cells["ai_years"], cells["leading_years"]) == ("not assessed", "not assessed")
+
     def test_the_sizes_in_the_readme_are_the_sizes_on_disk(self, tmp_path, scorer):
         """The persona tells the agent to trust these numbers. An Arabic CV is two bytes a character,
         and a size counted in characters would send it into the one file it was told it could read."""

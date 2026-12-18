@@ -131,6 +131,77 @@ class TestAnInvalidReply:
             ask_for(Verdict, "p", system="s", llm=on(endpoint, monkeypatch))
 
 
+class TestAnAnswerWrappingAList:
+    """An unenforced reply is searched for its answer, largest object first. Largest by the text it
+    spans: ranked by key count, an item of the list outranked the one-key wrapper, and since the
+    wrapper's list has a default, every interview came back with no questions."""
+
+    REPLY = json.dumps(
+        {
+            "questions": [
+                {"ask": "Which decision did you own?", "probes": "ownership", "because": "the lead role"},
+                {"ask": "Which paper shows it?", "probes": "depth", "because": "14 publications"},
+            ]
+        }
+    )
+
+    def test_the_wrapper_is_tried_before_what_it_holds(self):
+        from cvscan.llm import objects_in
+
+        assert list(objects_in(self.REPLY)[0]) == ["questions"]
+
+    def test_a_structured_answer_keeps_its_list(self, monkeypatch):
+        from cvscan.interview.models import Questions
+
+        monkeypatch.setenv("CVSCAN_SERVER_SIDE_SCHEMA", "false")
+        endpoint = Endpoint((200, completion(f"Here is the interview:\n{self.REPLY}")))
+        found = ask_for(Questions, "p", system="s", llm=on(endpoint, monkeypatch))
+        assert [one.probes for one in found.questions] == ["ownership", "depth"]
+        assert "response_format" not in endpoint.bodies[0]
+
+
+class TestAnUnrelatedObjectInTheReply:
+    """Span alone would rank an echoed example or an envelope ahead of the answer; a schema with
+    defaults validates either as an empty answer. The object naming the schema's fields wins."""
+
+    class Answer(BaseModel):
+        answer: str = ""
+        confidence: int = 0
+
+    def ask(self, text, monkeypatch):
+        monkeypatch.setenv("CVSCAN_SERVER_SIDE_SCHEMA", "false")
+        endpoint = Endpoint((200, completion(text)))
+        return ask_for(self.Answer, "p", system="s", llm=on(endpoint, monkeypatch))
+
+    def test_a_longer_example_before_the_answer(self, monkeypatch):
+        text = json.dumps({"example": "x" * 100}) + "\n" + json.dumps({"answer": "yes", "confidence": 1})
+        assert self.ask(text, monkeypatch) == self.Answer(answer="yes", confidence=1)
+
+    def test_an_item_repeating_its_wrappers_fields_does_not_displace_it(self, monkeypatch):
+        class Item(BaseModel):
+            questions: list[str]
+            summary: str
+
+        class Wrapped(BaseModel):
+            questions: list[Item] = []
+            summary: str = ""
+
+        monkeypatch.setenv("CVSCAN_SERVER_SIDE_SCHEMA", "false")
+        text = json.dumps({"questions": [{"questions": [], "summary": "item"}]})
+        endpoint = Endpoint((200, completion(text)))
+        found = ask_for(Wrapped, "p", system="s", llm=on(endpoint, monkeypatch))
+        assert [one.summary for one in found.questions] == ["item"]
+
+    def test_a_malformed_answer_is_not_masked_by_an_unrelated_object(self, monkeypatch):
+        text = json.dumps({"answer": "yes", "confidence": "high"}) + "\n" + json.dumps({"ok": True})
+        with pytest.raises(ExtractionError, match="did not match the schema"):
+            self.ask(text, monkeypatch)
+
+    def test_an_envelope_around_the_answer(self, monkeypatch):
+        text = json.dumps({"result": {"answer": "yes", "confidence": 1}})
+        assert self.ask(text, monkeypatch) == self.Answer(answer="yes", confidence=1)
+
+
 class TestCredentials:
     def test_a_local_endpoint_needs_no_key_and_is_sent_none(self, monkeypatch):
         endpoint = Endpoint((200, completion("hello")))

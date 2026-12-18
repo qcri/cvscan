@@ -3,6 +3,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { Loader2, MessageSquareText, X } from "lucide-react";
 import { useState } from "react";
+import { DemoNote } from "@/components/demo";
+import { useDemo } from "@/lib/queries";
 import { IconButton } from "@/components/icon-button";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -63,7 +65,8 @@ export function DescribeComposer({
       }),
   });
   const ask = (said: string) => read.mutate({ said, basis: filters });
-  const ready = capability?.ready !== false;
+  const demo = useDemo();
+  const ready = capability?.ready !== false && !demo;
   const preview = proposal
     ? readingPreview(
         filters,
@@ -146,12 +149,17 @@ export function DescribeComposer({
           ))}
         </div>
       )}
-      {!ready && (
-        <p className="mt-2 pl-6 text-[13px] text-muted-foreground">
-          Reading a request needs a model, and this deployment calls none. Use the position and
-          Filters instead.
-        </p>
-      )}
+      {!ready &&
+        (demo ? (
+          <DemoNote className="mt-2 pl-6">
+            reading a request calls a model, so it is off. Use the position and Filters instead
+          </DemoNote>
+        ) : (
+          <p className="mt-2 pl-6 text-[13px] text-muted-foreground">
+            Reading a request needs a model, and this deployment calls none. Use the position and
+            Filters instead.
+          </p>
+        ))}
       {read.isError && (
         <p className="mt-2 pl-6 text-[13px] text-destructive" role="alert">
           {read.error.message}

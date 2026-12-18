@@ -1,0 +1,22 @@
+Staff Platform Engineer -- Northwind Labs (London or remote within Europe)
+
+Northwind Labs runs the data platform behind a dozen product teams. We are looking for a Staff
+Platform Engineer to lead the next stage of our Kubernetes estate: fewer clusters, better
+observability and a cloud bill that grows slower than our traffic.
+
+What you will do
+- Own the design of our multi-region Kubernetes platform and the paved road teams deploy on.
+- Lead a team of four platform and site reliability engineers.
+- Set our observability standards (metrics, tracing, alerting) and on-call practice.
+- Work with finance on cost control: capacity planning, right-sizing, spot capacity.
+
+What we are looking for
+- At least 8 years of experience in infrastructure, platform or site reliability engineering.
+- Deep, hands-on Kubernetes experience in production, including upgrades and multi-cluster setups.
+- Experience with Terraform and at least one major cloud provider (AWS, GCP or Azure).
+- Experience leading engineers, formally or as a technical lead.
+- A degree in computer science or a related field, or equivalent experience.
+
+Nice to have
+- Go or Python for tooling.
+- Experience with Prometheus, Grafana and OpenTelemetry.

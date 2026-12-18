@@ -1,0 +1,25 @@
+# Context for deploy/huggingface/Dockerfile, built from the repository root (BuildKit reads this
+# file because it sits beside that Dockerfile). Unlike the main .dockerignore it keeps the demo
+# database, and it leaves out the web app's local build output and dependencies.
+**/.git
+# Settings and secrets never go into the published image.
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/.venv
+**/__pycache__
+**/*.pyc
+**/node_modules
+web/.next
+web/test-results
+web/playwright-report
+web/e2e/.auth
+tests
+benchmarks
+docs
+config
+*.db
+*.db-wal
+*.db-shm
+!deploy/huggingface/demo.db

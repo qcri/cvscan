@@ -84,6 +84,8 @@ x-common: &common
     CVSCAN_EMBED_URL: ${CVSCAN_EMBED_URL:-}
     CVSCAN_EMBED_MODEL: ${CVSCAN_EMBED_MODEL:-}
     CVSCAN_EMBED_API_KEY: ${CVSCAN_EMBED_API_KEY:-}
+    # The public read-only demo (docs/demo.md): the API refuses every change and every model call.
+    CVSCAN_DEMO: ${CVSCAN_DEMO:-}
     # Set before publishing beyond localhost: the API rejects any request without the token.
     # Unset, it is open.
     CVSCAN_API_TOKEN: ${CVSCAN_API_TOKEN:-}

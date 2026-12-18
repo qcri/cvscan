@@ -18,6 +18,7 @@ from ...scholar import LOOKUP_FLAG as SCHOLAR_FLAG
 from ...scholar import lookup_enabled
 from ...similar import Vectorise
 from ...websearch import API_KEY_ENV as SEARCH_KEY_ENV
+from ..demo import REFUSAL
 from ..deps import (
     ChatSettingsDep,
     EmbedderDep,
@@ -58,6 +59,29 @@ def interview_capability(settings: Settings) -> Capability:
     return Capability(ready=True, detail=f"{settings.model} · three model calls a run")
 
 
+def demo_capabilities() -> Capabilities:
+    """The public demo: everything that would change the store or call a model is off, saying why.
+
+    Reported off whatever the deployment holds, since the demo refuses those routes regardless (see
+    `cvscan.api.demo`), and a client offering a button that can only answer 403 would be wrong.
+    Featured is a reading of the store, so it stays as the profiles file says.
+    """
+    off = Capability(ready=False, detail=REFUSAL)
+    return Capabilities(
+        extraction=off,
+        reviews=off,
+        server_side_ingest=off,
+        chat=off,
+        research=off,
+        web_search=off,
+        embeddings=off,
+        interview=off,
+        scholar=off,
+        featured=Capability(ready=profiles.FEATURED.enabled, detail=profiles.FEATURED.describe()),
+        demo=True,
+    )
+
+
 @router.get("/capabilities", tags=["meta"], summary="Which optional features this deployment has")
 def capabilities(settings: SettingsDep, chat: ChatSettingsDep, embed: EmbedderDep) -> Capabilities:
     """What is configured, not what is reachable.
@@ -68,6 +92,8 @@ def capabilities(settings: SettingsDep, chat: ChatSettingsDep, embed: EmbedderDe
     is configured does not respond. Worth asking before offering somebody a button: each of these
     features answers 409 with the same sentence when it is not configured at all.
     """
+    if settings.demo:
+        return demo_capabilities()
     extraction = settings.backend is not Backend.sidecar
     reviews = build_reviewer() is not None
     return Capabilities(

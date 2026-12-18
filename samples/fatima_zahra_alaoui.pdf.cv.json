@@ -34,6 +34,9 @@
       "is_current": true,
       "location": "Casablanca, Morocco",
       "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
       "summary": "Ships the merchant ordering app end to end."
     },
     {
@@ -45,6 +48,9 @@
       "is_current": false,
       "location": "Remote",
       "is_internship": false,
+      "leads": false,
+      "ai_work": false,
+      "sector": "industry",
       "summary": "Delivered storefronts and dashboards for small retailers."
     }
   ],

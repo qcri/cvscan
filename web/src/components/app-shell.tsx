@@ -3,12 +3,13 @@
 import { Library, LogOut, MessagesSquare, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { cn } from "cn";
 import { IconButton } from "@/components/icon-button";
+import { BANNER_HEIGHT, DemoBanner } from "@/components/demo";
 import { JobsIndicator } from "@/components/jobs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { useAuthRequired } from "@/lib/queries";
+import { useAuthRequired, useDemo } from "@/lib/queries";
 
 const SECTIONS: {
   href: string;
@@ -84,6 +85,7 @@ function CurrentSectionNav() {
 export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const auth = useAuthRequired();
+  const demo = useDemo();
 
   async function signOut() {
     await fetch("/api/session", { method: "DELETE" });
@@ -92,7 +94,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-full flex-1 flex-col">
+    // --banner: the demo banner's height, which a page sized to the window subtracts.
+    <div
+      className="flex min-h-full flex-1 flex-col"
+      style={{ "--banner": demo ? BANNER_HEIGHT : "0px" } as CSSProperties}
+    >
       <header className="sticky top-0 z-30 border-b bg-card/90 backdrop-blur">
         <div className="mx-auto flex h-12 max-w-[1440px] items-center gap-2 px-3 sm:gap-3 sm:px-6">
           <Link href="/" className="text-[15px] font-semibold tracking-tight">
@@ -110,6 +116,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
           </div>
         </div>
+        <DemoBanner />
       </header>
       {children}
     </div>

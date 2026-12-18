@@ -35,7 +35,7 @@ CANDIDATES: dict[str, ExtractedCV] = {
         email="amina.rahman@example.com",
         phone="+974 5555 0142",
         location="Doha, Qatar",
-        links=["https://github.com/aminarahman"],
+        links=["https://example.com/aminarahman"],
         headline="NLP research engineer working on Arabic language models and retrieval systems.",
         education=[
             Education(
@@ -115,7 +115,7 @@ CANDIDATES: dict[str, ExtractedCV] = {
         email="d.okafor@example.com",
         phone="+44 7700 900123",
         location="London, United Kingdom",
-        links=["https://linkedin.com/in/danielokafor"],
+        links=["https://example.com/danielokafor"],
         headline="Platform engineering lead. Kubernetes, observability, cost control at scale.",
         education=[
             Education(

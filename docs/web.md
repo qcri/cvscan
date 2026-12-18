@@ -107,6 +107,8 @@ browser, so the CLI, the API and the app say the same thing:
 | `CVSCAN_WEB_ORIGIN` | web | Where people open the app, e.g. `https://cvscan.example.org` (comma-separated for several). Changes are accepted only from these origins. Unset, the request's own scheme and `Host` are the origin. |
 | `CVSCAN_TRUST_PROXY` | web | `1` to take the origin from `X-Forwarded-Proto` and `X-Forwarded-Host`. Only behind a proxy that sets them, since a client can send them too. |
 | `CVSCAN_WEB_PORT` | compose | Host port for the web app. Default 3000. |
+| `CVSCAN_FRAME_ANCESTORS` | web build | Origins, space-separated, allowed to show the app in a frame. Read when the app is *built*. Unset, only the app itself may (`X-Frame-Options: SAMEORIGIN`); the demo image sets `https://huggingface.co`. |
+| `NEXT_PUBLIC_CVSCAN_DEMO` | web build | `1` builds the app for the public demo, so its banner and read-only controls show from the first paint. Without it the app learns it is a demo from `GET /capabilities`. The demo image sets it. |
 
 With a password set, signing in sets an httpOnly, SameSite=Lax cookie that lasts seven days. It is
 also Secure over HTTPS. Every page and the API proxy refuse a browser without it, and a session that

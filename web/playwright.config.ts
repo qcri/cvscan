@@ -39,7 +39,8 @@ export default defineConfig({
         storageState: "e2e/.auth/session.json",
       },
       dependencies: ["setup"],
-      testIgnore: /auth\.setup\.ts/,
+      // The read-only demo has a config of its own, against a running demo image.
+      testIgnore: [/auth\.setup\.ts/, /readonly-demo\.spec\.ts/],
     },
   ],
   webServer: [
