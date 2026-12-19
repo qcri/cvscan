@@ -22,6 +22,10 @@ scores education and experience with arithmetic you can check line by line, and 
 people who fit each of *your* positions. It never hides a reason: every score has its breakdown,
 every label says why it was given, and every claim found on the web comes with its source.
 
+> **cvscan helps people review CVs; it does not make hiring decisions.** Nobody is rejected: a
+> shortlist orders and filters a list you can always see in full. Scores and warnings are for a
+> person to check, and a warning is not proof of misconduct. See [Responsible use](#responsible-use).
+
 ## Why cvscan
 
 - **Transparent, not a black box.** Scores are plain arithmetic over facts pulled from the CV
@@ -34,11 +38,24 @@ every label says why it was given, and every claim found on the web comes with i
   [Model providers](docs/configuration.md#model-providers).
 - **Your data stays with you.** Self-hosted, with candidates' records in one SQLite file on your
   machine. CV text goes only to the model provider you configure, and with a local model it never
-  leaves the machine.
+  leaves the machine. A few lookups send a name out, and you can switch each off: ingest asks
+  [OpenAlex](https://openalex.org) for a researcher's h-index (`CVSCAN_LOOKUP_H_INDEX=0` stops it),
+  and research, run only when you ask, searches the web, GitHub and OpenAlex.
 - **Evidence over impressions.** Research a candidate's public record, then run a virtual
   interview whose every answer is graded against that evidence and folded away if it cannot stand.
 - **Three ways in.** A web app for reviewers, a REST API for integrations, and a CLI for scripts.
   They all use the same library.
+
+## How it compares
+
+| | cvscan | Pasting CVs into a chat assistant | Keyword screening |
+|---|---|---|---|
+| **Why someone ranks where they do** | Every point itemised, from facts read from the CV | A paragraph you cannot check | Which keywords matched |
+| **Same CV, same score** | Yes: arithmetic over the stored record | Varies from run to run | Yes |
+| **The rules** | A positions file you edit, or a draft from your job ad | Whatever the prompt says | The product's settings |
+| **Where CVs go** | Your machine, and the model provider you choose | The assistant's provider | The vendor's servers, usually |
+| **Text hidden in a PDF to sway the screening** | Marked as hidden for the model, and flagged for a reviewer | Read as part of the CV | Depends on the product |
+| **Cost** | Free (Apache 2.0) plus your model use, or nothing with a local model | A subscription or API use | A licence |
 
 ## What you can do
 
@@ -58,6 +75,13 @@ It works on a phone too: shortlists, records, tags and questions.
 <p align="center"><img src="docs/images/phone.png" alt="The candidate list on a phone" width="300"></p>
 
 ## Quick start
+
+### Look first: the live demo
+
+**[cvscan-2i75.onrender.com](https://cvscan-2i75.onrender.com)** is read-only, over the eight
+fictional sample CVs, with interviews and conversations prepared in advance: no model runs there,
+so buttons that would call one are switched off. After a quiet spell the first page can take about
+a minute to wake.
 
 ### Try it in Docker, no API key needed
 
@@ -103,7 +127,7 @@ cvscan ships **no** university ranking, because the published ones are licensed.
 every institution is unranked and the education score rests on degree and grades. If you hold a
 ranking export, import it once: see [University rankings](docs/rankings.md).
 
-Extraction accuracy by model: [docs/benchmark.md](docs/benchmark.md).
+How accurately each model reads a CV, measured on 20 synthetic CVs: [docs/benchmark.md](docs/benchmark.md).
 
 ## How it works
 
