@@ -11,7 +11,7 @@ Self-hosted · explainable scores · your own positions · CLI, REST API and web
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](pyproject.toml)
 [![Any LLM](https://img.shields.io/badge/LLM-any%20OpenAI--compatible%2C%20Anthropic%2C%20Azure-green)](docs/configuration.md)
 
-[Quick start](#quick-start) · [Features](#what-you-can-do) · [Docs](#documentation) · [Roadmap](#roadmap) · [Contributing](#contributing)
+**[Try the live demo](https://cvscan-2i75.onrender.com)** · [Quick start](#quick-start) · [Features](#what-you-can-do) · [Docs](#documentation) · [Roadmap](#roadmap) · [Contributing](#contributing)
 
 ![cvscan in 25 seconds: shortlist for a position, open a candidate, describe a search in words, switch to the table](docs/images/demo.gif)
 
@@ -161,7 +161,6 @@ Next up, roughly in order. Each one welcomes help: comment on its issue before y
 
 - **Blind review:** hide names, photos, contact details and other identity cues while you review.
 - **MCP server:** let Claude Code, Cursor, Codex and other agents search and question your candidates.
-- **Live demo:** a read-only instance over the sample CVs.
 - **Team accounts:** a sign-in for each person, notes on candidates, and a record of who changed what.
 - **Scanned CVs on any vision model:** send page images through OpenAI-compatible endpoints too, so a scan is readable without Anthropic or Azure ([benchmark](docs/benchmark.md)).
 - **More languages:** CVs written in languages other than English, and translated interfaces.
