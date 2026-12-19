@@ -21,8 +21,10 @@
   information about an applicant*: keep it inside the hiring decision it was gathered for.
 - The chat depends on a **developer-preview** dependency whose own README promises breaking changes,
   so `deepseek-harness-sdk` is pinned exactly. Upgrading it is a change to test, not to take.
-- No ranking ships with cvscan; one you import is only as good as its source, and every ranking
-  reflects its own methodology. An unmatched institution scores neutrally, not poorly.
+- The bundled ranking (Leiden, open) measures research output only, and by count, so it favours
+  large research universities; one you import is only as good as its source, and every ranking
+  reflects its own methodology. An unmatched institution scores neutrally, not poorly. See
+  [University rankings](rankings.md).
 - Scores are a transparent heuristic for **sorting and shortlisting**, not a hiring
   decision. Rank and GPA correlate with opportunity as much as with ability; read the
   breakdown before acting on the number, and treat neutral defaults as "unknown".

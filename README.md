@@ -123,9 +123,10 @@ cd web && npm ci && npm run dev                     # the web app on :3000
 
 ### A university ranking
 
-cvscan ships **no** university ranking, because the published ones are licensed. Without one,
-every institution is unranked and the education score rests on degree and grades. If you hold a
-ranking export, import it once: see [University rankings](docs/rankings.md).
+cvscan ships the open [CWTS Leiden Ranking](https://open.leidenranking.com) (public domain, about
+3,000 research universities), ordered by how many highly cited papers each publishes. It measures
+research output only, not teaching or reputation. If you hold a QS or THE export, import it and it
+replaces the bundled one: see [University rankings](docs/rankings.md).
 
 How accurately each model reads a CV, measured on 20 synthetic CVs: [docs/benchmark.md](docs/benchmark.md).
 
