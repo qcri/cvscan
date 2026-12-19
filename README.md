@@ -132,11 +132,10 @@ How accurately each model reads a CV, measured on 20 synthetic CVs: [docs/benchm
 
 ## How it works
 
-```
-PDF ──────────► text layer ──┐
-                             ├─► LLM (schema) ──► ranking lookup ──► scoring ──► SQLite + FTS5 ──► CLI / REST / web
-a description ──► web search ┘
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-dark.svg">
+  <img alt="How cvscan works: CV PDFs are read and checked for hidden text, a language model you choose fills a strict schema, plain Python scores it, SQLite stores it, and the web app, REST API and command line use it. Research, the virtual interview and chat run only on request." src="docs/images/architecture-light.svg">
+</picture>
 
 1. **Extract.** A language model fills a strict schema from the CV's text: degrees, roles with
    dates, skills, publications and contact details. Ingesting is idempotent, keyed by content
