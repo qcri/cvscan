@@ -2,10 +2,3057 @@
 #
 # rank	name	country	aliases (pipe-separated)
 #
-# Empty on purpose. The published world rankings are licensed to whoever downloads them, so none
-# can ship here. Import the edition you are licensed for and point CVSCAN_RANKINGS at the result:
-#
-#     uv run python scripts/import_rankings.py export.xlsx --source "<ranking and edition>" --out ranks.tsv
-#
-# Or write your own in this format: one institution per line, tab-separated, aliases split by "|".
-# With no table every institution is unmatched, and the education score rests on degree and grades.
+# Source: CWTS Leiden Ranking Open Edition 2026 (doi:10.5281/zenodo.23598718, CC0), ordered by P(top 10%): all sciences, 2021-2024, core publications, fractional counting. Built by scripts/leiden_ranking.py
+# Ranks published as a band ('501-510') take the band's lower bound. Aliases are curated in
+# this repository, not part of the source, and are carried across by `rankings.merge_aliases`.
+# Replace this file, or point CVSCAN_RANKINGS at another in the same format.
+
+1	Harvard University	United States	Harvard
+2	Shanghai Jiao Tong University	China	SJTU
+3	Zhejiang University	China	ZJU
+4	Sichuan University	China	SCU
+5	Tsinghua University	China	Tsinghua
+6	Central South University	China	CSU China
+7	Huazhong University of Science and Technology	China
+8	Sun Yat-sen University	China	SYSU
+9	Peking University	China	PKU|Beijing University
+10	Stanford University	United States	Stanford
+11	Wuhan University	China	WHU
+12	Harbin Institute of Technology	China	HIT
+13	Xi'an Jiaotong University	China	XJTU
+14	University of the Chinese Academy of Sciences	China	University of Chinese Academy of Sciences|UCAS|University of Chinese Academy of Sciences (UCAS)
+15	University of Science and Technology of China	China	USTC
+16	University of Toronto	Canada	UofT|U of T
+17	University College London	United Kingdom	UCL|University College London
+18	Fudan University	China	Fudan
+19	University of Oxford	United Kingdom	Oxford|Oxford University
+20	Johns Hopkins University	United States	JHU|Johns Hopkins
+21	Tongji University	China	Tongji
+22	Jilin University	China	JLU
+23	Tianjin University	China	Tianjin
+24	National University of Singapore	Singapore	NUS|National University of Singapore (NUS)
+25	Shandong University	China	SDU
+26	Southeast University	China	SEU Nanjing
+27	University of Michigan	United States	University of Michigan-Ann Arbor|University of Michigan|UMich|University of Michigan Ann Arbor
+28	Northwestern Polytechnical University	China
+29	University of Pennsylvania	United States	UPenn|Penn
+30	Chongqing University	China
+31	University of Cambridge	United Kingdom	Cambridge|Cambridge University
+32	Zhengzhou University	China
+33	Cornell University	United States	Cornell
+34	Imperial College London	United Kingdom	Imperial College|Imperial
+35	South China University of Technology	China
+36	Beijing Institute of Technology	China	BIT
+37	Chinese Academy of Medical Sciences & Peking Union Medical College	China
+38	Hong Kong Polytechnic University	China
+39	Massachusetts Institute of Technology	United States	MIT|Massachusetts Institute of Technology (MIT)
+40	Yale University	United States	Yale
+41	Monash University	Australia	Monash
+42	Jiangsu University	China
+43	Beihang University	China	Beihang University (former BUAA)|Beijing University of Aeronautics and Astronautics
+44	Columbia University	United States	Columbia
+45	University of Sydney	Australia
+46	University of Melbourne	Australia	The University of Melbourne|University of Melbourne|Melbourne University|Unimelb
+47	University of California, Los Angeles	United States	UCLA|University of California, Los Angeles (UCLA)
+48	Hunan University	China
+49	University of California, San Diego	United States	UCSD|University of California, San Diego (UCSD)
+50	Shenzhen University	China
+51	Nanyang Technological University	Singapore	Nanyang Technological University, Singapore|Nanyang Technological University, Singapore (NTU Singapore)|Nanyang Technological University|NTU Singapore
+52	University of Washington, Seattle	United States	University of Washington|UW|UDub
+53	University of Electronic Science and Technology of China	China
+54	University of British Columbia	Canada	UBC
+55	University of Hong Kong	China
+56	University of New South Wales	Australia	The University of New South Wales|The University of New South Wales (UNSW Sydney)|University of New South Wales|UNSW
+57	University of Copenhagen	Denmark	Kobenhavns Universitet
+58	Dalian University of Technology	China
+59	Nanjing University	China	NJU
+60	Northeastern University, China	China
+61	University of Queensland	Australia
+62	ETH Zürich	Switzerland	Swiss Federal Institute of Technology Zurich|ETHZ
+63	Duke University	United States	Duke
+64	China Agricultural University	China
+65	Soochow University	China
+66	University of Science and Technology Beijing	China
+67	New York University	United States	NYU|New York University (NYU)
+68	Katholieke Universiteit Leuven	Belgium	KU Leuven|Katholieke Universiteit Leuven
+69	University of California, San Francisco	United States
+70	Seoul National University	South Korea	SNU
+71	Nankai University	China
+72	The Chinese University of Hong Kong	China	CUHK|The Chinese University of Hong Kong (CUHK)|Chinese University of Hong Kong
+73	Ohio State University	United States	The Ohio State University|Ohio State University|OSU
+74	Northwestern University	United States	Northwestern
+75	McGill University	Canada	McGill
+76	University of California, Berkeley	United States	UCB|University of California, Berkeley (UCB)|UC Berkeley|Berkeley
+77	Xiamen University	China
+78	University of Chicago	United States	UChicago
+79	King's College London	United Kingdom	KCL|Kings College London
+80	Qingdao University	China
+81	Utrecht University	Netherlands	Utrecht
+82	Jiangnan University	China
+83	Southwest Jiaotong University	China
+84	University of Pittsburgh	United States	Pitt
+85	Beijing Normal University	China	BNU
+86	University of Wisconsin, Madison	United States	UW Madison
+87	Pennsylvania State University	United States	Penn State
+88	China University of Mining and Technology	China
+89	Capital Medical University	China
+90	City University of Hong Kong	China	City University of Hong Kong (CityUHK)|CityU
+91	King Saud University	Saudi Arabia	KSU
+92	University of Florida	United States	UF
+93	Case Western Reserve University	United States	Case Western
+94	Nanchang University	China
+95	Sapienza University of Rome	Italy	Sapienza
+96	University of Zurich	Switzerland	UZH
+97	The University of Manchester	United Kingdom	University of Manchester|Manchester
+98	The University of Edinburgh	United Kingdom	University of Edinburgh|Edinburgh
+99	Washington University in St. Louis	United States
+100	Lanzhou University	China
+101	University of Groningen	Netherlands	Groningen
+102	Northwest Agriculture & Forestry University	China
+103	University of North Carolina, Chapel Hill	United States	University of North Carolina at Chapel Hill|UNC Chapel Hill|UNC
+104	Yonsei University	South Korea	Yonsei
+105	Ghent University	Belgium	Ghent
+106	University of Alberta	Canada	UAlberta
+107	Southern University of Science and Technology	China	Southern University of Science and Technology (SUSTech)
+108	University of Minnesota, Twin Cities	United States
+109	The University of Tokyo	Japan
+110	Wuhan University of Technology	China
+111	Karolinska Institutet	Sweden
+112	Université de Paris-Cité	France	EPE|Université de Paris-Cité (EPE)
+113	University of Southern California	United States	USC
+114	Nanjing University of Aeronautics and Astronautics	China
+115	University of California, Davis	United States	UC Davis
+116	University of Illinois, Urbana-Champaign	United States	UIUC|University of Illinois
+117	Beijing University of Technology	China
+118	University of Padova	Italy
+119	Nanjing Medical University	China
+120	China University of Geosciences	China
+121	Xidian University	China
+122	Technical University of Munich	Germany	TUM|Technische Universitat Munchen
+123	Texas A&M University, College Station	United States	Texas A&M University|Texas A and M
+124	Vanderbilt University	United States	Vanderbilt
+125	University of Naples Federico II	Italy
+126	University of Texas at Austin	United States	UT Austin
+127	Erasmus University Rotterdam	Netherlands
+128	Shanghai University	China
+129	Nanjing University of Science and Technology	China
+130	University of São Paulo	Brazil	Universidade de São Paulo|USP|University of Sao Paulo
+131	Southern Medical University	China
+132	Princeton University	United States	Princeton
+133	Vellore Institute of Technology	India	Vellore Institute of Technology , Vellore, India|VIT|Vellore Institute of Technology (VIT), Vellore, India|Vellore Institute of Technology
+134	Ludwig-Maximilians-Universität München	Germany
+135	University of Bologna	Italy	Alma Mater Studiorum - Università di Bologna|University of Bologna|Bologna
+136	University of Nottingham	United Kingdom	Nottingham
+137	Radboud University	Netherlands
+138	Nanjing Forestry University	China
+139	University of Birmingham	United Kingdom	Birmingham
+140	Jinan University	China	Jinan University (China)
+141	Heidelberg University	Germany	Universität Heidelberg|Heidelberg University|Universitat Heidelberg
+142	Aarhus University	Denmark	Aarhus
+143	Leiden University	Netherlands	Leiden
+144	Delft University of Technology	Netherlands	TU Delft
+145	University of Amsterdam	Netherlands	UvA
+146	The University of Texas MD Anderson Cancer Center	United States
+147	Guangdong University of Technology	China
+148	Emory University	United States	Emory
+149	Purdue University	United States	Purdue
+150	Hohai University	China
+151	China Medical University	China
+152	Southwest University	China
+153	University of Milan	Italy
+154	University of Calgary	Canada
+155	McMaster University	Canada	McMaster
+156	Huazhong Agricultural University	China
+157	University of Oslo	Norway	Oslo
+158	Yangzhou University	China
+159	China University of Petroleum East China	China
+160	Michigan State University	United States	MSU
+161	Guangxi University	China
+162	Zhejiang University of Technology	China
+163	University of Helsinki	Finland	Helsinki
+164	Fuzhou University	China
+165	Ocean University of China	China
+166	Lund University	Sweden	Lund
+167	University of Leeds	United Kingdom	Leeds
+168	Beijing University of Chemical Technology	China
+169	Tel Aviv University	Israel	TAU
+170	East China Normal University	China
+171	Nanjing Agricultural University	China
+172	Beijing Jiaotong University	China
+173	University of Bristol	United Kingdom	Bristol
+174	University of Glasgow	United Kingdom	Glasgow
+175	Boston University	United States	BU
+176	Sungkyunkwan University	South Korea	SKKU|Sungkyunkwan University (SKKU)
+177	East China University of Science and Technology	China
+178	Rutgers, The State University of New Jersey	United States	Rutgers
+179	Université Paris-Saclay	France	EPE|Université Paris-Saclay (EPE)|Paris-Saclay
+180	Wenzhou Medical University	China
+181	University of Technology, Sydney	Australia
+182	University of Liverpool	United Kingdom	Liverpool
+183	University of California, Irvine	United States	UC Irvine|UCI
+184	University of Bern	Switzerland	Bern
+185	King Abdulaziz University	Saudi Arabia	KAU|King Abdulaziz University (KAU)
+186	Deakin University	Australia
+187	University of Tehran	Iran	Tehran University
+188	Icahn School of Medicine, Mount Sinai	United States	Icahn School of Medicine
+189	University of Porto	Portugal	Universidade do Porto
+190	Norwegian University of Science and Technology	Norway	NTNU
+191	University of Maryland, College Park	United States	University of Maryland|UMD|University of Maryland College Park
+192	University of Colorado, Denver	United States
+193	Korea University	South Korea	Korea Univ
+194	Sorbonne University	France	Sorbonne Universite
+195	California Institute of Technology	United States	California Institute of Technology (Caltech)|Caltech
+196	Ecole Polytechnique Fédérale de Lausanne	Switzerland	EPFL – École polytechnique fédérale de Lausanne|EPFL|Ecole Polytechnique Federale de Lausanne|Swiss Federal Institute of Technology Lausanne
+197	University of Ottawa	Canada
+198	Uppsala University	Sweden	Uppsala
+199	Universität Hamburg	Germany
+200	Guizhou University	China
+201	National University of Defense Technology	China
+202	North China Electric Power University	China
+203	University of Utah	United States	Utah
+204	Western University	Canada	University of Western Ontario
+205	Kunming University of Science and Technology	China
+206	Universidade de Lisboa	Portugal	University of Lisbon|Universidade de Lisboa
+207	Hefei University of Technology	China
+208	Ningbo University	China
+209	South China Agricultural University	China
+210	Northeast Agricultural University	China
+211	Université de Montréal	Canada	University of Montreal
+212	University of Adelaide	Australia
+213	The University of Sheffield	United Kingdom	University of Sheffield|Sheffield
+214	Arizona State University	United States	ASU
+215	Nanjing Tech University	China
+216	Georgia Institute of Technology	United States	Georgia Tech
+217	Wageningen University & Research	Netherlands	Wageningen University|Wageningen
+218	Chongqing Medical University	China
+219	University of Florence	Italy
+220	RMIT University	Australia
+221	Politecnico di Milano	Italy	PoliMi
+222	University of Arizona	United States	The University of Arizona|University of Arizona|UArizona
+223	University of Gothenburg	Sweden
+224	RWTH Aachen University	Germany	RWTH Aachen
+225	Hong Kong University of Science and Technology	China
+226	Vrije Universiteit Amsterdam	Netherlands	VU Amsterdam
+227	University of Auckland	New Zealand
+228	University of Waterloo	Canada	Waterloo
+229	University of Turin	Italy
+230	National and Kapodistrian University of Athens	Greece
+231	Kyoto University	Japan	Kyodai
+232	Korea Advanced Institute of Science and Technology	South Korea	KAIST|Korea Advanced Institute of Science and Technology
+233	Harbin Engineering University	China
+234	University of Pisa	Italy
+235	University of Barcelona	Spain	Universitat de Barcelona|University of Barcelona
+236	Chang’an University	China
+237	University of Exeter	United Kingdom	Exeter
+238	North Carolina State University	United States	NC State
+239	University of Geneva	Switzerland	Geneva
+240	Maastricht University	Netherlands
+241	University of Southampton	United Kingdom	Southampton
+242	Technische Universität Dresden	Germany
+243	University of Virginia	United States	UVA
+244	Donghua University	China
+245	University of Basel	Switzerland
+246	King Abdullah University of Science and Technology	Saudi Arabia
+247	Universiti Sains Malaysia	Malaysia	USM|Universiti Sains Malaysia (USM)
+248	National Taiwan University	Taiwan	NTU|National Taiwan University (NTU)|NTU Taiwan
+249	University of Miami	United States
+250	Australian National University	Australia	ANU|Australian National University (ANU)
+251	University College Dublin	Ireland
+252	Brown University	United States	Brown
+253	Newcastle University	United Kingdom	Newcastle
+254	Queen Mary University of London	United Kingdom	QMUL
+255	Virginia Polytechnic Institute and State University	United States	Virginia Tech|Virginia Polytechnic Institute and State University
+256	University of Texas Southwestern Medical Center at Dallas	United States
+257	Baylor College of Medicine	United States
+258	University of Shanghai for Science and Technology	China
+259	Anhui Medical University	China
+260	GuangZhou University	China
+261	Universiti Kebangsaan Malaysia	Malaysia	UKM|Universiti Kebangsaan Malaysia (UKM)
+262	Griffith University	Australia
+263	Humboldt-Universität zu Berlin	Germany	Humboldt University of Berlin|Humboldt-Universitat zu Berlin
+264	University of Colorado, Boulder	United States	CU Boulder
+265	Technical University of Denmark	Denmark	DTU
+266	Queensland University of Technology	Australia	QUT|Queensland University of Technology (QUT)
+267	University of Western Australia	Australia
+268	University of Lausanne	Switzerland
+269	Shandong University of Science and Technology	China
+270	Tehran University of Medical Sciences	Iran
+271	University of Cincinnati	United States
+272	Aristotle University of Thessaloniki	Greece
+273	Henan University	China
+274	Friedrich-Alexander-Universität Erlangen-Nürnberg	Germany
+275	Freie Universität Berlin	Germany
+276	The University of Warwick	United Kingdom	University of Warwick|Warwick
+277	Cairo University	Egypt	Cairo Univ
+278	Nanjing University of Information Science and Technology	China
+279	Cardiff University	United Kingdom	Cardiff
+280	Hanyang University	South Korea	Hanyang
+281	Osaka University	Japan
+282	Hainan University	China
+283	China University of Petroleum Beijing	China	China University of Petroleum
+284	Beijing University of Posts and Telecommunications	China
+285	University of Illinois, Chicago	United States	UIC|University of Illinois Chicago (UIC)
+286	University of Alabama, Birmingham	United States
+287	South China Normal University	China
+288	University of Connecticut	United States
+289	Macquarie University	Australia	Macquarie University (Sydney, Australia)
+290	University of Macau	China
+291	University of Freiburg	Germany	Albert-Ludwigs-Universitaet Freiburg|University of Freiburg|Freiburg
+292	University of Vienna	Austria	Vienna|Vienna University of Technology|TU Wien
+293	Chengdu University of Traditional Chinese Medicine	China
+294	SRM Institute of Science and Technology	India
+295	Universiti Putra Malaysia	Malaysia	UPM|Universiti Putra Malaysia (UPM)
+296	King Fahd University of Petroleum and Minerals	Saudi Arabia	KFUPM|King Fahd University of Petroleum and Minerals
+297	Beijing Forestry University	China
+298	Qatar University	Qatar	QU
+299	Nanjing Normal University	China
+300	University of Bari Aldo Moro	Italy
+301	Fujian Medical University	China
+302	University of Georgia, Athens	United States	University of Georgia
+303	Zhejiang Normal University	China
+304	University of Bonn	Germany	Rheinische Friedrich-Wilhelms-Universität Bonn|University of Bonn|Bonn
+305	Anhui University	China
+306	The Hebrew University of Jerusalem	Israel	Hebrew University of Jerusalem|HUJI
+307	University of California, Santa Barbara	United States	UCSB|University of California, Santa Barbara (UCSB)
+308	Curtin University	Australia
+309	University of Granada	Spain
+310	Karlsruhe Institute of Technology	Germany	KIT, Karlsruhe Institute of Technology|KIT|Karlsruhe Institute of Technology
+311	Universitat Autònoma de Barcelona	Spain
+312	Hebei University of Technology	China
+313	University of Southern Denmark	Denmark	SDU|University of Southern Denmark (SDU)
+314	Georg-August-Universität Göttingen	Germany	University of Göttingen|Gottingen
+315	Tohoku University	Japan	Tohoku
+316	Università Cattolica del Sacro Cuore	Italy
+317	University of Münster	Germany
+318	University of Iowa	United States	Iowa
+319	University of Valencia	Spain
+320	Aalborg University	Denmark
+321	Xi'an University of Architecture and Technology	China
+322	University of Seville	Spain
+323	University of Malaya	Malaysia	Universiti Malaya|UM|Universiti Malaya (UM)|University of Malaya
+324	Complutense University of Madrid	Spain	Universidad Complutense de Madrid|UCM
+325	Nantong University	China
+326	Kyung Hee University	South Korea	Kyung Hee
+327	Aix-Marseille University	France
+328	Medical University of Vienna	Austria
+329	Eberhard Karls University of Tübingen	Germany
+330	Sichuan Agricultural University	China
+331	King Khalid University	Saudi Arabia	KKU
+332	Yanshan University	China
+333	Goethe University Frankfurt	Germany
+334	Qingdao University of Science and Technology	China
+335	Queen's University Belfast	United Kingdom	QUB
+336	University of Campinas	Brazil
+337	China University of Geosciences Beijing	China
+338	University of Johannesburg	South Africa
+339	University of Coimbra	Portugal
+340	Taiyuan University of Technology	China
+341	Manipal Academy of Higher Education	India	Manipal Academy of Higher Education, Manipal, Karnataka, India|Manipal Academy of Higher Education|Manipal University
+342	Trinity College Dublin, The University of Dublin	Ireland	Trinity College Dublin
+343	Air Force Medical University	China
+344	Charles University	Czech Republic	Univerzita Karlova
+345	University of Cologne	Germany
+346	University of Tennessee, Knoxville	United States	The University of Tennessee, Knoxville|The University of Tennessee
+347	University of Rochester	United States	Rochester
+348	Banaras Hindu University	India	BHU
+349	Guangzhou Medical University	China
+350	Universidad Autónoma de Madrid	Spain	UAM
+351	Iran University of Science and Technology	Iran
+352	Carnegie Mellon University	United States	CMU
+353	KTH Royal Institute of Technology	Sweden	KTH
+354	Indian Institute of Technology Delhi	India	IITD|Indian Institute of Technology Delhi (IITD)|IIT Delhi
+355	Indian Institute of Technology Kharagpur	India	IIT-KGP|Indian Institute of Technology Kharagpur (IIT-KGP)|IIT Kharagpur|IITKGP
+356	Nanjing University of Posts and Telecommunications	China
+357	Eindhoven University of Technology	Netherlands	TU Eindhoven
+358	National Yang Ming Chiao Tung University	Taiwan	National Yang Ming Chiao Tung University (NYCU Taiwan)|NYCU
+359	Politecnico di Torino	Italy	PoliTo
+360	Harbin Medical University	China
+361	Dalian Maritime University	China
+362	Shaanxi Normal University	China
+363	Johannes Gutenberg University Mainz	Germany
+364	Central China Normal University	China
+365	University of Genoa	Italy
+366	University of Catania	Italy
+367	Stockholm University	Sweden
+368	Durham University	United Kingdom	Durham
+369	Southwest Petroleum University	China
+370	Yunnan University	China
+371	University of Palermo	Italy
+372	Oregon Health & Science University	United States
+373	Shanghai University of Traditional Chinese Medicine	China
+374	Saveetha University	India
+375	Swinburne University of Technology	Australia
+376	University of Kentucky	United States
+377	Shandong First Medical University	China
+378	China Pharmaceutical University	China
+379	Northeast Forestry University	China
+380	Dalhousie University	Canada
+381	Indian Institute of Technology Roorkee	India	IITR|Indian Institute of Technology Roorkee (IITR)|IIT Roorkee
+382	National Autonomous University of Mexico	Mexico
+383	University of Antwerp	Belgium
+384	Université PSL	France	Paris Sciences et Lettres|PSL
+385	University of Wollongong	Australia
+386	La Trobe University	Australia
+387	Aalto University	Finland	Aalto
+388	Queen's University	Canada
+389	University of Delhi	India	Delhi University|DU
+390	Universiti Teknologi Malaysia	Malaysia	UTM
+391	University of South Florida, Tampa	United States	University of South Florida
+392	COMSATS Institute of Information Technology	Pakistan
+393	Julius-Maximilians-Universität Würzburg	Germany
+394	Beijing Technology and Business University	China
+395	Colorado State University	United States	CSU
+396	University of Bergen	Norway
+397	Mansoura University	Egypt	Mansoura
+398	Northwest University	China	Northwest University (China)
+399	Xinjiang University	China
+400	Renmin University of China	China	Renmin (People's) University of China|RUC
+401	Khalifa University of Science and Technology	United Arab Emirates	Khalifa University|Khalifa University of Science and Technology
+402	Kyushu University	Japan	Kyushu
+403	Wuhan University of Science and Technology	China
+404	University of South Carolina, Columbia	United States	University of South Carolina
+405	Iowa State University	United States
+406	Chulalongkorn University	Thailand	Chula
+407	University of Newcastle	Australia
+408	University of Maryland, Baltimore	United States
+409	Xi'An University of Technology	China
+410	University of York	United Kingdom	York
+411	Technion - Israel Institute of Technology	Israel	Technion
+412	University of Campania "Luigi Vanvitelli"""	Italy
+413	University of Ljubljana	Slovenia
+414	Jagiellonian University	Poland
+415	University of Rome Tor Vergata	Italy
+416	University of Central Florida	United States
+417	University of Missouri, Columbia	United States
+418	University of Montpellier	France	EPE|University of Montpellier (EPE)
+419	Université Laval	Canada
+420	Hangzhou Dianzi University	China
+421	Army Medical University	China
+422	Tabriz University of Medical Sciences	Iran
+423	University of Bordeaux	France
+424	Zhejiang Sci-Tech University	China
+425	Nagoya University	Japan	Nagoya
+426	Kyungpook National University	South Korea
+427	Mahidol University	Thailand	Mahidol
+428	Claude Bernard Lyon 1 University	France
+429	University of Kansas	United States
+430	Hunan Normal University	China
+431	University of the Basque Country	Spain
+432	University at Buffalo, The State University of New York	United States	University at Buffalo
+433	University of Duisburg-Essen	Germany
+434	University of Salerno	Italy
+435	University of Bath	United Kingdom	Bath
+436	Tufts University	United States
+437	University of South China	China
+438	Northeast Normal University	China
+439	Ruhr-Universität Bochum	Germany
+440	Rice University	United States	Rice
+441	Institute of Science Tokyo	Japan	Tokyo Institute of Technology|Tokyo Tech
+442	University of Surrey	United Kingdom	Surrey
+443	Amirkabir University of Technology	Iran	Tehran Polytechnic
+444	University of Massachusetts Amherst	United States	UMass Amherst
+445	United Arab Emirates University	United Arab Emirates	UAEU
+446	University of Twente	Netherlands
+447	Shaanxi University of Science and Technology	China
+448	Northeastern University, USA	United States	Northeastern University|Northeastern
+449	University of Oklahoma	United States
+450	Leipzig University	Germany
+451	Virginia Commonwealth University	United States
+452	Fujian Agriculture and Forestry University	China
+453	University of Belgrade	Serbia
+454	Yeungnam University	South Korea
+455	Shandong Normal University	China
+456	University of California, Riverside	United States
+457	University of Saskatchewan	Canada
+458	George Washington University	United States	GWU
+459	Weizmann Institute of Science	Israel
+460	Western Sydney University	Australia
+461	University of Guelph	Canada
+462	Linköping University	Sweden
+463	Stony Brook University, The State University of New York	United States	Stony Brook University|Stony Brook University, State University of New York|SUNY Stony Brook
+464	Shahid Beheshti University of Medical Sciences	Iran
+465	University of Aveiro	Portugal
+466	Florida State University	United States
+467	Nanjing University of Chinese Medicine	China
+468	Heinrich Heine University Düsseldorf	Germany
+469	Jiangsu University of Science and Technology	China
+470	Pusan National University	South Korea
+471	Chengdu University of Technology	China
+472	University of Milano-Bicocca	Italy
+473	University of Zagreb	Croatia
+474	Indiana University, Bloomington	United States	Indiana University
+475	Chung-Ang University	South Korea	CAU|Chung-Ang University (CAU)
+476	University of Messina	Italy	UniME|University of Messina (UniME)
+477	University of Otago	New Zealand
+478	Tianjin Medical University	China
+479	Changzhou University	China
+480	Henan Polytechnic University	China
+481	Shandong Agricultural University	China
+482	Universitat Politècnica de Catalunya, BarcelonaTech	Spain	Universitat Politècnica de Catalunya|Universitat Politècnica de Catalunya · BarcelonaTech|UPC|Universitat Politècnica de Catalunya · BarcelonaTech (UPC)|Universitat Politecnica de Catalunya|UPC Barcelona
+483	Chalmers University of Technology	Sweden	Chalmers
+484	University of Manitoba	Canada
+485	Guangzhou University of Chinese Medicine	China
+486	University of Oulu	Finland
+487	Alexandria University	Egypt	Alex University
+488	University of Houston	United States
+489	Birla Institute of Technology and Science	India	Birla Institute of Technology and Science, Pilani|Birla Institute of Technology and Science|BITS Pilani
+490	Hangzhou Normal University	China
+491	Hokkaido University	Japan	Hokudai
+492	National Cheng Kung University	Taiwan	NCKU|National Cheng Kung University (NCKU)
+493	Pohang University of Science and Technology	South Korea	POSTECH|Pohang University of Science And Technology (POSTECH)
+494	London School of Hygiene & Tropical Medicine	United Kingdom
+495	Universidade Estadual Paulista	Brazil
+496	University of KwaZulu-Natal	South Africa
+497	University of Sharjah	United Arab Emirates	Sharjah
+498	University of Tasmania	Australia
+499	University of Minho	Portugal
+500	University of Pavia	Italy
+501	Zhejiang Chinese Medical University	China
+502	Xiangtan University	China
+503	Tarbiat Modares University	Iran
+504	Université Catholique de Louvain	Belgium	Université catholique de Louvain (UCLouvain)|UCLouvain
+505	Universitat Politècnica de València	Spain
+506	Prince Sattam bin Abdulaziz University	Saudi Arabia
+507	Indian Institute of Technology Bombay	India	IITB|Indian Institute of Technology Bombay (IITB)|IIT Bombay
+508	University of Strathclyde	United Kingdom	Strathclyde
+509	Texas Tech University	United States
+510	Université Grenoble Alpes	France	University of Grenoble Alpes|Grenoble
+511	London School of Economics and Political Science	United Kingdom	The London School of Economics and Political Science|LSE|The London School of Economics and Political Science (LSE)|London School of Economics and Political Science
+512	Sejong University	South Korea
+513	University of Turku	Finland
+514	Gachon University	South Korea	Gachon University (Seoul, Korea)
+515	University of the Witwatersrand	South Africa	University of Witwatersrand|University of the Witwatersrand|Wits
+516	Changsha University of Science and Technology	China
+517	Zagazig University	Egypt	Zagazig
+518	University of Leicester	United Kingdom	Leicester
+519	Technische Universität Berlin	Germany	Technische Universität Berlin (TU Berlin)
+520	Aligarh Muslim University	India	AMU
+521	University of Verona	Italy
+522	Washington State University	United States
+523	University College Cork	Ireland
+524	Xuzhou Medical College	China
+525	Vrije Universiteit Brussel	Belgium	VUB|Vrije Universiteit Brussel (VUB)
+526	University of Delaware	United States
+527	Temple University	United States
+528	University of Jinan	China
+529	Concordia University	Canada
+530	University of Cape Town	South Africa	UCT
+531	Taif University	Saudi Arabia
+532	Ain Shams University	Egypt	Ain Shams University in Cairo|ASU|Ain Shams University in Cairo (ASU, Cairo)|Ain Shams University|Ain Shams
+533	Lovely Professional University	India	LPU|Lovely Professional University (LPU)
+534	Zhejiang Gongshang University	China
+535	Lancaster University	United Kingdom	Lancaster
+536	Dalian Medical University	China
+537	Princess Nourah Bint Abdulrahman University	Saudi Arabia
+538	Hunan Agricultural University	China
+539	Indian Institute of Technology Madras	India	IITM|Indian Institute of Technology Madras (IITM)|IIT Madras
+540	Tampere University	Finland
+541	Loughborough University	United Kingdom	Loughborough
+542	Umm Al Qura University	Saudi Arabia	UQU
+543	Universidade Federal do Rio de Janeiro	Brazil
+544	Ben-Gurion University of the Negev	Israel
+545	Fujian Normal University	China
+546	Università Politecnica delle Marche	Italy
+547	Federal University of Rio Grande do Sul	Brazil
+548	Wenzhou University	China
+549	University of Texas Health Science Center at Houston	United States
+550	York University	Canada
+551	University of Patras	Greece
+552	Shantou University	China
+553	North University of China	China
+554	Georgetown University	United States
+555	National University of Sciences and Technology, Islamabad	Pakistan	National University of Sciences and Technology|NUST|National University of Sciences & Technology (NUST) Islamabad|NUST Islamabad
+556	University of Innsbruck	Austria
+557	Anhui Agricultural University	China
+558	University of Galway	Ireland
+559	Beijing University of Chinese Medicine	China
+560	All India Institute of Medical Science, New Dehli	India
+561	University of Sussex	United Kingdom	Sussex
+562	Chiang Mai University	Thailand
+563	Indian Institute of Science	India	Indian Institute of Science Bangalore|IISc|Indian Institute of Science (IISc) Bangalore|Indian Institute of Science|IISc Bangalore
+564	Université Libre de Bruxelles	Belgium	ULB
+565	Chongqing University of Posts and Telecommunications	China
+566	Wayne State University	United States
+567	University of South Australia	Australia
+568	University of Zaragoza	Spain
+569	University of Tabriz	Iran
+570	King Faisal University	Saudi Arabia
+571	Clemson University	United States
+572	University of Nebraska, Lincoln	United States
+573	Shandong University of Technology	China
+574	Friedrich Schiller University Jena	Germany
+575	Shanghai Maritime University	China
+576	Taipei Medical University	Taiwan	TMU|Taipei Medical University (TMU)
+577	Shiraz University of Medical Science	Iran
+578	University of Parma	Italy
+579	University of Strasbourg	France	Université de Strasbourg|Strasbourg
+580	Oregon State University	United States
+581	Flinders University	Australia
+582	Tianjin University of Science and Technology	China
+583	AGH University of Science and Technology	Poland
+584	Umeå University	Sweden
+585	Shanxi University	China
+586	Swedish University of Agricultural Sciences	Sweden
+587	Universidade Nova de Lisboa	Portugal
+588	Huaqiao University	China
+589	University of Gondar	Ethiopia
+590	Catholic University of Korea	South Korea	The Catholic University of Korea|CUK|The Catholic University of Korea (CUK)
+591	Chonnam National University	South Korea
+592	Technical University of Madrid	Spain
+593	Tecnológico de Monterrey	Mexico	ITESM|Monterrey Tech|Universidad de Monterrey|UDEM|Universidad de Monterrey (UDEM)
+594	Indian Institute of Technology Guwahati	India	IITG|Indian Institute of Technology Guwahati (IITG)|IIT Guwahati
+595	Academy of Scientific and Innovative Research	India
+596	Second Military Medical University	China
+597	Southwest Medical University	China
+598	Northumbria University	United Kingdom
+599	University of Ulsan	South Korea
+600	Medical University of South Carolina	United States
+601	Tianjin Polytechnic University	China
+602	Chengdu University	China
+603	Ulsan National Institute of Science and Technology	South Korea	UNIST|Ulsan National Institute of Science and Technology (UNIST)
+604	Shanghai Ocean University	China
+605	Iran University of Medical Sciences	Iran
+606	Mashhad University of Medical Sciences	Iran
+607	Auburn University	United States
+608	Universidade Federal de Minas Gerais	Brazil
+609	Shanghai University of Engineering Science	China
+610	Zhejiang A & F University	China
+611	Guangxi Medical University	China
+612	Simon Fraser University	Canada
+613	Tulane University	United States
+614	University of Perugia	Italy
+615	Lanzhou University of Technology	China
+616	Al-Azhar University	Egypt
+617	University of Victoria	Canada	University of Victoria (UVic)
+618	University of Notre Dame	United States	Notre Dame
+619	Xi'an University of Science and Technology	China
+620	Imam Abdulrahman Bin Faisal University	Saudi Arabia	IAU|Imam Abdulrahman Bin Faisal University (IAU)|University of Dammam
+621	University of Eastern Finland	Finland
+622	Hacettepe University	Turkey
+623	Hebei Medical University	China
+624	Henan Agricultural University	China
+625	Sharif University of Technology	Iran	Sharif
+626	University of Liège	Belgium
+627	Qassim University	Saudi Arabia
+628	National Technical University of Athens	Greece
+629	Kiel University	Germany
+630	UMass Chan Medical School	United States
+631	Technische Universität Darmstadt	Germany	Technical University of Darmstadt|TU Darmstadt
+632	University of Modena and Reggio Emilia	Italy
+633	Wrocław Medical University	Poland
+634	Université de Toulouse	France	EPE|Université de Toulouse (EPE)
+635	Hebei University	China
+636	University of New Mexico	United States
+637	University of Warsaw	Poland	Warsaw University
+638	Education University of Hong Kong	China
+639	Wake Forest University	United States
+640	Chang Gung University	Taiwan
+641	Addis Ababa University	Ethiopia
+642	University of Trento	Italy
+643	University of Pretoria	South Africa
+644	University of Reading	United Kingdom	Reading
+645	University of Nebraska Medical Center	United States
+646	Indian Institute of Technology	India	Indian Institute of Technology (Indian School of Mines)|Indian Institute of Technology , Dhanbad|Indian Institute of Technology (Indian School of Mines), Dhanbad|Indian Institute of Technology
+647	Hong Kong Baptist University	China
+648	Swansea University	United Kingdom
+649	Dartmouth College	United States
+650	University of Castilla-La Mancha	Spain
+651	Edith Cowan University	Australia
+652	Keio University	Japan	Keio
+653	Northwest Normal University	China
+654	Jamia Millia Islamia	India
+655	ShanghaiTech University	China
+656	City St George's, University of London	United Kingdom	City St George's|City St George’s|City, University of London|City University London
+657	Henan University of Science and Technology	China
+658	Macau University of Science and Technology	China
+659	Hubei University	China
+660	Brescia University	Italy
+661	Rush University	United States
+662	Carleton University	Canada
+663	University of Potsdam	Germany
+664	Louisiana State University	United States
+665	Stellenbosch University	South Africa	Stellenbosch
+666	West Virginia University	United States
+667	Universität Regensburg	Germany
+668	Yangtze University	China
+669	Southwestern University of Finance and Economics	China
+670	Thomas Jefferson University	United States
+671	Tianjin University of Technology	China
+672	Anhui University of Technology	China
+673	Florida International University	United States
+674	University of Santiago de Compostela	Spain
+675	Universiti Teknologi Petronas	Malaysia	UTP|Universiti Teknologi PETRONAS (UTP)
+676	National Institute of Technology Rourkela	India
+677	George Mason University	United States
+678	Memorial University of Newfoundland	Canada
+679	Jeonbuk National University	South Korea
+680	Shanxi Medical University	China
+681	Université de Lorraine	France
+682	Vienna University of Technology	Austria
+683	University of Calabria	Italy
+684	China Medical University, Taiwan	Taiwan
+685	Université de Lille	France	EPE|Université de Lille (EPE)
+686	Westlake University	China
+687	Gottfried Wilhelm Leibniz Universität Hannover	Germany
+688	Medical College of Wisconsin	United States
+689	Jazan University	Saudi Arabia
+690	Ulm University	Germany
+691	Qingdao Agricultural University	China
+692	Hannover Medical School	Germany
+693	Minzu University of China	China
+694	İstanbul Technical University	Turkey	ITU Istanbul
+695	Vita-Salute San Raffaele University	Italy
+696	Yantai University	China
+697	James Cook University	Australia
+698	University of California, Santa Cruz	United States
+699	Delhi Technological University	India
+700	Medical University of Warsaw	Poland
+701	Henan Normal University	China
+702	Indian Institute of Technology Kanpur	India	IITK|Indian Institute of Technology Kanpur (IITK)|IIT Kanpur
+703	Albert Einstein College of Medicine	United States
+704	China Three Gorges University	China
+705	Masaryk University	Czech Republic
+706	Universidade de Vigo	Spain
+707	University of Ferrara	Italy
+708	Tanta University	Egypt	Tanta
+709	Shahid Beheshti University	Iran	SBU|Shahid Beheshti University (SBU)
+710	University of Murcia	Spain
+711	University of Stuttgart	Germany	Universität Stuttgart|University of Stuttgart|Stuttgart
+712	University of North Texas	United States
+713	Dalian Polytechnic University	China
+714	Université Côte d'Azur	France
+715	Guilin University of Technology	China
+716	University of Alabama, Tuscaloosa	United States
+717	University of East Anglia	United Kingdom	UEA|University of East Anglia (UEA)
+718	Medical University of Lublin	Poland
+719	Gabriele D'Annunzio University	Italy
+720	University of Thessaly	Greece
+721	Chungnam National University	South Korea
+722	Gazi University	Turkey
+723	University of the Punjab	Pakistan	Punjab University
+724	University of Hawaii, Manoa	United States	University of Hawaii
+725	Justus Liebig University Giessen	Germany
+726	University of Limerick	Ireland
+727	Georgia State University	United States
+728	Liaocheng University	China
+729	Saarland University	Germany
+730	University of St Andrews	United Kingdom
+731	Universidade Federal de Santa Catarina	Brazil
+732	Humanitas University	Italy
+733	Shenyang Agricultural University	China
+734	Jouf University	Saudi Arabia	Al Jouf
+735	University of Louisville	United States
+736	Massey University	New Zealand
+737	Gdańsk University of Technology	Poland
+738	Poznań University of Medical Sciences	Poland
+739	Inha University	South Korea
+740	University of Aberdeen	United Kingdom	Aberdeen
+741	Qingdao University of Technology	China
+742	University of South Africa	South Africa
+743	Bar-Ilan University	Israel
+744	Hiroshima University	Japan	Hiroshima
+745	Shihezi University	China
+746	Dongguk University	South Korea
+747	University of Medicine and Pharmacy "Carol Davila"" Bucharest"	Romania
+748	Jiangxi University of Science and Technology	China
+749	Henan University of Technology	China
+750	Wuhan Institute of Technology	China
+751	University of Jyväskylä	Finland
+752	Toronto Metropolitan University	Canada	Toronto Metropolitan University (formerly Ryerson University)
+753	Ferdowsi University of Mashhad	Iran
+754	Southwest University of Science and Technology	China
+755	Medical University of Łódź	Poland
+756	Government College University Faisalabad	Pakistan	Government College University
+757	Pompeu Fabra University	Spain	Universitat Pompeu Fabra|Universitat Pompeu Fabra (Barcelona)
+758	Suzhou University of Science and Technology	China
+759	University of Luxembourg	Luxembourg
+760	Drexel University	United States
+761	University of Malaga	Spain
+762	University of Cagliari	Italy
+763	University of Southern Queensland	Australia
+764	Pontificia Universidad Católica de Chile	Chile	UC|Pontificia Universidad Católica de Chile (UC)|PUC Chile
+765	Shandong University of Traditional Chinese Medicine	China
+766	National Taiwan University of Science and Technology	Taiwan	National Taiwan University of Science and Technology (Taiwan Tech)
+767	Silesian University of Technology	Poland
+768	Ewha Womans University	South Korea
+769	Chandigarh University	India
+770	Amrita University	India	Amrita Vishwa Vidyapeetham|Amrita University
+771	National Tsing Hua University	Taiwan	National Tsing Hua University - NTHU|National Tsing Hua University|NTHU
+772	Qilu University of Technology	China
+773	North-West University	South Africa
+774	Shiraz University	Iran
+775	Hubei University of Technology	China
+776	Ajou University	South Korea
+777	University of Tsukuba	Japan
+778	Guangxi Normal University	China
+779	Zhejiang Ocean University	China
+780	Manchester Metropolitan University	United Kingdom
+781	Shanghai Normal University	China
+782	Shenyang Pharmaceutical University	China
+783	University of Chile	Chile	Universidad de Chile|University of Chile
+784	University of Salamanca	Spain
+785	University of Texas at Dallas	United States
+786	Hebei Agricultural University	China
+787	Sidi Mohamed Ben Abdellah University	Morocco
+788	Nanchang Hangkong University	China
+789	UiT The Arctic University of Norway	Norway
+790	Jadavpur University	India	Jadavpur
+791	Tianjin University of Traditional Chinese Medicine	China
+792	Konkuk University	South Korea
+793	University of Trieste	Italy
+794	University of Nevada, Reno	United States
+795	Semmelweis University	Hungary
+796	Brunel University London	United Kingdom	Brunel University of London|Brunel University London|Brunel
+797	Amity University Noida	India
+798	University of Siena	Italy
+799	Universitas Padjadjaran	Indonesia	UNPAD|Universitas Padjadjaran (UNPAD)
+800	University of Alicante	Spain
+801	Zunyi Medical University	China
+802	University of Dundee	United Kingdom
+803	Nottingham Trent University	United Kingdom
+804	Kansas State University	United States
+805	Guilin University of Electronic Technology	China
+806	Yıldız Technical University	Turkey
+807	Philipps-Universität Marburg	Germany
+808	Shenyang University of Technology	China
+809	Victoria University of Wellington	New Zealand
+810	TU Dortmund University	Germany
+811	Chongqing Jiaotong University	China
+812	University of Jordan	Jordan	Jordan University
+813	Quaid-i-Azam University	Pakistan	QAU
+814	Hunan University of Science and Technology	China
+815	Gansu Agricultural University	China
+816	Anhui University of Science and Technology	China
+817	Hunan University of Technology	China
+818	University of Portsmouth	United Kingdom
+819	National Institute of Technology Silchar	India
+820	Bielefeld University	Germany
+821	Institut Polytechnique de Paris	France	EPE|Institut Polytechnique de Paris (EPE)|Ecole Polytechnique
+822	Medical University of Graz	Austria
+823	University of Navarra	Spain
+824	Chongqing University of Technology	China
+825	University of Ulster	United Kingdom
+826	University of Oregon	United States
+827	University of L'Aquila	Italy
+828	Université de Rennes	France	EPE|Université de Rennes (EPE)
+829	Zhejiang University of Science and Technology	China
+830	University of Haifa	Israel
+831	Lanzhou Jiaotong University	China
+832	Gyeongsang National University	South Korea
+833	Isfahan University of Technology	Iran
+834	China Jiliang University	China
+835	Liverpool John Moores University	United Kingdom
+836	Boston College	United States
+837	Nantes Université	France	EPE|Nantes Université (EPE)
+838	JiLin Agriculture University	China
+839	Harbin University of Science and Technology	China
+840	Université de Sherbrooke	Canada
+841	Dublin City University	Ireland
+842	Isfahan University of Medical Sciences	Iran
+843	Mohammed V University	Morocco	Université Mohammed V de Rabat|Mohammed V University|Universite Mohammed V
+844	Ningxia University	China
+845	National Polytechnic Institute, Mexico	Mexico	National Polytechnic Institute
+846	Northeast Electric Power University	China
+847	University of Tartu	Estonia
+848	University of Oviedo	Spain
+849	Postgraduate Institute of Medical Education & Research	India
+850	Cranfield University	United Kingdom
+851	Vietnam National University - Ho Chi Minh City	Vietnam
+852	University of Agriculture Faisalabad	Pakistan	University of Agriculture
+853	Jiangxi Normal University	China
+854	Guangdong Ocean University	China
+855	University of Sfax	Tunisia
+856	Kangwon National University	South Korea
+857	University of Mississippi	United States
+858	University of Bayreuth	Germany
+859	Brigham Young University	United States
+860	Adam Mickiewicz University in Poznań	Poland	Adam Mickiewicz University, Poznań|Adam Mickiewicz University
+861	University of Essex	United Kingdom	Essex, University of|Essex
+862	Inner Mongolia University	China
+863	University of Konstanz	Germany
+864	Hamad Bin Khalifa University	Qatar	HBKU|Hamad Bin Khalifa University (HBKU)
+865	Auckland University of Technology	New Zealand	AUT|Auckland University of Technology (AUT)
+866	Universidade Federal de São Paulo	Brazil
+867	American University of Beirut	Lebanon	AUB|American University of Beirut (AUB)
+868	Indian Institute of Technology Indore	India	IIT Indore
+869	Jordan University of Science & Technology	Jordan	JUST
+870	Comenius University in Bratislava	Slovakia
+871	Mississippi State University	United States
+872	Oklahoma State University, Stillwater	United States	Oklahoma State University
+873	Atatürk University	Turkey
+874	Kobe University	Japan
+875	University of Kent	United Kingdom
+876	University of Ghana	Ghana
+877	Kwame Nkrumah University of Science and Technology	Ghana
+878	Lomonosov Moscow State University	Russia
+879	University of Arkansas, Fayetteville	United States	University of Arkansas
+880	Central Queensland University	Australia	Central Queensland University (CQUniversity Australia)
+881	University of Alcalá	Spain	Universidad de Alcalá|Universidad de Alcalá (Madrid)
+882	Tilburg University	Netherlands
+883	Zhengzhou University of Light Industry	China
+884	Panjab University	India	Panjab University, Chandigarh|Panjab University
+885	Kunming Medical University	China
+886	Lebanese American University	Lebanon	LAU
+887	Jiangxi Agricultural University	China
+888	Islamic Azad University, Science and Research, Tehran	Iran
+889	University of Hail	Saudi Arabia
+890	Xihua University	China
+891	University of Texas Health Science Center at San Antonio	United States
+892	Nanjing University of Finance & Economics	China
+893	Rey Juan Carlos University	Spain
+894	University of Dhaka	Bangladesh	Dhaka University
+895	Aston University	United Kingdom
+896	University of Texas Medical Branch at Galveston	United States
+897	University of Texas at San Antonio	United States
+898	Bahir Dar University	Ethiopia
+899	Augusta University	United States
+900	The Islamia University of Bahawalpur	Pakistan	The Islamia University of Bahawalpur,Pakistan|The Islamia University of Bahawalpur
+901	Malaviya National Institute of Technology Jaipur	India
+902	Hangzhou Medical College	China
+903	Universidade Federal do Paraná	Brazil
+904	Carlos III University of Madrid	Spain	Universidad Carlos III de Madrid|UC3M|Universidad Carlos III de Madrid (UC3M)
+905	East China Jiaotong University	China
+906	Nicolaus Copernicus University in Toruń	Poland
+907	Symbiosis International	India	Symbiosis International (Deemed University)
+908	Syracuse University	United States
+909	Chiba University	Japan
+910	Heilongjiang University	China
+911	University of Petroleum and Energy Studies	India
+912	University of Bremen	Germany
+913	K.N. Toosi University of Technology	Iran
+914	Wuhan Textile University	China
+915	Warsaw University of Life Sciences	Poland
+916	University of Canterbury	New Zealand
+917	Shanghai University of Electric Power	China
+918	University of Novi Sad	Serbia
+919	Minia University	Egypt
+920	Chitkara University	India
+921	Waseda University	Japan	Waseda
+922	Universitat Rovira i Virgili	Spain
+923	University of Indonesia	Indonesia	Universitas Indonesia|University of Indonesia|UI
+924	Université du Québec à Montréal	Canada
+925	Otto von Guericke University Magdeburg	Germany
+926	Universidade de Brasília	Brazil
+927	University of Natural Resources and Life Sciences, Vienna	Austria	University of Natural Resources and Life Sciences
+928	Martin Luther University Halle-Wittenberg	Germany
+929	Ankara University	Turkey
+930	Universiti Teknologi MARA System	Malaysia
+931	University of Nevada, Las Vegas	United States
+932	University of Valladolid	Spain
+933	North China University of Water Resources and Electric Power	China
+934	Imam Mohammad Ibn Saud Islamic University	Saudi Arabia
+935	Taibah University	Saudi Arabia	Taibah
+936	Australian Catholic University	Australia
+937	Murdoch University	Australia
+938	Medical University of Silesia	Poland
+939	Federal University of São Carlos	Brazil	Universidade Federal de São Carlos|UFSCar|Universidade Federal de São Carlos (UFSCar)
+940	University of Vermont	United States
+941	University of Texas at Arlington	United States
+942	University of Stavanger	Norway
+943	Guangdong Medical University	China
+944	Northeast Petroleum University	China
+945	Ege University	Turkey
+946	University of Szeged	Hungary
+947	University "Magna Græcia"" of Catanzaro"	Italy
+948	University of Kashmir	India
+949	Luleå University of Technology	Sweden
+950	Beijing University of Civil Engineering and Architecture	China
+951	Taizhou University	China
+952	National Institute of Technology Warangal	India
+953	Politecnico di Bari	Italy
+954	Koç University	Turkey	Koc
+955	Homi Bhabha National Institute	India
+956	Rockefeller University	United States
+957	Utah State University	United States
+958	Qufu Normal University	China
+959	Iuliu Hațieganu University of Medicine and Pharmacy, Cluj-Napoca	Romania	Iuliu Hațieganu University of Medicine and Pharmacy
+960	University of Udine	Italy
+961	University of Debrecen	Hungary
+962	Erciyes University	Turkey
+963	University of Cordoba	Spain
+964	Benha University	Egypt	Benha University - Egypt|Benha University|Benha
+965	University of Toledo	United States
+966	University of Ioannina	Greece
+967	Medical University of Białystok	Poland
+968	Anna University	India	Anna Univ
+969	Thapar Institute of Engineering and Technology	India
+970	Czech University of Life Sciences Prague	Czech Republic
+971	University of Jaén	Spain
+972	Siksha ‘O’ Anusandhan	India	Siksha ‘O’ Anusandhan , SOA|Siksha ‘O’ Anusandhan (Deemed to be University), SOA|Siksha ‘O’ Anusandhan
+973	University of Health Sciences, Turkey	Turkey
+974	University of Guilan	Iran
+975	University of Tabuk	Saudi Arabia
+976	Huzhou University	China
+977	Medical University of Gdańsk	Poland
+978	Khon Kaen University	Thailand
+979	Shanghai Institute of Technology	China
+980	Babol Noshirvani University of Technology	Iran
+981	University of Graz	Austria
+982	Guizhou Medical University	China
+983	Zhongnan University of Economics and Law	China
+984	Foshan University	China
+985	Assiut University	Egypt	Assiut
+986	Singapore University of Technology and Design	Singapore
+987	University of Canberra	Australia
+988	Chungbuk National University	South Korea
+989	Prince of Songkla University	Thailand
+990	University of Plymouth	United Kingdom
+991	Università del Salento	Italy
+992	National Institute of Technology Patna	India
+993	Eötvös Loránd University	Hungary	ELTE
+994	Heriot-Watt University	United Kingdom
+995	Budapest University of Technology and Economics	Hungary
+996	Graz University of Technology	Austria
+997	Capital Normal University	China
+998	Hallym University	South Korea
+999	Royal College of Surgeons in Ireland	Ireland
+1000	Florida Atlantic University	United States
+1001	Pukyong National University	South Korea
+1002	Middle East Technical University	Turkey	METU|ODTU
+1003	Kermanshah University of Medical Sciences	Iran
+1004	Akdeniz University	Turkey
+1005	Universidad de Almería	Spain
+1006	University of North Carolina, Charlotte	United States
+1007	American University of Sharjah	United Arab Emirates	AUS
+1008	Nazarbayev University	Kazakhstan
+1009	Technische Universität Braunschweig	Germany
+1010	University of Luebeck	Germany
+1011	Sultan Qaboos University	Oman	SQU
+1012	Lappeenranta–Lahti University of Technology LUT	Finland
+1013	Central University of Finance and Economics	China
+1014	University of Beira Interior	Portugal
+1015	Universiti Malaysia Pahang Al-Sultan Abdullah	Malaysia	UMPSA|Universiti Malaysia Pahang Al-Sultan Abdullah (UMPSA)
+1016	Graphic Era	India	Graphic Era (Deemed to be University)
+1017	Kafrelsheikh University	Egypt
+1018	University of International Business and Economics	China
+1019	Jiangsu Normal University	China
+1020	Urmia University	Iran
+1021	National Institute of Technology, Trichy	India	National Institute of Technology|National Institute of Technology, Tiruchirappalli|NIT Trichy
+1022	Warsaw University of Technology	Poland	Politechnika Warszawska
+1023	University of Huddersfield	United Kingdom
+1024	San Diego State University	United States
+1025	Okayama University	Japan
+1026	Kaohsiung Medical University	Taiwan
+1027	Jawaharlal Nehru Medical College	India
+1028	University of Fribourg	Switzerland
+1029	Jimei University	China
+1030	University of Cantabria	Spain
+1031	Kalinga Institute of Industrial Technology	India	Kalinga Institute of Industrial Technology University|KIIT|Kalinga Institute of Industrial Technology (KIIT) University
+1032	Beni-Suef University	Egypt
+1033	Università Campus Bio-Medico di Roma	Italy
+1034	Universitas Gadjah Mada	Indonesia	Gadjah Mada University|UGM
+1035	University of Foggia	Italy
+1036	University of Tennessee Health Science Center	United States
+1037	Menoufia University	Egypt
+1038	Changchun University of Science and Technology	China
+1039	Bangladesh University of Engineering and Technology	Bangladesh	BUET
+1040	Xinjiang Medical University	China
+1041	Federal University of Pernambuco	Brazil
+1042	Charles Sturt University	Australia
+1043	Shanghai University of Finance and Economics	China
+1044	University of Isfahan	Iran
+1045	National Kaohsiung University of Science and Technology	Taiwan
+1046	HSE University	Russia
+1047	University of Łódź	Poland
+1048	University of Extremadura	Spain
+1049	Dongguan University of Technology	China
+1050	University of Rostock	Germany
+1051	Jimma University	Ethiopia
+1052	Democritus University of Thrace	Greece	DUTH|Democritus University of Thrace (DUTH)
+1053	Babeș-Bolyai University	Romania
+1054	Johannes Kepler University Linz	Austria
+1055	Missouri University of Science & Technology	United States
+1056	National Institute of Technology Karnataka, Surathkal	India	National Institute of Technology Karnataka
+1057	St Louis University	United States
+1058	Vilnius University	Lithuania
+1059	University of Maribor	Slovenia
+1060	University of Jeddah	Saudi Arabia
+1061	University of Greifswald	Germany
+1062	Makerere University	Uganda	Makerere
+1063	Tribhuvan University	Nepal
+1064	University of Nigeria	Nigeria
+1065	Karadeniz Technical University	Turkey
+1066	North Dakota State University	United States
+1067	University of Sassari	Italy
+1068	Kerman University of Medical Sciences	Iran
+1069	Universidad de La Laguna	Spain
+1070	Fırat University	Turkey
+1071	National Taipei University of Technology	Taiwan
+1072	Yunnan Agricultural University	China
+1073	Coventry University	United Kingdom
+1074	Indian Institute of Technology Patna	India
+1075	University of Insubria	Italy
+1076	University of Warmia and Mazury in Olsztyn	Poland
+1077	Sunway University	Malaysia
+1078	The Open University	United Kingdom
+1079	University of Management and Technology, Lahore	Pakistan	University of Management and Technology
+1080	Indian Institute of Technology Hyderabad	India	IITH|Indian Institute of Technology Hyderabad (IITH)|IIT Hyderabad
+1081	Anhui Normal University	China
+1082	University of Agder	Norway
+1083	North China University of Science and Technology	China
+1084	University of Eastern Piedmont Amedeo Avogadro	Italy
+1085	Abdul Wali Khan University Mardan	Pakistan
+1086	Shandong University of Finance and Economics	China
+1087	Anhui Polytechnic University	China
+1088	Victoria University, Melbourne	Australia	Victoria University
+1089	University of Arkansas for Medical Sciences, Little Rock	United States	University of Arkansas for Medical Sciences
+1090	Shanxi Agricultural University	China
+1091	Université Clermont-Auvergne	France	EPE|Université Clermont-Auvergne (EPE)
+1092	Guangdong Pharmaceutical University	China
+1093	University of Windsor	Canada
+1094	Copenhagen Business School	Denmark
+1095	Sichuan Normal University	China
+1096	Ningxia Medical University	China
+1097	Chongqing Normal University	China
+1098	İstanbul University	Turkey
+1099	Parthenope University of Naples	Italy
+1100	University of Crete	Greece
+1101	Sakarya University	Turkey
+1102	University of Missouri, Kansas City	United States
+1103	Royal Holloway, University of London	United Kingdom	Royal Holloway
+1104	Universitat Jaume I	Spain	CASTELLÓ|Universitat Jaume I (CASTELLÓ)
+1105	Roma Tre University	Italy
+1106	Gwangju Institute of Science and Technology	South Korea	GIST|Gwangju Institute of Science and Technology (GIST)
+1107	Jawaharlal Nehru University	India	JNU
+1108	University of Lahore	Pakistan
+1109	Zhejiang University of Finance and Economics	China
+1110	Liaoning Technical University	China
+1111	University of Greenwich	United Kingdom
+1112	Datta Meghe Institute of Higher Education & Research	India
+1113	Federal University of Rio Grande do Norte	Brazil
+1114	GLA University	India
+1115	Universiti Tenaga Nasional	Malaysia	UNITEN|Universiti Tenaga Nasional (UNITEN)
+1116	Oslo Metropolitan University	Norway
+1117	Universitas Airlangga	Indonesia
+1118	University of the West of England, Bristol	United Kingdom	University of the West of England
+1119	Inner Mongolia Agricultural University	China
+1120	University of Pécs	Hungary
+1121	Pomeranian Medical University in Szczecin	Poland
+1122	University Mohammed VI Polytechnic	Morocco
+1123	Dankook University	South Korea
+1124	Semnan University	Iran
+1125	Shoolini University	India
+1126	Northern Arizona University	United States
+1127	Czech Technical University in Prague	Czech Republic
+1128	Baylor University	United States
+1129	Örebro University	Sweden
+1130	Kent State University	United States
+1131	Jamia Hamdard	India
+1132	University of the Free State	South Africa
+1133	Bu-Ali Sina University	Iran
+1134	University of Hohenheim	Germany
+1135	CHRIST	India	CHRIST (Deemed to be University)
+1136	Institute of Chemical Technology	India
+1137	Changchun University of Technology	China
+1138	Shandong Second Medical University	China
+1139	Colorado School of Mines	United States
+1140	University of Kashan	Iran
+1141	Miguel Hernández University	Spain
+1142	Air Force Engineering University	China
+1143	University of Cádiz	Spain
+1144	Soonchunhyang University	South Korea
+1145	University of Augsburg	Germany
+1146	Brno University of Technology	Czech Republic
+1147	Poznań University of Life Sciences	Poland
+1148	University of Baghdad	Iraq	Baghdad University
+1149	University of the Balearic Islands	Spain
+1150	Federal University of Santa Maria	Brazil
+1151	University of Cyprus	Cyprus	UCY|University of Cyprus (UCY)
+1152	Kasetsart University	Thailand
+1153	Medical University of Innsbruck	Austria
+1154	University of Hassan II Casablanca	Morocco
+1155	Sant'Anna School for Advanced Studies	Italy
+1156	Central South University of Forestry and Technology	China
+1157	Université Paris-Est Créteil Val de Marne	France
+1158	University of New England, Australia	Australia	University of New England
+1159	Universidade Federal de Viçosa	Brazil	UFV|Universidade Federal de Viçosa (UFV)
+1160	Universidade Federal do Ceará	Brazil	UFC|Universidade Federal do Ceará (UFC)
+1161	National Chung Hsing University	Taiwan
+1162	Grigore T. Popa University of Medicine and Pharmacy Iași	Romania
+1163	Polytechnic University of Bucharest	Romania
+1164	Majmaah University	Saudi Arabia
+1165	Lehigh University	United States
+1166	Dr B R Ambedkar National Institute of Technology Jalandhar	India
+1167	University of Hull	United Kingdom
+1168	Hainan Medical University	China
+1169	Selçuk University	Turkey
+1170	University Of Cape Coast	Ghana
+1171	Universidade Federal Fluminense	Brazil
+1172	Helwan University	Egypt
+1173	Shandong Jianzhu University	China
+1174	University at Albany, The State University of New York	United States	University at Albany
+1175	International Hellenic University	Greece
+1176	Ludong University	China
+1177	City University of Macau	China
+1178	Shanghai University of Sport	China
+1179	Indian Agricultural Research Institute	India
+1180	University of California, Merced	United States
+1181	Punjab Agricultural University	India
+1182	University of Buenos Aires	Argentina	Universidad de Buenos Aires|UBA|Universidad de Buenos Aires (UBA)
+1183	Liaoning University	China
+1184	University of the Sunshine Coast	Australia
+1185	Xi'an University of Posts and Telecommunications	China
+1186	University of Wyoming	United States
+1187	New Jersey Institute of Technology	United States	NJIT|New Jersey Institute of Technology (NJIT)
+1188	Koneru Lakshmaiah Education Foundation	India
+1189	Texas State University	United States
+1190	Poznań University of Technology	Poland
+1191	Indian Institute of Technology Ropar	India
+1192	Maharshi Dayanand University	India
+1193	East Carolina University	United States
+1194	University of West Attica	Greece
+1195	Shenyang Aerospace University	China
+1196	Norwegian University of Life Sciences	Norway
+1197	University of New Brunswick	Canada
+1198	Victor Babeş University of Medicine and Pharmacy, Timisoara	Romania	Victor Babeş University of Medicine and Pharmacy
+1199	Osaka Metropolitan University	Japan
+1200	Indian Institute of Technology Jodhpur	India
+1201	Juntendo University	Japan
+1202	Guru Nanak Dev University	India
+1203	Hamedan University of Medical Sciences	Iran
+1204	University of Technology, Iraq	Iraq
+1205	University of Stirling	United Kingdom
+1206	Haramaya University	Ethiopia
+1207	University of Girona	Spain
+1208	Palacký University Olomouc	Czech Republic
+1209	Riphah International University	Pakistan
+1210	University of Hertfordshire	United Kingdom
+1211	Beijing Information Science & Technology University	China
+1212	Université Bourgogne Europe	France	EPE|Université Bourgogne Europe (EPE)
+1213	Charles Darwin University	Australia
+1214	Central University of Punjab	India
+1215	Federal University of Para	Brazil
+1216	Near East University	Cyprus
+1217	Samsun Ondokuz Mayıs University	Turkey
+1218	Bahauddin Zakariya University	Pakistan
+1219	Loyola University Chicago	United States
+1220	University of Bucharest	Romania
+1221	Thammasat University	Thailand
+1222	Yunnan Normal University	China
+1223	Carl von Ossietzky University of Oldenburg	Germany
+1224	İstanbul University Cerrahpaşa	Turkey
+1225	Old Dominion University	United States
+1226	Stevens Institute of Technology	United States
+1227	Birkbeck, University of London	United Kingdom	Birkbeck
+1228	University of Ibadan	Nigeria	UI Ibadan
+1229	Kumamoto University	Japan
+1230	Birla Institute of Technology, Mesra	India	Birla Institute of Technology
+1231	University of New Hampshire	United States
+1232	Rheinland-Pfälzische Technische Universität Kaiserslautern-Landau	Germany	University of Kaiserslautern-Landau|RPTU|University of Kaiserslautern-Landau (RPTU)
+1233	Hasselt University	Belgium
+1234	Bandung Institute of Technology	Indonesia
+1235	Hebei Normal University	China
+1236	University of Kurdistan	Iran
+1237	Anhui University of Chinese Medicine	China
+1238	University of Massachusetts Lowell	United States
+1239	Bocconi University	Italy
+1240	Chongqing Technology and Business University	China
+1241	University of Iceland	Iceland
+1242	Seoul National University of Science and Technology	South Korea
+1243	Kanazawa University	Japan
+1244	National Sun Yat-sen University	Taiwan	NSYSU|National Sun Yat-sen University (NSYSU)
+1245	University of Waikato	New Zealand
+1246	IM Sechenov First Moscow State Medical University	Russia
+1247	University of Trás-os-Montes and Alto Douro	Portugal
+1248	Naval University of Engineering	China
+1249	Wuhan Polytechnic University	China
+1250	Army Engineering University of PLA	China
+1251	Capital University of Economics and Business	China
+1252	Łódź University of Technology	Poland
+1253	Universidad Nacional de Colombia	Colombia	UNAL
+1254	Fujian University of Technology	China
+1255	Pandit Deendayal Energy University	India
+1256	Uniformed Services University of the Health Sciences	United States
+1257	University Malaysia Terengganu	Malaysia	Universiti Malaysia Terengganu|UMT|Universiti Malaysia Terengganu (UMT)
+1258	University of Lincoln	United Kingdom
+1259	University of Split	Croatia
+1260	The Institute of Cancer Research	United Kingdom
+1261	University of Brunei Darussalam	Brunei	Universiti Brunei Darussalam|UBD|Universiti Brunei Darussalam (UBD)
+1262	University of Gdańsk	Poland
+1263	National Institute of Technology Raipur	India
+1264	Linyi University	China
+1265	Xinxiang Medical University	China
+1266	University of Rhode Island	United States
+1267	Dokuz Eylül University	Turkey
+1268	Eastern Mediterranean University	Cyprus
+1269	Binghamton University, State University of New York	United States	Binghamton University
+1270	Jeju National University	South Korea
+1271	University of Idaho	United States
+1272	Xi'an Polytechnic University	China
+1273	Rensselaer Polytechnic Institute	United States
+1274	University of Malaysia Sabah	Malaysia	Universiti Malaysia Sabah|UMS|Universiti Malaysia Sabah (UMS)
+1275	Qinghai University	China
+1276	National Central University	Taiwan
+1277	Singapore Management University	Singapore
+1278	Universidade Federal da Bahia	Brazil
+1279	Hebei University of Science and Technology	China
+1280	University of Monastir	Tunisia
+1281	Wannan Medical College	China
+1282	University of Calcutta	India
+1283	Southwest Forestry University	China
+1284	University of Antioquia	Colombia
+1285	National Yunlin University of Science and Technology	Taiwan
+1286	Guizhou Normal University	China
+1287	Catholic University of Portugal	Portugal
+1288	University of Denver	United States
+1289	Free University of Bozen-Bolzano	Italy
+1290	Maulana Azad National Institute of Technology	India
+1291	Paderborn University	Germany
+1292	Universidad de León	Spain
+1293	Brock University	Canada
+1294	University of Economics Ho Chi Minh City	Vietnam
+1295	Loma Linda University	United States
+1296	Université de Tours	France
+1297	Indian Institute of Technology Varanasi	India	BHU|Indian Institute of Technology (BHU) Varanasi
+1298	Nova Southeastern University	United States
+1299	University of Oradea	Romania
+1300	Sardar Vallabhbhai National Institute of Technology, Surat	India	Sardar Vallabhbhai National Institute of Technology
+1301	Chongqing University of Science and Technology	China
+1302	East China University of Technology	China
+1303	National Institute of Technology Kurukshetra	India
+1304	Marmara University	Turkey
+1305	University of the Western Cape	South Africa
+1306	Taiyuan University of Science and Technology	China
+1307	University of Engineering and Technology, Lahore	Pakistan	UET|University of Engineering & Technology (UET) Lahore|UET Lahore
+1308	Università della Svizzera italiana	Switzerland
+1309	Government College University Lahore	Pakistan
+1310	Tallinn University of Technology	Estonia	Tallinn University of Technology (TalTech)
+1311	Wrocław University of Science and Technology	Poland
+1312	Université Cadi Ayyad	Morocco
+1313	National Taiwan Normal University	Taiwan	NTNU|National Taiwan Normal University (NTNU)
+1314	Yeshiva University	United States
+1315	Teesside University	United Kingdom
+1316	University of Mannheim	Germany
+1317	University of Wisconsin, Milwaukee	United States
+1318	University of Rzeszów	Poland
+1319	Federal University of Paraíba	Brazil
+1320	Keele University	United Kingdom
+1321	Shanmugha Arts, Science, Technology & Research Academy	India	Shanmugha Arts
+1322	University of Rajshahi	Bangladesh
+1323	Jiangxi University of Finance and Economics	China
+1324	ISCTE - University Institute of Lisbon	Portugal
+1325	National University of Ireland, Maynooth	Ireland	National University of Ireland
+1326	Yancheng Institute of Technology	China
+1327	Shahid Bahonar University of Kerman	Iran
+1328	University of Regina	Canada
+1329	Sheffield Hallam University	United Kingdom
+1330	Ajman University	United Arab Emirates
+1331	University of St Gallen	Switzerland
+1332	Hungarian University of Agriculture and Life Sciences	Hungary
+1333	Bangor University	United Kingdom
+1334	Bond University	Australia
+1335	University of Lleida	Spain	Universitat de Lleida|Universitat de Lleida (University of Lleida)
+1336	University of Montana	United States
+1337	University of A Coruña	Spain
+1338	Ahvaz Jundishapur University of Medical Sciences	Iran
+1339	Bournemouth University	United Kingdom
+1340	Universidade Federal de Goiás	Brazil
+1341	University of Hradec Králové	Czech Republic
+1342	Savitribai Phule Pune University	India	Pune University
+1343	Suez Canal University	Egypt
+1344	Ural Federal University	Russia
+1345	Multimedia University	Malaysia	MMU|Multimedia University (MMU)
+1346	Ibn Zohr University	Morocco
+1347	Hofstra University	United States
+1348	University of Siegen	Germany
+1349	Michigan Technological University	United States
+1350	Xi'an Technological University	China
+1351	Chosun University	South Korea
+1352	Inner Mongolia University of Technology	China
+1353	École de technologie supérieure	Canada
+1354	University of Ontario Institute of Technology	Canada
+1355	Razi University	Iran
+1356	University of Sargodha	Pakistan
+1357	Sabancı University	Turkey
+1358	South Valley University	Egypt
+1359	Tokyo University of Science	Japan
+1360	Bursa Uludağ University	Turkey
+1361	Chengdu University of Information Technology	China
+1362	Saint Petersburg State University	Russia
+1363	Guangdong University of Foreign Studies	China
+1364	University of North Carolina, Greensboro	United States
+1365	National Institute of Technology Srinagar	India
+1366	Aga Khan University	Pakistan	AKU
+1367	The Graduate Center, City University of New York	United States	The Graduate Center
+1368	The University of Salford	United Kingdom
+1369	Federal University of Uberlândia	Brazil
+1370	L'Institut Agro	France
+1371	Dongbei University of Finance and Economics	China
+1372	Kaunas University of Technology	Lithuania
+1373	King Mongkut's University of Technology, Thonburi	Thailand	King Mongkut's University of Technology
+1374	Incheon National University	South Korea
+1375	UCSI University	Malaysia
+1376	Khwaja Fareed University of Engineering and Information Technology	Pakistan
+1377	Motilal Nehru National Institute of Technology	India
+1378	Heilongjiang University of Chinese Medicine	China
+1379	Agricultural University of Athens	Greece
+1380	VŠB - Technical University of Ostrava	Czech Republic
+1381	Nirma University	India
+1382	Edinburgh Napier University	United Kingdom
+1383	University of Massachusetts Boston	United States
+1384	Shenzhen Technology University	China
+1385	Université Marie & Louis Pasteur	France	EPE|Université Marie & Louis Pasteur (EPE)
+1386	Kwangwoon University	South Korea
+1387	Portland State University	United States
+1388	King Mongkut's University of Technology North Bangkok	Thailand	KMUTNB|King Mongkut's University of Technology North Bangkok (KMUTNB)
+1389	Düzce University	Turkey
+1390	University of Algarve	Portugal
+1391	Çukurova University	Turkey
+1392	Linnaeus University	Sweden
+1393	Manipal University Jaipur	India
+1394	Universidad de la República	Uruguay	Universidad de la República (Udelar)
+1395	Shijiazhuang Tiedao University	China
+1396	National Institute of Technology Hamirpur	India
+1397	Inje University	South Korea
+1398	Ca' Foscari University of Venice	Italy
+1399	University of Kassel	Germany
+1400	University of North Dakota	United States
+1401	Civil Aviation University of China	China
+1402	Rowan University	United States
+1403	University of Hyderabad	India
+1404	Indian Institute of Technology Mandi	India
+1405	Abu Dhabi University	United Arab Emirates	ADU
+1406	Wollo University	Ethiopia
+1407	Yokohama City University	Japan
+1408	Federation University Australia	Australia
+1409	University of Memphis	United States
+1410	University of Bradford	United Kingdom
+1411	Indian Institute of Technology Bhubaneswar	India
+1412	Kharazmi University	Iran
+1413	Åbo Akademi University	Finland
+1414	Jain University	India
+1415	Brandeis University	United States
+1416	Sohag University	Egypt
+1417	Universidad de los Andes	Colombia	Uniandes
+1418	University of Angers	France
+1419	University College of Southeast Norway	Norway
+1420	Indian Institute of Engineering Science and Technology, Shibpur	India	Indian Institute of Engineering Science and Technology
+1421	Institut national de la recherche scientifique	Canada
+1422	Universiti Tunku Abdul Rahman	Malaysia	UTAR|Universiti Tunku Abdul Rahman (UTAR)
+1423	An-Najah National University	Palestinian Territory	An Najah
+1424	Kindai University	Japan
+1425	Cha University	South Korea
+1426	Technological University Dublin	Ireland
+1427	University of Kragujevac	Serbia
+1428	Upstate Medical University, State University of New York	United States	Upstate Medical University
+1429	Public University of Navarra	Spain
+1430	University of Guadalajara	Mexico	Universidad de Guadalajara|UDG|Universidad de Guadalajara (UDG)
+1431	Jinzhou Medical University	China
+1432	De Montfort University	United Kingdom
+1433	University of Vaasa	Finland
+1434	Southern Methodist University	United States
+1435	Josip Juraj Strossmayer University of Osijek	Croatia
+1436	Tata Institute of Fundamental Research	India
+1437	Kuwait University	Kuwait	KU Kuwait
+1438	Anglia Ruskin University	United Kingdom
+1439	İstanbul Medipol University	Turkey
+1440	Oxford Brookes University	United Kingdom
+1441	University of Shahrood	Iran
+1442	Southern Cross University	Australia
+1443	Future University in Egypt	Egypt
+1444	University of Salzburg	Austria
+1445	Abdelmalek Essaâdi University	Morocco
+1446	Karabük University	Turkey
+1447	University of Camerino	Italy
+1448	Okinawa Institute of Science and Technology Graduate University	Japan
+1449	University of Wrocław	Poland
+1450	Kocaeli University	Turkey
+1451	Vienna University of Economics and Business	Austria
+1452	Taylors University	Malaysia
+1453	Montana State University	United States
+1454	Jahangirnagar University	Bangladesh
+1455	Ilam University	Iran
+1456	New Mexico State University	United States
+1457	Nagasaki University	Japan
+1458	Sathyabama Institute of Science and Technology	India	Sathyabama Institute of Science and Technology (Deemed to be University)
+1459	Oakland University	United States
+1460	University of Gujrat	Pakistan
+1461	Yarmouk University	Jordan	Yarmouk
+1462	Yanan University	China
+1463	University of Maine, Orono	United States	University of Maine
+1464	Khulna University of Engineering and Technology	Bangladesh	KUET
+1465	RUDN University	Russia
+1466	University of Texas at El Paso	United States
+1467	Cracow University of Technology	Poland	Cracow University of Technology (Politechnika Krakowska)
+1468	Ulsan College	South Korea
+1469	Ohio University	United States
+1470	Rio de Janeiro State University	Brazil
+1471	Boğaziçi University	Turkey	Bosphorus University
+1472	Miami University	United States
+1473	University of Seoul	South Korea
+1474	Shahrekord University	Iran
+1475	Daegu Gyeongbuk Institute of Science and Technology	South Korea	DGIST|Daegu Gyeongbuk Institute of Science and Technology (DGIST)
+1476	Necmettin Erbakan University	Turkey
+1477	SISSA - Scuola Internazionale Superiore di Studi Avanzati	Italy
+1478	Université de Tunis El Manar	Tunisia	University of Tunis El Manar|Tunis El Manar
+1479	University of Las Palmas de Gran Canaria	Spain
+1480	Ariel University	Israel
+1481	Federal University of Pelotas	Brazil
+1482	Debre Tabor University	Ethiopia
+1483	Rajshahi University of Engineering and Technology	Bangladesh
+1484	University of Malakand	Pakistan
+1485	Bangladesh Agricultural University	Bangladesh
+1486	Gustave Eiffel University	France
+1487	University of Agricultural Sciences and Veterinary Medicine Cluj-Napoca	Romania
+1488	Witten/Herdecke University	Germany
+1489	Cumhuriyet University	Turkey
+1490	Birmingham City University	United Kingdom
+1491	University of Nicosia	Cyprus
+1492	Visvesvaraya National Institute of Technology, Nagpur	India	Visvesvaraya National Institute of Technology
+1493	Soongsil University	South Korea
+1494	University of Malta	Malta
+1495	Leuphana University of Lüneburg	Germany
+1496	Duy Tan University	Vietnam
+1497	Sichuan University of Science and Engineering	China
+1498	Durban University of Technology	South Africa
+1499	Narsee Monjee Institute of Management Studies	India
+1500	Lublin University of Technology	Poland
+1501	Hawassa University	Ethiopia
+1502	Transilvania University of Brasov	Romania
+1503	Tianjin Normal University	China
+1504	Bengbu Medical University	China
+1505	European University Institute	Italy
+1506	Leeds Beckett University	United Kingdom
+1507	Bilkent University	Turkey	Bilkent
+1508	University of Basilicata	Italy
+1509	North Sichuan Medical University	China
+1510	University of Life Sciences in Lublin	Poland
+1511	Universidad de Concepción	Chile
+1512	University of Mazandaran	Iran
+1513	University of Central Lancashire	United Kingdom
+1514	Boise State University	United States
+1515	International Islamic University Islamabad	Pakistan	IIU|International Islamic University, Islamabad (IIU)|International Islamic University
+1516	Wrocław University of Environmental and Life Sciences	Poland
+1517	Inner Mongolia University of Science and Technology	China
+1518	Sogang University	South Korea
+1519	George Emil Palade University of Medicine, Pharmacy, Science, and Technology of Târgu Mureş	Romania	George Emil Palade University of Medicine
+1520	Università degli Studi della Tuscia	Italy	Università degli Studi della Tuscia (University of Tuscia)
+1521	Shahid Chamran University of Ahwaz	Iran
+1522	North China University of Technology	China
+1523	New York Medical College	United States
+1524	University of Sulaimani	Iraq
+1525	University of Burdwan	India
+1526	Malmö University	Sweden
+1527	Ibn Tofail University	Morocco
+1528	Osnabrück University	Germany
+1529	Debre Markos University	Ethiopia
+1530	The Hashemite University	Jordan
+1531	University of Rijeka	Croatia
+1532	Payame Noor University	Iran
+1533	Al-Balqa Applied University	Jordan
+1534	Universidade Federal do Espírito Santo	Brazil
+1535	Cyprus International University	Cyprus
+1536	Polytechnic of Porto	Portugal
+1537	University of Wuppertal	Germany
+1538	Autonomous University of Nuevo Leon	Mexico
+1539	Yazd University	Iran
+1540	Niigata University	Japan
+1541	Mersin University	Turkey
+1542	University of Science and Technology Liaoning	China
+1543	The University of Texas Rio Grande Valley	United States
+1544	Hanoi University of Science and Technology	Vietnam
+1545	Jiangxi University of Traditional Chinese Medicine	China
+1546	National Institute of Technology Calicut	India
+1547	American University of the Middle East	Kuwait
+1548	Harran University	Turkey
+1549	Tun Hussein Onn University of Malaysia	Malaysia	Universiti Tun Hussein Onn Malaysia|UTHM|Universiti Tun Hussein Onn Malaysia (UTHM)
+1550	Xi'an Shiyou University	China
+1551	Tezpur University	India
+1552	American University	United States
+1553	Mazandaran University of Medical Sciences	Iran
+1554	Vidyasagar University	India
+1555	University of the Aegean	Greece
+1556	Shiraz University of Technology	Iran
+1557	University of Veterinary Medicine Vienna	Austria
+1558	Universidade Tecnológica Federal do Paraná	Brazil
+1559	National Distance Education University	Spain
+1560	Indian Institute of Technology Gandhinagar	India	IITGN|Indian Institute of Technology Gandhinagar (IITGN)
+1561	University of Derby	United Kingdom
+1562	University of Mons	Belgium
+1563	University of Rouen	France
+1564	University of Mohaghegh Ardabili	Iran
+1565	Liaoning Normal University	China
+1566	China West Normal University	China
+1567	Heilongjiang Bayi Agricultural University	China
+1568	Gandhi Institute of Technology and Management	India
+1569	Govind Ballabh Pant University of Agriculture and Technology	India
+1570	University of Orléans	France
+1571	University of Chemistry and Technology, Prague	Czech Republic	University of Chemistry and Technology
+1572	University of Brighton	United Kingdom
+1573	Ecole Normale Supérieure de Lyon	France
+1574	Royal Veterinary College, University of London	United Kingdom	Royal Veterinary College
+1575	Jichi Medical University	Japan
+1576	Indian Institute of Science Education and Research Bhopal	India
+1577	Scuola Normale Superiore	Italy
+1578	University of Engineering and Technology Taxila	Pakistan
+1579	Bharathiar University	India
+1580	Chemnitz University of Technology	Germany
+1581	Fordham University	United States
+1582	Roskilde University	Denmark
+1583	Huaiyin Institute of Technology	China
+1584	University of Maryland, Baltimore County	United States
+1585	Changchun University of Chinese Medicine	China
+1586	Khulna University	Bangladesh
+1587	Université de Bretagne Occidentale	France	EPE|Université de Bretagne Occidentale (EPE)
+1588	Worcester Polytechnic Institute	United States
+1589	Anhui Jianzhu University	China
+1590	Wilfrid Laurier University	Canada
+1591	University of Caen Normandy	France
+1592	Sharda University	India
+1593	Hubei University of Chinese Medicine	China
+1594	Air University Pakistan	Pakistan
+1595	Karunya Institute of Technology and Sciences	India
+1596	Islamic Azad University of Najafabad	Iran
+1597	Henan Institute of Science and Technology	China
+1598	Marquette University	United States
+1599	The Bucharest University of Economic Studies	Romania
+1600	Middlesex University	United Kingdom
+1601	Adama Science and Technology University	Ethiopia
+1602	Arab Academy for Science, Technology & Maritime Transport	Egypt	Arab Academy for Science|AASTMT|Arab Academy for Science, Technology and Maritime Transport (AASTMT)
+1603	Banasthali University	India
+1604	Texas Tech University Health Sciences Center	United States
+1605	JSS Academy of Higher Education and Research	India
+1606	Eskişehir Osmangazi University	Turkey
+1607	Cochin University of Science and Technology	India
+1608	Dow University of Health Sciences	Pakistan
+1609	Keimyung University	South Korea
+1610	State University of Maringá	Brazil
+1611	University of Kerala	India
+1612	Nord University	Norway
+1613	University of Science and Technology, South Korea	South Korea
+1614	Qiqihar University	China
+1615	National Institute of Technology Durgapur	India
+1616	University of Business and Technology, Saudi Arabia	Saudi Arabia	University of Business and Technology
+1617	Federal University of Lavras	Brazil
+1618	Illinois Institute of Technology	United States
+1619	Bartın University	Turkey
+1620	University of Poitiers	France
+1621	Yanbian University	China
+1622	International Islamic University Malaysia	Malaysia	IIUM|International Islamic University Malaysia (IIUM)
+1623	Jining Medical University	China
+1624	Asia University	Taiwan
+1625	Tshwane University of Technology	South Africa
+1626	Yüzüncü Yıl University	Turkey
+1627	Bharathidasan University	India
+1628	University of Babylon	Iraq
+1629	Hubei University of Automotive Technology	China
+1630	Alexandru Ioan Cuza University of Iaşi	Romania
+1631	Indian Institute of Science Education and Research Kolkata	India
+1632	Technical University of Košice	Slovakia
+1633	Skolkovo Institute of Science and Technology	Russia
+1634	University of Nis	Serbia
+1635	Guru Jambheshwar University of Science and Technology	India
+1636	Technical University of Cluj-Napoca	Romania
+1637	Pondicherry University	India
+1638	Montanuniversität Leoben	Austria
+1639	Presidency University, Kolkata	India	Presidency University
+1640	University of Silesia in Katowice	Poland
+1641	Arba Minch University	Ethiopia
+1642	Lebanese University	Lebanon
+1643	Harbin Normal University	China
+1644	University of Zanjan	Iran
+1645	Mediterranea University of Reggio Calabria	Italy
+1646	Kookmin University	South Korea
+1647	Kazan Federal University, Volga	Russia	Kazan Federal University|Kazan (Volga region) Federal University
+1648	Paracelsus Medical University	Austria
+1649	Université du Québec à Trois-Rivières	Canada
+1650	Indian Institute of Technology Jammu	India
+1651	Aswan University	Egypt
+1652	Liverpool School of Tropical Medicine	United Kingdom
+1653	University of Bergamo	Italy
+1654	University of Akron	United States
+1655	Shenzhen Polytechnic	China
+1656	Southern Illinois University, Carbondale	United States	Southern Illinois University
+1657	Indian Institute of Information Technology Allahabad	India	Indian Institute of Information Technology|IIIT Allahabad
+1658	Tokushima University	Japan
+1659	University of Molise	Italy
+1660	Mohammed First University	Morocco
+1661	University of Allahabad	India
+1662	University of Okara	Pakistan
+1663	Xinyang Normal University	China
+1664	Goldsmiths, University of London	United Kingdom	Goldsmiths
+1665	South Ural State University	Russia	South Ural State University (National Research University)
+1666	Universidad Pablo de Olavide	Spain
+1667	National Defense Medical Center	Taiwan
+1668	Glasgow Caledonian University	United Kingdom
+1669	Maharishi Markandeshwar University, Mullana	India	Maharishi Markandeshwar University
+1670	Indian Statistical Institute	India
+1671	North Carolina A & T State University	United States
+1672	University of Neuchâtel	Switzerland
+1673	Rochester Institute of Technology	United States	RIT|Rochester Institute of Technology (RIT)
+1674	Süleyman Demirel University	Turkey
+1675	Ton Duc Thang University	Vietnam
+1676	University of Burgos	Spain
+1677	University of Peshawar	Pakistan
+1678	University of Jammu	India
+1679	Suez University	Egypt
+1680	Peter the Great St. Petersburg Polytechnic University	Russia
+1681	Hasanuddin University	Indonesia
+1682	University of South Bohemia in České Budějovice	Czech Republic
+1683	Netaji Subhas University of Technology	India
+1684	University of Sousse	Tunisia
+1685	Walailak University	Thailand
+1686	Port Said University	Egypt
+1687	King Mongkut's Institute of Technology, Ladkrabang	Thailand	King Mongkut's Institute of Technology|KMITL|King Mongkuts Institute of Technology Ladkrabang (KMITL)
+1688	Liaoning Shihua University	China
+1689	Lithuanian University of Health Sciences	Lithuania
+1690	University of Nebraska, Omaha	United States
+1691	Rzeszów University of Technology	Poland
+1692	Hebei University of Engineering	China
+1693	Universidad Autónoma Metropolitana	Mexico	UAM|Universidad Autónoma Metropolitana (UAM)
+1694	Universității „Dunărea de Jos” din Galați	Romania
+1695	Cyprus University of Technology	Cyprus
+1696	İnönü University	Turkey
+1697	University of Picardie Jules Verne	France
+1698	Universidade Federal do ABC	Brazil
+1699	Babasaheb Bhimrao Ambedkar University	India
+1700	Kennesaw State University	United States
+1701	University of Carthage	Tunisia
+1702	Shinshu University	Japan
+1703	Kumoh National Institute of Technology	South Korea
+1704	Fayoum University	Egypt
+1705	Huaibei Normal University	China
+1706	Indian Institute of Information Technology Design and Manufacturing Jabalpur	India
+1707	Shenzhen University of Information Technology	China
+1708	Sahand University of Technology	Iran
+1709	Bharati Vidyapeeth	India	Bharati Vidyapeeth (Deemed to be University)
+1710	South Dakota State University	United States
+1711	Recep Tayyip Erdoğan University	Turkey
+1712	LSU Health Sciences Center, New Orleans	United States	LSU Health Sciences Center
+1713	Beijing Institute of Petrochemical Technology	China
+1714	University of Fort Hare	South Africa
+1715	Gaziantep University	Turkey
+1716	Islamic Azad University South Tehran Branch	Iran
+1717	Shenyang Jianzhu University	China
+1718	Pontifical Catholic University of Rio de Janeiro	Brazil
+1719	ITMO University	Russia
+1720	Ritsumeikan University	Japan
+1721	Information Engineering University	China
+1722	University of Ilorin	Nigeria
+1723	Andrés Bello National University	Chile
+1724	Imam Khomeini International University	Iran
+1725	University of Žilina	Slovakia
+1726	Yuan Ze University	Taiwan
+1727	Gifu University	Japan
+1728	Federal University of Technology Akure	Nigeria
+1729	University of Dschang	Cameroon
+1730	Chapman University	United States
+1731	Lakehead University	Canada
+1732	Ramon Llull University	Spain
+1733	Azarbaijan Shahid Madani University	Iran
+1734	Vel Tech Rangarajan Dr Sagunthala R&D Institute of Science and Technology	India
+1735	University of Deusto	Spain
+1736	Guilin Medical University	China
+1737	Dong-a University	South Korea
+1738	Applied Science Private University, Jordan	Jordan	Applied Science Private University
+1739	Galgotias University	India
+1740	University of Agriculture in Kraków	Poland
+1741	Moulay Ismail University	Morocco
+1742	Guizhou University of Finance and Economics	China
+1743	Jönköping University	Sweden
+1744	Karlstad University	Sweden
+1745	Universitas Brawijaya	Indonesia	UB|Universitas Brawijaya (UB)
+1746	Central Michigan University	United States
+1747	Kyoto Prefectural University of Medicine	Japan
+1748	University Sultan Moulay Slimane	Morocco
+1749	Annamalai University	India
+1750	İstinye University	Turkey
+1751	Jishou University	China
+1752	University of the West of Scotland	United Kingdom
+1753	National University of Computer and Emerging Sciences	Pakistan
+1754	Gebze Technical University	Turkey	GTU|Gebze Technical University (GTU)
+1755	SUNY Downstate Health Sciences University	United States
+1756	Chung Shan Medical University	Taiwan
+1757	North Minzu University	China
+1758	Çanakkale Onsekiz Mart University	Turkey
+1759	National Institute of Technology Agartala	India
+1760	Military University of Technology, Warsaw	Poland	Military University of Technology
+1761	University of Westminster	United Kingdom
+1762	University of Lagos	Nigeria	UNILAG
+1763	Universidad de Huelva	Spain
+1764	Tokat Gaziosmanpaşa University	Turkey
+1765	University of Peradeniya	Sri Lanka	Peradeniya
+1766	Northern University of Malaysia	Malaysia
+1767	Universitas Diponegoro	Indonesia	UNDIP|Universitas Diponegoro (UNDIP)
+1768	Villanova University	United States
+1769	Rhodes University	South Africa
+1770	Shanghai International Studies University	China
+1771	Al Ain University	United Arab Emirates
+1772	Bordeaux INP	France
+1773	Mendel University	Czech Republic
+1774	Visva Bharati University	India
+1775	University of Piraeus	Greece
+1776	University for Development Studies	Ghana
+1777	American University in Cairo	Egypt	The American University in Cairo|American University in Cairo|AUC
+1778	Punjabi University	India
+1779	Jaypee Institute of Information Technology	India
+1780	Wuyi University, Fujian	China	Wuyi University
+1781	San Jose State University	United States
+1782	University of Western Macedonia	Greece
+1783	Universidade Federal de Juiz de Fora	Brazil
+1784	Howard University	United States
+1785	Abant İzzet Baysal University	Turkey
+1786	Islamic Azad University Medical Branch of Tehran	Iran
+1787	Nelson Mandela University	South Africa
+1788	Universidad Nacional de La Plata	Argentina	UNLP|Universidad Nacional de La Plata (UNLP)
+1789	Northern Illinois University	United States
+1790	Pamukkale University	Turkey
+1791	Western University of Health Sciences	United States
+1792	Sri Sivasubramaniya Nadar College of Engineering	India
+1793	Chaudhary Charan Singh Haryana Agricultural University	India
+1794	Covenant University	Nigeria
+1795	The University of the West Indies	Jamaica
+1796	Alagappa University	India
+1797	Sanya University	China
+1798	Tamil Nadu Agricultural University	India
+1799	National Institute of Technology Jamshedpur	India
+1800	National Taiwan Ocean University	Taiwan
+1801	Pennsylvania Western University	United States
+1802	University of Alaska, Fairbanks	United States	University of Alaska
+1803	University of Cassino and Southern Lazio	Italy
+1804	Damanhour University	Egypt
+1805	Kashan University of Medical Sciences	Iran
+1806	Pontifical Catholic University of Rio Grande do Sul	Brazil
+1807	Central University of Rajasthan	India
+1808	Fujian University of Traditional Chinese Medicine	China
+1809	University of Chittagong	Bangladesh
+1810	University of Urbino Carlo Bo	Italy
+1811	University of Santiago, Chile	Chile	University of Santiago|Universidad de Santiago de Chile|USACH|Universidad de Santiago de Chile (USACH)
+1812	London South Bank University	United Kingdom
+1813	Hazara University	Pakistan
+1814	Central University of Haryana	India
+1815	Veer Surendra Sai University of Technology	India
+1816	Communication University of China	China
+1817	West University of Timişoara	Romania
+1818	Southern Federal University	Russia
+1819	Universitat Oberta de Catalunya	Spain
+1820	Polytechnic Institute of Bragança	Portugal
+1821	Mie University	Japan
+1822	Western Norway University of Applied Sciences	Norway
+1823	Mekelle University	Ethiopia
+1824	University of Engineering & Technology, Peshawar	Pakistan
+1825	University of Évora	Portugal
+1826	Seattle University	United States
+1827	University of Toyama	Japan
+1828	Western Michigan University	United States
+1829	German Sport University Cologne	Germany
+1830	Sher-e-Kashmir University of Agricultural Sciences and Technology of Kashmir	India
+1831	Guangdong Polytechnic Normal University	China
+1832	Technische Universität Bergakademie Freiberg	Germany
+1833	Robert Gordon University	United Kingdom
+1834	Edge Hill University	United Kingdom
+1835	Széchenyi István University	Hungary	Széchenyi István University (University of Győr)
+1836	Bowling Green State University	United States
+1837	Noakhali Science and Technology University	Bangladesh
+1838	Lincoln University, New Zealand	New Zealand	Lincoln University
+1839	Tomsk State University	Russia
+1840	Hongik University	South Korea
+1841	National Chung Cheng University	Taiwan
+1842	Jikei University School of Medicine	Japan
+1843	University of La Frontera	Chile	Universidad de La Frontera|UFRO|Universidad de La Frontera (UFRO)
+1844	University of Yaoundé I	Cameroon
+1845	University of Electro-Communications	Japan
+1846	Cardiff Metropolitan University	United Kingdom
+1847	Lorestan University	Iran
+1848	Integral University, Lucknow	India	Integral University
+1849	Maria Curie-Sklodowska University	Poland
+1850	Kongju National University	South Korea
+1851	West Pomeranian University of Technology, Szczecin	Poland	West Pomeranian University of Technology
+1852	Nihon University	Japan
+1853	Wolaita Sodo University	Ethiopia
+1854	Fu Jen Catholic University	Taiwan
+1855	Kastamonu University	Turkey
+1856	Polytechnical Institute of Leiria	Portugal
+1857	University of Nairobi	Kenya	UoN
+1858	Bülent Ecevit University	Turkey
+1859	University of Dodoma	Tanzania
+1860	University of Calabar	Nigeria
+1861	North Bengal University	India
+1862	Hubei University of Science and Technology	China
+1863	BRAC University	Bangladesh	BRACU
+1864	Shivaji University	India
+1865	University of Wolverhampton	United Kingdom
+1866	Tokyo Medical University	Japan
+1867	Gazipur Agricultural University	Bangladesh
+1868	Damietta University	Egypt
+1869	Nippon Medical School	Japan
+1870	University of Karachi	Pakistan	Karachi University
+1871	Academic Center for Education, Culture and Research, Tehran	Iran	Academic Center for Education
+1872	Chouaib Doukkali University	Morocco
+1873	Golestan University	Iran
+1874	Mahatma Gandhi University	India
+1875	Pakistan Institute of Engineering and Applied Sciences	Pakistan	PIEAS|Pakistan Institute of Engineering and Applied Sciences (PIEAS)
+1876	Feng Chia University	Taiwan
+1877	Islamic Azad University North Tehran Branch	Iran
+1878	Vytautas Magnus University	Lithuania
+1879	Aberystwyth University	United Kingdom
+1880	Guangdong University of Petrochemical Technology	China
+1881	Indian Institute of Science Education and Research, Pune	India	Indian Institute of Science Education and Research
+1882	Université Jean Monnet	France	EPE|Université Jean Monnet (EPE)
+1883	British University in Egypt	Egypt
+1884	University of Central Punjab	Pakistan
+1885	Mae Fah Luang University	Thailand
+1886	Lucian Blaga University of Sibiu	Romania
+1887	Guru Gobind Singh Indraprastha University	India
+1888	Shanxi Normal University	China
+1889	University of Malaysia Perlis	Malaysia
+1890	Sciences Po	France
+1891	Tokyo Metropolitan University	Japan
+1892	Vilnius Gediminas Technical University	Lithuania
+1893	University of Talca	Chile
+1894	Ankara Yıldırım Beyazıt Üniversitesi	Turkey
+1895	University of Veterinary Medicine Hannover	Germany
+1896	Southwest Minzu University	China
+1897	Wright State University	United States
+1898	University of Macedonia	Greece
+1899	St. John's University	United States
+1900	Pontificia Universidad Javeriana	Colombia
+1901	University Town of Shenzhen	China
+1902	Dr. Hari Singh Gour University	India
+1903	Baqiyatallah University of Medical Sciences	Iran
+1904	O. P. Jindal Global University	India	JGU|O.P. Jindal Global University (JGU)
+1905	Institut Teknologi Sepuluh Nopember	Indonesia	ITS|Institut Teknologi Sepuluh Nopember (ITS)|Institut Teknologi Sepuluh Nopember (ITS Surabaya)
+1906	Xinjiang Agricultural University	China
+1907	Ahmadu Bello University	Nigeria	Ahmadu Bello University, Zaria|Ahmadu Bello University
+1908	Bennett University	India
+1909	Babol University of Medical Sciences	Iran
+1910	Mizoram University	India
+1911	Johnson University	United States
+1912	University of Malaysia Sarawak	Malaysia	Universiti Malaysia Sarawak|UNIMAS|Universiti Malaysia Sarawak (UNIMAS)
+1913	Opole University of Technology	Poland
+1914	Batman University	Turkey
+1915	University of Klagenfurt	Austria
+1916	Gorgan University of Agricultural Sciences and Natural Resources	Iran
+1917	Universidad Politécnica de Cartagena	Spain
+1918	Kitasato University	Japan
+1919	National Institute of Mental Health and Neurosciences	India
+1920	Celal Bayar University	Turkey
+1921	University of Nizwa	Oman	Nizwa University|University of Nizwa
+1922	Birjand University of Medical Sciences	Iran
+1923	University of Anbar	Iraq
+1924	United Nations University	Japan
+1925	University of Kalyani	India
+1926	University of Bamberg	Germany
+1927	Mustansiriyah University	Iraq
+1928	Kurukshetra University	India
+1929	Dicle University	Turkey
+1930	Yazd Shahid Sadoughi University of Medical Sciences	Iran
+1931	Nara Medical University	Japan
+1932	Damascus University	Syria	Damascus
+1933	Cape Peninsula University of Technology	South Africa
+1934	Università degli Studi del Sannio di Benevento	Italy
+1935	University of Trier	Germany
+1936	Florida Agricultural and Mechanical University	United States
+1937	University of South Alabama	United States
+1938	Technical University of Malaysia Malacca	Malaysia
+1939	University of Louisiana at Lafayette	United States
+1940	Atal Bihari Vajpayee Indian Institute of Information Technology and Management	India
+1941	University of East London	United Kingdom
+1942	Higher Institute for Engineering, 6 October City	Egypt	Higher Institute for Engineering
+1943	Institut National des Sciences Appliquées - INSA Lyon	France
+1944	European University Cyprus	Cyprus
+1945	Pavol Jozef Šafárik University in Košice	Slovakia
+1946	Al Baha University	Saudi Arabia
+1947	Wonkwang University	South Korea
+1948	Christian Medical College Vellore	India
+1949	Macao Polytechnic University	China
+1950	Alzahra University	Iran
+1951	University of Szczecin	Poland
+1952	Sebelas Maret University	Indonesia	Universitas Sebelas Maret|UNS|Universitas Sebelas Maret (UNS)
+1953	Guangdong University of Finance	China
+1954	Suranaree University of Technology	Thailand
+1955	Islamic Azad University Central Tehran Branch	Iran
+1956	Universidad del Rosario	Colombia
+1957	Giresun University	Turkey
+1958	University of Maragheh	Iran
+1959	Université Sorbonne Paris Nord	France
+1960	California State University, Long Beach	United States
+1961	Ferhat Abbas Sétif University I	Algeria
+1962	Université Savoie Mont Blanc	France
+1963	Pontificia Universidad Católica de Valparaíso	Chile	Universidad de Valparaíso|UV|Universidad de Valparaíso (UV)
+1964	Open University of the Netherlands	Netherlands
+1965	Georgia Southern University	United States
+1966	University of Lethbridge	Canada
+1967	Institut National Polytechnique de Toulouse	France
+1968	Technische Universität Ilmenau	Germany
+1969	Tokyo University of Agriculture and Technology	Japan
+1970	Chung Yuan Christian University	Taiwan
+1971	Kalasalingam Academy of Research and Education	India
+1972	Université du Québec à Chicoutimi	Canada
+1973	Creighton University	United States
+1974	Tzu Chi University	Taiwan
+1975	Tokai University	Japan
+1976	Kagoshima University	Japan
+1977	Al-Zaytoonah University of Jordan	Jordan
+1978	Universidade Lusófona	Portugal
+1979	Binus University	Indonesia
+1980	Iranshahr University	Iran
+1981	Bahçeşehir University	Turkey
+1982	Corvinus University of Budapest	Hungary
+1983	Guilan University of Medical Sciences	Iran
+1984	University of Zielona Góra	Poland
+1985	College of William and Mary	United States
+1986	University of Moratuwa	Sri Lanka	Moratuwa
+1987	Obafemi Awolowo University	Nigeria
+1988	Cleveland State University	United States
+1989	Kyonggi University	South Korea
+1990	KLE Technological University	India
+1991	University of Sri Jayewardenepura	Sri Lanka
+1992	City College of New York	United States
+1993	Ardabil University of Medical Sciences	Iran
+1994	al-Farabi Kazakh National University	Kazakhstan
+1995	Bahria University	Pakistan
+1996	Nagoya City University	Japan
+1997	Dalian Jiaotong University	China
+1998	Londrina State University	Brazil
+1999	Institut Pertanian Bogor	Indonesia
+2000	Pir Mehr Ali Shah Arid Agriculture University	Pakistan
+2001	Guizhou Minzu University	China
+2002	Nnamdi Azikiwe University	Nigeria
+2003	Universitat Internacional de Catalunya	Spain
+2004	University of Reims Champagne-Ardenne	France
+2005	International Medical University Malaysia	Malaysia
+2006	Bingöl University	Turkey
+2007	Sana'a University	Yemen
+2008	Tunis University	Tunisia
+2009	Uttaranchal University	India
+2010	Technical University of Crete	Greece
+2011	Federal University of Mato Grosso do Sul	Brazil
+2012	Kingston University	United Kingdom	Kingston University, London|Kingston University
+2013	Fujita Health University	Japan
+2014	University of the Bundeswehr Munich	Germany
+2015	Karamanoğlu Mehmetbey University	Turkey
+2016	University of Costa Rica	Costa Rica
+2017	Shiv Nadar University	India	Shiv Nadar University, Delhi NCR|Shiv Nadar University
+2018	Autonomous University of Queretaro	Mexico
+2019	İzmir Kâtip Çelebi University	Turkey
+2020	Slovak University of Technology in Bratislava	Slovakia
+2021	University of Tarapaca	Chile
+2022	I-Shou University	Taiwan
+2023	Nguyen Tat Thanh University	Vietnam
+2024	California State University, Fullerton	United States
+2025	Texas Christian University	United States
+2026	University of Colombo	Sri Lanka	Colombo
+2027	Pontifícia Universidade Católica do Paraná	Brazil
+2028	MS Ramaiah University of Applied Sciences	India
+2029	East Tennessee State University	United States
+2030	University of Teramo	Italy
+2031	Hellenic Mediterranean University	Greece
+2032	Ghulam Ishaq Khan Institute of Engineering Sciences and Technology	Pakistan
+2033	All India Institute of Medical Science, Rishikesh	India
+2034	Sri Ramachandra Institute of Higher Education and Research	India
+2035	École Centrale de Lille	France
+2036	Gauhati University	India
+2037	Bandırma Onyedi Eylül University	Turkey
+2038	Politehnica University of Timișoara	Romania
+2039	University of Latvia	Latvia
+2040	University of Craiova	Romania
+2041	Universidade Federal do Rio Grande	Brazil
+2042	Charotar University of Science and Technology	India
+2043	Gunma University	Japan
+2044	Stefan cel Mare University of Suceava	Romania
+2045	Visvesvaraya Technological University	India
+2046	Białystok University of Technology	Poland
+2047	Université Hassan 1er	Morocco
+2048	Escuela Superior Politecnica del Litoral	Ecuador	ESPOL|Escuela Superior Politécnica del Litoral (ESPOL)
+2049	Riga Technical University	Latvia
+2050	Medical University of Sofia	Bulgaria
+2051	University of Rwanda	Rwanda
+2052	National University of Cordoba	Argentina
+2053	Kahramanmaraş Sütçü İmam University	Turkey
+2054	Montclair State University	United States
+2055	Lahore University of Management Sciences	Pakistan	LUMS|Lahore University of Management Sciences (LUMS)
+2056	Florida Institute of Technology	United States
+2057	Universidade Federal de Sergipe	Brazil
+2058	Afyon Kocatepe University	Turkey
+2059	University of Basrah	Iraq
+2060	Narsee Monjee College of Commerce & Economics	India
+2061	University of Azad Jammu and Kashmir	Pakistan
+2062	California State University, Northridge	United States
+2063	All India Institute of Medical Sciences, Bhubaneswar	India
+2064	Appalachian State University	United States
+2065	Islamic University of Madinah	Saudi Arabia
+2066	Asian Institute of Technology	Thailand
+2067	Częstochowa University of Technology	Poland
+2068	Jilin Normal University	China
+2069	Islamic Azad University, Mashhad Branch	Iran
+2070	Osmaniye Korkut Ata University	Turkey
+2071	Erzurum Technical University	Turkey
+2072	St Joseph University	Lebanon
+2073	Muğla Sıtkı Koçman University	Turkey
+2074	Mahasarakham University	Thailand
+2075	Universidad Técnica Federico Santa María	Chile	USM|Universidad Técnica Federico Santa María (USM)
+2076	Assam University	India
+2077	University of Mumbai	India	Mumbai University
+2078	Walter Sisulu University	South Africa
+2079	University of Alabama, Huntsville	United States
+2080	Dibrugarh University	India
+2081	Mutah University	Jordan
+2082	University of Dar es Salaam	Tanzania
+2083	Islamic Azad University, Tabriz Branch	Iran
+2084	DePaul University	United States
+2085	Erzincan Binali Yıldırım University	Turkey
+2086	Showa University	Japan
+2087	University of Notre Dame Australia	Australia	The University of Notre Dame, Australia|The University of Notre Dame
+2088	San Francisco State University	United States
+2089	Clarkson University	United States
+2090	University of Guanajuato	Mexico
+2091	Moscow Institute of Physics and Technology	Russia	Moscow Institute of Physics and Technology (MIPT / Moscow Phystech)
+2092	Kagawa University	Japan
+2093	University of Phayao	Thailand
+2094	Universidade Federal de Alagoas	Brazil
+2095	University of Primorska	Slovenia
+2096	National University of Science and Technology MISIS	Russia
+2097	University of Mysore	India
+2098	İzmir Institute of Technology	Turkey	IZTECH|Izmir Institute of Technology (IZTECH)
+2099	University of Veterinary and Animal Sciences	Pakistan
+2100	Yozgat Bozok University	Turkey
+2101	University of Lucknow	India
+2102	Brandenburg University of Technology Cottbus-Senftenberg	Germany
+2103	Tamkang University	Taiwan
+2104	University of Medicine and Pharmacy of Craiova	Romania
+2105	Hainan Normal University	China
+2106	Tunghai University	Taiwan
+2107	University of La Rioja	Spain
+2108	Barkatullah University	India
+2109	Osmania University	India
+2110	Yokohama National University	Japan
+2111	Universidade Federal de Itajubá	Brazil
+2112	Chittagong University of Engineering & Technology	Bangladesh	CUET
+2113	Osaka Medical and Pharmaceutical University	Japan
+2114	Fundação Getulio Vargas - FGV	Brazil
+2115	Mehran University of Engineering and Technology	Pakistan
+2116	Ehime University	Japan
+2117	Eskisehir Technical University	Turkey
+2118	Arak University	Iran
+2119	University of Namur	Belgium
+2120	Guangxi Traditional Chinese Medical University	China
+2121	Kunsan National University	South Korea
+2122	Siirt University	Turkey
+2123	University of Gabes	Tunisia
+2124	Eastern Virginia Medical School	United States
+2125	University of Madras	India
+2126	Mid Sweden University	Sweden
+2127	Jawaharlal Institute of Postgraduate Medical Education and Research	India
+2128	Hamburg University of Technology	Germany
+2129	İstanbul Medeniyet University	Turkey
+2130	Gheorghe Asachi Technical University of Iaşi	Romania
+2131	Aksaray University	Turkey
+2132	University of Occupational & Environmental Health	Japan
+2133	Maharaja Sayajirao University Baroda	India
+2134	Universidad Católica San Antonio de Murcia	Spain
+2135	Teikyo University	Japan
+2136	CY Cergy Paris Université	France
+2137	University of Kuala Lumpur	Malaysia	Universiti Kuala Lumpur|UniKL|Universiti Kuala Lumpur (UniKL)
+2138	University of Limpopo	South Africa
+2139	Niğde Ömer Halisdemir University	Turkey
+2140	Rīga Stradiņš University	Latvia
+2141	Yamaguchi University	Japan
+2142	Nara Institute of Science and Technology	Japan
+2143	China Academy of Chinese Medical Sciences	China
+2144	University of Miskolc	Hungary
+2145	Ming Chi University of Technology	Taiwan
+2146	Benemérita Universidad Autónoma de Puebla	Mexico
+2147	Santa Clara University	United States
+2148	Hubei University of Arts and Science	China
+2149	Sanjay Gandhi Postgraduate Institute of Medical Sciences	India
+2150	Abbottabad University of Science and Technology	Pakistan
+2151	Embry-Riddle Aeronautical University	United States
+2152	University of Missouri, St Louis	United States
+2153	Changwon National University	South Korea
+2154	Hirosaki University	Japan
+2155	Changsha University	China
+2156	Illinois State University	United States
+2157	All India Institute of Medical Sciences, Jodhpur	India
+2158	Fukushima Medical University	Japan
+2159	University of San Francisco	United States
+2160	University of South Dakota	United States
+2161	Indian Association of Cultivation Science	India
+2162	Toho University	Japan
+2163	Comillas Pontifical University	Spain
+2164	King George's Medical University	India
+2165	Arts et Métiers ParisTech	France
+2166	Hamamatsu University School of Medicine	Japan
+2167	National Chengchi University	Taiwan
+2168	Vignan's Foundation for Science, Technology & Research	India	Vignan's Foundation for Science
+2169	Adnan Menderes University	Turkey
+2170	Hindustan Institute of Technology and Science	India
+2171	Universidade Federal de Campina Grande	Brazil
+2172	University of Pannonia	Hungary
+2173	Weifang University	China
+2174	Ball State University	United States
+2175	Jomo Kenyatta University of Agriculture and Technology	Kenya
+2176	University of North Florida	United States
+2177	Van Lang University	Vietnam
+2178	DIT University	India
+2179	University of Al-Qadisiyah	Iraq
+2180	PLA Aerospace Engineering University	China
+2181	Qazvin University of Medical Sciences	Iran
+2182	Muhimbili University of Health and Allied Sciences	Tanzania
+2183	Amasya University	Turkey
+2184	Université Paris I - Panthéon-Sorbonne	France
+2185	National Dairy Research Institute	India
+2186	University of Faisalabad	Pakistan
+2187	Universidade do Vale do Rio dos Sinos - UNISINOS	Brazil
+2188	Naresuan University	Thailand
+2189	Nitte University	India
+2190	University of Ostrava	Czech Republic
+2191	Politécnico de Lisboa	Portugal
+2192	Yeditepe University	Turkey
+2193	Egypt-Japan University of Science and Technology	Egypt
+2194	Sefako Makgatho Health Sciences University	South Africa
+2195	Novosibirsk State University	Russia
+2196	Konya Technical University	Turkey
+2197	State University of Malang	Indonesia
+2198	Minnan Normal University	China
+2199	University of Birjand	Iran
+2200	Chaoyang University of Technology	Taiwan
+2201	Collège de France	France
+2202	Manouba University	Tunisia
+2203	University of Education, Pakistan	Pakistan
+2204	Kyushu Institute of Technology	Japan
+2205	Universidade Federal Rural de Pernambuco	Brazil	Universidade Federal de Pernambuco|UFPE|Universidade Federal de Pernambuco (UFPE)
+2206	University of Malaysia Kelantan	Malaysia
+2207	Shimane University	Japan
+2208	De La Salle University	Philippines	DLSU|De La Salle University (DLSU )
+2209	University of Sadat City	Egypt
+2210	University of the Ryukyus	Japan
+2211	Towson University	United States
+2212	All India Institute of Medical Sciences, Bhopal	India
+2213	University Pendidikan Sultan Idris	Malaysia	Universiti Pendidikan Sultan Idris|UPSI|Universiti Pendidikan Sultan Idris (UPSI)
+2214	Shaanxi University of Technology	China
+2215	University of Massachusetts Dartmouth	United States
+2216	University of Sarajevo	Bosnia and Herzegovina
+2217	Palo Alto University	United States
+2218	University of the Peloponnese	Greece
+2219	University of San Diego	United States
+2220	Indian Institute of Science Education and Research Mohali	India
+2221	National Chin-Yi University of Technology	Taiwan
+2222	Austral University of Chile	Chile
+2223	Mbarara University	Uganda
+2224	University of Limoges	France
+2225	Syiah Kuala University	Indonesia
+2226	Xi'an Medical University	China
+2227	Hemwati Nandan Bahuguna Garhwal University	India
+2228	University of the Philippines Diliman	Philippines	University of the Philippines Diliman (UP Diliman)
+2229	Pasteur Institute of Iran	Iran
+2230	Eulji University	South Korea
+2231	Islamic University, Bangladesh	Bangladesh	Islamic University|Islamic University of Technology|IUT
+2232	Nanjing Xiaozhuang University	China
+2233	Tottori University	Japan
+2234	University of Dayton	United States
+2235	Conservatoire national des arts et métiers	France	CNAM|Conservatoire National des Arts et Métiers (CNAM)
+2236	Università degli studi di Enna "Kore"""	Italy
+2237	Harokopio University	Greece
+2238	University of Passau	Germany
+2239	Trent University	Canada
+2240	University Badji Mokhtar - Annaba	Algeria
+2241	University of Pau and Pays de l'Adour	France
+2242	L. N. Gumilyov Eurasian National University	Kazakhstan	ENU|L.N. Gumilyov Eurasian National University (ENU)
+2243	University of Koblenz	Germany
+2244	University of Tulsa	United States
+2245	Chongqing Three Gorges University	China
+2246	University of Pardubice	Czech Republic
+2247	Sofia University St. Kliment Ohridski	Bulgaria
+2248	Beirut Arab University	Lebanon	BAU
+2249	Kırıkkale University	Turkey
+2250	Kohat University of Science and Technology	Pakistan
+2251	Indian Veterinary Research Institute	India
+2252	Jan Kochanowski University of Kielce	Poland
+2253	Saga University	Japan
+2254	Centurion University of Technology and Management	India
+2255	University of Agriculture, Peshawar	Pakistan	University of Agriculture
+2256	Kampala International University	Uganda
+2257	Universidad San Francisco de Quito	Ecuador
+2258	KLE Academy of Higher Education and Research, Belagavi	India	KLE Academy of Higher Education and Research
+2259	University of Khartoum	Sudan	Khartoum
+2260	Universidad del Desarrollo	Chile	UDD|Universidad del Desarrollo (UDD)
+2261	Nanchang Institute of Technology	China
+2262	Canterbury Christ Church University	United Kingdom
+2263	Pontifical Catholic University of Peru	Peru
+2264	Yamagata University	Japan
+2265	University of Bahrain	Bahrain	UOB
+2266	University of Venda	South Africa
+2267	Burdur Mehmet Akif Ersoy University	Turkey
+2268	Technical University of Liberec	Czech Republic
+2269	University of Da Nang	Vietnam
+2270	Chengdu Institute of Biology	China
+2271	International University of Health and Welfare, Japan	Japan	International University of Health and Welfare
+2272	Guru Ghasidas Vishwavidyalaya	India
+2273	Chettinad Academy of Research and Education	India
+2274	The Graduate University for Advanced Studies, SOKENDAI	Japan	The Graduate University for Advanced Studies
+2275	Medical University - Plovdiv	Bulgaria
+2276	University of Miyazaki	Japan
+2277	Universidad del Norte, Colombia	Colombia	Universidad del Norte
+2278	Lahore College for Women University	Pakistan
+2279	Sookmyung Women’s University	South Korea
+2280	Michoacan University of Saint Nicholas of Hidalgo	Mexico
+2281	Reykjavík University	Iceland
+2282	Universidade Federal do Piauí	Brazil
+2283	Çankırı Karatekin University	Turkey
+2284	Manonmaniam Sundaranar University	India
+2285	Óbuda University	Hungary
+2286	Universidad de Las Américas, Ecuador	Ecuador	Universidad de Las Américas|UDLA|Universidad de Las Américas (UDLA) Ecuador
+2287	University San Sebastian	Chile
+2288	Punjab Technical University	India
+2289	Clausthal University of Technology	Germany
+2290	Lorestan University of Medical Sciences	Iran
+2291	Sapporo Medical University	Japan
+2292	University of Zambia	Zambia
+2293	Saitama Medical University	Japan
+2294	Tibet University	China
+2295	Telkom University	Indonesia
+2296	Universidade do Estado de Santa Catarina - UDESC	Brazil
+2297	Al Albayt University	Jordan
+2298	Francisco de Vitoria University	Spain
+2299	Ecole Nationale Polytechnique	Algeria
+2300	Universidad Veracruzana	Mexico
+2301	Tomas Bata University in Zlín	Czech Republic
+2302	Bayero University Kano	Nigeria
+2303	Tokyo Women's Medical University	Japan
+2304	Parul University	India
+2305	Shenyang Normal University	China
+2306	Başkent University	Turkey
+2307	Gujarat University	India
+2308	Universidade Federal de Ouro Preto	Brazil
+2309	Autonomous University of Chile	Chile
+2310	Mangalore University	India
+2311	Nahrain University	Iraq
+2312	Central Agricultural University	India
+2313	Cayetano Heredia University	Peru
+2314	University of South Wales	United Kingdom
+2315	Balıkesir University	Turkey
+2316	Universidad Autónoma de Baja California	Mexico
+2317	University of North Carolina at Wilmington	United States
+2318	Can Tho University	Vietnam	CTU|Can Tho University (CTU)
+2319	MIT World Peace University	India
+2320	University of Health and Allied Sciences	Ghana
+2321	University of Mosul	Iraq
+2322	National Institute of Technology Andhra Pradesh	India
+2323	Sultan Zainal Abidin University	Malaysia
+2324	Sunchon National University	South Korea
+2325	University of Zimbabwe	Zimbabwe
+2326	Universidade de Pernambuco - UPE	Brazil
+2327	Sardar Patel University	India
+2328	Wichita State University	United States
+2329	Hankuk University of Foreign Studies	South Korea
+2330	University of Colorado Colorado Springs	United States
+2331	National Defence University of Malaysia	Malaysia
+2332	University of Duhok	Iraq
+2333	University of West Bohemia	Czech Republic
+2334	Universidad Adolfo Ibañez	Chile
+2335	INTI International University	Malaysia
+2336	Korea Maritime and Ocean University	South Korea
+2337	University of Kerbala	Iraq
+2338	Universitas Sumatera Utara	Indonesia
+2339	Université des Sciences et de la Technologie Houari Boumediene	Algeria
+2340	Sri Venkateswara University	India
+2341	Universidade de Ribeirão Preto - UNAERP	Brazil
+2342	Djillali Liabes University of Sidi-Bel-Abbes	Algeria
+2343	Slovak University of Agriculture in Nitra	Slovakia
+2344	Sumy State University	Ukraine
+2345	Federal University of Technology Minna	Nigeria
+2346	Lviv Polytechnic National University	Ukraine
+2347	Artois University	France
+2348	Kansai Medical University	Japan
+2349	University of Lucerne	Switzerland
+2350	University of Valparaíso	Chile
+2351	Marshall University	United States
+2352	Hellenic Open University	Greece
+2353	Bauman Moscow State Technical University	Russia
+2354	Universidad Autónoma de Coahuila	Mexico
+2355	Universidad Catolica del Norte	Chile
+2356	Aichi Medical University	Japan
+2357	University of Bejaia	Algeria
+2358	Le Quy Don Technical University	Vietnam
+2359	National Dong Hwa University	Taiwan
+2360	Landmark University	Nigeria
+2361	Universidade Federal do Maranhão	Brazil	UFMA|Universidade Federal do Maranhão (UFMA)
+2362	Kütahya Dumlupınar University	Turkey
+2363	Wakayama Medical University	Japan
+2364	Zahedan University of Medical Sciences	Iran
+2365	Industrial University of Ho Chi Minh City	Vietnam	IUH|Industrial University of Ho Chi Minh City (IUH)
+2366	University of Haripur	Pakistan
+2367	West Bengal University of Health Sciences	India
+2368	İstanbul Aydın University	Turkey
+2369	Srinakharinwirot University	Thailand
+2370	University of Abomey-Calavi	Benin
+2371	Thi Qar University	Iraq
+2372	Shahed University	Iran
+2373	NED University Of Engineering & Technology	Pakistan
+2374	Financial University under the Government of the Russian Federation	Russia
+2375	Bilecik Şeyh Edebali University	Turkey
+2376	University of Hagen	Germany
+2377	Université Toulouse Capitole	France	EPE|Université Toulouse Capitole (EPE)
+2378	Bursa Technical University	Turkey
+2379	Hangzhou City University	China
+2380	Adıyaman University	Turkey
+2381	University of Valle	Colombia
+2382	University of Minnesota, Duluth	United States
+2383	Azerbaijan State University of Economics	Azerbaijan	UNEC|Azerbaijan State University of Economics (UNEC)
+2384	James Madison University	United States
+2385	Lobachevsky State University of Nizhni Novgorod	Russia
+2386	Atılım University	Turkey
+2387	Jilin Medical University	China
+2388	Industrial University of Santander	Colombia
+2389	Shenyang Ligong University	China
+2390	St. Marianna University School of Medicine	Japan
+2391	Fukuoka University	Japan
+2392	University of Vic - Central University of Catalonia	Spain
+2393	Anadolu University	Turkey
+2394	Kurume University	Japan
+2395	University of Botswana	Botswana
+2396	Federal University of Technology Owerri	Nigeria
+2397	Ss. Cyril and Methodius University in Skopje	North Macedonia
+2398	Universidade Federal do Estado do Rio de Janeiro	Brazil	Universidade do Estado do Rio de Janeiro|UERJ|Universidade do Estado do Rio de Janeiro (UERJ)
+2399	Indonesia University of Education	Indonesia
+2400	University of Upper Alsace	France
+2401	CEU San Pablo University	Spain
+2402	Paris West University Nanterre La Défense	France
+2403	Ordu University	Turkey
+2404	University of North Texas Health Science Center	United States
+2405	Samara National Research University	Russia	Samara National Research University (Samara University)
+2406	Periyar University	India
+2407	Nişantaşı University	Turkey
+2408	Salahaddin University-Erbil	Iraq
+2409	Andhra University	India
+2410	Tallinn University	Estonia
+2411	Idaho State University	United States
+2412	St. Joseph's College of Engineering	India
+2413	Autonomous University of Mexico State	Mexico
+2414	Université de M'Sila - Mohamed Boudiaf	Algeria
+2415	Shibaura Institute of Technology	Japan
+2416	Tomsk Polytechnic University	Russia
+2417	Helmut-Schmidt-Universität/Universität der Bundeswehr Hamburg	Germany
+2418	Universidad Autónoma del Estado de Hidalgo	Mexico
+2419	Kathmandu University	Nepal
+2420	IMT Atlantique Bretagne Pays de la Loire	France
+2421	Universidade Federal do Amazonas	Brazil
+2422	Changzhou Institute of Technology	China
+2423	REVA University	India
+2424	Siddhartha Medical College	India
+2425	Muş Alparslan University	Turkey
+2426	Islamic Azad University, Esfahan Branch	Iran
+2427	Kırşehir Ahi Evran University	Turkey
+2428	National Pingtung University of Science and Technology	Taiwan
+2429	University of Calicut	India
+2430	Saitama University	Japan
+2431	University of Toulon	France
+2432	Université Catholique de Lille	France
+2433	National Institute of Technology Meghalaya	India
+2434	Philadelphia University	United States
+2435	Mustafa Kemal University	Turkey
+2436	University of Buea	Cameroon
+2437	University of Prishtina "Hasan Prishtina"""	Kosovo
+2438	VetAgro Sup	France
+2439	University of Benin	Nigeria
+2440	Trakya University	Turkey
+2441	California State University - Fresno	United States
+2442	John Paul II Catholic University of Lublin	Poland
+2443	Universite Mohamed Khider Biskra	Algeria
+2444	University of Douala	Cameroon
+2445	University of Opole	Poland
+2446	Jawaharlal Nehru Technological University, Hyderabad	India
+2447	Iraqi University	Iraq
+2448	Poznań University of Economics and Business	Poland
+2449	National Research Nuclear University MEPhI	Russia	National Research Nuclear University MEPhI (Moscow Engineering Physics Institute)
+2450	Universidad Nacional del Sur	Argentina
+2451	Taras Shevchenko National University of Kyiv	Ukraine
+2452	Federal University of Agriculture, Abeokuta	Nigeria	Federal University of Agriculture
+2453	Hittite University	Turkey
+2454	Dokkyo Medical University	Japan
+2455	University of Tennessee, Chattanooga	United States
+2456	University of Tlemcen	Algeria
+2457	Instituto de Ecología	Mexico
+2458	Wrocław University of Economics	Poland
+2459	Islamia College University	Pakistan
+2460	Instituto Tecnológico de Aeronáutica	Brazil
+2461	Iğdır University	Turkey
+2462	Namık Kemal University	Turkey
+2463	University of Montenegro	Montenegro
+2464	Singapore Institute of Technology	Singapore
+2465	Ho Chi Minh City University of Technology and Engineering	Vietnam	Ho Chi Minh City University of Technology|HUTECH|Ho Chi Minh City University of Technology (HUTECH)|HCMUT
+2466	University de los Andes	Chile
+2467	Chaudhary Charan Singh University	India
+2468	University of Malawi	Malawi
+2469	University of Port Harcourt	Nigeria
+2470	University of the Azores	Portugal
+2471	Universidad Nacional del Litoral	Argentina
+2472	Hue University	Vietnam
+2473	Qinghai Normal University	China
+2474	California State Polytechnic University, Pomona	United States	California State Polytechnic University
+2475	North Eastern Hill University	India
+2476	Shiga University of Medical Science	Japan
+2477	Universidad Autónoma de San Luis Potosí	Mexico
+2478	University of the Philippines Manila	Philippines	University of the Philippines Manila (UP Manila)
+2479	Università Telematica San Raffaele	Italy
+2480	Japan Advanced Institute of Science and Technology	Japan
+2481	University of Technology of Compiègne	France
+2482	Rashtrasant Tukadoji Maharaj Nagpur University	India
+2483	Nagoya Institute of Technology	Japan	NIT|Nagoya Institute of Technology (NIT)
+2484	University of Zululand	South Africa
+2485	Oita University	Japan
+2486	Universidade Federal de São João del Rei	Brazil
+2487	Uşak University	Turkey
+2488	Universidade Federal de Ciências da Saúde de Porto Alegre - UFCSPA	Brazil
+2489	Midwestern University	United States
+2490	Daegu Catholic University	South Korea
+2491	Superior University	Pakistan
+2492	Warsaw School of Economics	Poland
+2493	Lingnan Normal University	China
+2494	Shizuoka University	Japan
+2495	University of Social Welfare and Rehabilitation Sciences	Iran
+2496	Yenepoya University	India
+2497	University of the Coast	Colombia
+2498	École centrale de Marseille	France
+2499	University of Mentouri, Constantine	Algeria	University of Mentouri
+2500	Rajamangala University of Technology Thanyaburi	Thailand
+2501	Kunming University	China
+2502	School for Advanced Studies in the Social Sciences	France	EHESS|School for Advanced Studies in the Social Sciences (EHESS)
+2503	Chennai Mathematical Institute	India
+2504	University of Yamanashi	Japan
+2505	Far Eastern Federal University	Russia
+2506	B.S. Abdur Rahman Crescent Institute of Science and Technology	India
+2507	King Edward Medical University	Pakistan
+2508	Kyorin University	Japan
+2509	Kafkas University	Turkey
+2510	Manav Rachna University	India
+2511	İstanbul Gelişim University	Turkey
+2512	Pontifical and Royal University of Santo Tomas	Philippines	UST|Pontifical and Royal University of Santo Tomas (UST)
+2513	Universidad Autónoma del Estado de Morelos	Mexico
+2514	Hunter College, City University of New York	United States	Hunter College
+2515	Hosei University	Japan
+2516	Çankaya University	Turkey
+2517	Artvin Çoruh University	Turkey
+2518	Federal University of Mato Grosso - UFMT	Brazil
+2519	University of La Rochelle	France
+2520	University of Northern Colorado	United States
+2521	University of Fukui	Japan
+2522	Guangdong University Of Finance and Economics	China
+2523	Kawasaki Medical School	Japan
+2524	Universidad de La Sabana	Colombia
+2525	Thai Nguyen University	Vietnam
+2526	Gomal University	Pakistan
+2527	Universidade Federal Rural do Rio de Janeiro	Brazil
+2528	Université Polytechnique Hauts-de-France	France
+2529	Universidad Diego Portales	Chile
+2530	Catholic University of Maule	Chile
+2531	University of Kufa	Iraq
+2532	Tarsus University	Turkey
+2533	Acharya Nagarjuna University	India
+2534	Nevşehir Hacı Bektaş Veli University	Turkey
+2535	All India Institute of Medical Sciences, Raipur	India
+2536	Universidad Católica de Valencia San Vicente Mártir	Spain
+2537	Universidade de Passo Fundo - UPF	Brazil
+2538	Universidad de Sonora	Mexico
+2539	Universitas Pelita Harapan	Indonesia	UPH|Universitas Pelita Harapan (UPH)
+2540	St. George's University	Grenada
+2541	Kraków University of Economics	Poland
+2542	Samsun University	Turkey
+2543	Bezmiâlem Foundation University	Turkey
+2544	Akita University	Japan
+2545	Gümüşhane University	Turkey
+2546	Bharath University	India
+2547	Tianjin University of Technology and Education	China
+2548	University of Białystok	Poland
+2549	Ovidius University	Romania
+2550	Autonomous University of Zacatecas	Mexico
+2551	Viana do Castelo Polytechnic Institute	Portugal
+2552	Maulana Abul Kalam Azad University of Technology, West Bengal	India	Maulana Abul Kalam Azad University of Technology
+2553	National University of Modern Languages	Pakistan
+2554	Instituto Politécnico de Coimbra	Portugal
+2555	Odisha University of Agriculture and Technology	India
+2556	Gangneung–Wonju National University	South Korea
+2557	Moscow Aviation Institute, National Research University	Russia	Moscow Aviation Institute
+2558	Institut National des Sciences Appliquées - INSA Toulouse	France
+2559	Universiti Sains Islam Malaysia	Malaysia
+2560	Devi Ahilya Vishwavidyalaya	India
+2561	Universidad Nacional de Rosario	Argentina	UNR|Universidad Nacional de Rosario (UNR)
+2562	Ağrı İbrahim Çeçen University	Turkey
+2563	National Taipei University	Taiwan
+2564	University of Rajasthan	India
+2565	Universidade Federal de Alfenas	Brazil
+2566	University of Cuenca	Ecuador
+2567	Universidad Nacional Mayor de San Marcos	Peru
+2568	Cardinal Stefan Wyszyński University in Warsaw	Poland
+2569	Delta State University, Nigeria	Nigeria	Delta State University
+2570	Cheikh Anta Diop University	Senegal
+2571	National University of Cuyo	Argentina
+2572	Université Lumière Lyon 2	France
+2573	Le Mans Université	France
+2574	Immanuel Kant Baltic Federal University	Russia
+2575	Osun State University	Nigeria
+2576	École Centrale de Lyon	France
+2577	University of Bio-Bio	Chile
+2578	Siberian Federal University	Russia	Siberian Federal University, SibFU|Siberian Federal University
+2579	Vivekananda Global University	India
+2580	University of Engineering & Management, Kolkata	India	University of Engineering & Management
+2581	Chuo University	Japan
+2582	Iwate Medical University	Japan
+2583	SWPS University	Poland
+2584	Hanbat National University	South Korea
+2585	Middle Technical University, Baghdad	Iraq	Middle Technical University
+2586	Universidade Federal dos Vales de Jequitinhonha e Mucuri	Brazil
+2587	Sokoine University of Agriculture	Tanzania
+2588	University of Economics in Katowice	Poland
+2589	Muhammadiyah University of Yogyakarta	Indonesia	Universitas Muhammadiyah Yogyakarta|UMY|Universitas Muhammadiyah Yogyakarta (UMY)
+2590	National Taipei University of Nursing and Health Sciences	Taiwan
+2591	Dr. D.Y. Patil Vidyapeeth, Pune	India	Dr. D.Y. Patil Vidyapeeth
+2592	National Technical University of Ukraine “Igor Sikorsky Kyiv Polytechnic Institute”	Ukraine
+2593	Sulaimani Polytechnic University	Iraq
+2594	Dr. M.G.R. Educational and Research Institute	India
+2595	Universidade Estadual Norte Fluminense Darcy Ribeiro	Brazil
+2596	Universidade Estadual de Ponta Grossa	Brazil
+2597	Madurai Kamaraj University	India
+2598	Rajiv Gandhi University of Health Sciences	India
+2599	Indraprastha Institute of Information Technology Delhi	India
+2600	University of Perpignan Via Domitia	France
+2601	University of Indianapolis	United States
+2602	State University of Padang	Indonesia
+2603	University of Batna 1	Algeria
+2604	Muhammad Nawaz Shareef University of Agriculture	Pakistan
+2605	Ho Chi Minh City Medicine and Pharmacy University	Vietnam
+2606	D.Y. Patil University	India
+2607	Indian Institute of Technology Bhilai	India
+2608	University of Namibia	Namibia
+2609	October 6 University	Egypt
+2610	University of Wasit	Iraq
+2611	University of Diyala	Iraq
+2612	Kenyatta University	Kenya
+2613	Universidad San Ignacio de Loyola	Peru
+2614	Moi University	Kenya
+2615	G.S. Science, Arts And Commerce College	India	G.S. Science
+2616	Yalova University	Turkey
+2617	University of Science and Technology of Oran Mohamed-Boudiaf	Algeria
+2618	Meiji University	Japan
+2619	Islamic University of Indonesia	Indonesia
+2620	Kyoto Institute of Technology	Japan
+2621	İstanbul Commerce University	Turkey
+2622	Udayana University	Indonesia
+2623	APJ Abdul Kalam Technological University	India
+2624	Marymount University	United States
+2625	Afe Babalola University	Nigeria
+2626	University of Science and Technology in Bydgoszcz	Poland
+2627	Universidad Catolica de la Santisima Concepcion	Chile
+2628	University M'Hamed Boughara of Boumerdes	Algeria
+2629	Bayburt University	Turkey
+2630	Autonomous University of Sinaloa	Mexico
+2631	Universidad Pontificia Bolivariana	Colombia
+2632	Okayama University of Science	Japan
+2633	Toyohashi University of Technology	Japan
+2634	Silpakorn University	Thailand
+2635	National University of Uzbekistan named after Mirzo Ulugbek	Uzbekistan
+2636	Universidade Nove de Julho - UNINOVE	Brazil
+2637	University of Cauca	Colombia
+2638	Alborz University of Medical Sciences	Iran
+2639	University of Rennes 2	France
+2640	State University of Jakarta	Indonesia
+2641	Acıbadem University	Turkey
+2642	Kanazawa Medical University	Japan
+2643	Mardin Artuklu University	Turkey
+2644	Gujarat Technological University	India
+2645	Sinop University	Turkey
+2646	University of Kelaniya	Sri Lanka
+2647	Kwansei Gakuin University	Japan
+2648	University of Sindh	Pakistan
+2649	University of Toulouse-Jean Jaurès	France
+2650	Universidad Autónoma de Ciudad Juárez	Mexico
+2651	University of Tikrit	Iraq
+2652	Université du Québec en Outaouais	Canada
+2653	Federal University Oye Ekiti	Nigeria
+2654	Institut National des Sciences Appliquées - INSA Rouen	France
+2655	Sriwijaya University	Indonesia
+2656	National University of General San Martín	Argentina
+2657	University of Maroua	Cameroon
+2658	Saratov Chernyshevsky State University	Russia
+2659	Andalas University	Indonesia
+2660	Bangalore University	India
+2661	Université du Littoral Côte d'Opale	France
+2662	PES University	India
+2663	Université Paris 8	France
+2664	Khyber Medical University	Pakistan
+2665	Plekhanov Russian University of Economics	Russia
+2666	Hamburg University of Applied Sciences	Germany
+2667	Université des Antilles	France
+2668	Saad Dahlab University of Blida	Algeria
+2669	Catholic University of America	United States
+2670	University of Oran	Algeria
+2671	University of La Réunion	France
+2672	İzmir University of Economics	Turkey
+2673	Universidade Federal da Fronteira Sul	Brazil
+2674	Avignon University	France
+2675	University of Cartagena	Colombia
+2676	Ziauddin University	Pakistan
+2677	Nagaoka University of Technology	Japan
+2678	Vels University	India
+2679	Pedagogical University of Kraków	Poland
+2680	Autonomous University of Tamaulipas	Mexico
+2681	Hanoi University of Sciences - Vietnam National University	Vietnam	Vietnam National University, Hanoi|Vietnam National University|VNU
+2682	Universidad Mayor	Chile
+2683	Universitas Ahmad Dahlan	Indonesia
+2684	Autonomous University of Yucatan	Mexico
+2685	Universidad Espíritu Santo	Ecuador	Universidad Espíritu Santo , Ecuador|UEES|Universidad Espíritu Santo (UEES), Ecuador|Universidad Espíritu Santo
+2686	Kochi University	Japan
+2687	Hyogo Medical University	Japan
+2688	Christian Medical College, Ludhiana	India	Christian Medical College
+2689	Universidade Presbiteriana Mackenzie	Brazil	MACK|Universidade Presbiteriana Mackenzie (MACK)
+2690	Universidad Autónoma de Guerrero	Mexico
+2691	University of the Philippines Los Baños	Philippines	UPLB|University of the Philippines Los Baños (UPLB, UP Los Baños)
+2692	Universidade Estadual de Santa Cruz	Brazil
+2693	Madurai Medical College	India
+2694	National University of Comahue	Argentina
+2695	Kansai University	Japan
+2696	Universidad Distrital Francisco José de Caldas	Colombia
+2697	Université Bretagne Sud	France
+2698	University of Hyogo	Japan
+2699	Private Technical University of Loja	Ecuador
+2700	Swami Vivekanand College of Pharmacy	India
+2701	St. John's National Academy of Health Sciences	India
+2702	Scientific University of the South, Peru	Peru	Scientific University of the South
+2703	Ecole Nationale Supérieure des Mines de St-Etienne	France
+2704	Yogyakarta State University	Indonesia
+2705	Universidade Estadual da Paraíba - UEPB	Brazil
+2706	Deen Dayal Upadhyaya Gorakhpur University	India
+2707	Universidade Federal do Triângulo Mineiro	Brazil
+2708	Colegio de Postgraduados Mexico	Mexico
+2709	State University of Surabaya	Indonesia
+2710	Universidad Nacional de Mar del Plata	Argentina
+2711	Medical University of Varna "Prof. Dr. Paraskev Stoyanov"""	Bulgaria
+2712	Temuco Catholic University	Chile
+2713	Pirogov Russian National Research Medical University	Russia
+2714	Université de Kinshasa	Democratic Republic of the Congo
+2715	University de Montpellier Paul-Valéry	France	EPE|University de Montpellier Paul-Valéry (EPE)
+2716	Agriculture and Forestry University, Nepal	Nepal	Agriculture and Forestry University
+2717	Golestan University of Medical Sciences	Iran
+2718	Michael Okpara University of Agriculture	Nigeria
+2719	Assam Agricultural University	India
+2720	CMR University	India
+2721	Vasyl Stefanyk Precarpathian National University	Ukraine
+2722	Technical University of Sofia	Bulgaria
+2723	Jawaharlal Nehru Technological University Anantapur	India
+2724	University of Science and Technology, Yemen	Yemen
+2725	University of Kirkuk	Iraq
+2726	King Edward Memorial Hospital and Seth Gordhandas Sunderdas Medical College	India
+2727	University of Bamenda	Cameroon
+2728	Lagos State University	Nigeria
+2729	Université Joseph Ki-Zerbo	Burkina Faso
+2730	Saint Petersburg State Electrotechnical University	Russia
+2731	El Bosque University	Colombia
+2732	Doshisha University	Japan
+2733	Al-Furat Al-Awsat Technical University	Iraq
+2734	Universidad de las Fuerzas Armadas ESPE	Ecuador
+2735	Autonomous University of Chihuahua	Mexico
+2736	University of Education, Winneba	Ghana
+2737	Ilia State University	Georgia
+2738	University of Health Sciences Antigua	Antigua and Barbuda
+2739	Samara State Technical University	Russia
+2740	Ramakrishna Mission Vivekananda Educational and Research Institute	India
+2741	Pokhara University	Nepal
+2742	Universidad César Vallejo	Peru
+2743	University of Agricultural Sciences, Bangalore	India	University of Agricultural Sciences
+2744	Universidade de Caxias do Sul - UCS	Brazil
+2745	Kırklareli University	Turkey
+2746	University of Abuja	Nigeria
+2747	North-Caucasus Federal University	Russia
+2748	Ebonyi State University	Nigeria
+2749	International Institute of Information Technology Bangalore	India
+2750	Universidade Estadual do Amazonas - Uea	Brazil
+2751	University of Ngaoundéré	Cameroon
+2752	Pontifícia Universidade Católica de Minas Gerais - PUCMG	Brazil
+2753	Universidad Nacional de San Agustin de Arequipa	Peru
+2754	Sant Gadge Baba Amravati University	India
+2755	Federal Center for Technological Education of Minas Gerais	Brazil
+2756	University of Uyo	Nigeria
+2757	Instituto Federal Goiano	Brazil
+2758	Atma Jaya Catholic University of Indonesia	Indonesia
+2759	Belgorod State University	Russia
+2760	Ivane Javakhishvili Tbilisi State University	Georgia
+2761	Universidade Federal Rural do Semi-Árido - UFERSA	Brazil
+2762	Usmanu Danfodiyo University	Nigeria
+2763	Fundação Universidade Federal da Grande Dourados - UFGD	Brazil
+2764	Don State Technical University	Russia
+2765	Hanoi Medical University	Vietnam
+2766	Ibaraki University	Japan
+2767	Universidade Estadual do Ceará	Brazil
+2768	Moscow State Institute of International Relations	Russia
+2769	Universidade Estadual do Oeste do Paraná - UNIOESTE	Brazil
+2770	State University of Semarang	Indonesia
+2771	Jawaharlal Nehru Technological University, Kakinada	India
+2772	University of Health Science, Cambodia	Cambodia	University of Health Science
+2773	National University of Science and Technology, Zimbabwe	Zimbabwe	National University of Science and Technology
+2774	Olabisi Onabanjo University	Nigeria
+2775	Bogomolets National Medical University	Ukraine
+2776	Tyumen State University	Russia
+2777	École nationale supérieure de mécanique et d'aérotechnique de Poitiers	France
+2778	Rivers State University	Nigeria
+2779	Astana Medical University	Kazakhstan
+2780	Vinayaka Missions University	India
+2781	Belarusian State University	Belarus	Belarusian National Technical University|BNTU|Belarusian National Technical University (BNTU)
+2782	Riau University	Indonesia
+2783	Universitas Pembangunan Nasional Veteran Yogyakarta	Indonesia
+2784	Mercu Buana University	Indonesia
+2785	École des mines d'Alès	France
+2786	Universidad Autónoma de Tlaxcala	Mexico
+2787	D. Mendeleyev University of Chemical Technology of Russia	Russia
+2788	Pedagogical and Technological University of Colombia	Colombia
+2789	Baku State University	Azerbaijan
+2790	Government Medical College and Hospital	India
+2791	University of Balochistan	Pakistan
+2792	Universidade Católica de Brasília	Brazil
+2793	Yerevan State University	Armenia
+2794	Ecole Supérieure de Chimie Physique Electronique - CPE Lyon	France
+2795	Lampung University	Indonesia
+2796	Danylo Halytsky Lviv National Medical University	Ukraine
+2797	Satbayev Kazakh National Technical University	Kazakhstan
+2798	Iberoamerican University, Mexico City	Mexico	Iberoamerican University
+2799	Universidade Paulista	Brazil
+2800	Universidade Cidade de São Paulo - UNICID	Brazil
+2801	Suleyman Demirel University	Kazakhstan
+2802	Universidade Federal do Pampa - UNIPAMPA	Brazil
+2803	Peruvian University of Applied Sciences	Peru
+2804	Abai Kazakh National Pedagogical University	Kazakhstan	Abai Kazakh National Pedagogical University (Abai University)
+2805	University of Tripoli	Libya
+2806	University of Maiduguri	Nigeria
+2807	University of Le Havre	France
+2808	National University of Tucumán	Argentina
+2809	University of Havana	Cuba
+2810	University of Caldas	Colombia
+2811	Perm National Research Polytechnic University	Russia
+2812	The University of America	United States
+2813	University of Paris III - Sorbonne Nouvelle	France
+2814	Babcock University	Nigeria
+2815	Lincoln University College	Malaysia
+2816	Tashkent Institute of Irrigation and Agricultural Mechanization Engineers	Uzbekistan	Tashkent Institute of Irrigation and Agricultural Mechanization Engineers - National Research University|TIIAME-NRU|Tashkent Institute of Irrigation and Agricultural Mechanization Engineers - National Research University (TIIAME-NRU)
+2817	Muhammadiyah University of Surakarta	Indonesia
+2818	Politecnica Salesiana University	India
+2819	Universidade Estadual de Feira de Santana	Brazil	UEFS|Universidade Estadual de Feira de Santana (UEFS)
+2820	National University of Medical Sciences, Pakistan	Pakistan	National University of Medical Sciences
+2821	Centro Universitário de Araraquara	Brazil
+2822	Faculdade de Medicina do ABC	Brazil
+2823	Universitas Dian Nuswantoro	Indonesia
+2824	Military University Nueva Granada	Colombia
+2825	Universidade Regional do Cariri - URCA	Brazil
+2826	Teerthanker Mahaveer University	India
+2827	Bashkir State Medical University	Russia
+2828	University of Jos	Nigeria
+2829	Kazan State Technological University	Russia
+2830	University of Surabaya	Indonesia
+2831	Dhaka Medical College and Hospital	Bangladesh
+2832	Universidade de Fortaleza - UNIFOR	Brazil
+2833	Abubakar Tafawa Balewa University	Nigeria
+2834	Universidad Bernardo O'Higgins	Chile
+2835	Universitas Muhammadiyah Malang	Indonesia
+2836	Universidade do Vale do Itajaí	Brazil
+2837	National Research Mordovia State University	Russia
+2838	Universidad Técnica de Manabí	Ecuador
+2839	V.N. Karazin Kharkiv National University	Ukraine
+2840	Universidade Estadual de Goiás - UEG	Brazil
+2841	Universidad Juárez Autónoma de Tabasco	Mexico
+2842	Chapingo Autonomous University	Mexico
+2843	Jember University	Indonesia
+2844	University of Zulia	Venezuela
+2845	Universidade Estadual do Sudoeste da Bahia - UESB	Brazil
+2846	Universidade do Estado do Pará	Brazil
+2847	Ekiti State University	Nigeria
+2848	Universidade Federal do Oeste do Pará	Brazil
+2849	Universidad Técnica de Ambato	Ecuador
+2850	Kemerovo State University	Russia
+2851	University of Health Sciences Lahore	Pakistan
+2852	Voronezh State University	Russia
+2853	Maltepe University	Turkey
+2854	Enugu State University of Science and Technology	Nigeria
+2855	University of Benghazi	Libya
+2856	Université Félix Houphouët-Boigny	Ivory Coast
+2857	Universidade Federal do Tocantins	Brazil
+2858	École Nationale des Travaux Publics de l'État	France
+2859	Universidade Federal do Amapá	Brazil
+2860	Üsküdar University	Turkey
+2861	Kharkiv Polytechnic Institute	Ukraine
+2862	Universidad Autónoma de la Ciudad de México	Mexico
+2863	Alanya Alaaddin Keykubat University	Turkey
+2864	Moscow State University of Civil Engineering	Russia
+2865	Central University of Ecuador	Ecuador
+2866	Mulawarman University	Indonesia
+2867	National University of Trujillo	Peru
+2868	Bangladesh Medical University	Bangladesh
+2869	Universidade Brasil	Brazil
+2870	National University of Public Service	Hungary
+2871	Moscow Power Engineering Institute	Russia	National Research University Moscow Power Engineering Institute|MPEI|National Research University Moscow Power Engineering Institute (MPEI)
+2872	Syarif Hidayatullah State Islamic University Jakarta	Indonesia
+2873	Universitas Pasundan	Indonesia
+2874	Jenderal Soedirman University	Indonesia
+2875	Satya Wacana Christian University	Indonesia
+2876	National University of Life and Environmental Sciences of Ukraine	Ukraine
+2877	Universitas Pendidikan Ganesha	Indonesia
+2878	Universidade Tiradentes - UNIT	Brazil
+2879	State University of Makassar	Indonesia
+2880	Pontifícia Universidade Católica de São Paulo	Brazil
+2881	Universidade Estadual do Centro-Oeste - UNICENTRO	Brazil
+2882	Jean Moulin University Lyon 3	France
+2883	State University of Medan	Indonesia
+2884	Universidade do Estado de Mato Grosso	Brazil
+2885	Instituto Federal de Educação, Ciência e Tecnologia do Pará	Brazil	Instituto Federal de Educação
+2886	Russian Presidential Academy of National Economy and Public Administration	Russia
+2887	Escuela Superior Politécnica del Chimborazo	Ecuador
+2888	Lambung Mangkurat University	Indonesia
+2889	University of Mataram	Indonesia
+2890	Universidade do Oeste Paulista - Unoeste	Brazil
+2891	University of Nusa Cendana	Indonesia
+2892	Russian State Agrarian University - Moscow Timiryazev Agricultural Academy	Russia
+2893	Universitas Dr. Soetomo	Indonesia
+2894	Irkutsk National Research Technical University	Russia
+2895	Technological University of Peru	Peru
+2896	Tadulako University	Indonesia
+2897	Yuri Fedkovich Chernivtsi National University	Ukraine
+2898	Fundação Universidade Federal de Rondônia	Brazil
+2899	Universitas Katolik Widya Mandala Surabaya	Indonesia
+2900	Universitas Halu Oleo	Indonesia
+2901	Universidade Federal do Recôncavo da Bahia - UFRB	Brazil
+2902	Universidade do Estado da Bahia - UNEB	Brazil
+2903	Volgograd State Technical University	Russia
+2904	Northern Federal University	Russia	Northern (Arctic) Federal University
+2905	Universidade Federal Rural da Amazônia	Brazil
+2906	National Aviation University	Ukraine
+2907	Universidad Nacional de Asunción	Paraguay
+2908	Tanjungpura University	Indonesia
+2909	Pontifícia Universidade Católica de Campinas - PUC Campinas	Brazil
+2910	Universidade Estadual de Mato Grosso do Sul - UEMS	Brazil
+2911	Sam Ratulangi University	Indonesia
+2912	Universidade Estadual de Montes Claros	Brazil
+2913	Altai State University	Russia
+2914	Sultan Ageng Tirtayasa University	Indonesia
+2915	Escola Nacional de Saúde Pública Sergio Arouca	Brazil
+2916	Universidade do Estado de Minas Gerais	Brazil
+2917	National Academy of Educational Sciences of Ukraine	Ukraine
+2918	Ukrainian State University of Science and Technologies	Ukraine
+2919	Pavlov First Saint Petersburg State Medical University	Russia
+2920	Ivan Franko National University of Lviv	Ukraine
+2921	Mahaveer University	India
+2922	Universitas Muslim Indonesia	Indonesia
+2923	Samara State Medical University	Russia
+2924	Maranatha Christian University	Indonesia
+2925	Moscow Polytechnic University	Russia
+2926	Jambi University	Indonesia
+2927	Ufa State Petroleum Technological University	Russia
+2928	Moscow State University of Medicine and Dentistry	Russia
+2929	Universitas Islam Negeri Maulana Malik Ibrahim	Indonesia
+2930	Petra Christian University	Indonesia
+2931	Tarumanagara University	Indonesia
+2932	Muhammadiyah University of Makassar	Indonesia
+2933	Universidade Federal do Acre - UFAC	Brazil
+2934	Uzhhorod National University	Ukraine
+2935	Parahyangan Catholic University	Indonesia
+2936	Trisakti University	Indonesia	Universitas Trisakti|USAKTI|Universitas Trisakti (USAKTI)
+2937	Universidade do Estado do Rio Grande do Norte - UERN	Brazil
+2938	Sultan Agung Islamic University	Indonesia
+2939	Sunan Kalijaga State Islamic University Yogyakarta	Indonesia
+2940	University of Bengkulu	Indonesia
+2941	Islamic University of Riau	Indonesia
+2942	Al-Azhar University Indonesia	Indonesia
+2943	Universidade Estadual do Maranhão	Brazil
+2944	Universitas Mahasaraswati Denpasar	Indonesia
+2945	Sanata Dharma University	Indonesia
+2946	Universidade Cesumar	Brazil
+2947	Universidad Libre de Colombia	Colombia
+2948	Universidade Salvador	Brazil
+2949	University of Pembangunan Nasional Veteran Jawa Timur	Indonesia
+2950	Ufa University of Science and Technology	Russia
+2951	Ternopil National Economic University	Ukraine
+2952	Universidade Estadual do Paraná	Brazil
+2953	Borys Grinchenko Kyiv University	Ukraine
+2954	Siberian State Medical University	Russia
+2955	Shri Venkateshwara University	India
+2956	Bandung Islamic University	Indonesia
+2957	State University of Gorontalo	Indonesia
+2958	Universitas Islam Negeri Alauddin Makassar	Indonesia
+2959	Universitas Bosowa	Indonesia
+2960	Universitas Esa Unggul	Indonesia
+2961	Perm State University	Russia
+2962	Universitas Muhammadiyah Sumatera Utara	Indonesia
+2963	Russian University of Transport	Russia
+2964	Universitas Semarang	Indonesia
+2965	Herzen University	Russia
+2966	Universitas Islam Negeri Sultan Syarif Kasim Riau	Indonesia
+2967	Jakarta State Polytechnic	Indonesia
+2968	Kuban State University	Russia
+2969	Christian University of Indonesia	Indonesia
+2970	Indonesia Open University	Indonesia
+2971	Kyiv National University of Trade and Economics	Ukraine
+2972	Kazan State Medical University	Russia
+2973	Warmadewa University	Indonesia
+2974	University of Pattimura	Indonesia
+2975	Bordeaux Montaigne University	France
+2976	Zaporozhye National Technical University	Ukraine
+2977	North-Western State Medical University named after I.I. Mechnikov	Russia
+2978	Universitas Amikom Yogyakarta	India
+2979	Trunojoyo University	Indonesia
+2980	Universitas Pembangunan Nasional Veteran Jakarta	Indonesia
+2981	Muria Kudus University	Indonesia
+2982	Universitas Islam Negeri Sunan Ampel Surabaya	Indonesia
+2983	Kozma Minin State Pedagogical University of Nizhny Novgorod	Russia
+2984	Siliwangi University	Indonesia
+2985	Malikussaleh University	Indonesia
+2986	Medan Area University	Indonesia
+2987	Walisongo State Islamic University	Indonesia
+2988	Indonesia Defense University	Indonesia
+2989	Universitas Prima Indonesia	Indonesia
+2990	Universitas Pendidikan Nasional	Indonesia
+2991	Volgograd State Medical University	Russia
+2992	Muhammadiyah University Purwokerto	Indonesia
+2993	Universitas Muhammadiyah Jakarta	Indonesia
+2994	Universitas Nahdlatul Ulama Indonesia	Indonesia
+2995	Nasional University	Indonesia
+2996	Universitas Islam Malang	Indonesia
+2997	Universitas Teknologi Yogyakarta	Indonesia
+2998	Universitas Islam Negeri Raden Intan Lampung	Indonesia
+2999	Universitas Ciputra	Indonesia
+3000	Indraprasta PGRI University	Indonesia
+3001	Universidade Estadual do Piauí	Brazil
+3002	Universitas Islam Negeri Ar-Raniry	Indonesia
+3003	Universitas Putra Indonesia "YPTK"""	Indonesia
+3004	University of Health Sciences, Somalia	Somalia
+3005	University of Palangka Raya	Indonesia
+3006	Ural State Medical University	Russia
+3007	Kyiv National Economic University named after Vadym Hetman	Ukraine
+3008	Universitas 17 Agustus 1945 Surabaya	Indonesia
+3009	Pakuan University	Indonesia
+3010	Sunan Gunung Djati State Islamic University Bandung	Indonesia
+3011	Russian Medical Academy of Continuous Professional Education	Russia
+3012	Shupyk National Healthcare University of Ukraine	Ukraine
+3013	Moscow State Pedagogical University	Russia
+3014	Universitas Muhammadiyah Prof Dr Hamka	Indonesia
+3015	Centro Universitário Maurício de Nassau	Brazil
+3016	Manado State University	Indonesia
+3017	Cenderawasih University	Indonesia
+3018	Universitas Muhammadiyah Sumatera Barat	Indonesia
+3019	Universitas Komputer Indonesia	Indonesia
+3020	Oles Honchar Dnipro National University	Ukraine
+3021	University of Sarjanawiyata Tamansiswa	Indonesia
+3022	Universitas Teuku Umar	Indonesia
+3023	Khairun University	Indonesia
+3024	Gunadarma University	Indonesia
+3025	Universitas Garut	Indonesia
+3026	Universitas Ibn Khaldun Bogor	Indonesia
+3027	Universitas Bhayangkara Jakarta Raya	Indonesia
+3028	International University of Batam	Indonesia
+3029	S. M. Kirov Military Medical Academy	Russia
+3030	North Sumatra Islamic University	Indonesia
+3031	Universidad Regional Autónoma de Los Andes	Ecuador
+3032	Universitas Islam Negeri Raden Fatah Palembang	Indonesia
+3033	Universitas Hang Tuah	Indonesia
+3034	Universitas Islam Negeri Sumatera Utara	Indonesia
+3035	Pedagogical University	Mozambique
+3036	Universitas Budi Luhur	Indonesia
+3037	Universitas Tulungagung	Indonesia
+3038	PGRI University of Palembang	Indonesia
+3039	Universitas Islam Negeri Palangka Raya	Indonesia
+3040	Institut Agama Islam Negeri Kudos	Indonesia
+3041	Universitas Wahid Hasyim	Indonesia
+3042	Institut Agama Islam Negeri Bukittinggi	Indonesia
+3043	UIN SATU Tulungagung	Indonesia
+3044	UIN Raden Mas Said Surakarta	Indonesia
+3045	Universitas Hindu Indonesia	Indonesia
+3046	Universitario Francisco de Asís	Uruguay
+3047	Social Sciences University of Ankara	Turkey
+3048	Universitas Batam	Indonesia
+3049	Universitas Pembangunan Panca Budi Medan	Indonesia

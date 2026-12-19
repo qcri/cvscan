@@ -1,11 +1,45 @@
 # University rankings
 
-cvscan ships **no** ranking. The published world rankings (QS, THE, ARWU and others) are licensed
-to whoever downloads them, so none can be redistributed here. Without a table every institution is
-*unmatched*, which scores neutrally, and the education score rests on degree level and grades.
+## The bundled ranking
 
-If you hold a ranking export, turn it into the table cvscan reads, keep it outside the repository,
-and point `CVSCAN_RANKINGS` at it:
+cvscan ships one ranking, the only one we found that may be redistributed: the
+[CWTS Leiden Ranking Open Edition 2026](https://open.leidenranking.com), whose data Leiden University
+publishes under CC0 ([doi:10.5281/zenodo.23598718](https://doi.org/10.5281/zenodo.23598718)). It
+covers 3,049 universities with substantial research output; anything else, a small teaching college
+for instance, is *unmatched* and scores neutrally.
+
+Leiden publishes indicators, not a single rank, so cvscan orders the universities by **P(top 10%)**:
+how many of their papers are among the 10% most cited in their field and year, across all sciences,
+2021–2024, core publications, fractional counting. Know what that measures before you rely on it:
+
+- **Research output, and nothing else.** No teaching, selectivity or reputation. A strong teaching
+  university with modest research ranks low or not at all.
+- **Size counts.** A count rewards large universities: Harvard is first, the next eight are all
+  large Chinese universities, Stanford is 10th, MIT 39th and Imperial 34th. In the score's coarse bands that
+  is the difference between 90 and 100 points for institution, but rank also decides *Featured*
+  by threshold: with `institution_rank: 25`, Stanford qualifies and MIT does not. Review your
+  `featured` thresholds when you change ranking source.
+- **Chosen by measuring, privately.** On one deployment's 368 real CVs, compared with a licensed
+  QS 2027 table (figures you cannot reproduce from this repository, since both are private): 245 candidates' institutions resolved (QS: 209), the two orders agree with Spearman 0.70 on
+  942 shared universities, and 13 education scores moved by more than 10 points. The share of papers
+  in the top 10%, the size-independent alternative, agreed less (0.52) and moved 24, because it lifts
+  universities with a few hundred papers into the top ten.
+
+`scripts/leiden_ranking.py` rebuilds the order from Leiden's published Results file, so it can be
+checked or redone for a later edition. It uses one period for every university and leaves out any
+without a figure for it.
+
+**Upgrading from 0.1.0.** Earlier versions shipped an empty table, so a deployment
+without `CVSCAN_RANKINGS` scored every institution neutrally (50). It now scores those Leiden
+lists, from 44 to 100, and Featured can change. Stored scores do not change by themselves: run
+`cvscan rescore` once, so old and new CVs are scored on the same table. To keep the old neutral
+behaviour, point `CVSCAN_RANKINGS` at a file holding only a comment line.
+
+## Using a ranking you hold
+
+The published world rankings (QS, THE, ARWU and others) are licensed to whoever downloads them, so
+none can be redistributed here. If you hold an export, turn it into the table cvscan reads, keep it
+outside the repository, and point `CVSCAN_RANKINGS` at it. It replaces the bundled table:
 
 ```bash
 uv run python scripts/import_rankings.py "QS 2027.xlsx" \

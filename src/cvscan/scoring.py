@@ -62,9 +62,9 @@ RANK_BANDS: tuple[tuple[int, float], ...] = (
 )
 #: Ranked below the last band.
 RANK_BEYOND_BANDS = 44.0
-#: Institution absent from the ranking table. The table holds a few hundred of the world's
-#: ~25,000 institutions, so "unmatched" overwhelmingly means "not listed here" rather than
-#: "poor". It must therefore sit ABOVE `RANK_BEYOND_BANDS`: scoring an unlisted institution
+#: Institution absent from the ranking table. Even the bundled table holds only about 3,000 of
+#: the world's ~25,000 institutions, so "unmatched" overwhelmingly means "not listed here" rather
+#: than "poor". It must therefore sit ABOVE `RANK_BEYOND_BANDS`: scoring an unlisted institution
 #: below one known to rank 5000th would penalize candidates for the table's coverage.
 #: The value is what a real institution ranked around 1000 would score.
 RANK_UNMATCHED = 50.0

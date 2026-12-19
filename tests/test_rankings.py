@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from importlib import resources
+
 import pytest
 from rapidfuzz import fuzz
 
@@ -25,11 +27,16 @@ def test_normalize_folds_case_diacritics_and_punctuation():
     assert normalize("  King's  College   London ") == "kings college london"
 
 
-def test_the_bundled_table_is_empty_because_published_rankings_are_licensed(monkeypatch):
+def test_the_bundled_table_is_the_open_leiden_ranking(monkeypatch):
+    """The only bundled ranking is one that may be redistributed: Leiden's Open Edition, CC0."""
     monkeypatch.delenv("CVSCAN_RANKINGS")
     table = load_table()
-    assert table.universities == ()
-    assert table.lookup("MIT").world_rank is None
+    assert len(table.universities) > 3000
+    assert all(uni.world_rank > 0 and uni.name and uni.country for uni in table.universities)
+    assert table.lookup("MIT").world_rank is not None
+    assert table.lookup("Austin Community College").world_rank is None
+    header = resources.files("cvscan.data").joinpath("university_ranks.tsv").read_text(encoding="utf-8")
+    assert "CWTS Leiden Ranking Open Edition" in header and "CC0" in header
 
 
 def test_the_test_table_parses_and_is_consistent():
@@ -321,4 +328,5 @@ class TestRankingSource:
         monkeypatch.setenv("CVSCAN_RANKINGS", str(custom))
         assert load_table().lookup("MIT").world_rank is None
         monkeypatch.delenv("CVSCAN_RANKINGS")
-        assert load_table().universities == ()
+        assert load_table().lookup("Polytechnique Universelle").world_rank is None
+        assert load_table().lookup("MIT").world_rank is not None

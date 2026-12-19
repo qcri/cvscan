@@ -7,6 +7,15 @@ the stored schema; the store upgrades itself when opened, and the notes say when
 
 ## [Unreleased]
 
+### Changed
+
+- **A university ranking now ships with cvscan**: the open CWTS Leiden Ranking Open Edition 2026
+  (CC0), about 3,000 universities ordered by their number of highly cited papers. Deployments that
+  set `CVSCAN_RANKINGS` are unaffected. Others now score institutions instead of treating every one
+  as unranked: run `cvscan rescore` after upgrading, and see
+  [University rankings](docs/rankings.md) for what this ranking measures and how to keep the old
+  behaviour.
+
 ## [0.1.0] - 2026-12-17
 
 First public release.

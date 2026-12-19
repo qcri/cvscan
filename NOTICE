@@ -3,3 +3,7 @@ Copyright 2026 Ummar Abbas and the Qatar Computing Research Institute (QCRI),
 Hamad Bin Khalifa University
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+src/cvscan/data/university_ranks.tsv is derived from the CWTS Leiden Ranking Open Edition 2026,
+published by the Centre for Science and Technology Studies (CWTS), Leiden University, under CC0
+(doi:10.5281/zenodo.23598718), itself based on OpenAlex data.
