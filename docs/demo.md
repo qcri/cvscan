@@ -1,5 +1,8 @@
 # The public demo
 
+Live at **<https://cvscan-2i75.onrender.com>**, on Render's free plan: after 15 minutes without
+visitors it sleeps, and the first visit then takes about a minute.
+
 A read-only cvscan over the eight fictional CVs in `samples/`, meant to be published to anyone, for
 example on Render's free tier or as a Hugging Face Space. Visitors can browse, filter, shortlist, compare and read everything
 that was prepared, but they cannot change anything, and the demo never calls a model. It holds no

@@ -20,8 +20,11 @@ uv run --quiet cvscan ingest "$work/samples" --backend sidecar --db "$work/e2e.d
 uv run --quiet python "$here/seed_investigations.py" "$work/e2e.db" "Chen Wei" >/dev/null
 # One candidate carrying the integrity flags an attack CV earns; the samples themselves are honest.
 uv run --quiet python "$here/seed_integrity.py" "$work/e2e.db" "Sara Lindqvist" >/dev/null
-# And one whose PDF was too large to check for hidden text: a neutral note, not a warning.
-uv run --quiet python "$here/seed_integrity.py" "$work/e2e.db" "Marcus Bell" --not-checked >/dev/null
+# And one whose PDF was too large to check for hidden text: a neutral note, not a warning. Left out
+# when recording the README's pictures or demo, where an invented 250-page CV would only puzzle.
+if [ -z "${README_IMAGES_DIR:-}" ] && [ -z "${DEMO_FRAMES_DIR:-}" ]; then
+  uv run --quiet python "$here/seed_integrity.py" "$work/e2e.db" "Marcus Bell" --not-checked >/dev/null
+fi
 # The folder scan in the Library reads this; the samples are all it holds.
 export CVSCAN_CV_ROOT="$work/samples"
 exec uv run --quiet cvscan serve --db "$work/e2e.db" --port "$port"
