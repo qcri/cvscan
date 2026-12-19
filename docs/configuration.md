@@ -35,9 +35,24 @@ export CVSCAN_MODEL=qwen3:14b
 uv run cvscan ingest ~/Downloads/cvs/
 ```
 
-Nothing leaves the machine. From Docker Compose, the host is
-`http://host.docker.internal:11434/v1` (compose maps that name on Linux too). LM Studio
-(`http://localhost:1234/v1`), vLLM (`http://localhost:8000/v1`) and llama.cpp's server work the
+The CVs never leave the machine (a researcher's name still goes to OpenAlex for their h-index
+unless `CVSCAN_LOOKUP_H_INDEX=0`). From Docker Compose, the host is
+`http://host.docker.internal:11434/v1` (compose maps that name on Linux too). On Linux, Ollama
+listens only on `127.0.0.1` by default, which a container cannot reach, and ingest fails with
+"Connection refused". Make it listen on Docker's bridge as well: for the usual systemd install,
+`sudo systemctl edit ollama`, add these two lines, then `sudo systemctl restart ollama`:
+
+```ini
+[Service]
+Environment="OLLAMA_HOST=0.0.0.0"
+```
+
+That also opens port 11434 to your network, so block it at the firewall if the machine is
+reachable from outside. Docker Desktop on macOS and Windows needs none of this. Each request to the
+model is given ten minutes; without a GPU a 14B model can need longer than that for one CV, so
+use a GPU or a smaller model there.
+
+LM Studio (`http://localhost:1234/v1`), vLLM (`http://localhost:8000/v1`) and llama.cpp's server work the
 same way.
 
 ### Any other OpenAI-compatible endpoint
