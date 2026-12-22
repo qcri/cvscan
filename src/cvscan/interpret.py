@@ -204,7 +204,8 @@ def interpret(words: str, *, facets, reader: Reader | None = None) -> Request | 
     try:
         read = asking(prompt)
     except Exception as exc:
-        logger.warning("could not read the request %r: %s", words[:80], exc)
+        # The length, not the words: a request can name a candidate, and logs travel further than the store.
+        logger.warning("could not read a request of %d characters: %s", len(words), exc)
         return None
     checked, dropped = only_real(read, facets)
     if dropped:
