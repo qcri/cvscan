@@ -7,6 +7,14 @@ the stored schema; the store upgrades itself when opened, and the notes say when
 
 ## [Unreleased]
 
+### Security
+
+- **pypdf 7.4.2**, up from 6.16.1: closes 25 advisories, most of them a crafted PDF that hangs the
+  parser or exhausts memory. Every uploaded CV is read with pypdf, so update any deployment.
+- Pillow 13.0.0 (used by the tests only) and certifi 2026.11.20.
+- A request the model could not read is logged by its length, no longer by its words, which can
+  name a candidate.
+
 ### Changed
 
 - **A university ranking now ships with cvscan**: the open CWTS Leiden Ranking Open Edition 2026
