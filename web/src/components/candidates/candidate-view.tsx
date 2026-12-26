@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
+  BriefcaseBusiness,
   ChevronDown,
   ChevronUp,
   Maximize2,
@@ -52,7 +53,9 @@ import {
   usePositions,
   useDemo,
   useRetag,
+  useSession,
 } from "@/lib/queries";
+import { StartCaseDialog } from "@/components/hiring/cases-page";
 import { CandidateBadges } from "./badges";
 import { ContactLine, Documents, Overview, Scores } from "./detail-tabs";
 import { FactsLine } from "./facts";
@@ -240,6 +243,10 @@ export function CandidateView({
   const [tab, setTab] = useState("overview");
   const [shownFor, setShownFor] = useState(id);
   const [deleting, setDeleting] = useState(false);
+  const [starting, setStarting] = useState(false);
+  // Hiring cases need accounts: a case's coordinator is a person. Staff and admins open them.
+  const role = useSession().data?.user?.role;
+  const hires = role === "admin" || role === "staff";
   // The demo has nothing for this menu: a new conversation and a delete are both changes.
   const demo = useDemo();
   const askAbout = () => {
@@ -344,6 +351,12 @@ export function CandidateView({
                 <MessagesSquare />
                 Ask about this candidate
               </DropdownMenuItem>
+              {hires && (
+                <DropdownMenuItem onSelect={() => setStarting(true)}>
+                  <BriefcaseBusiness />
+                  Start a hiring case…
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
                 <Trash2 />
@@ -442,6 +455,14 @@ export function CandidateView({
         onOpenChange={setDeleting}
         onDeleted={() => router.replace(back)}
       />
+      {hires && (
+        <StartCaseDialog
+          candidateId={id}
+          candidateName={data.display_name}
+          open={starting}
+          onClose={() => setStarting(false)}
+        />
+      )}
     </div>
   );
 }

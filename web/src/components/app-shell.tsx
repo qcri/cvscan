@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BriefcaseBusiness,
   CircleUserRound,
   Library,
   LogOut,
@@ -15,6 +16,7 @@ import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { cn } from "cn";
 import { IconButton } from "@/components/icon-button";
 import { BANNER_HEIGHT, DemoBanner } from "@/components/demo";
+import { Inbox } from "@/components/hiring/cases-page";
 import { JobsIndicator } from "@/components/jobs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuthRequired, useDemo, useSession } from "@/lib/queries";
@@ -26,7 +28,15 @@ type Section = {
   match: (path: string) => boolean;
 };
 
-/** For admins, when the install uses accounts. */
+/** For staff and admins, when the install uses accounts: hiring cases, and (admins) templates. */
+const CASES: Section = {
+  href: "/cases",
+  label: "Cases",
+  icon: BriefcaseBusiness,
+  match: (path: string) => path.startsWith("/cases") || path.startsWith("/templates"),
+};
+
+/** For staff and admins, when the install uses accounts. */
 const PEOPLE: Section = {
   href: "/people",
   label: "People",
@@ -99,23 +109,12 @@ function CurrentSectionNav({ sections }: { sections: Section[] }) {
   return <SectionNav pathname={usePathname()} sections={sections} />;
 }
 
-/** What a member sees: until hiring cases exist, nothing is assigned to anyone. */
-function NothingAssigned({ name }: { name: string }) {
-  return (
-    <main className="mx-auto w-full max-w-xl flex-1 px-4 py-16 sm:px-6">
-      <h1 className="text-lg font-semibold tracking-tight text-balance">Welcome, {name}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Nothing is assigned to you yet. When you are asked to evaluate a candidate, it will appear
-        here.
-      </p>
-    </main>
-  );
-}
-
-/** Where a member may go: their account page. Everything else waits for an assignment. */
+/** Where a member may go: their account and the cases they are in. Anywhere else is their inbox
+ * (the API refuses them the rest regardless). */
 function CurrentPageForMember({ name, children }: { name: string; children: ReactNode }) {
   const pathname = usePathname();
-  return pathname.startsWith("/account") ? children : <NothingAssigned name={name} />;
+  const theirs = pathname.startsWith("/account") || pathname.startsWith("/cases/");
+  return theirs ? children : <Inbox name={name} />;
 }
 
 /** The slim bar every page shares: the sections, work running in the background, signing out. */
@@ -125,9 +124,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const demo = useDemo();
   const user = session.data?.user ?? null;
   const member = user?.role === "member";
-  // People: admins manage everyone; staff see who has an account and invite members. Only with
+  // Cases and People: admins manage everyone; staff see who has an account and invite members. Only with
   // accounts, so `user` is set.
-  const sections = member ? [] : user ? [...SECTIONS, PEOPLE] : SECTIONS;
+  const sections = member ? [] : user ? [...SECTIONS, CASES, PEOPLE] : SECTIONS;
 
   async function signOut() {
     await fetch("/api/session", { method: "DELETE" });

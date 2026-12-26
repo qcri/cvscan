@@ -51,6 +51,7 @@ jobs:
       - name: The wheel carries its data files and licence
         run: |
           unzip -l dist/*.whl | grep -q 'cvscan/data/profiles.json'
+          unzip -l dist/*.whl | grep -q 'cvscan/data/templates/faculty-search.yaml'
           unzip -l dist/*.whl | grep -q 'licenses/LICENSE'
 
   docker:

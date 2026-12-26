@@ -349,6 +349,105 @@ CREATE TABLE IF NOT EXISTS account_events (
     detail     TEXT NOT NULL DEFAULT '{}'
 );
 
+-- Hiring templates (`cvscan.workflow.templates`): the YAML an admin is editing, and each published
+-- version, frozen. A case points at a version, never at the template, so editing changes no case.
+CREATE TABLE IF NOT EXISTS templates (
+    id         TEXT PRIMARY KEY,
+    name       TEXT NOT NULL,
+    draft      TEXT NOT NULL,
+    created_by TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    archived   INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS template_versions (
+    id           TEXT PRIMARY KEY,
+    template_id  TEXT NOT NULL REFERENCES templates(id),
+    number       INTEGER NOT NULL,
+    source       TEXT NOT NULL,
+    doc          TEXT NOT NULL,
+    published_by TEXT,
+    published_at TEXT NOT NULL,
+    UNIQUE (template_id, number)
+);
+
+-- A hiring case: one candidate through one template version. The candidate's name is copied in,
+-- so the case still reads after the candidate is removed. `unit_id` waits for units.
+CREATE TABLE IF NOT EXISTS cases (
+    id                  TEXT PRIMARY KEY,
+    candidate_id        TEXT NOT NULL,
+    candidate_name      TEXT NOT NULL,
+    title               TEXT NOT NULL,
+    position_ref        TEXT,
+    template_version_id TEXT NOT NULL REFERENCES template_versions(id),
+    unit_id             TEXT,
+    state               TEXT NOT NULL DEFAULT 'open',
+    outcome             TEXT,
+    close_reason        TEXT,
+    opened_by           TEXT NOT NULL,
+    opened_at           TEXT NOT NULL,
+    closed_by           TEXT,
+    closed_at           TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_cases_candidate ON cases(candidate_id);
+
+-- One row per stage of a case, copied from its template version when the case opens.
+CREATE TABLE IF NOT EXISTS case_stages (
+    case_id TEXT NOT NULL REFERENCES cases(id),
+    idx     INTEGER NOT NULL,
+    name    TEXT NOT NULL,
+    state   TEXT NOT NULL DEFAULT 'waiting',
+    -- The stage's own deadline (ISO-8601, UTC), which a `reveal: deadline` stage reveals at. Set
+    -- when the stage opens (step 3); an assignment's deadline is that person's due date.
+    deadline TEXT,
+    PRIMARY KEY (case_id, idx)
+);
+
+-- A person's part in a case: coordinator (stage NULL: the whole case), or chair, evaluator or
+-- observer of one stage. Never deleted: a removal is recorded on the row.
+CREATE TABLE IF NOT EXISTS assignments (
+    id            TEXT PRIMARY KEY,
+    case_id       TEXT NOT NULL REFERENCES cases(id),
+    stage_idx     INTEGER,
+    user_id       TEXT NOT NULL REFERENCES users(id),
+    role          TEXT NOT NULL,
+    deadline      TEXT,
+    assigned_by   TEXT,
+    assigned_at   TEXT NOT NULL,
+    removed_at    TEXT,
+    removed_by    TEXT,
+    remove_reason TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_assignments_case ON assignments(case_id);
+CREATE INDEX IF NOT EXISTS idx_assignments_user ON assignments(user_id);
+
+-- A person's conflict-of-interest declaration for a case, one per person. `conflict` 0 is "no
+-- conflict", which they may later change to a conflict; 1 is permanent: the person is out of the
+-- case. `kind` says who recorded it: the person (declared) or a coordinator (entered).
+CREATE TABLE IF NOT EXISTS case_declarations (
+    case_id     TEXT NOT NULL REFERENCES cases(id),
+    user_id     TEXT NOT NULL REFERENCES users(id),
+    conflict    INTEGER NOT NULL,
+    kind        TEXT NOT NULL,
+    note        TEXT,
+    recorded_by TEXT,
+    recorded_at TEXT NOT NULL,
+    PRIMARY KEY (case_id, user_id)
+);
+
+-- Append-only log of a case: who (actor_kind user/service/system and the user's id), what, when.
+-- Never holds evaluation text; written in the same transaction as the change it records.
+CREATE TABLE IF NOT EXISTS case_events (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    at         TEXT NOT NULL,
+    case_id    TEXT NOT NULL,
+    actor_kind TEXT NOT NULL,
+    actor_id   TEXT,
+    kind       TEXT NOT NULL,
+    detail     TEXT NOT NULL DEFAULT '{}'
+);
+CREATE INDEX IF NOT EXISTS idx_case_events_case ON case_events(case_id, id);
+
 CREATE INDEX IF NOT EXISTS idx_education_name ON education(display_name, candidate_id);
 CREATE INDEX IF NOT EXISTS idx_education_country ON education(country);
 CREATE INDEX IF NOT EXISTS idx_experience_employer ON experience(employer);

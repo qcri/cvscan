@@ -34,6 +34,7 @@ from .schema import (
     SCHEMA_VERSION,
     SCORING_KEY,
 )
+from .workflow import CaseNotFound
 
 __all__ = [
     "ABOUT_ONE",
@@ -50,6 +51,7 @@ __all__ = [
     "SCORING_KEY",
     "AccountOff",
     "Attachment",
+    "CaseNotFound",
     "ChatMessage",
     "ChatSession",
     "EmailTaken",
