@@ -18,7 +18,7 @@ One `Store` class, assembled in `core` from a mixin per aggregate:
 
 from .accounts import AccountOff, EmailTaken, LastAdmin, NoAdmin
 from .base import LOCK_WAIT_SECONDS, MAX_PARAMETERS
-from .chats import ABOUT_ONE
+from .chats import EVERYONE
 from .core import Store
 from .documents import MOST_A_CV_CAN_BE
 from .errors import ProfilesMismatch, StoreError, StoreNotFound, StoreUnusable, StoreUpgradePending
@@ -37,8 +37,8 @@ from .schema import (
 from .workflow import CaseNotFound
 
 __all__ = [
-    "ABOUT_ONE",
     "ADDED_COLUMNS",
+    "EVERYONE",
     "LOCK_WAIT_SECONDS",
     "MAX_PARAMETERS",
     "MOST_A_CV_CAN_BE",

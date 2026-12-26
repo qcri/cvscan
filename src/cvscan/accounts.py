@@ -46,8 +46,9 @@ CORPUS_ROLES = frozenset({AccountRole.ADMIN, AccountRole.STAFF})
 class Actor:
     """Who made an account change, for the account history."""
 
-    #: `user` (signed in), `service` (the API token), `cli` (`cvscan admin` on the server), or
-    #: `invite` (the person accepting an invite or reset link, before they hold a session).
+    #: `user` (signed in), `service` (the API token), `cli` (`cvscan admin` on the server),
+    #: `invite` (the person accepting an invite or reset link, before they hold a session), or
+    #: `upgrade` (the store itself, bringing a database from an earlier build up to date).
     kind: str
     id: str | None = None
 

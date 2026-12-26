@@ -184,13 +184,19 @@ CREATE TABLE IF NOT EXISTS links (
 -- harness's own session files because this is the half a person reads: which candidates a question
 -- was about, what was asked, and what came back. `harness_session_id` is the thread on the agent's
 -- side, which is how a follow-up question keeps the first one's context.
+--
+-- `owner_id` is the account that started it: with accounts, a conversation is private to its owner
+-- (`cvscan.api.routes.chat`). Null for one started without an account -- before the install had
+-- accounts, or by the operator's command line or service token. When accounts begin, the earliest
+-- admin inherits the ones from before (`migrations._own_chats`, `AccountsMixin.add_user`).
 CREATE TABLE IF NOT EXISTS chat_sessions (
     id                 TEXT PRIMARY KEY,
     title              TEXT NOT NULL,
     candidate_ids      TEXT NOT NULL,
     harness_session_id TEXT,
     created_at         TEXT NOT NULL,
-    updated_at         TEXT NOT NULL
+    updated_at         TEXT NOT NULL,
+    owner_id           TEXT REFERENCES users(id)
 );
 
 CREATE TABLE IF NOT EXISTS chat_messages (
@@ -220,6 +226,8 @@ CREATE TABLE IF NOT EXISTS chat_claims (
 );
 
 CREATE INDEX IF NOT EXISTS idx_chat_sessions_updated ON chat_sessions(updated_at DESC);
+-- A person's own conversations, newest first: what every listing reads once accounts are on.
+CREATE INDEX IF NOT EXISTS idx_chat_sessions_owner ON chat_sessions(owner_id, updated_at DESC);
 
 -- What the public record says about a candidate, as researched on one day. Versions rather than one
 -- row per candidate: a dossier is a judgement made from what the web said at a moment, and running

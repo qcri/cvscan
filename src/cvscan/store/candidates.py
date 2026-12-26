@@ -15,7 +15,6 @@ from ..models import Candidate, holds_doctorate
 from ..scoring import doctorate_in_field, gpa_fraction, is_ongoing_role
 from ..search import TOKEN_TABLES
 from .base import MAX_PARAMETERS, StoreBase, _chunked
-from .chats import ABOUT_ONE
 
 
 class CandidatesMixin(StoreBase):
@@ -75,23 +74,14 @@ class CandidatesMixin(StoreBase):
             conn.execute("DELETE FROM documents WHERE candidate_id = ?", (candidate_id,))
             conn.execute("DELETE FROM embeddings WHERE candidate_id = ?", (candidate_id,))
             conn.execute("DELETE FROM focus WHERE candidate_id = ?", (candidate_id,))
-            # The conversation opened from this candidate's own profile goes with them, in the same
-            # transaction: committed separately, there is a moment when the candidate is gone and
-            # the conversation is not, and another process opening that profile in that moment gets
-            # a conversation about nobody. Only that one. A conversation the reviewer started is
-            # theirs and survives -- the record is gone, but the questions were still asked -- and
-            # it reappears in the conversation list, because what hid it there was a profile that
-            # no longer exists.
-            conn.execute("DELETE FROM chat_sessions WHERE id = ?", (f"{ABOUT_ONE}{candidate_id}",))
+            # Conversations stay: each is its owner's record of questions that were asked, about
+            # several people as often as one. One about this candidate alone returns to its owner's
+            # conversation list, since the profile that showed it is gone (`chat_sessions`).
         # After the commit, never inside it. Kept copies this candidate was the last to hold; a
         # reference letter sent for two people stays for the other one.
         self._forget_kept_copies(theirs)
         kept = self.original_path(candidate_id)
         kept.unlink(missing_ok=True)
-        # The directories after the commit, because removing them is not something a transaction can
-        # undo. A crash between the two leaves files for a conversation no row mentions, which the
-        # next delete of the same candidate clears.
-        self.forget_chat_files(f"{ABOUT_ONE}{candidate_id}")
         return existed is not None
 
     @staticmethod

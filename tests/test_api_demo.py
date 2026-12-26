@@ -106,7 +106,7 @@ def seed(store: Store) -> dict[str, str]:
     candidate = store.get("seed1")
     assert candidate is not None
     store.remember_interview("seed1", an_interviewer().of(candidate))
-    session = store.start_chat(["seed1", "seed2"], "About both")
+    session = store.start_chat(["seed1", "seed2"], "About both", owner_id=None)
     store.add_chat_message(session.id, "user", "Who leads?")
     store.add_chat_message(session.id, "assistant", "Seed one.")
     positions_service.save_position(store, CustomPosition(label="Lead"))

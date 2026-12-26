@@ -98,14 +98,25 @@ question to ask about one person.
 
 What decides that a conversation belongs there is **who it is about, not where it was started**: a
 conversation opened with a single candidate picked is as much theirs as one begun from their
-record. `Store.chat_sessions(on_a_profile=False)` leaves out exactly that set, so a client that
+record. `Store.chat_sessions(owner=..., on_a_profile=False)` leaves out exactly that set, so a client that
 lists conversations both ways hides nothing in both places and lists nothing twice.
 
 One thing follows from that rule and is worth knowing. Deleting a candidate does **not** delete a
-conversation you started about them — it is still a thing that
-happened — so it returns to the conversation list rather than being stranded behind a profile that
-no longer exists. Only the conversation kept under the record itself (`Store.chat_about`), which has
-no other home, goes with them.
+conversation about them — it is still a thing that happened — so it returns to the conversation
+list rather than being stranded behind a profile that no longer exists.
+
+**With accounts, a conversation is private to whoever started it.** Only they see it in their list
+and on profiles, and only they can open, continue, rename or delete it; admins included, since an
+admin manages accounts, not what colleagues asked. Somebody else's conversation answers 404, exactly
+as one that does not exist, so the API does not reveal that it is there. Without accounts there is
+one shared login and nobody to tell apart, so every conversation is everyone's, as before. The
+operator's views see them all: `cvscan chats` on the server and scripts using the API token.
+
+The conversations from before accounts were started under the shared login, so who asked is
+unknown. The first admin inherits them: when `cvscan admin create` makes that admin, or when an
+install that already has accounts upgrades. The account history records it ("Took over the shared
+conversations"). A conversation started afterwards with `cvscan chat` belongs to no account and is
+reached from the command line and the API token only.
 
 Three things this deliberately does. It never gives the agent a credential: the model's endpoint is
 cvscan's, and search runs through a loopback bridge that holds the key on this side, so the worst a

@@ -568,14 +568,16 @@ export interface paths {
         };
         /**
          * Conversations, most recently spoken to first
-         * @description Everything by default. With `about`, a candidate's own conversations, for their profile:
-         *     `Store.chats_about`, the set a conversation list may leave out because the profile shows it.
+         * @description Every conversation of yours by default. With `about`, your conversations about one candidate,
+         *     for their profile: `Store.chats_about`, the set a conversation list may leave out because the
+         *     profile shows it.
          */
         get: operations["list_chats_chats_get"];
         put?: never;
         /**
          * Open a conversation about some candidates
-         * @description The conversation exists from here; asking it something is a separate call.
+         * @description The conversation exists from here, owned by whoever opened it; asking it something is a
+         *     separate call.
          */
         post: operations["start_chat_chats_post"];
         delete?: never;

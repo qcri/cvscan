@@ -1,5 +1,12 @@
 """Conversations about candidates: open, list, rename, delete, and ask -- waited for, or
-streamed as server-sent events from a worker thread."""
+streamed as server-sent events from a worker thread.
+
+With accounts, a conversation is private to the person who started it: `_owner` and `_chat` are the
+one rule every route here goes through. Somebody else's conversation answers 404, exactly like one
+that does not exist, so its existence is not disclosed either. Without accounts there is one shared
+login and nobody to tell apart, so every conversation is everyone's, as it always was; the service
+token is the operator's and sees them all, as the command line does.
+"""
 
 from __future__ import annotations
 
@@ -19,7 +26,8 @@ from ...pipeline import answer as run_answer
 from ...pipeline import claim_conversation
 from ...services.listing import candidate_groups
 from ...services.positions import saved_groups
-from ...store import ChatSession, Store
+from ...store import EVERYONE, ChatSession, Store
+from ..access import Principal, PrincipalDep
 from ..deps import (
     AgentDep,
     ChatSettingsDep,
@@ -77,9 +85,21 @@ def _session_response(session: ChatSession, candidates: list[Candidate] | None =
     )
 
 
-def _chat(store: Store, session_id: str, *, with_messages: bool = True) -> ChatSession:
+def _owner(principal: Principal) -> str | None:
+    """Whose conversations `principal` sees: their own as a person, everyone's otherwise."""
+    return principal.user.id if principal.user is not None else EVERYONE
+
+
+def _chat(store: Store, session_id: str, principal: Principal, *, with_messages: bool = True) -> ChatSession:
+    """The conversation, if `principal` may use it; 404 if it is not there or is somebody else's.
+
+    Checked before acting rather than inside each write, which is safe because a conversation's
+    owner never changes once it exists: nothing between this check and the write can make it
+    somebody else's.
+    """
     session = store.chat_session(session_id, with_messages=with_messages)
-    if session is None:
+    owner = _owner(principal)
+    if session is None or (owner is not EVERYONE and session.owner_id != owner):
         raise HTTPException(status_code=404, detail=f"no conversation {session_id}")
     return session
 
@@ -94,7 +114,7 @@ def _answer_response(reply: Answer, candidates: list[Candidate]) -> AnswerRespon
     )
 
 
-def _about_to_ask(store: Store, session_id: str, chat: ChatSettings) -> None:
+def _about_to_ask(store: Store, session_id: str, chat: ChatSettings, principal: Principal) -> None:
     """What both ask routes check before spending a turn: that there is a conversation, and that a
     question could be answered at all.
 
@@ -103,7 +123,7 @@ def _about_to_ask(store: Store, session_id: str, chat: ChatSettings) -> None:
     `pipeline.answer`, once a turn holds the conversation. Doing it here would let a request that
     was refused as a duplicate rename a conversation it never spoke to.
     """
-    _chat(store, session_id, with_messages=False)
+    _chat(store, session_id, principal, with_messages=False)
     if not chat.ready:
         raise HTTPException(status_code=409, detail=chat.why_not_ready())
 
@@ -119,26 +139,31 @@ def _spoken_about(store: Store, session_id: str) -> list[Candidate]:
 
 
 @router.post("/chats", tags=["chat"], summary="Open a conversation about some candidates", status_code=201)
-def start_chat(body: ChatStart, store: StoreDep) -> ChatSessionResponse:
-    """The conversation exists from here; asking it something is a separate call."""
+def start_chat(body: ChatStart, store: StoreDep, principal: PrincipalDep) -> ChatSessionResponse:
+    """The conversation exists from here, owned by whoever opened it; asking it something is a
+    separate call."""
     found = store.get_many(body.candidate_ids)
     if missing := [one for one in body.candidate_ids if one not in found]:
         raise HTTPException(status_code=404, detail=f"no candidate(s) {', '.join(missing)}")
-    return _session_response(store.start_chat(body.candidate_ids, body.title or ""))
+    owner = principal.user.id if principal.user is not None else None
+    return _session_response(store.start_chat(body.candidate_ids, body.title or "", owner_id=owner))
 
 
 @router.get("/chats", tags=["chat"], summary="Conversations, most recently spoken to first")
 def list_chats(
     store: StoreDep,
+    principal: PrincipalDep,
     limit: Annotated[int, Query(ge=1, le=500)] = 50,
     about: Annotated[
         str | None,
         Query(description="Only the conversations about this candidate and nobody else, all of them."),
     ] = None,
 ) -> list[ChatSessionResponse]:
-    """Everything by default. With `about`, a candidate's own conversations, for their profile:
-    `Store.chats_about`, the set a conversation list may leave out because the profile shows it."""
-    found = store.chats_about(about) if about is not None else store.chat_sessions(limit)
+    """Every conversation of yours by default. With `about`, your conversations about one candidate,
+    for their profile: `Store.chats_about`, the set a conversation list may leave out because the
+    profile shows it."""
+    owner = _owner(principal)
+    found = store.chats_about(about, owner=owner) if about is not None else store.chat_sessions(limit, owner=owner)
     return [_session_response(one) for one in found[:limit]]
 
 
@@ -152,20 +177,21 @@ def chat_groups(store: StoreDep) -> list[ChatGroup]:
 
 
 @router.get("/chats/{session_id}", tags=["chat"], summary="One conversation with its transcript")
-def get_chat(session_id: str, store: StoreDep) -> ChatSessionResponse:
-    return _session_response(_chat(store, session_id), _spoken_about(store, session_id))
+def get_chat(session_id: str, store: StoreDep, principal: PrincipalDep) -> ChatSessionResponse:
+    return _session_response(_chat(store, session_id, principal), _spoken_about(store, session_id))
 
 
 @router.patch("/chats/{session_id}", tags=["chat"], summary="Rename a conversation")
-def rename_chat(session_id: str, body: ChatRename, store: StoreDep) -> ChatSessionResponse:
-    _chat(store, session_id, with_messages=False)
+def rename_chat(session_id: str, body: ChatRename, store: StoreDep, principal: PrincipalDep) -> ChatSessionResponse:
+    _chat(store, session_id, principal, with_messages=False)
     store.rename_chat(session_id, body.title)
-    return _session_response(_chat(store, session_id, with_messages=False))
+    return _session_response(_chat(store, session_id, principal, with_messages=False))
 
 
 @router.delete("/chats/{session_id}", tags=["chat"], summary="Delete a conversation")
-def delete_chat(session_id: str, store: StoreDep) -> DeleteResponse:
+def delete_chat(session_id: str, store: StoreDep, principal: PrincipalDep) -> DeleteResponse:
     """Its messages, its workspace, and the harness's log of it: each holds what was said."""
+    _chat(store, session_id, principal, with_messages=False)
     if not store.delete_chat(session_id):
         raise HTTPException(status_code=404, detail=f"no conversation {session_id}")
     return DeleteResponse(deleted=session_id)
@@ -178,6 +204,7 @@ def ask(
     store: StoreDep,
     chat: ChatSettingsDep,
     agent: AgentDep,
+    principal: PrincipalDep,
 ) -> AnswerResponse:
     """One turn, answered when it is finished.
 
@@ -185,7 +212,7 @@ def ask(
     question needs them, so a turn takes tens of seconds. Both messages are recorded whatever
     happens -- including a turn that fails, which a reviewer still needs to see.
     """
-    _about_to_ask(store, session_id, chat)
+    _about_to_ask(store, session_id, chat, principal)
     try:
         reply = run_answer(store, session_id, body.question, settings=chat, agent=agent, watch=None)
     except ChatBusy as exc:
@@ -312,6 +339,7 @@ def ask_streaming(
     store: StoreDep,
     chat: ChatSettingsDep,
     agent: AgentDep,
+    principal: PrincipalDep,
 ) -> StreamingResponse:
     """The same turn as `POST /messages`, reported as server-sent events instead of waited for.
 
@@ -320,7 +348,7 @@ def ask_streaming(
     other route; a client showing a turn to somebody should use this one, because a minute of
     silence and a minute of visible work are very different things to sit through.
     """
-    _about_to_ask(store, session_id, chat)
+    _about_to_ask(store, session_id, chat, principal)
     # The claim is taken here rather than inside the turn: once a byte of the stream is on the wire
     # the status is settled, and a conversation that is busy has to say so as a 409 like the other
     # route does -- not as a 200 whose body happens to hold an error event. `answer` adopts it.

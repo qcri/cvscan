@@ -16,6 +16,7 @@ from typing import Any
 
 from ..accounts import AccountRole, Actor, User, normal_email, token_digest
 from .base import StoreBase
+from .migrations import unowned_chats_to_first_admin
 
 #: How long a sign-in lasts.
 SESSION_DAYS = 7
@@ -88,8 +89,17 @@ class AccountsMixin(StoreBase):
     def add_user(self, email: str, name: str, role: AccountRole, password_hash: str, *, actor: Actor) -> User:
         try:
             with self.connect() as conn:
+                # The write lock first, so "is this the first account" is still true when the
+                # handover below runs: two first accounts made at once must not both adopt.
+                conn.execute("BEGIN IMMEDIATE")
+                first = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0
                 user = self._insert_user(conn, email, name, role, password_hash)
                 _record(conn, actor, "user.created", user.id, email=user.email, name=user.name, role=user.role.value)
+                # The first account ends the shared login. Its conversations, from before anyone
+                # could be told apart, go to this admin in the same transaction, so there is no
+                # moment when they exist and nobody may open them.
+                if first and role is AccountRole.ADMIN and (handed := unowned_chats_to_first_admin(conn)):
+                    _record(conn, actor, "chats.adopted", user.id, conversations=handed[1])
                 return user
         except sqlite3.IntegrityError as exc:
             raise EmailTaken(email) from exc

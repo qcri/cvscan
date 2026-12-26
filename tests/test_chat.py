@@ -40,6 +40,7 @@ from cvscan.chat import (
 from cvscan.models import DegreeLevel, Discipline
 from cvscan.pipeline import answer as run_chat
 from cvscan.scoring import Scorer
+from cvscan.store import EVERYONE
 
 from .conftest import make_cv, make_education, make_role
 
@@ -450,7 +451,7 @@ class TestNamesInAMessage:
 class TestConversations:
     def _session(self, store, scorer, question="Who is stronger?"):
         store.upsert(a_candidate(scorer))
-        return store.start_chat(["a1"], title_for(question))
+        return store.start_chat(["a1"], title_for(question), owner_id=None)
 
     def test_a_turn_stores_the_question_the_answer_and_the_steps(self, store, scorer):
         session = self._session(store, scorer)
@@ -655,7 +656,7 @@ class TestStoredSessions:
     def test_the_same_candidate_named_twice_is_one_candidate(self, store, scorer):
         """`--who X --who X` would otherwise have the agent compare somebody to themself."""
         store.upsert(a_candidate(scorer))
-        session = store.start_chat(["a1", "a1", "a1"], "Twice")
+        session = store.start_chat(["a1", "a1", "a1"], "Twice", owner_id=None)
         assert session.candidate_ids == ["a1"]
         assert store.chat_session(session.id).candidate_ids == ["a1"]
 
@@ -664,16 +665,16 @@ class TestStoredSessions:
         profile and is deliberately kept out of this list."""
         store.upsert(a_candidate(scorer, "Amina Rahman", "a1"))
         store.upsert(a_candidate(scorer, "Chen Wei", "c1"))
-        first = store.start_chat(["a1", "c1"], "Older")
-        second = store.start_chat(["a1", "c1"], "Newer")
+        first = store.start_chat(["a1", "c1"], "Older", owner_id=None)
+        second = store.start_chat(["a1", "c1"], "Newer", owner_id=None)
         store.add_chat_message(second.id, "user", "hello")
-        assert next(s.id for s in store.chat_sessions()) == second.id
-        assert {s.id for s in store.chat_sessions()} == {first.id, second.id}
+        assert next(s.id for s in store.chat_sessions(owner=EVERYONE)) == second.id
+        assert {s.id for s in store.chat_sessions(owner=EVERYONE)} == {first.id, second.id}
 
     def test_deleting_one_takes_its_messages_its_workspace_and_the_harness_log(self, store, scorer):
         """All three hold what the conversation was about; a delete that left any would not be one."""
         store.upsert(a_candidate(scorer))
-        session = store.start_chat(["a1"], "Doomed")
+        session = store.start_chat(["a1"], "Doomed", owner_id=None)
         run_chat(store, session.id, "Who?", agent=FakeAgent())
         workspace = store.chat_workspace(session.id)
         harness = store.chat_harness_sessions(session.id)
@@ -689,14 +690,14 @@ class TestStoredSessions:
     def test_two_writers_on_one_conversation_do_not_collide(self, store, scorer):
         """A UI tab and a CLI asking at once must not lose an exchange to a duplicate position."""
         store.upsert(a_candidate(scorer))
-        session = store.start_chat(["a1"], "Busy")
+        session = store.start_chat(["a1"], "Busy", owner_id=None)
         positions = [store.add_chat_message(session.id, "user", f"q{index}") for index in range(5)]
         assert positions == [0, 1, 2, 3, 4]
         assert [m.text for m in store.chat_session(session.id).messages] == [f"q{index}" for index in range(5)]
 
     def test_renaming_one_keeps_its_messages(self, store, scorer):
         store.upsert(a_candidate(scorer))
-        session = store.start_chat(["a1"], "First question")
+        session = store.start_chat(["a1"], "First question", owner_id=None)
         store.add_chat_message(session.id, "user", "hello")
         assert store.rename_chat(session.id, "Backend shortlist") is True
         renamed = store.chat_session(session.id)
@@ -746,7 +747,7 @@ class TestOneTurnAtATime:
 
     def _session(self, store, scorer, title="Shortlist"):
         store.upsert(a_candidate(scorer))
-        return store.start_chat(["a1"], title)
+        return store.start_chat(["a1"], title, owner_id=None)
 
     def test_a_conversation_being_answered_refuses_a_second_question(self, store, scorer):
         session = self._session(store, scorer)
@@ -816,7 +817,7 @@ class TestOneTurnAtATime:
 
     def test_only_the_conversation_claimed_is_busy(self, store, scorer):
         store.upsert(a_candidate(scorer))
-        one, two = store.start_chat(["a1"], "One"), store.start_chat(["a1"], "Two")
+        one, two = store.start_chat(["a1"], "One", owner_id=None), store.start_chat(["a1"], "Two", owner_id=None)
         assert store.claim_chat(one.id, stale_after=600)
         assert store.claim_chat(two.id, stale_after=600)
 
@@ -825,7 +826,7 @@ class TestOneTurnAtATime:
         assert store.claim_chat(session.id, stale_after=600)
         store.delete_chat(session.id)
         # Left behind, the row would be an orphan holding a name that can be handed out again.
-        again = store.start_chat(["a1"], "Reopened", session_id=session.id)
+        again = store.start_chat(["a1"], "Reopened", session_id=session.id, owner_id=None)
         assert store.claim_chat(again.id, stale_after=600)
 
     def test_an_unnamed_conversation_takes_the_name_of_the_question_that_is_answered(self, store, scorer):
@@ -886,84 +887,43 @@ class TestOneTurnAtATime:
 
 
 class TestTheConversationUnderACandidate:
-    """Asking on a profile opens a conversation that belongs to that candidate rather than one the
-    reviewer has to find again."""
-
-    def test_asking_twice_about_one_person_is_one_conversation(self, store, scorer):
-        store.upsert(a_candidate(scorer, "Amina Rahman", "a1"))
-        first = store.chat_about("a1", "About Amina Rahman")
-        second = store.chat_about("a1", "About Amina Rahman")
-        assert first.id == second.id
-        assert len(store.chat_sessions()) == 1
+    """A conversation about exactly one candidate is shown on that candidate's profile rather than in
+    the conversation list, so a reviewer finds their questions about someone under that person."""
 
     def test_it_stays_out_of_the_conversation_picker(self, store, scorer):
         """A reviewer who asked something on twenty profiles would otherwise open the picker to
         twenty rows about one person each, with the conversations they started pushed off the end."""
         store.upsert(a_candidate(scorer, "Amina Rahman", "a1"))
         store.upsert(a_candidate(scorer, "Chen Wei", "c1"))
-        store.chat_about("a1", "About Amina Rahman")
-        mine = store.start_chat(["a1", "c1"], "Which of these two?")
-        assert [one.id for one in store.chat_sessions(on_a_profile=False)] == [mine.id]
-        assert len(store.chat_sessions()) == 2
+        about = store.start_chat(["a1"], "About Amina Rahman", owner_id=None)
+        mine = store.start_chat(["a1", "c1"], "Which of these two?", owner_id=None)
+        assert [one.id for one in store.chat_sessions(owner=EVERYONE, on_a_profile=False)] == [mine.id]
+        assert [one.id for one in store.chats_about("a1", owner=EVERYONE)] == [about.id]
 
-    def test_a_conversation_started_about_one_person_moves_to_their_profile(self, store, scorer):
-        """It was a question about that person. Where the reviewer happened to open it is not what
-        decides whose it is -- so the Ask tab adopts it rather than starting a second one beside it."""
+    def test_the_profile_lists_every_one_latest_first(self, store, scorer):
+        """Asked about one person twice from the Chat page; both are theirs, the later one first."""
         store.upsert(a_candidate(scorer, "Amina Rahman", "a1"))
-        mine = store.start_chat(["a1"], "In one sentence, what is this candidate strongest at?")
-        store.add_chat_message(mine.id, "user", "In one sentence?")
-        assert store.chat_sessions(on_a_profile=False) == [], "it belongs on the profile, not in the picker"
-        adopted = store.chat_about("a1", "About Amina Rahman")
-        assert adopted.id == mine.id
-        assert [one.text for one in adopted.messages] == ["In one sentence?"]
-
-    def test_the_latest_one_is_the_one_the_profile_shows(self, store, scorer):
-        """Asked about one person twice from the Chat page; the later is the one they mean."""
-        store.upsert(a_candidate(scorer, "Amina Rahman", "a1"))
-        store.start_chat(["a1"], "Older")
-        later = store.start_chat(["a1"], "Newer")
+        older = store.start_chat(["a1"], "Older", owner_id=None)
+        later = store.start_chat(["a1"], "Newer", owner_id=None)
         store.add_chat_message(later.id, "user", "and again")
-        assert store.chat_about("a1", "About Amina Rahman").id == later.id
+        assert [one.id for one in store.chats_about("a1", owner=EVERYONE)] == [later.id, older.id]
 
     def test_deleting_the_candidate_returns_their_conversation_to_the_picker(self, store, scorer):
         """The reviewer's own conversation is not deleted with the record -- it is still a thing
         that happened -- so it has to be reachable again, or it is lost without being deleted."""
         store.upsert(a_candidate(scorer, "Amina Rahman", "a1"))
-        mine = store.start_chat(["a1"], "What is this candidate strongest at?")
-        assert store.chat_sessions(on_a_profile=False) == []
+        mine = store.start_chat(["a1"], "What is this candidate strongest at?", owner_id=None)
+        assert store.chat_sessions(owner=EVERYONE, on_a_profile=False) == []
         store.delete("a1")
-        assert [one.id for one in store.chat_sessions(on_a_profile=False)] == [mine.id]
+        assert [one.id for one in store.chat_sessions(owner=EVERYONE, on_a_profile=False)] == [mine.id]
 
-    def test_it_goes_when_the_candidate_does(self, store, scorer):
-        """Including its workspace, which holds a copy of the record that was just deleted."""
-        store.upsert(a_candidate(scorer, "Amina Rahman", "a1"))
-        about = store.chat_about("a1", "About Amina Rahman")
-        workspace = store.chat_workspace(about.id)
-        workspace.mkdir(parents=True, exist_ok=True)
-        (workspace / "note.txt").write_text("what the agent found")
-        store.delete("a1")
-        assert store.chat_session(about.id) is None
-        assert not workspace.exists()
-
-    def test_a_conversation_the_reviewer_started_survives_one_of_its_people_going(self, store, scorer):
-        """It is theirs, and it was about six people. Only the one held under a record goes."""
+    def test_a_conversation_survives_one_of_its_people_going(self, store, scorer):
+        """It is its owner's, and it was about two people."""
         store.upsert(a_candidate(scorer, "Amina Rahman", "a1"))
         store.upsert(a_candidate(scorer, "Chen Wei", "c1"))
-        mine = store.start_chat(["a1", "c1"], "Compare these two")
+        mine = store.start_chat(["a1", "c1"], "Compare these two", owner_id=None)
         store.delete("a1")
         assert store.chat_session(mine.id) is not None
-
-
-class TestAskingAboutSomebodyWhoIsGone:
-    def test_a_conversation_is_not_opened_for_a_candidate_that_is_not_there(self, store):
-        """Two reviewers, one deleting while the other has the profile open. A conversation about
-        nobody is hidden from every listing and waits to be inherited by the next candidate with
-        this id -- which is the same PDF ingested again."""
-        from cvscan.store import StoreError
-
-        with pytest.raises(StoreError, match="no candidate"):
-            store.chat_about("never-existed", "About nobody")
-        assert store.chat_sessions() == []
 
 
 class TestTheRecordsFileFromBefore:
@@ -995,25 +955,24 @@ class TestNothingIsHiddenInBothPlaces:
         how it ends up in two places; taking one the profile does not show is how it ends up in
         none."""
         store.upsert(a_candidate(scorer, "Amina Rahman", "a1"))
-        older = store.start_chat(["a1"], "Asked last week")
-        newer = store.start_chat(["a1"], "Asked today")
+        older = store.start_chat(["a1"], "Asked last week", owner_id=None)
+        newer = store.start_chat(["a1"], "Asked today", owner_id=None)
         store.add_chat_message(newer.id, "user", "again")
-        assert [one.id for one in store.chats_about("a1")] == [newer.id, older.id]
-        assert store.chat_only_about("a1").id == newer.id, "the profile opens on the latest"
-        assert store.chat_sessions(on_a_profile=False) == []
+        assert [one.id for one in store.chats_about("a1", owner=EVERYONE)] == [newer.id, older.id]
+        assert store.chat_sessions(owner=EVERYONE, on_a_profile=False) == []
 
     def test_every_conversation_is_reachable_from_somewhere(self, store, scorer):
         """The property that matters, stated as itself: the list and the profiles between them
         account for every conversation in the store."""
         store.upsert(a_candidate(scorer, "Amina Rahman", "a1"))
         store.upsert(a_candidate(scorer, "Chen Wei", "c1"))
-        store.start_chat(["a1"], "One")
-        store.start_chat(["a1"], "Two")
-        store.start_chat(["c1"], "Three")
-        store.start_chat(["a1", "c1"], "Both of them")
-        listed = {one.id for one in store.chat_sessions(limit=100, on_a_profile=False)}
-        on_profiles = {one.id for who in ("a1", "c1") for one in store.chats_about(who)}
-        assert listed | on_profiles == {one.id for one in store.chat_sessions(limit=100)}
+        store.start_chat(["a1"], "One", owner_id=None)
+        store.start_chat(["a1"], "Two", owner_id=None)
+        store.start_chat(["c1"], "Three", owner_id=None)
+        store.start_chat(["a1", "c1"], "Both of them", owner_id=None)
+        listed = {one.id for one in store.chat_sessions(limit=100, owner=EVERYONE, on_a_profile=False)}
+        on_profiles = {one.id for who in ("a1", "c1") for one in store.chats_about(who, owner=EVERYONE)}
+        assert listed | on_profiles == {one.id for one in store.chat_sessions(limit=100, owner=EVERYONE)}
         assert not (listed & on_profiles), "a conversation in both places is listed twice"
 
 

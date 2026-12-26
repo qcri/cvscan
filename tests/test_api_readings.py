@@ -116,7 +116,7 @@ def test_a_dossier_about_an_earlier_name_says_so(client):
 
 
 def test_a_read_conversation_links_the_candidates_its_answers_name(client):
-    session = client.store.start_chat(["ada"], "About Ada")
+    session = client.store.start_chat(["ada"], "About Ada", owner_id=None)
     client.store.add_chat_message(session.id, "user", "Who is strongest?")
     client.store.add_chat_message(session.id, "assistant", "Ada Lovelace, by some way.")
     messages = client.get(f"/chats/{session.id}").json()["messages"]

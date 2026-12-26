@@ -8,20 +8,15 @@ import sqlite3
 from collections.abc import Iterable, Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Final
 from uuid import uuid4
 
 from .base import StoreBase
-from .errors import StoreError
 from .records import UNTITLED, ChatMessage, ChatSession
 
-#: Prefix of the id given to a conversation opened from a candidate's own profile. Derived from the
-#: candidate's id so two reviewers opening one profile at once cannot start two conversations.
-#:
-#: It is not what decides where a conversation belongs. *Any* conversation about exactly one
-#: candidate is that candidate's, wherever it was started: a reviewer who picked one person on the
-#: Chat page was asking about that person, and the questions belong under their record rather than
-#: in a list the reviewer has to search. The prefix only names the ones with nobody to inherit them.
-ABOUT_ONE = "about-"
+#: For `owner=`: every conversation, whoever started it. The view of an install without accounts,
+#: where there is one shared login and nobody to tell apart, and of the operator's command line.
+EVERYONE: Final = None
 
 #: A conversation about exactly one candidate, and who it is about. Guarded by `json_valid` because
 #: `json_array_length` raises on malformed text, and a row a reviewer or an older build wrote badly
@@ -40,6 +35,11 @@ SHOWN_ON_A_PROFILE = """
 """
 
 
+def _owned_by(owner: str | None) -> tuple[str, tuple[str, ...]]:
+    """The `AND` clause, and its argument, that keeps a listing to one owner's conversations."""
+    return ("", ()) if owner is EVERYONE else (" AND owner_id = ?", (owner,))
+
+
 def _chat_session(row: sqlite3.Row, messages: Iterable[sqlite3.Row]) -> ChatSession:
     return ChatSession(
         id=row["id"],
@@ -48,6 +48,7 @@ def _chat_session(row: sqlite3.Row, messages: Iterable[sqlite3.Row]) -> ChatSess
         created_at=row["created_at"],
         updated_at=row["updated_at"],
         harness_session_id=row["harness_session_id"],
+        owner_id=row["owner_id"],
         messages=[
             ChatMessage(
                 role=message["role"],
@@ -88,7 +89,9 @@ class ChatsMixin(StoreBase):
         """
         return self.chat_root / "harness" / session_id
 
-    def start_chat(self, candidate_ids: Sequence[str], title: str, *, session_id: str | None = None) -> ChatSession:
+    def start_chat(
+        self, candidate_ids: Sequence[str], title: str, *, owner_id: str | None, session_id: str | None = None
+    ) -> ChatSession:
         """Open a conversation about these candidates and return it.
 
         The id is cvscan's, not the harness's: a conversation exists from the moment a reviewer
@@ -97,6 +100,7 @@ class ChatsMixin(StoreBase):
         now = datetime.now(UTC).isoformat()
         session = ChatSession(
             id=session_id or uuid4().hex[:16],
+            owner_id=owner_id,
             title=title.strip() or UNTITLED,
             # Deduplicated, first mention winning: a conversation about the same person twice would
             # write them into the workspace twice, and an agent asked to compare them would.
@@ -106,8 +110,8 @@ class ChatsMixin(StoreBase):
         )
         with self.connect() as conn:
             conn.execute(
-                "INSERT INTO chat_sessions (id, title, candidate_ids, harness_session_id, created_at, updated_at) "
-                "VALUES (?,?,?,?,?,?)",
+                "INSERT INTO chat_sessions (id, title, candidate_ids, harness_session_id, created_at, updated_at, "
+                "owner_id) VALUES (?,?,?,?,?,?,?)",
                 (
                     session.id,
                     session.title,
@@ -115,71 +119,26 @@ class ChatsMixin(StoreBase):
                     None,
                     session.created_at,
                     session.updated_at,
+                    owner_id,
                 ),
             )
         return session
 
-    def chat_about(self, candidate_id: str, title: str) -> ChatSession:
-        """The conversation about one candidate, opened the first time anybody asks something.
-
-        One per candidate, found by a name derived from their id rather than started afresh, so the
-        questions a reviewer asked last week are still under that candidate's record instead of in a
-        conversation they would have to go and find. Created and read in one statement because four
-        surfaces are four processes, and two reviewers opening the same profile at once must not end
-        up with two conversations about one person -- or with an exception in the second.
-        """
-        if (already := self.chat_only_about(candidate_id)) is not None:
-            # Including one started from the Chat page with this candidate picked alone. That was a
-            # question about this person, so this is where it belongs -- adopted rather than
-            # duplicated, which would leave the reviewer's own earlier questions somewhere else.
-            return already
-        session_id = f"{ABOUT_ONE}{candidate_id}"
-        now = datetime.now(UTC).isoformat()
-        with self.connect() as conn:
-            # Only for a candidate who is still here. Two reviewers, one deleting while the other
-            # has the profile open, would otherwise leave a conversation about nobody -- hidden from
-            # every listing, and waiting to be inherited by the next candidate with this id, which
-            # is the same PDF ingested again.
-            conn.execute(
-                "INSERT INTO chat_sessions (id, title, candidate_ids, harness_session_id, created_at, updated_at) "
-                "SELECT ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM candidates WHERE id = ?) "
-                "ON CONFLICT (id) DO NOTHING",
-                (
-                    session_id,
-                    title.strip() or "About this candidate",
-                    json.dumps([candidate_id]),
-                    None,
-                    now,
-                    now,
-                    candidate_id,
-                ),
-            )
-        session = self.chat_session(session_id)
-        if session is None or not self.get(candidate_id):
-            # Checked again after the read, not only before the insert: the conversation may have
-            # been there already, and a candidate deleted a moment ago would otherwise hand back
-            # their old questions under a record that no longer exists.
-            raise StoreError(f"there is no candidate {candidate_id} to ask about any more")
-        return session
-
-    def chats_about(self, candidate_id: str) -> list[ChatSession]:
-        """Every conversation about this candidate and nobody else, most recently spoken to first.
+    def chats_about(self, candidate_id: str, *, owner: str | None) -> list[ChatSession]:
+        """Every conversation `owner` has about this candidate and nobody else, most recently spoken
+        to first. `owner=EVERYONE` for everybody's.
 
         All of them rather than the latest, because they are shown on that candidate's profile and
         a conversation the profile does not offer is one the reviewer cannot reach: the conversation
         list leaves out exactly this set.
         """
+        mine, args = _owned_by(owner)
         with self.connect() as conn:
             rows = conn.execute(
-                f"SELECT * FROM chat_sessions WHERE {ONE_CANDIDATE} ORDER BY updated_at DESC, id",
-                (candidate_id,),
+                f"SELECT * FROM chat_sessions WHERE {ONE_CANDIDATE}{mine} ORDER BY updated_at DESC, id",
+                (candidate_id, *args),
             ).fetchall()
         return [_chat_session(row, []) for row in rows]
-
-    def chat_only_about(self, candidate_id: str) -> ChatSession | None:
-        """The conversation about this candidate that their profile opens on: the latest of them."""
-        found = self.chats_about(candidate_id)
-        return self.chat_session(found[0].id) if found else None
 
     def add_chat_message(
         self,
@@ -316,10 +275,11 @@ class ChatsMixin(StoreBase):
             )
         return _chat_session(row, messages)
 
-    def chat_sessions(self, limit: int = 50, *, on_a_profile: bool = True) -> list[ChatSession]:
-        """Conversations, most recently spoken to first. Without their messages: a list is a list.
+    def chat_sessions(self, limit: int = 50, *, owner: str | None, on_a_profile: bool = True) -> list[ChatSession]:
+        """`owner`'s conversations, most recently spoken to first; `owner=EVERYONE` for everybody's.
+        Without their messages: a list is a list.
 
-        Everything by default. `on_a_profile=False` drops the ones that are about exactly one
+        Every one of them by default. `on_a_profile=False` drops the ones that are about exactly one
         candidate *who is still in the store*: those are shown on that candidate's own profile, and
         the conversation picker that offers "everything you have asked" would otherwise fill with
         twenty rows about one person each and push the reviewer's own conversations off the end.
@@ -337,11 +297,12 @@ class ChatsMixin(StoreBase):
         the other two would leave them reachable from nowhere at all. What is hidden here is exactly
         what is visible there.
         """
-        keep = "" if on_a_profile else f"WHERE id NOT IN ({SHOWN_ON_A_PROFILE}) "
+        keep = "" if on_a_profile else f" AND id NOT IN ({SHOWN_ON_A_PROFILE})"
+        mine, args = _owned_by(owner)
         with self.connect() as conn:
             rows = conn.execute(
-                f"SELECT * FROM chat_sessions {keep}ORDER BY updated_at DESC, id LIMIT ?",
-                (max(limit, 0),),
+                f"SELECT * FROM chat_sessions WHERE 1{mine}{keep} ORDER BY updated_at DESC, id LIMIT ?",
+                (*args, max(limit, 0)),
             ).fetchall()
         return [_chat_session(row, []) for row in rows]
 

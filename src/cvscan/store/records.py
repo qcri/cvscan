@@ -65,6 +65,9 @@ class ChatSession:
     #: agent's context across turns; without it every question would start from nothing.
     harness_session_id: str | None = None
     messages: list[ChatMessage] = field(default_factory=list)
+    #: The account that started it, which alone may use it once the install has accounts. None for
+    #: one started without an account: before accounts, or from the command line.
+    owner_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

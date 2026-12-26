@@ -59,6 +59,7 @@ import {
   useInterviewVersions,
   useResearch,
   useResearchVersions,
+  useSession,
 } from "@/lib/queries";
 import { Heading } from "./detail-tabs";
 
@@ -969,14 +970,19 @@ function OwnQuestions({ candidate }: { candidate: Candidate }) {
   );
 }
 
-/** Every conversation about this candidate alone, which the Conversations list also holds. */
+/** Every conversation of yours about this candidate alone, which the Conversations list also holds. */
 function TheirConversations({ candidate, onAsk }: { candidate: Candidate; onAsk: () => void }) {
   const chats = useChatsAbout(candidate.id);
   const demo = useDemo();
+  // With accounts these are the reader's own: colleagues' conversations about this person are
+  // theirs, and the heading should not suggest the list is everything anybody asked.
+  const heading = useSession().data?.accounts
+    ? "Your conversations about them"
+    : "Conversations about them";
   return (
-    <section className="space-y-2" aria-label="Conversations about them">
+    <section className="space-y-2" aria-label={heading}>
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">Conversations about them</h3>
+        <h3 className="text-sm font-semibold">{heading}</h3>
         {!demo && (
           <Button size="sm" variant="outline" onClick={onAsk}>
             Ask about {candidate.display_name}
