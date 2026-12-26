@@ -335,5 +335,5 @@ def ask_streaming(
         media_type="text/event-stream",
         # Neither a proxy nor a browser may buffer this: buffering it delivers the whole turn at the
         # end, which is the thing this route exists not to do.
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        headers={"Cache-Control": "private, no-store", "X-Accel-Buffering": "no"},
     )

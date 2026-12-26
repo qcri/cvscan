@@ -102,7 +102,7 @@ browser, so the CLI, the API and the app say the same thing:
 |---|---|---|
 | `CVSCAN_API_URL` | web | Where the API is. Default `http://127.0.0.1:8000`; compose sets `http://api:8000`. |
 | `CVSCAN_API_TOKEN` | web, API | The API's shared secret. The web app sends it; browsers never see it. |
-| `CVSCAN_UI_PASSWORD` | web | Ask for this password before showing anything. Unset, the app is open. |
+| `CVSCAN_UI_PASSWORD` | web | Ask for this password before showing anything. Unset, the app is open. Ignored once the install uses [accounts](accounts.md). |
 | `CVSCAN_WEB_SECRET` | web | Signs the session cookie. Required with a password: 16+ random characters, e.g. `openssl rand -hex 32`. |
 | `CVSCAN_WEB_ORIGIN` | web | Where people open the app, e.g. `https://cvscan.example.org` (comma-separated for several). Changes are accepted only from these origins. Unset, the request's own scheme and `Host` are the origin. |
 | `CVSCAN_TRUST_PROXY` | web | `1` to take the origin from `X-Forwarded-Proto` and `X-Forwarded-Host`. Only behind a proxy that sets them, since a client can send them too. |

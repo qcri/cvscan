@@ -1,22 +1,40 @@
 "use client";
 
-import { Library, LogOut, MessagesSquare, Users, type LucideIcon } from "lucide-react";
+import {
+  CircleUserRound,
+  Library,
+  LogOut,
+  MessagesSquare,
+  ShieldCheck,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { cn } from "cn";
 import { IconButton } from "@/components/icon-button";
 import { BANNER_HEIGHT, DemoBanner } from "@/components/demo";
 import { JobsIndicator } from "@/components/jobs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { useAuthRequired, useDemo } from "@/lib/queries";
+import { useAuthRequired, useDemo, useSession } from "@/lib/queries";
 
-const SECTIONS: {
+type Section = {
   href: string;
   label: string;
   icon: LucideIcon;
   match: (path: string) => boolean;
-}[] = [
+};
+
+/** For admins, when the install uses accounts. */
+const PEOPLE: Section = {
+  href: "/people",
+  label: "People",
+  icon: ShieldCheck,
+  match: (path: string) => path.startsWith("/people"),
+};
+
+const SECTIONS: Section[] = [
   {
     href: "/",
     label: "Candidates",
@@ -41,10 +59,10 @@ const SECTIONS: {
  * The sections. Words from `sm` up; on a phone, icons with the words as their names and tooltips,
  * so the bar fits 360px with the jobs indicator and sign-out still in reach.
  */
-function SectionNav({ pathname }: { pathname: string }) {
+function SectionNav({ pathname, sections }: { pathname: string; sections: Section[] }) {
   return (
     <nav aria-label="Main" className="flex items-center gap-0.5 text-sm sm:ml-2">
-      {SECTIONS.map((section) => {
+      {sections.map((section) => {
         const here = section.match(pathname);
         const Icon = section.icon;
         return (
@@ -77,20 +95,45 @@ function SectionNav({ pathname }: { pathname: string }) {
 }
 
 /** The sections, with the current one marked. In Suspense: the path is only known per request. */
-function CurrentSectionNav() {
-  return <SectionNav pathname={usePathname()} />;
+function CurrentSectionNav({ sections }: { sections: Section[] }) {
+  return <SectionNav pathname={usePathname()} sections={sections} />;
+}
+
+/** What a member sees: until hiring cases exist, nothing is assigned to anyone. */
+function NothingAssigned({ name }: { name: string }) {
+  return (
+    <main className="mx-auto w-full max-w-xl flex-1 px-4 py-16 sm:px-6">
+      <h1 className="text-lg font-semibold tracking-tight text-balance">Welcome, {name}</h1>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Nothing is assigned to you yet. When you are asked to evaluate a candidate, it will appear
+        here.
+      </p>
+    </main>
+  );
+}
+
+/** Where a member may go: their account page. Everything else waits for an assignment. */
+function CurrentPageForMember({ name, children }: { name: string; children: ReactNode }) {
+  const pathname = usePathname();
+  return pathname.startsWith("/account") ? children : <NothingAssigned name={name} />;
 }
 
 /** The slim bar every page shares: the sections, work running in the background, signing out. */
 export function AppShell({ children }: { children: ReactNode }) {
-  const router = useRouter();
   const auth = useAuthRequired();
+  const session = useSession();
   const demo = useDemo();
+  const user = session.data?.user ?? null;
+  const member = user?.role === "member";
+  // People: admins manage everyone; staff see who has an account and invite members. Only with
+  // accounts, so `user` is set.
+  const sections = member ? [] : user ? [...SECTIONS, PEOPLE] : SECTIONS;
 
   async function signOut() {
     await fetch("/api/session", { method: "DELETE" });
-    router.replace("/signin");
-    router.refresh();
+    // A full load drops every cached answer, so the next person in this browser starts empty;
+    // replace, so Back cannot return to the signed-in page.
+    window.location.replace("/signin");
   }
 
   return (
@@ -104,11 +147,28 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link href="/" className="text-[15px] font-semibold tracking-tight">
             cvscan
           </Link>
-          <Suspense fallback={<SectionNav pathname="" />}>
-            <CurrentSectionNav />
+          <Suspense fallback={<SectionNav pathname="" sections={sections} />}>
+            <CurrentSectionNav sections={sections} />
           </Suspense>
           <div className="ml-auto flex items-center gap-1">
-            <JobsIndicator />
+            {!member && <JobsIndicator />}
+            {user && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Link
+                    href="/account"
+                    aria-label={`Your account (${user.name})`}
+                    className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground max-sm:size-9 max-sm:justify-center max-sm:px-0"
+                  >
+                    <CircleUserRound className="size-[18px]" aria-hidden />
+                    <span className="max-w-[12rem] truncate max-sm:hidden">{user.name}</span>
+                  </Link>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  {user.email} · {user.role}
+                </TooltipContent>
+              </Tooltip>
+            )}
             {auth.data && (
               <IconButton label="Sign out" size="icon-sm" onClick={signOut} side="bottom">
                 <LogOut />
@@ -118,7 +178,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
         <DemoBanner />
       </header>
-      {children}
+      {/* Until it is known who is signed in, nothing: a member's page would only ask for what
+          they are refused. One small request, cached for the visit. */}
+      {session.isPending ? null : member && user ? (
+        <Suspense>
+          <CurrentPageForMember name={user.name}>{children}</CurrentPageForMember>
+        </Suspense>
+      ) : (
+        children
+      )}
     </div>
   );
 }

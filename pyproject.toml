@@ -138,7 +138,7 @@ containers = ["cvscan"]
 layers = [
     "__main__ : cli : api",
     "services",
-    "_lazy : chat : drafting : employers : extract : focus : hidden : integrity : interpret : interview : llm : models : pdf : pipeline : profiles : query : rankings : research : scholar : scoring : search : similar : sourcing : store : websearch",
+    "_lazy : accounts : chat : drafting : employers : extract : focus : hidden : integrity : interpret : interview : llm : models : pdf : pipeline : profiles : query : rankings : research : scholar : scoring : search : similar : sourcing : store : websearch",
 ]
 # Every module under `cvscan` has to be in a layer, so a new one cannot slip in unchecked.
 exhaustive = true
@@ -147,6 +147,7 @@ exhaustive = true
 name = "The store, the scoring core and the pure types never reach a model or the network"
 type = "forbidden"
 source_modules = [
+    "cvscan.accounts",
     "cvscan.store",
     "cvscan.scoring",
     "cvscan.search",

@@ -28,6 +28,8 @@ cvscan documents [NAME]  what a candidate sent besides their CV, kept unread;
                          --attach DIR attaches what is beside each CV now
 cvscan tag NAME TAG...   add your own tags to a candidate
 cvscan untag NAME TAG... remove tags from a candidate
+cvscan admin create      make an account; the first (an admin) switches the web app to
+                         accounts -- see accounts.md; also admin list, admin password
 cvscan tags              every tag in use, with how many CVs carry it
 cvscan scholar           look up h-indexes by the ORCIDs written on the CVs
 cvscan chat              ask an agent about one or more CVs

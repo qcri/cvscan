@@ -2,7 +2,8 @@
 // token server-side (it never reaches the browser), and streams the response back without
 // buffering it, so PDFs and the chat's event stream arrive as they are produced.
 import type { NextRequest } from "next/server";
-import { apiBaseUrl, apiToken } from "@/lib/server/config";
+import { apiHeaders, USER_COOKIE } from "@/lib/server/accounts";
+import { apiBaseUrl } from "@/lib/server/config";
 import { changeAllowed } from "@/lib/server/origin";
 
 /** Request headers worth passing on. Everything else (cookies above all) stays here. */
@@ -36,13 +37,13 @@ async function forward(request: NextRequest, { params }: Context): Promise<Respo
   const query = search.toString();
   const target = `${apiBaseUrl()}/${path.map(encodeURIComponent).join("/")}${query ? `?${query}` : ""}`;
 
-  const headers = new Headers();
+  // The token, the person's session from their cookie, and the mark that this is a browser's
+  // request: with accounts on, a request without a session is anonymous, never the service.
+  const headers = apiHeaders(request.cookies.get(USER_COOKIE)?.value);
   for (const name of FORWARD_REQUEST) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
-  const token = apiToken();
-  if (token) headers.set("authorization", `Bearer ${token}`);
 
   const hasBody = !["GET", "HEAD"].includes(request.method);
   let upstream: Response;
@@ -72,6 +73,8 @@ async function forward(request: NextRequest, { params }: Context): Promise<Respo
   upstream.headers.forEach((value, name) => {
     if (!DROP_RESPONSE.has(name)) out.set(name, value);
   });
+  // What one person may see is not what another may: never let a shared cache keep it.
+  if (!out.has("cache-control")) out.set("cache-control", "private, no-store");
   if (inline) {
     const disposition = out.get("content-disposition");
     if (disposition) out.set("content-disposition", disposition.replace(/^attachment/i, "inline"));

@@ -40,6 +40,9 @@ SET_ON_THE_COMMAND_LINE = {"CVSCAN_API_HOST"}
 #: agent's search bridge address is chosen per run and passed to the agent's shell; forwarding it
 #: through compose would offer a deployer a knob that means nothing.
 SET_BY_CVSCAN = {"CVSCAN_SEARCH_URL"}
+#: Read by a one-off command (`cvscan admin create`, scripted), never by the running services: a
+#: password forwarded into the containers would sit in their environment for nothing.
+ONE_OFF_COMMANDS = {"CVSCAN_ADMIN_PASSWORD"}
 
 
 def _names(text: str) -> set[str]:
@@ -49,7 +52,7 @@ def _names(text: str) -> set[str]:
 def test_every_setting_the_code_reads_is_forwarded_by_compose():
     read_by_code = {name for source in SOURCES for name in _names(source.read_text(encoding="utf-8"))}
     assert read_by_code, "no settings found; the pattern or the layout changed"
-    missing = sorted(read_by_code - _names(COMPOSE) - SET_ON_THE_COMMAND_LINE - SET_BY_CVSCAN)
+    missing = sorted(read_by_code - _names(COMPOSE) - SET_ON_THE_COMMAND_LINE - SET_BY_CVSCAN - ONE_OFF_COMMANDS)
     assert not missing, f"read by the code but never reaches a container: {missing}"
 
 

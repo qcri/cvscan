@@ -77,6 +77,8 @@ DEMO_READS: frozenset[str] = frozenset(
         "/positions",
         "/fields-of-work",
         "/scoring",
+        # Whether to show a sign-in form: a demo never has accounts.
+        "/auth/status",
     }
 )
 

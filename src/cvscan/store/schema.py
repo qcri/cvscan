@@ -300,6 +300,55 @@ CREATE TABLE IF NOT EXISTS saved_positions (
     updated_at TEXT NOT NULL
 );
 
+-- People who sign in (`cvscan.accounts`). The first row switches the install from the shared
+-- password to accounts. `email` is stored casefolded; `id` is the identity, never the email.
+CREATE TABLE IF NOT EXISTS users (
+    id            TEXT PRIMARY KEY,
+    email         TEXT NOT NULL UNIQUE,
+    name          TEXT NOT NULL,
+    role          TEXT NOT NULL,
+    active        INTEGER NOT NULL DEFAULT 1,
+    password_hash TEXT,
+    created_at    TEXT NOT NULL
+);
+
+-- A signed-in browser. Only the token's SHA-256 is kept.
+CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+
+-- A single-use link. `kind` 'invite' makes an account with a set email and role; 'reset' lets the
+-- existing account `user_id` choose a new password. Only the token's SHA-256 is kept.
+CREATE TABLE IF NOT EXISTS invites (
+    id         TEXT PRIMARY KEY,
+    token_hash TEXT NOT NULL UNIQUE,
+    kind       TEXT NOT NULL DEFAULT 'invite',
+    user_id    TEXT REFERENCES users(id) ON DELETE CASCADE,
+    email      TEXT NOT NULL,
+    role       TEXT NOT NULL,
+    invited_by TEXT,
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    used_at    TEXT
+);
+
+-- Every change to who may sign in and with what role, written in the same transaction as the
+-- change: who made it (`actor_kind` user/service/cli/invite, and the user's id), what, to whom,
+-- and the before/after values as JSON. Never holds a password, hash or token.
+CREATE TABLE IF NOT EXISTS account_events (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    at         TEXT NOT NULL,
+    actor_kind TEXT NOT NULL,
+    actor_id   TEXT,
+    action     TEXT NOT NULL,
+    target_id  TEXT,
+    detail     TEXT NOT NULL DEFAULT '{}'
+);
+
 CREATE INDEX IF NOT EXISTS idx_education_name ON education(display_name, candidate_id);
 CREATE INDEX IF NOT EXISTS idx_education_country ON education(country);
 CREATE INDEX IF NOT EXISTS idx_experience_employer ON experience(employer);

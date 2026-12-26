@@ -89,6 +89,9 @@ x-common: &common
     # Set before publishing beyond localhost: the API rejects any request without the token.
     # Unset, it is open.
     CVSCAN_API_TOKEN: ${CVSCAN_API_TOKEN:-}
+    # `required` once personal accounts are set up (docs/accounts.md): a database with no accounts
+    # -- a restore from before them, a wrong volume -- is then refused instead of served openly.
+    CVSCAN_ACCOUNTS: ${CVSCAN_ACCOUNTS:-}
     # Your own tables, as paths inside the container (CVSCAN_CONFIG_DIR is mounted at /config): the
     # university ranking table -- cvscan ships none, published rankings are licensed -- and the
     # top-employer table behind the Featured label.

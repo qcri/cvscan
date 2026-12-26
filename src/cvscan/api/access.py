@@ -1,0 +1,180 @@
+"""Who is asking, and whether the route they reached lets them in.
+
+Before the first account exists, every request that passed the token check is let in, as it always
+was -- unless the install is set to require accounts (`CVSCAN_ACCOUNTS=required`), in which case an
+empty account table is a broken deployment (a database restored from before accounts, a wrong
+volume) and every request but the health and status checks is refused until it is put right.
+
+Once accounts exist:
+
+- A request carrying `X-Cvscan-Session` is that person's, or refused if the session is no good.
+- A request that says it is a script (`X-Cvscan-Via: service`) and carries `CVSCAN_API_TOKEN` is the
+  **service**, with an admin's rights. Saying so is required: the web app holds the same token, so a
+  request is never taken for the service just because something is missing from it.
+- Anything else is anonymous: it reaches only the sign-in routes.
+
+Each route's access is looked up in `ROUTE_ACCESS` by the route actually selected, the way the demo's
+allow-list is. Every route is declared there -- the corpus routers as a whole with `declare`, the
+account routes one by one -- and a test checks that none is missing. A route nobody declared is
+refused to everyone but admins and the service, so forgetting to decide is never a way in.
+
+This decides only which kind of person may reach a route. Workflow content (evaluations, comments,
+tallies) will also need a per-case check inside the route, which an admin's role or the service
+token does not satisfy by itself; see docs/design/hiring-workflow.md.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import Enum
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+
+from ..accounts import CORPUS_ROLES, AccountRole, Actor, User
+from .deps import SettingsDep, StoreDep
+
+SESSION_HEADER = "x-cvscan-session"
+VIA_HEADER = "x-cvscan-via"
+#: The value of `X-Cvscan-Via` a script sends, with the API token, to act as the service.
+VIA_SERVICE = "service"
+
+
+class Access(Enum):
+    #: Anyone, signed in or not: liveness, sign-in, accepting an invite.
+    PUBLIC = "public"
+    #: Any signed-in person, whatever their role.
+    SIGNED_IN = "signed_in"
+    #: Admins and staff (and the service): the whole CV database, as cvscan is used today. Also
+    #: open before accounts exist, as it always was.
+    STAFF = "staff"
+    #: Admins and staff with accounts (and the service): seeing who has an account and inviting
+    #: members. Never before accounts exist.
+    PEOPLE = "people"
+    #: Admins (and the service). Also what a route nobody declared gets.
+    ADMIN = "admin"
+
+
+@dataclass(frozen=True, slots=True)
+class Principal:
+    """Who a request is from. Exactly one of the flags is true, or `user` is set."""
+
+    user: User | None = None
+    #: Before accounts exist: today's behaviour, everything open behind the token.
+    legacy: bool = False
+    #: A script with the API token that said so, once accounts exist.
+    service: bool = False
+
+    @property
+    def anonymous(self) -> bool:
+        return self.user is None and not self.legacy and not self.service
+
+    @property
+    def is_admin(self) -> bool:
+        return self.service or (self.user is not None and self.user.role is AccountRole.ADMIN)
+
+    @property
+    def actor(self) -> Actor:
+        """Who to record in the account history."""
+        if self.user is not None:
+            return Actor("user", self.user.id)
+        return Actor("service")
+
+    def may(self, access: Access) -> bool:
+        if access is Access.PUBLIC or self.service:
+            return True
+        if self.legacy:
+            # Before accounts exist, the corpus is open as it always was -- but nothing else:
+            # accounts are managed only once the first admin is made on the server (`cvscan admin
+            # create`), never by whoever holds the shared password.
+            return access is Access.STAFF
+        if self.user is None:
+            return False
+        if access is Access.SIGNED_IN:
+            return True
+        if access in (Access.STAFF, Access.PEOPLE):
+            return self.user.role in CORPUS_ROLES
+        return self.user.role is AccountRole.ADMIN
+
+
+#: Every route's access, by method and route template. Account routes are listed here; the corpus
+#: routers are added by `declare` as `main` includes them.
+ROUTE_ACCESS: dict[tuple[str, str], Access] = {
+    ("GET", "/health"): Access.PUBLIC,
+    ("GET", "/auth/status"): Access.PUBLIC,
+    ("POST", "/auth/signin"): Access.PUBLIC,
+    ("GET", "/invites/{token}"): Access.PUBLIC,
+    ("POST", "/invites/{token}/accept"): Access.PUBLIC,
+    ("POST", "/auth/signout"): Access.SIGNED_IN,
+    ("GET", "/me"): Access.SIGNED_IN,
+    ("POST", "/me/password"): Access.SIGNED_IN,
+    # Staff pick people for committees and invite members; the routes refuse them anything more.
+    ("GET", "/users"): Access.PEOPLE,
+    ("GET", "/invites"): Access.PEOPLE,
+    ("POST", "/invites"): Access.PEOPLE,
+    ("DELETE", "/invites/{invite_id}"): Access.PEOPLE,
+    ("PATCH", "/users/{user_id}"): Access.ADMIN,
+    ("POST", "/users/{user_id}/reset"): Access.ADMIN,
+    ("GET", "/account-events"): Access.ADMIN,
+}
+
+
+def declare(router: APIRouter, access: Access) -> APIRouter:
+    """Give every route of `router` the same access, and return the router for `include_router`."""
+    for route in router.routes:
+        for method in getattr(route, "methods", None) or ():
+            ROUTE_ACCESS[(method.upper(), getattr(route, "path", ""))] = access
+    return router
+
+
+def access_for(method: str, route_path: str) -> Access:
+    return ROUTE_ACCESS.get((method.upper(), route_path), Access.ADMIN)
+
+
+#: Why an install that requires accounts refuses requests while its database has none. Checked in a
+#: middleware in `main`, before routing, so nothing but the health and status checks gets through.
+ACCOUNTS_MISSING = (
+    "This install requires accounts but its database has none. Check that the right database is "
+    "mounted, or make the first admin with `cvscan admin create`."
+)
+
+
+def _principal(request: Request, store, settings) -> Principal:
+    if not store.has_accounts():
+        return Principal(legacy=True)
+    session = request.headers.get(SESSION_HEADER, "").strip()
+    if session:
+        user = store.session_user(session)
+        if user is None:
+            raise HTTPException(
+                status_code=401, detail="Your sign-in has ended. Sign in again.", headers={"X-Cvscan-Signin": "1"}
+            )
+        return Principal(user=user)
+    # The token middleware has already refused a wrong token, so a configured token here was given.
+    if settings.api_token and request.headers.get(VIA_HEADER, "").strip().casefold() == VIA_SERVICE:
+        return Principal(service=True)
+    return Principal()
+
+
+def enforce_access(request: Request, store: StoreDep, settings: SettingsDep) -> None:
+    """App-wide: settle who is asking, keep it on the request, and refuse a route they may not use."""
+    route_path = getattr(request.scope.get("route"), "path", "")
+    principal = _principal(request, store, settings)
+    request.state.principal = principal
+    if principal.may(access_for(request.method, route_path)):
+        return
+    if principal.legacy:
+        raise HTTPException(
+            status_code=403, detail="This install has no accounts yet. Make the first admin with `cvscan admin create`."
+        )
+    if principal.anonymous:
+        raise HTTPException(status_code=401, detail="Sign in first.", headers={"X-Cvscan-Signin": "1"})
+    raise HTTPException(status_code=403, detail="Your account does not have access to this.")
+
+
+def get_principal(request: Request) -> Principal:
+    """The principal `enforce_access` settled for this request."""
+    return getattr(request.state, "principal", None) or Principal()
+
+
+PrincipalDep = Annotated[Principal, Depends(get_principal)]

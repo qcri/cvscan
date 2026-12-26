@@ -7,6 +7,23 @@ the stored schema; the store upgrades itself when opened, and the notes say when
 
 ## [Unreleased]
 
+### Added
+
+- **Personal accounts** ([docs/accounts.md](docs/accounts.md)), the first step of hiring workflows
+  with independent evaluations ([design](docs/design/hiring-workflow.md)). Off until you make the
+  first admin with `cvscan admin create`; until then nothing changes. Then:
+  - Roles admin, staff (the whole CV database, as before) and member (only what they are assigned).
+  - Invite and password-reset links made on the new People page, no email server needed.
+  - A history of every account change (`cvscan admin history`).
+  - `CVSCAN_ACCOUNTS=required` refuses a database without accounts, such as an old backup.
+  - Every API route declares who may use it; an undeclared route is admin-only.
+- API responses are marked `Cache-Control: private, no-store`.
+
+### Upgrade notes
+
+- Once accounts are on, a script that calls the API with `CVSCAN_API_TOKEN` must also send
+  `X-Cvscan-Via: service`. Before accounts, nothing changes.
+
 ### Security
 
 - **pypdf 7.4.2**, up from 6.16.1: closes 25 advisories, most of them a crafted PDF that hangs the
