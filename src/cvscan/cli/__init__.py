@@ -12,12 +12,14 @@ they were added, and `cvscan --help` reads in the order below rather than module
     research.py  research, interview, similar
     chat.py      chat, chats, websearch, query
     serve.py     serve
+    admin.py     admin create, list, password
 """
 
 from __future__ import annotations
 
 import typer
 
+from .admin import app as admin_app
 from .browse import rank, remove, search, show, stats, tag_command, tags_command, untag_command
 from .chat import chat_command, chats_command, query_command, websearch_command
 from .ingest import documents_command, ingest_cmd, profile_command
@@ -63,5 +65,7 @@ for name, command in COMMANDS:
     app.command(name=name)(command)
 # A group of its own: `cvscan position draft|list|save|show|edit|delete`.
 app.add_typer(position_app, name="position")
+# `cvscan admin create|list|password`: the accounts that sign in to the web app.
+app.add_typer(admin_app, name="admin")
 
 __all__ = ["app"]

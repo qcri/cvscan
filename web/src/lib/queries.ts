@@ -185,15 +185,36 @@ export function useCvPdf(id: string | null, enabled: boolean) {
 }
 
 /** Whether this deployment asks for a password, so the shell can offer to sign out. */
-export function useAuthRequired() {
+export type SessionUser = {
+  id: string;
+  email: string;
+  name: string;
+  role: "admin" | "staff" | "member";
+  active: boolean;
+};
+export type SessionInfo = { required: boolean; accounts: boolean; user: SessionUser | null };
+
+/** Whether this deployment signs people in, and with accounts, who is signed in. */
+export function useSession() {
   return useQuery({
     queryKey: ["session"],
     staleTime: Infinity,
-    queryFn: async () => {
+    queryFn: async (): Promise<SessionInfo> => {
       const response = await fetch("/api/session");
-      return ((await response.json()) as { required: boolean }).required;
+      const body = (await response.json()) as Partial<SessionInfo>;
+      return {
+        required: Boolean(body.required),
+        accounts: Boolean(body.accounts),
+        user: body.user ?? null,
+      };
     },
   });
+}
+
+/** Whether this deployment asks for a sign-in at all. */
+export function useAuthRequired() {
+  const session = useSession();
+  return { ...session, data: session.data?.required };
 }
 
 /**

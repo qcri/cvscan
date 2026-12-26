@@ -10,6 +10,7 @@ import sqlite3
 from pathlib import Path
 
 from ..scoring import Scorer
+from .accounts import AccountsMixin
 from .candidates import CandidatesMixin
 from .chats import ChatsMixin
 from .documents import DocumentsMixin
@@ -38,6 +39,7 @@ class Store(
     TagsMixin,
     ChatsMixin,
     PositionsMixin,
+    AccountsMixin,
 ):
     """Thin, synchronous SQLite wrapper. One connection per operation, WAL enabled."""
 

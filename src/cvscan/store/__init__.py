@@ -16,6 +16,7 @@ One `Store` class, assembled in `core` from a mixin per aggregate:
 - `records`, `errors`: the small values and the exceptions the store hands back.
 """
 
+from .accounts import AccountOff, EmailTaken, LastAdmin, NoAdmin
 from .base import LOCK_WAIT_SECONDS, MAX_PARAMETERS
 from .chats import ABOUT_ONE
 from .core import Store
@@ -47,12 +48,16 @@ __all__ = [
     "SCHEMA",
     "SCHEMA_VERSION",
     "SCORING_KEY",
+    "AccountOff",
     "Attachment",
     "ChatMessage",
     "ChatSession",
+    "EmailTaken",
     "Facets",
     "InterviewSummary",
     "LabelTaken",
+    "LastAdmin",
+    "NoAdmin",
     "ProfilesMismatch",
     "Store",
     "StoreError",

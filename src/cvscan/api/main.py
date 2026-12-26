@@ -15,9 +15,11 @@ from fastapi.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from ..store import Store
+from .access import ACCOUNTS_MISSING, Access, declare, enforce_access
 from .demo import READ_METHOD, REFUSAL, listed, unlisted_plain_route
-from .deps import StoreDep, get_settings
+from .deps import StoreDep, get_settings, get_store
 from .routes import (
+    accounts,
     candidates,
     capabilities,
     chat,
@@ -71,7 +73,8 @@ app = FastAPI(
         "CLI uses, so the CLI, the API and the web app built on it filter on the same fields."
     ),
     lifespan=lifespan,
-    dependencies=[Depends(refuse_unlisted_reads)],
+    # The demo's check first: a demo refuses an unlisted route before anything reads the store.
+    dependencies=[Depends(refuse_unlisted_reads), Depends(enforce_access)],
 )
 
 
@@ -123,6 +126,35 @@ async def refuse_in_demo(request: Request, call_next):
     return await call_next(request)
 
 
+@app.middleware("http")
+async def refuse_an_install_without_its_accounts(request: Request, call_next):
+    """With `CVSCAN_ACCOUNTS=required` and no account in the database, refuse everything but the
+    health and status checks: a restore from before accounts or a wrong volume, not an open install.
+
+    A middleware, before routing, so the schema pages, unknown paths and redirects are refused too.
+    """
+    if (
+        (request.method, request.url.path) not in {("GET", "/health"), ("GET", "/auth/status")}
+        and get_settings().accounts_required
+        and not get_store(get_settings()).has_accounts()
+    ):
+        return JSONResponse(status_code=503, content={"detail": ACCOUNTS_MISSING})
+    return await call_next(request)
+
+
+@app.middleware("http")
+async def private_by_default(request: Request, call_next):
+    """Mark every response `private, no-store` unless its route chose otherwise.
+
+    What a response holds depends on who asked -- a person's session, or the token -- and neither
+    is a credential a shared cache in front of the API knows to key on. Set here, at the API,
+    rather than in one front end, so it holds whatever reaches the API.
+    """
+    response = await call_next(request)
+    response.headers.setdefault("cache-control", "private, no-store")
+    return response
+
+
 class RefuseWebSocketsInDemo:
     """In the public demo, close every WebSocket before it opens.
 
@@ -151,10 +183,11 @@ def health(store: StoreDep) -> dict[str, object]:
 
 # Included in this order so the OpenAPI schema -- and so `/docs` -- lists the routes as it always
 # has: `/health` first, then the candidates and what hangs off them, and `/capabilities` last.
+# Every corpus router is declared staff-only as it is included: admins, staff and the service.
 for module in (candidates, tags, meta, ingest, research, documents, interviews, similar, chat, scholar, capabilities):
-    app.include_router(module.router)
+    app.include_router(declare(module.router, Access.STAFF))
 # After the rest: what a client needs to present candidates, for the web front end.
-app.include_router(views.router)
-app.include_router(words.router)
-app.include_router(positions.router)
-app.include_router(export.router)
+for module in (views, words, positions, export):
+    app.include_router(declare(module.router, Access.STAFF))
+# Account routes declare their access one by one in `cvscan.api.access.ROUTE_ACCESS`.
+app.include_router(accounts.router)

@@ -1,7 +1,7 @@
 "use client";
 
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { JobsProvider } from "@/components/jobs";
 import { SelectionProvider } from "@/components/selection";
 import { Toaster } from "@/components/ui/sonner";
@@ -21,7 +21,23 @@ function signInAgain(error: unknown) {
   window.location.assign(`/signin?expired=1&next=${encodeURIComponent(here)}`);
 }
 
+/**
+ * A page the browser restores from its back/forward cache brings back its old memory: answers
+ * fetched for whoever was signed in then. Reload it instead, so it asks again as whoever is signed
+ * in now (and the API decides what they may see).
+ */
+function useNoStaleRestore() {
+  useEffect(() => {
+    const restored = (event: PageTransitionEvent) => {
+      if (event.persisted) window.location.reload();
+    };
+    window.addEventListener("pageshow", restored);
+    return () => window.removeEventListener("pageshow", restored);
+  }, []);
+}
+
 export function Providers({ children }: { children: ReactNode }) {
+  useNoStaleRestore();
   const [client] = useState(
     () =>
       new QueryClient({

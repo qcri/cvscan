@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, LoaderCircle } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,9 +27,10 @@ export function safeNext(next: string | null, origin: string): string {
   return url.pathname + url.search + url.hash;
 }
 
-export function SignInForm() {
-  const router = useRouter();
+/** `accounts`: sign in with an email and a password of one's own, not the deployment's shared one. */
+export function SignInForm({ accounts = false }: { accounts?: boolean }) {
   const params = useSearchParams();
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -42,11 +43,12 @@ export function SignInForm() {
       const response = await fetch("/api/session", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify(accounts ? { email, password } : { password }),
       });
       if (response.ok) {
-        router.replace(safeNext(params.get("next"), window.location.origin));
-        router.refresh();
+        // A full load, not a client navigation: the page's cache may hold what the last person in
+        // this browser saw, and who is signed in is learned afresh.
+        window.location.replace(safeNext(params.get("next"), window.location.origin));
         return;
       }
       const body = (await response.json().catch(() => ({}))) as { detail?: string };
@@ -70,13 +72,28 @@ export function SignInForm() {
           Your session ended. Sign in again to carry on where you were.
         </p>
       )}
+      {accounts && (
+        <div className="space-y-1.5">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="username"
+            autoFocus
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            className="h-9"
+          />
+        </div>
+      )}
       <div className="space-y-1.5">
         <Label htmlFor="password">Password</Label>
         <Input
           id="password"
           type="password"
           autoComplete="current-password"
-          autoFocus
+          autoFocus={!accounts}
           required
           value={password}
           onChange={(event) => setPassword(event.target.value)}
@@ -90,13 +107,19 @@ export function SignInForm() {
           </p>
         )}
       </div>
-      <Button type="submit" className="h-9 w-full" disabled={busy || !password}>
+      <Button
+        type="submit"
+        className="h-9 w-full"
+        disabled={busy || !password || (accounts && !email)}
+      >
         {busy ? <LoaderCircle className="animate-spin" data-icon="inline-start" /> : null}
         Sign in
         {!busy && <ArrowRight data-icon="inline-end" />}
       </Button>
       <p className="text-center text-xs text-muted-foreground">
-        One shared password for this deployment.
+        {accounts
+          ? "No account yet? Ask an admin for an invite link."
+          : "One shared password for this deployment."}
       </p>
     </form>
   );

@@ -53,6 +53,18 @@ class Settings:
     #: The public demo (`CVSCAN_DEMO`): every request but a read of a listed route is refused.
     #: See `cvscan.api.demo`.
     demo: bool = False
+    #: `CVSCAN_ACCOUNTS=required`: personal accounts are a requirement of this deployment, so a
+    #: database without any is refused rather than served with the shared password. See
+    #: `cvscan.api.access`.
+    accounts_required: bool = False
+
+
+def accounts_required() -> bool:
+    """`CVSCAN_ACCOUNTS`: `required`, or empty / `auto` (accounts switch on with the first admin)."""
+    value = (os.environ.get("CVSCAN_ACCOUNTS") or "auto").strip().casefold()
+    if value not in {"auto", "required"}:
+        raise ValueError(f"CVSCAN_ACCOUNTS must be 'auto' or 'required', not {value!r}")
+    return value == "required"
 
 
 @lru_cache(maxsize=1)
@@ -76,6 +88,7 @@ def get_settings() -> Settings:
         max_upload_bytes=int(os.environ.get("CVSCAN_MAX_UPLOAD_MB") or DEFAULT_MAX_UPLOAD_MB) * 1024 * 1024,
         api_token=os.environ.get("CVSCAN_API_TOKEN") or None,
         demo=demo_enabled(),
+        accounts_required=accounts_required(),
     )
 
 

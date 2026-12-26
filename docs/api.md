@@ -135,9 +135,10 @@ a request.
 
 Set `CVSCAN_API_TOKEN` and every request must carry it as `Authorization: Bearer <token>`
 (or `X-API-Token`); `/health` and the schema pages stay open so health checks and `/docs`
-keep working. It is one shared secret, not user accounts — enough to keep a service holding
-candidates' contact details off the open network, and not a substitute for a proxy that
-authenticates people.
+keep working. On its own it is one shared secret — enough to keep a service holding candidates'
+contact details off the open network. For people with their own sign-in and roles, see
+[Accounts](accounts.md): a request then carries `X-Cvscan-Session`, and a script sends the token
+with `X-Cvscan-Via: service` to act as the service.
 
 Set `CVSCAN_DEMO=1` for the public read-only demo: every request but a read of a listed route
 answers 403, and `GET /capabilities` reports `demo: true`. See [the public demo](demo.md).
