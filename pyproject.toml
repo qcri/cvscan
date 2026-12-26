@@ -31,6 +31,7 @@ dependencies = [
     "anthropic>=0.69",
     "pydantic>=2.9",
     "pypdf[crypto]>=5.1",
+    "pyyaml>=6.0",
     "rapidfuzz>=3.10",
     "typer>=0.15",
     "rich>=13.9",
@@ -116,7 +117,7 @@ disallow_untyped_defs = true
 
 # Third-party packages without type information.
 [[tool.mypy.overrides]]
-module = ["rapidfuzz.*", "pypdf.*", "pypdfium2.*", "deepseek_harness.*", "openpyxl.*", "reportlab.*"]
+module = ["rapidfuzz.*", "pypdf.*", "pypdfium2.*", "deepseek_harness.*", "openpyxl.*", "reportlab.*", "yaml.*"]
 ignore_missing_imports = true
 
 # The layering, enforced by `uv run lint-imports`. Interfaces sit on top and may import anything;
@@ -138,7 +139,7 @@ containers = ["cvscan"]
 layers = [
     "__main__ : cli : api",
     "services",
-    "_lazy : accounts : chat : drafting : employers : extract : focus : hidden : integrity : interpret : interview : llm : models : pdf : pipeline : profiles : query : rankings : research : scholar : scoring : search : similar : sourcing : store : websearch",
+    "_lazy : accounts : chat : drafting : employers : extract : focus : hidden : integrity : interpret : interview : llm : models : pdf : pipeline : profiles : query : rankings : research : scholar : scoring : search : similar : sourcing : store : websearch : workflow",
 ]
 # Every module under `cvscan` has to be in a layer, so a new one cannot slip in unchecked.
 exhaustive = true
@@ -148,6 +149,7 @@ name = "The store, the scoring core and the pure types never reach a model or th
 type = "forbidden"
 source_modules = [
     "cvscan.accounts",
+    "cvscan.workflow",
     "cvscan.store",
     "cvscan.scoring",
     "cvscan.search",

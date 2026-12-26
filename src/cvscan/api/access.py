@@ -116,6 +116,29 @@ ROUTE_ACCESS: dict[tuple[str, str], Access] = {
     ("PATCH", "/users/{user_id}"): Access.ADMIN,
     ("POST", "/users/{user_id}/reset"): Access.ADMIN,
     ("GET", "/account-events"): Access.ADMIN,
+    # Hiring templates: admins write them; staff read the published ones to open a case.
+    ("GET", "/templates"): Access.PEOPLE,
+    ("GET", "/template-versions/{version_id}"): Access.PEOPLE,
+    ("GET", "/templates/starters"): Access.ADMIN,
+    ("POST", "/templates/validate"): Access.ADMIN,
+    ("POST", "/templates"): Access.ADMIN,
+    ("GET", "/templates/{template_id}"): Access.ADMIN,
+    ("PUT", "/templates/{template_id}"): Access.ADMIN,
+    ("POST", "/templates/{template_id}/publish"): Access.ADMIN,
+    # Cases: staff and admins open them. Everything else is any signed-in person, and the route
+    # then asks `cvscan.workflow.cases.standing` -- a member sees only their own cases, and a
+    # conflict shuts out admins and the service too.
+    ("POST", "/cases"): Access.PEOPLE,
+    ("GET", "/cases"): Access.SIGNED_IN,
+    ("GET", "/cases/{case_id}"): Access.SIGNED_IN,
+    ("GET", "/assignments/mine"): Access.SIGNED_IN,
+    ("POST", "/cases/{case_id}/assignments"): Access.SIGNED_IN,
+    ("DELETE", "/assignments/{assignment_id}"): Access.SIGNED_IN,
+    ("PATCH", "/assignments/{assignment_id}"): Access.SIGNED_IN,
+    ("PUT", "/cases/{case_id}/declaration"): Access.SIGNED_IN,
+    ("POST", "/cases/{case_id}/conflicts"): Access.SIGNED_IN,
+    ("POST", "/cases/{case_id}/close"): Access.SIGNED_IN,
+    ("GET", "/cases/{case_id}/events"): Access.SIGNED_IN,
 }
 
 

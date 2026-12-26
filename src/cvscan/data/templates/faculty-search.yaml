@@ -1,0 +1,37 @@
+# A faculty search: the committee reads the file, then interviews; the chair records each decision.
+# Copy it and change anything: stages, fields, who decides, when evaluations are shown.
+name: Faculty search
+description: >
+  Committee review of the application, then an on-site interview with a research talk.
+  Each member scores independently; nobody sees another's scores until everyone has submitted.
+outcomes: [offer made, not selected]
+stages:
+  - name: Application review
+    description: Read the CV, research statement and letters.
+    form:
+      - {id: research, type: scale, label: Research record, scale: 5, anchors: {1: weak, 3: solid, 5: outstanding}}
+      - {id: fit, type: scale, label: Fit with the department, scale: 5}
+      - {id: teaching, type: scale, label: Teaching evidence, scale: 5, required: false}
+      - {id: notes, type: text, label: Comments for the committee, required: true}
+    recommendation: [invite to interview, maybe, do not invite]
+    reveal: all_submitted
+    ai_visibility: after_reveal
+    chair_access: status_only
+    earlier_stages: decision_only
+    decision: {rule: consensus, decider: chair, outcomes: [interview, reject, hold]}
+
+  - name: Interview
+    description: Research talk, teaching demonstration and meetings with the committee.
+    form:
+      - {id: talk, type: scale, label: Research talk, scale: 5, anchors: {1: weak, 5: outstanding}}
+      - {id: vision, type: scale, label: Research vision, scale: 5}
+      - {id: teaching_demo, type: scale, label: Teaching demonstration, scale: 5}
+      - {id: collegiality, type: scale, label: Collegiality, scale: 5}
+      - {id: notes, type: text, label: Comments, required: true}
+    recommendation: [strong hire, hire, no hire, strong no hire]
+    reveal: quorum_or_close
+    quorum: 3
+    ai_visibility: after_reveal
+    chair_access: status_only
+    earlier_stages: full
+    decision: {rule: vote, decider: chair, outcomes: [make offer, reject]}

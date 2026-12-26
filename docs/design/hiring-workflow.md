@@ -347,3 +347,21 @@ Rejected: "the HTTPS check ignores CVSCAN_TRUST_PROXY" (the existing check behav
 two were merged), and "accepting an invite while signed in replaces the session" (a deliberate act
 that needs a new password). Carried to step 2: the chat agent cannot honour a unit scope.
 
+
+
+## Step 2 review (gpt-6.3-astra, gemini-4-carbon), carried to step 3
+
+- **Recusal is always possible.** A conflict is recordable even by a case's last coordinator. The
+  case then needs a coordinator, and an admin appoints one. Step 3 must keep this: a recusal
+  after a stage has started needs an audited **replacement** (the original assignment and its
+  removal stay on record). If no one can be found, the stage is marked as needing intervention,
+  so quorum and decision rules cannot become impossible to meet.
+- **Conflict clearance must gate the corpus too.** A staff member with a conflict, or with a
+  declaration still owed, for a candidate must not read that candidate's pages, documents,
+  search hits or chat context. Members need a case-scoped candidate packet, filtered by the
+  stage's `ai_visibility`.
+- **`sealed` semantics.** Evaluators never see each other's evaluations. The decider and observers
+  read them when the stage closes. The chair's access before then follows `chair_access`.
+  `consensus` and `after_own_submission` are refused with `sealed`.
+- **A stage-wide deadline** (`case_stages.deadline`, UTC) drives `reveal: deadline`. An
+  assignment's deadline is only that person's due date.

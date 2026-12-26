@@ -1,0 +1,19 @@
+# A fellowship or grant panel: reviewers score independently, the scores stay sealed from other
+# reviewers, and only the panel chair (who does not score) reads them and records the decision.
+name: Fellowship panel
+description: Independent written reviews, sealed from other reviewers; the chair decides.
+outcomes: [awarded, not awarded]
+stages:
+  - name: Panel review
+    form:
+      - {id: excellence, type: scale, label: Excellence of the candidate, scale: 6, anchors: {1: poor, 6: exceptional}}
+      - {id: proposal, type: scale, label: Quality of the proposal, scale: 6}
+      - {id: impact, type: scale, label: Expected impact, scale: 6}
+      - {id: conflict_free, type: pass_fail, label: I can review this application without bias}
+      - {id: review, type: text, label: Review, required: true}
+    recommendation: [fund, fund if possible, do not fund]
+    reveal: sealed
+    ai_visibility: never
+    chair_access: as_submitted
+    earlier_stages: nothing
+    decision: {rule: single, decider: chair, outcomes: [award, decline]}

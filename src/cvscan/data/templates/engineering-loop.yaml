@@ -1,0 +1,30 @@
+# An engineering interview loop: a phone screen, then an on-site loop of three interviews,
+# then a hiring decision by the hiring manager. Interviewers never see each other's write-ups
+# before they have written their own.
+name: Engineering interview loop
+description: Phone screen, on-site loop, then the hiring manager decides.
+outcomes: [hired, not hired]
+stages:
+  - name: Phone screen
+    form:
+      - {id: coding, type: scale, label: Coding, scale: 4, anchors: {1: no, 2: leaning no, 3: leaning yes, 4: yes}}
+      - {id: communication, type: scale, label: Communication, scale: 4}
+      - {id: notes, type: text, label: Notes, required: true}
+    recommendation: [advance, do not advance]
+    reveal: all_submitted
+    ai_visibility: after_submission
+    decision: {rule: single, decider: coordinator, outcomes: [advance, reject]}
+
+  - name: On-site loop
+    description: System design, coding and a behavioural interview, each by a different interviewer.
+    form:
+      - {id: interview, type: choice, label: Which interview you ran, options: [system design, coding, behavioural]}
+      - {id: signal, type: scale, label: Strength of signal, scale: 4, anchors: {1: strong no, 4: strong yes}}
+      - {id: level, type: choice, label: Level, options: [junior, mid, senior, staff], required: false}
+      - {id: notes, type: text, label: Write-up, required: true}
+    recommendation: [strong hire, hire, no hire, strong no hire]
+    reveal: all_submitted
+    ai_visibility: after_reveal
+    chair_access: after_own_submission
+    earlier_stages: full
+    decision: {rule: single, decider: chair, outcomes: [hire, no hire]}
