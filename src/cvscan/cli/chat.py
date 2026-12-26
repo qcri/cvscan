@@ -16,6 +16,7 @@ from ..chat import Progress as TurnProgress
 from ..pipeline import answer as run_chat
 from ..pipeline import nothing_came_back
 from ..query import MOST_ROWS, QueryError, ask, schema, tabulated
+from ..store import EVERYONE
 from ..websearch import BRIDGE_ENV, MAX_RESULTS, SearchUnavailable, through_bridge
 from ..websearch import render as render_results
 from ..websearch import search as web_search
@@ -58,7 +59,7 @@ def chat_command(
         if not candidates:
             errors.print("[red]Name at least one candidate with --who, or continue one with --session.[/]")
             raise typer.Exit(1)
-        conversation = store.start_chat([c.id for c in candidates], title_for(question))
+        conversation = store.start_chat([c.id for c in candidates], title_for(question), owner_id=None)
         console.print(f"[dim]conversation {conversation.id} · {', '.join(c.display_name for c in candidates)}[/]")
 
     # Printed as it happens rather than after: a turn that shells out, writes a script and fetches
@@ -108,7 +109,7 @@ def chats_command(
             console.print(message.text)
         return
 
-    sessions = store.chat_sessions()
+    sessions = store.chat_sessions(owner=EVERYONE)
     if not sessions:
         console.print('No conversations yet. `cvscan chat --who <name> "your question"` starts one.')
         return

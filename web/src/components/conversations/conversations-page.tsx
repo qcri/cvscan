@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowUp,
   ChevronDown,
+  LockKeyhole,
   MessagesSquare,
   MoreHorizontal,
   Pencil,
@@ -60,6 +61,7 @@ import {
   useChatGroups,
   useChats,
   useDemo,
+  useSession,
 } from "@/lib/queries";
 
 const plural = (count: number, one: string) =>
@@ -144,6 +146,9 @@ export function ConversationsPage() {
 function ChatList({ current }: { current: string | null }) {
   const chats = useChats();
   const demo = useDemo();
+  // With accounts, a conversation is its starter's alone; said once, where the list begins, so
+  // nobody holds back a question for fear a colleague will read it.
+  const accounts = useSession().data?.accounts;
   return (
     <>
       <div className="flex h-12 items-center justify-between border-b px-4">
@@ -156,6 +161,12 @@ function ChatList({ current }: { current: string | null }) {
           </IconButton>
         )}
       </div>
+      {accounts && (
+        <p className="flex items-center gap-1.5 border-b px-4 py-2 text-xs text-muted-foreground">
+          <LockKeyhole className="size-3.5 shrink-0" aria-hidden />
+          Only you can see your conversations.
+        </p>
+      )}
       <div className="flex-1 overflow-y-auto p-2">
         {chats.isPending ? (
           <div className="space-y-2 p-2" aria-label="Loading conversations">

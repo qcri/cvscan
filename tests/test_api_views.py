@@ -148,8 +148,8 @@ class TestWhatTheWebAppAsksFor:
         seed(client, "a")
         seed(client, "b")
         store = client.store  # type: ignore[attr-defined]
-        alone = store.start_chat(["a"], "About a")
-        store.start_chat(["a", "b"], "Both")
+        alone = store.start_chat(["a"], "About a", owner_id=None)
+        store.start_chat(["a", "b"], "Both", owner_id=None)
         assert [one["id"] for one in client.get("/chats", params={"about": "a"}).json()] == [alone.id]
         assert client.get("/chats", params={"about": "b"}).json() == []
         # Without `about`, everything, as before.

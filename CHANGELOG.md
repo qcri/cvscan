@@ -27,8 +27,15 @@ the stored schema; the store upgrades itself when opened, and the notes say when
     name. A conflict is permanent and takes the person out of the case. Members get an inbox of
     their cases.
 
+- **Private conversations.** With accounts, each chat conversation is visible only to the person
+  who started it, admins included ([docs/chat.md](docs/chat.md)). The ones from before accounts go
+  to the first admin, and the account history says so. Without accounts nothing changes.
+
 ### Upgrade notes
 
+- The store adds an owner to each conversation when it is first opened by this version; no
+  re-index. On an install that already has accounts, existing conversations become the earliest
+  admin's.
 - Once accounts are on, a script that calls the API with `CVSCAN_API_TOKEN` must also send
   `X-Cvscan-Via: service`. Before accounts, nothing changes.
 

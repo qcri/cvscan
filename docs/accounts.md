@@ -35,7 +35,10 @@ you would send a password.
 |---|---|
 | Admin | Everything. On People: roles, switching accounts off, editing names and emails, reset links, the history. |
 | Staff | The whole CV database — candidates, search, positions, the library, research, chat — as cvscan was. On People: who has an account, and inviting members. |
-| Member | Only what they are assigned. Until hiring cases exist, nothing: they see a holding page. |
+| Member | Only the hiring cases they are assigned to, from their Inbox ([hiring](hiring.md)). |
+
+Conversations with the chat agent are the exception to "everything": each is private to the person
+who started it, admins included ([chat](chat.md)). The ones from before accounts go to the first admin.
 
 These are the only install-wide roles. Running a hiring case, chairing it and evaluating in it are
 given per case, so someone can coordinate one search and sit on another as an evaluator.

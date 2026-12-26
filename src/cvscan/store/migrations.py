@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import sqlite3
+from datetime import UTC, datetime
 
 from .schema import ADDED_COLUMNS, RETIRED_COLUMNS, SCHEMA_VERSION
 
@@ -59,6 +61,74 @@ def _own_chat_claims(conn: sqlite3.Connection, tables: set[str]) -> None:
     conn.execute("DROP TABLE chat_claims")
 
 
+def unowned_chats_to_first_admin(conn: sqlite3.Connection) -> tuple[str, int] | None:
+    """Give the conversations nobody owns to the earliest admin: that admin's id and how many were
+    handed over, or None when there were none or there is no admin to give them to.
+
+    They were started before the install had accounts, under its one shared login, so who asked is
+    not known. The admin who set accounts up is the person running the install, and the one it
+    makes sense to keep them -- private, like every other conversation from then on -- rather than
+    leave them readable by every staff member or reachable by nobody.
+    """
+    # The earliest admin even if switched off since: that is who turned accounts on, and switching an
+    # account off keeps what is attributed to it rather than passing it to a colleague.
+    admin = conn.execute("SELECT id FROM users WHERE role = 'admin' ORDER BY created_at, id LIMIT 1").fetchone()
+    if admin is None:
+        return None
+    count = conn.execute("UPDATE chat_sessions SET owner_id = ? WHERE owner_id IS NULL", (admin["id"],)).rowcount
+    return (str(admin["id"]), count) if count else None
+
+
+def _own_chats(conn: sqlite3.Connection, tables: set[str]) -> None:
+    """Give conversations an owner, for a store written before they had one.
+
+    The column is added once; the handover happens with it, and only then. Afterwards a conversation
+    without an owner is one the operator started from the command line or with the service token,
+    and those stay the operator's rather than being swept up on the next open.
+    """
+    if "chat_sessions" not in tables or _has_owner_column(conn):
+        return
+    # Under the write lock, and checked again once it is held: two processes opening an old store
+    # together (API workers restarting, the CLI beside the API) would otherwise both see no column
+    # and the second would fail its open on adding it. And as one unit, because the column is also
+    # the record that the handover happened: a crash between the two would leave the conversations
+    # unowned for good. SQLite's DDL is transactional; Python only does not open a transaction for it.
+    outer = conn.in_transaction
+    conn.execute("SAVEPOINT own_chats" if outer else "BEGIN IMMEDIATE")
+    try:
+        if not _has_owner_column(conn):
+            conn.execute("ALTER TABLE chat_sessions ADD COLUMN owner_id TEXT REFERENCES users(id)")
+            if conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'users'").fetchone():
+                _hand_over(conn)
+    except BaseException:
+        conn.execute("ROLLBACK TO own_chats" if outer else "ROLLBACK")
+        if outer:
+            conn.execute("RELEASE own_chats")
+        raise
+    conn.execute("RELEASE own_chats" if outer else "COMMIT")
+
+
+def _has_owner_column(conn: sqlite3.Connection) -> bool:
+    return any(row["name"] == "owner_id" for row in conn.execute("PRAGMA table_info(chat_sessions)"))
+
+
+def _hand_over(conn: sqlite3.Connection) -> None:
+    """The upgrade's handover, for an install that had accounts before conversations had owners."""
+    handed = unowned_chats_to_first_admin(conn)
+    if handed is None:
+        return
+    admin, count = handed
+    logger.info("conversations from before accounts: %d given to the earliest admin", count)
+    # In the account history too, where an admin can see why the conversations from before are now
+    # in their list alone; written by hand because the history's writer belongs to the accounts
+    # store, which this module runs before.
+    conn.execute(
+        "INSERT INTO account_events (at, actor_kind, actor_id, action, target_id, detail) "
+        "VALUES (?, 'upgrade', NULL, 'chats.adopted', ?, ?)",
+        (datetime.now(UTC).isoformat(), admin, json.dumps({"conversations": count})),
+    )
+
+
 def _upgrade(conn: sqlite3.Connection) -> bool:
     """Bring an existing database up to the current schema. True if its rows need re-indexing.
 
@@ -86,6 +156,9 @@ def _upgrade(conn: sqlite3.Connection) -> bool:
             if column in columns:
                 conn.execute(f"DROP INDEX IF EXISTS {index}")
                 conn.execute(f"ALTER TABLE {table} DROP COLUMN {column}")
+    # Before the early return below, like the columns above: `SCHEMA` indexes `owner_id`, so a
+    # conversations table from before it must have the column whatever else the store is missing.
+    _own_chats(conn, tables)
     if "candidates" not in tables:
         conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
         return False  # nothing to re-index: `SCHEMA` creates what is missing, complete and empty

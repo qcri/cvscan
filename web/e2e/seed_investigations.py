@@ -101,7 +101,7 @@ store.remember_interview(
 )
 # A conversation with an answer in the Markdown the chat agent writes: a table, lists, code.
 everyone = [one.id for one in store.iter_candidates()]
-chat = store.start_chat(everyone, "Who leads, by years?")
+chat = store.start_chat(everyone, "Who leads, by years?", owner_id=None)
 store.add_chat_message(chat.id, "user", "Who leads, by years?")
 store.add_chat_message(
     chat.id,

@@ -521,6 +521,7 @@ const ACTIONS: Record<string, string> = {
   "reset.created": "Reset link made",
   "reset.used": "Password reset with a link",
   "reset.withdrawn": "Reset link withdrawn",
+  "chats.adopted": "Took over the shared conversations",
 };
 
 function describe(event: AccountEvent): string {
@@ -543,6 +544,10 @@ function describe(event: AccountEvent): string {
     case "invite.withdrawn":
     case "reset.withdrawn":
       return String(detail.email ?? "");
+    case "chats.adopted": {
+      const count = Number(detail.conversations);
+      return `${count} ${count === 1 ? "conversation" : "conversations"} from before accounts, now private to them`;
+    }
     default:
       return "";
   }
@@ -551,6 +556,7 @@ function describe(event: AccountEvent): string {
 const ACTOR_KINDS: Record<string, string> = {
   cli: "Server (cvscan admin)",
   service: "Script (API token)",
+  upgrade: "Server (upgrade)",
 };
 
 function actorName(event: AccountEvent): string {
