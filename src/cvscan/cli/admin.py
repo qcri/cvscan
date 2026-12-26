@@ -15,6 +15,7 @@ for at the prompt, or read from `CVSCAN_ADMIN_PASSWORD` for a scripted setup, ne
 from __future__ import annotations
 
 import os
+from pathlib import Path
 from typing import Annotated
 
 import typer
@@ -42,7 +43,7 @@ def create(
     email: Annotated[str, typer.Option(help="Their email; how they sign in.")],
     name: Annotated[str, typer.Option(help="Their name, as others will see it.")],
     role: Annotated[AccountRole, typer.Option(help="admin, staff or member.")] = AccountRole.ADMIN,
-    db: DbOption = DEFAULT_DB,
+    db: DbOption = Path(DEFAULT_DB),
 ) -> None:
     """Make an account. The first one switches the install from the shared password to accounts."""
     store = _store(db)
@@ -64,7 +65,7 @@ def create(
 
 
 @app.command("list")
-def list_accounts(db: DbOption = DEFAULT_DB) -> None:
+def list_accounts(db: DbOption = Path(DEFAULT_DB)) -> None:
     """Everyone with an account."""
     table = Table("Email", "Name", "Role", "Active", "Since")
     for user in _store(db).users():
@@ -73,7 +74,7 @@ def list_accounts(db: DbOption = DEFAULT_DB) -> None:
 
 
 @app.command("password")
-def password(email: str, db: DbOption = DEFAULT_DB) -> None:
+def password(email: str, db: DbOption = Path(DEFAULT_DB)) -> None:
     """Set a new password for an account, ending every session it has."""
     store = _store(db)
     found = store.user_by_email(email)
@@ -87,7 +88,7 @@ def password(email: str, db: DbOption = DEFAULT_DB) -> None:
 @app.command("history")
 def history(
     limit: Annotated[int, typer.Option(help="How many changes, newest first.")] = 50,
-    db: DbOption = DEFAULT_DB,
+    db: DbOption = Path(DEFAULT_DB),
 ) -> None:
     """Who changed which account, link or password, and when."""
     table = Table("When", "By", "What", "Whom", "Details")

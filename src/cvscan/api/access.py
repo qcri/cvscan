@@ -123,7 +123,7 @@ def declare(router: APIRouter, access: Access) -> APIRouter:
     """Give every route of `router` the same access, and return the router for `include_router`."""
     for route in router.routes:
         for method in getattr(route, "methods", None) or ():
-            ROUTE_ACCESS[(method.upper(), route.path)] = access
+            ROUTE_ACCESS[(method.upper(), getattr(route, "path", ""))] = access
     return router
 
 

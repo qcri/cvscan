@@ -12,6 +12,7 @@ import json
 import sqlite3
 import uuid
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from ..accounts import AccountRole, Actor, User, normal_email, token_digest
 from .base import StoreBase
@@ -375,7 +376,7 @@ class AccountsMixin(StoreBase):
 
     # History
 
-    def account_events(self, limit: int = 200) -> list[dict[str, object]]:
+    def account_events(self, limit: int = 200) -> list[dict[str, Any]]:
         """The account history, newest first."""
         with self.connect() as conn:
             rows = conn.execute(
