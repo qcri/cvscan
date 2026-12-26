@@ -18,6 +18,14 @@ the stored schema; the store upgrades itself when opened, and the notes say when
   - `CVSCAN_ACCOUNTS=required` refuses a database without accounts, such as an old backup.
   - Every API route declares who may use it; an undeclared route is admin-only.
 - API responses are marked `Cache-Control: private, no-store`.
+- **Hiring cases** ([docs/hiring.md](docs/hiring.md)), the second step. Needs accounts.
+  - Templates in YAML on the new Templates page, checked as you type. Published versions are
+    frozen, and a case keeps its version. Three ready-made templates are included.
+  - Staff and admins open a case from a candidate's page, assign chairs, evaluators and observers
+    per stage, and close it with an outcome. Every change goes into the case's history.
+  - Everyone assigned declares any conflict of interest before seeing more than the candidate's
+    name. A conflict is permanent and takes the person out of the case. Members get an inbox of
+    their cases.
 
 ### Upgrade notes
 
