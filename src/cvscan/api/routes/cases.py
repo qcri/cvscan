@@ -29,6 +29,7 @@ from ...workflow.stages import (
     DecisionSight,
     EvaluationState,
     StageFile,
+    StageState,
     needs_intervention,
     stage_access,
 )
@@ -110,9 +111,19 @@ class DeclarationView(BaseModel):
     recorded_at: str
 
 
+class StageLine(BaseModel):
+    """A stage in one line: what the case page shows of it to anyone who can see the case."""
+
+    idx: int
+    name: str
+    state: str
+
+
 class CaseSummary(BaseModel):
     id: str
+    candidate_id: str = Field(description="The record the case was opened on.")
     title: str
+    position_ref: str | None = None
     candidate_name: str
     template_name: str
     template_number: int
@@ -121,6 +132,7 @@ class CaseSummary(BaseModel):
     opened_at: str
     my_roles: list[CaseRole]
     must_declare: bool
+    stages: list[StageLine] = Field(default_factory=list, description="The stages and where each stands.")
 
 
 class CaseDetail(BaseModel):
@@ -150,6 +162,7 @@ class MyAssignment(BaseModel):
     id: str
     case_id: str
     case_title: str
+    position_ref: str | None = None
     candidate_name: str
     case_state: str
     role: CaseRole
@@ -159,7 +172,11 @@ class MyAssignment(BaseModel):
     stage_deadline: str | None = None
     deadline: str | None = None
     must_declare: bool
-    mine: str | None = Field(None, description="Your evaluation: to_do, draft, submitted, lapsed (evaluators).")
+    mine: str | None = Field(
+        None,
+        description="Your evaluation: to_do, draft, submitted, lapsed (evaluators); to_decide for a chair "
+        "who records the decision of a stage that has revealed.",
+    )
 
 
 class NewAssignment(BaseModel):
@@ -234,6 +251,16 @@ def _managed(store, case_id: str, principal: Principal) -> CaseRecord:
 def _assignment_view(one: Assignment, *, manager: bool) -> AssignmentView:
     view = AssignmentView.model_validate(one.model_dump())
     return view if manager else view.model_copy(update={"remove_reason": None})
+
+
+def _my_part(file: StageFile, role: CaseRole, user_id: str) -> str | None:
+    """What the person's part in the stage asks of them now: their evaluation's state, or, for a
+    chair, the decision once the stage has revealed and they may record it."""
+    if role is CaseRole.EVALUATOR:
+        return _my_evaluation(file, user_id)
+    if role is CaseRole.CHAIR and file.stage.state == StageState.REVEALED and user_id in file.eligible_decider_ids():
+        return "to_decide"
+    return None
 
 
 def _my_evaluation(file: StageFile, user_id: str | None) -> str | None:
@@ -405,7 +432,14 @@ def list_cases(
 ) -> list[CaseSummary]:
     store.settle_all()
     found = []
-    for record in store.case_records(candidate_id=candidate_id):
+    # A candidate's cases include those opened on another record of the same person (the same
+    # email), as narrowing and the other-cases warning count them, so nobody opens a second case
+    # for someone who already has one under an older CV.
+    about: list[str | None] = [candidate_id]
+    if candidate_id is not None:
+        about += store.same_person(frozenset({candidate_id})).get(candidate_id, [])
+    records = [record for one in about for record in store.case_records(candidate_id=one)]
+    for record in records:
         seen = _standing(record, principal)
         if seen.sight is Sight.NONE:
             continue
@@ -413,6 +447,8 @@ def list_cases(
         found.append(
             CaseSummary(
                 id=case.id,
+                candidate_id=case.candidate_id,
+                position_ref=case.position_ref,
                 title=case.title,
                 candidate_name=case.candidate_name,
                 template_name=case.template_name,
@@ -422,6 +458,7 @@ def list_cases(
                 opened_at=case.opened_at,
                 my_roles=sorted({one.role for one in seen.mine}),
                 must_declare=seen.must_declare,
+                stages=[StageLine(idx=stage.idx, name=stage.name, state=stage.state) for stage in record.stages],
             )
         )
     return found
@@ -447,6 +484,7 @@ def my_assignments(principal: PrincipalDep, store: StoreDep) -> list[MyAssignmen
                     id=one.id,
                     case_id=record.case.id,
                     case_title=record.case.title,
+                    position_ref=record.case.position_ref,
                     candidate_name=record.case.candidate_name,
                     case_state=record.case.state,
                     role=one.role,
@@ -456,9 +494,7 @@ def my_assignments(principal: PrincipalDep, store: StoreDep) -> list[MyAssignmen
                     stage_deadline=file.stage.deadline if file else None,
                     deadline=one.deadline,
                     must_declare=seen.must_declare,
-                    mine=_my_evaluation(file, principal.user.id)
-                    if file and one.role is CaseRole.EVALUATOR and not seen.must_declare
-                    else None,
+                    mine=_my_part(file, one.role, principal.user.id) if file and not seen.must_declare else None,
                 )
             )
     return mine
@@ -562,6 +598,73 @@ def close_case(case_id: str, body: Closing, principal: PrincipalDep, store: Stor
     except AssignmentRefused as exc:
         raise _refused(exc) from exc
     return _view(store, case_id, principal)
+
+
+class OtherCase(BaseModel):
+    """Another open case about the same person, where someone being assigned here already has a part."""
+
+    id: str
+    title: str
+    parts: list[str] = Field(description="Their parts there, in words: “Evaluator in Interview”.")
+
+
+class Overlap(BaseModel):
+    """Someone's parts in other open cases about the same candidate. Whether a part exists and what
+    the asker may read of it are kept apart: independence does not stop at what one coordinator
+    administers."""
+
+    cases: list[OtherCase] = Field(description="The cases the asker can read, named.")
+    unseen: int = Field(0, description="Further cases with a part, which the asker cannot read: counted, not named.")
+
+
+@router.get(
+    "/cases/{case_id}/other-cases",
+    summary="Someone's parts in other open cases about the same candidate, before assigning them here",
+)
+def other_cases(
+    case_id: str, principal: PrincipalDep, store: StoreDep, user_id: str = Query(min_length=1, max_length=200)
+) -> Overlap:
+    """For whoever assigns people. Two parts about one person can pull against each other: a blind
+    evaluator there has the candidate hidden from them in the CV database, while a chair or observer
+    here reads what that stage withholds, and their evaluation there is then not independent. The
+    coordinator decides knowing it; nothing is refused.
+
+    The same person under another record (the same email) counts, as it does for narrowing.
+    """
+    record = _managed(store, case_id, principal)
+    candidate_id = record.case.candidate_id
+    people = [candidate_id, *store.same_person(frozenset({candidate_id})).get(candidate_id, [])]
+    found: list[OtherCase] = []
+    unseen = 0
+    for about in people:
+        for other in store.case_records(candidate_id=about):
+            if other.case.id == case_id or other.case.state != "open":
+                continue
+            theirs = [one for one in other.active() if one.user_id == user_id]
+            if not theirs:
+                continue
+            if _standing(other, principal).sight is Sight.NONE:
+                # A case the asker cannot see (a conflict there; another unit's, from step 4b):
+                # the overlap still counts, but the case stays unnamed, as everywhere else.
+                unseen += 1
+                continue
+            parts = [
+                f"{ROLE_WORD[one.role]} in {other.doc.stages[one.stage_idx].name}"
+                if one.stage_idx is not None
+                else ROLE_WORD[one.role]
+                for one in sorted(theirs, key=lambda one: (one.stage_idx is None, one.stage_idx or 0))
+            ]
+            found.append(OtherCase(id=other.case.id, title=other.case.title, parts=parts))
+    return Overlap(cases=found, unseen=unseen)
+
+
+#: A part's name in a sentence.
+ROLE_WORD = {
+    CaseRole.COORDINATOR: "Coordinator",
+    CaseRole.CHAIR: "Chair",
+    CaseRole.EVALUATOR: "Evaluator",
+    CaseRole.OBSERVER: "Observer",
+}
 
 
 @router.get("/cases/{case_id}/events", summary="The case's log: who did what, when")

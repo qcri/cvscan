@@ -59,6 +59,21 @@ the stored schema; the store upgrades itself when opened, and the notes say when
   - Schema: new tables `exposures`, `stage_evidence` and `stage_evidence_documents`, added when the
     store is opened. No schema version change.
 
+- **The hiring interface** ([docs/hiring.md](docs/hiring.md)), the fourth step.
+  - A **Process** tab on the candidate's page: their cases, each stage and where it stands, your
+    part, and a button to start a case. The Cases page shows the stages too.
+  - A **form editor** for templates beside the YAML. It edits the YAML in place, so comments and
+    layout are kept.
+  - **Assign someone** says when the person already has a part in another open case about the same
+    candidate, before they are assigned.
+  - The members' inbox is ordered by what is most pressing, with *Due* and *Overdue since* dates and
+    each case's position. A chair is asked to record the decision once their stage reveals.
+  - The Process tab includes cases opened on another CV of the same person (the same email).
+  - API: `GET /cases/{case_id}/other-cases` (named cases, and a count of those the asker cannot
+    read); `candidate_id`, `position_ref` and `stages` on the cases list, whose `candidate_id`
+    filter now takes in the person's other records; `position_ref` and `mine: to_decide` on
+    `/assignments/mine`. No schema change.
+
 - **Private conversations.** With accounts, each chat conversation is visible only to the person
   who started it, admins included ([docs/chat.md](docs/chat.md)). The ones from before accounts go
   to the first admin, and the account history says so. Without accounts nothing changes.

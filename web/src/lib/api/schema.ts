@@ -1446,6 +1446,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/cases/{case_id}/other-cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Someone's parts in other open cases about the same candidate, before assigning them here
+         * @description For whoever assigns people. Two parts about one person can pull against each other: a blind
+         *     evaluator there has the candidate hidden from them in the CV database, while a chair or observer
+         *     here reads what that stage withholds, and their evaluation there is then not independent. The
+         *     coordinator decides knowing it; nothing is refused.
+         *
+         *     The same person under another record (the same email) counts, as it does for narrowing.
+         */
+        get: operations["other_cases_cases__case_id__other_cases_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cases/{case_id}/events": {
         parameters: {
             query?: never;
@@ -2176,8 +2201,15 @@ export interface components {
         CaseSummary: {
             /** Id */
             id: string;
+            /**
+             * Candidate Id
+             * @description The record the case was opened on.
+             */
+            candidate_id: string;
             /** Title */
             title: string;
+            /** Position Ref */
+            position_ref?: string | null;
             /** Candidate Name */
             candidate_name: string;
             /** Template Name */
@@ -2194,6 +2226,11 @@ export interface components {
             my_roles: components["schemas"]["CaseRole"][];
             /** Must Declare */
             must_declare: boolean;
+            /**
+             * Stages
+             * @description The stages and where each stands.
+             */
+            stages?: components["schemas"]["StageLine"][];
         };
         /**
          * ChairAccess
@@ -3929,6 +3966,8 @@ export interface components {
             case_id: string;
             /** Case Title */
             case_title: string;
+            /** Position Ref */
+            position_ref?: string | null;
             /** Candidate Name */
             candidate_name: string;
             /** Case State */
@@ -3948,7 +3987,7 @@ export interface components {
             must_declare: boolean;
             /**
              * Mine
-             * @description Your evaluation: to_do, draft, submitted, lapsed (evaluators).
+             * @description Your evaluation: to_do, draft, submitted, lapsed (evaluators); to_decide for a chair who records the decision of a stage that has revealed.
              */
             mine?: string | null;
         };
@@ -4034,6 +4073,40 @@ export interface components {
              * @description The stage's deadline. Required for `reveal: deadline`; without a zone it is read as UTC.
              */
             deadline?: string | null;
+        };
+        /**
+         * OtherCase
+         * @description Another open case about the same person, where someone being assigned here already has a part.
+         */
+        OtherCase: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Parts
+             * @description Their parts there, in words: “Evaluator in Interview”.
+             */
+            parts: string[];
+        };
+        /**
+         * Overlap
+         * @description Someone's parts in other open cases about the same candidate. Whether a part exists and what
+         *     the asker may read of it are kept apart: independence does not stop at what one coordinator
+         *     administers.
+         */
+        Overlap: {
+            /**
+             * Cases
+             * @description The cases the asker can read, named.
+             */
+            cases: components["schemas"]["OtherCase"][];
+            /**
+             * Unseen
+             * @description Further cases with a part, which the asker cannot read: counted, not named.
+             * @default 0
+             */
+            unseen: number;
         };
         /** PassFailField */
         PassFailField: {
@@ -4956,6 +5029,18 @@ export interface components {
              * @description Required when closing early.
              */
             reason?: string | null;
+        };
+        /**
+         * StageLine
+         * @description A stage in one line: what the case page shows of it to anyone who can see the case.
+         */
+        StageLine: {
+            /** Idx */
+            idx: number;
+            /** Name */
+            name: string;
+            /** State */
+            state: string;
         };
         /** StageRules */
         StageRules: {
@@ -8383,6 +8468,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaseDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    other_cases_cases__case_id__other_cases_get: {
+        parameters: {
+            query: {
+                user_id: string;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Overlap"];
                 };
             };
             /** @description Validation Error */

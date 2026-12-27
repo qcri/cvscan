@@ -25,6 +25,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
@@ -39,7 +40,7 @@ import { api, ApiError, unwrap } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { useSession } from "@/lib/queries";
 import { cn } from "cn";
-import { IndependenceWarning } from "./independence";
+import { IndependenceWarning, OtherCasesNote } from "./independence";
 import { StageControls } from "./stage-controls";
 import {
   day,
@@ -306,8 +307,34 @@ function AddPerson({
         }),
       ),
     enabled: open && role === "evaluator" && Boolean(userId),
+    // Asked afresh each time: what someone has been shown changes, and a remembered answer must
+    // not stand in for this one.
+    staleTime: 0,
+    gcTime: 0,
+  });
+  // Any part: a part here and one in another open case about the same person can pull apart.
+  const elsewhere = useQuery({
+    queryKey: ["other-cases", detail.id, userId],
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/cases/{case_id}/other-cases", {
+          params: { path: { case_id: detail.id }, query: { user_id: userId } },
+        }),
+      ),
+    enabled: open && Boolean(userId),
+    staleTime: 0,
+    gcTime: 0,
   });
   const chosenName = people.find((one) => one.id === userId)?.name ?? "This person";
+  // The checks are what the form is for: assigning waits for them. One that fails says so, and
+  // assigning then takes a deliberate choice; no warning never stands in for a check that failed.
+  const checks = role === "evaluator" ? [preview, elsewhere] : [elsewhere];
+  const checking =
+    Boolean(userId) && checks.some((one) => one.isPending || one.isFetching || one.isPaused);
+  const failed = Boolean(userId) && !checking && checks.some((one) => one.isError);
+  const choice = `${userId}|${role}|${stage}`;
+  const [uncheckedFor, setUncheckedFor] = useState("");
+  const settled = !checking && (!failed || uncheckedFor === choice);
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent>
@@ -323,7 +350,7 @@ function AddPerson({
           className="space-y-3"
           onSubmit={(event) => {
             event.preventDefault();
-            add.mutate();
+            if (ready && settled && !add.isPending) add.mutate();
           }}
         >
           <div className="space-y-1.5">
@@ -433,13 +460,44 @@ function AddPerson({
           {role === "evaluator" && preview.data && (
             <IndependenceWarning notes={preview.data} who={chosenName} />
           )}
+          {elsewhere.data && <OtherCasesNote overlap={elsewhere.data} who={chosenName} />}
+          {checking && (
+            <p role="status" className="flex items-center gap-2 text-xs text-muted-foreground">
+              <LoaderCircle className="size-3.5 animate-spin" aria-hidden />
+              Checking what cvscan has shown {chosenName} and their other cases…
+            </p>
+          )}
+          {failed && !checking && (
+            <div role="alert" className="space-y-2 rounded-md border border-amber-400 p-3 text-sm">
+              <p className="font-medium">
+                Could not check whether {chosenName} would be independent here.
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => checks.forEach((one) => one.isError && one.refetch())}
+                >
+                  Try again
+                </Button>
+                <Label className="flex items-center gap-2 text-xs font-normal">
+                  <Checkbox
+                    checked={uncheckedFor === choice}
+                    onCheckedChange={(next) => setUncheckedFor(next === true ? choice : "")}
+                  />
+                  Assign without the check
+                </Label>
+              </div>
+            </div>
+          )}
           <p className="text-xs text-muted-foreground">{ROLE_HINT[role]}</p>
         </form>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" form="add-person" disabled={!ready || add.isPending}>
+          <Button type="submit" form="add-person" disabled={!ready || !settled || add.isPending}>
             {replacing ? "Replace" : "Assign"}
           </Button>
         </DialogFooter>

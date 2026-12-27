@@ -142,6 +142,7 @@ ROUTE_ACCESS: dict[tuple[str, str], Access] = {
     ("POST", "/cases/{case_id}/conflicts"): Access.SIGNED_IN,
     ("POST", "/cases/{case_id}/close"): Access.SIGNED_IN,
     ("GET", "/cases/{case_id}/events"): Access.SIGNED_IN,
+    ("GET", "/cases/{case_id}/other-cases"): Access.SIGNED_IN,
     # Stages at work: the route asks `cvscan.workflow.stages.stage_access` for every principal.
     ("GET", "/cases/{case_id}/stages/{idx}"): Access.SIGNED_IN,
     ("POST", "/cases/{case_id}/stages/{idx}/open"): Access.SIGNED_IN,

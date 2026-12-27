@@ -4,6 +4,8 @@
 // withholds. Shown to everyone on the stage, beside the evaluator's name and on their evaluation,
 // so a reader weighs the evaluation knowing what it may have been anchored on.
 import { TriangleAlert } from "lucide-react";
+import Link from "next/link";
+
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { components } from "@/lib/api/schema";
@@ -71,6 +73,45 @@ export function IndependenceWarning({ notes, who }: { notes: IndependenceNote[];
       <NoteList notes={notes} />
       <p className="text-xs opacity-80">
         You can still assign them. Everyone on the stage will see this note beside their evaluation.
+      </p>
+    </div>
+  );
+}
+
+type Overlap = components["schemas"]["Overlap"];
+
+/** In the assign form: the person's parts in other open cases about the same candidate. */
+export function OtherCasesNote({ overlap, who }: { overlap: Overlap; who: string }) {
+  const { cases, unseen } = overlap;
+  const count = cases.length + unseen;
+  if (count === 0) return null;
+  return (
+    <div role="status" className="space-y-1.5 rounded-md border bg-muted/40 p-3 text-sm">
+      <p className="font-medium">
+        {who} already has a part in{" "}
+        {count === 1 ? "another open case" : `${count} other open cases`} about this candidate
+      </p>
+      {cases.length > 0 && (
+        <ul className="space-y-0.5 text-xs">
+          {cases.map((one) => (
+            <li key={one.id}>
+              <Link href={`/cases/${one.id}`} className="font-medium hover:underline">
+                {one.title}
+              </Link>
+              <span className="text-muted-foreground"> · {one.parts.join(", ")}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {unseen > 0 && (
+        <p className="text-xs">
+          {cases.length > 0 ? `And ${unseen} more` : unseen === 1 ? "It is" : "They are"} outside
+          the cases you can read.
+        </p>
+      )}
+      <p className="text-xs text-muted-foreground">
+        Whatever they read here that a stage there withholds marks their evaluation there not
+        independent, and evaluating blind there hides the candidate from them in the CV database.
       </p>
     </div>
   );

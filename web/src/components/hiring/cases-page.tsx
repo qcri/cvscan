@@ -36,10 +36,9 @@ import {
 } from "@/components/ui/table";
 import { api, unwrap } from "@/lib/api/client";
 import { useSession } from "@/lib/queries";
-import type { components } from "@/lib/api/schema";
-import { day, ROLE_LABEL } from "./words";
-
-type MyAssignment = components["schemas"]["MyAssignment"];
+import { StageStrip } from "./process-tab";
+import { inboxRows } from "./inbox";
+import { day, moment, ROLE_LABEL } from "./words";
 
 /** Every case the signed-in person can see: all of them for staff and admins. */
 export function CasesPage() {
@@ -54,7 +53,7 @@ export function CasesPage() {
         <div>
           <h1 className="text-lg font-semibold tracking-tight">Hiring cases</h1>
           <p className="text-sm text-muted-foreground">
-            Open a case from a candidate&apos;s page: More actions, then Start a hiring case.
+            Open a case from a candidate&apos;s page, on its Process tab.
           </p>
         </div>
         {admin && (
@@ -75,6 +74,7 @@ export function CasesPage() {
               <TableRow>
                 <TableHead>Case</TableHead>
                 <TableHead>Template</TableHead>
+                <TableHead>Stages</TableHead>
                 <TableHead>Your part</TableHead>
                 <TableHead>Opened</TableHead>
                 <TableHead>State</TableHead>
@@ -87,9 +87,17 @@ export function CasesPage() {
                     <Link className="font-medium hover:underline" href={`/cases/${one.id}`}>
                       {one.title}
                     </Link>
+                    {one.position_ref && (
+                      <span className="block text-xs text-muted-foreground">
+                        {one.position_ref}
+                      </span>
+                    )}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {one.template_name} v{one.template_number}
+                  </TableCell>
+                  <TableCell>
+                    <StageStrip stages={one.stages ?? []} />
                   </TableCell>
                   <TableCell>
                     {one.must_declare ? (
@@ -269,48 +277,16 @@ export function StartCaseDialog({
   );
 }
 
-/** What a row of the inbox asks of the person now, most pressing first. */
-function nextStep(parts: MyAssignment[]): {
-  label: string;
-  tone: "act" | "wait" | "done";
-  href?: string;
-} {
-  const first = parts[0];
-  const caseHref = `/cases/${first.case_id}`;
-  if (first.must_declare) return { label: "Conflict question first", tone: "act", href: caseHref };
-  const evaluating = parts.find(
-    (one) => one.role === "evaluator" && (one.mine === "to_do" || one.mine === "draft"),
-  );
-  if (evaluating && evaluating.stage_state === "evaluating")
-    return {
-      label: evaluating.mine === "draft" ? "Draft saved — finish it" : "Evaluate",
-      tone: "act",
-      href: `${caseHref}/stages/${evaluating.stage_idx}`,
-    };
-  const late = parts.find(
-    (one) =>
-      one.role === "evaluator" &&
-      (one.mine === "to_do" || one.mine === "draft") &&
-      one.stage_state === "revealed",
-  );
-  if (late)
-    return {
-      label: "Revealed — submit yours to read the others",
-      tone: "act",
-      href: `${caseHref}/stages/${late.stage_idx}`,
-    };
-  const revealed = parts.find((one) => one.stage_state === "revealed");
-  if (revealed)
-    return {
-      label: "Revealed — read and discuss",
-      tone: "act",
-      href: `${caseHref}/stages/${revealed.stage_idx}`,
-    };
-  if (parts.some((one) => one.stage_state === "waiting" && one.role === "evaluator"))
-    return { label: "Waiting for the stage to open", tone: "wait", href: caseHref };
-  if (parts.some((one) => one.mine === "submitted" && one.stage_state === "evaluating"))
-    return { label: "Submitted — waiting for the others", tone: "done", href: caseHref };
-  return { label: "Nothing to do now", tone: "done", href: caseHref };
+/** Which case a row is, beside the candidate's name: its position, or else its title without the
+ * name it starts with by default ("Chen Wei — Faculty search" reads "Faculty search"). */
+function caseLabel(one: {
+  position_ref?: string | null;
+  case_title: string;
+  candidate_name: string;
+}) {
+  if (one.position_ref) return one.position_ref;
+  const prefix = `${one.candidate_name} — `;
+  return one.case_title.startsWith(prefix) ? one.case_title.slice(prefix.length) : one.case_title;
 }
 
 /** A member's home: the cases they are in, one row each, with any declaration still owed. */
@@ -319,12 +295,10 @@ export function Inbox({ name }: { name: string }) {
     queryKey: ["assignments-mine"],
     queryFn: async () => unwrap(await api.GET("/assignments/mine")),
   });
-  const byCase = new Map<string, NonNullable<typeof mine.data>>();
-  for (const one of mine.data ?? []) {
-    if (one.case_state !== "open") continue;
-    byCase.set(one.case_id, [...(byCase.get(one.case_id) ?? []), one]);
-  }
-  const cases = [...byCase.values()];
+  // Read once, when the page opens: what is overdue does not change under the reader's eyes.
+  const [now] = useState(() => Date.now());
+  const rows = inboxRows(mine.data ?? [], now);
+  const pressing = rows.filter((row) => row.step.tone === "act").length;
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 space-y-5 px-4 py-10 sm:px-6">
       <div>
@@ -332,48 +306,62 @@ export function Inbox({ name }: { name: string }) {
         <p className="mt-1 text-sm text-muted-foreground">
           {mine.isPending
             ? "Loading your assignments…"
-            : cases.length === 0
+            : rows.length === 0
               ? "Nothing is assigned to you yet. When you are asked to evaluate a candidate, it will appear here."
-              : "The candidates you are asked to evaluate."}
+              : pressing === 0
+                ? "Nothing needs you right now. Your cases are below."
+                : `${pressing} ${pressing === 1 ? "case needs" : "cases need"} you, most pressing first.`}
         </p>
       </div>
-      {cases.length > 0 && (
+      {rows.length > 0 && (
         <ul className="divide-y rounded-lg border">
-          {cases.map((parts) => {
+          {rows.map(({ parts, step, due }) => {
             const first = parts[0];
-            const step = nextStep(parts);
-            const due = parts
-              .map((one) => one.deadline)
-              .filter((one): one is string => Boolean(one))
-              .sort()[0];
+            const declare = parts.some((one) => one.must_declare);
             return (
               <li key={first.case_id}>
                 <Link
-                  href={step.href ?? `/cases/${first.case_id}`}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 hover:bg-muted/50"
+                  href={step.href}
+                  className="flex flex-col gap-1.5 px-4 py-3 hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none sm:flex-row sm:items-center sm:gap-3"
                 >
-                  <span className="font-medium">{first.candidate_name}</span>
-                  <span className="text-sm text-muted-foreground">
-                    {parts
-                      .map(
-                        (one) =>
-                          `${ROLE_LABEL[one.role]}${one.stage_name ? ` · ${one.stage_name}` : ""}`,
-                      )
-                      .join("; ")}
-                    {due ? ` · first due ${day(due)}` : ""}
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium">{first.candidate_name}</span>
+                    <span className="block text-sm text-muted-foreground">{caseLabel(first)}</span>
+                    <span className="block text-sm text-muted-foreground">
+                      {parts
+                        .map(
+                          (one) =>
+                            `${ROLE_LABEL[one.role]}${one.stage_name ? ` · ${one.stage_name}` : ""}`,
+                        )
+                        .join("; ")}
+                    </span>
                   </span>
-                  <Badge
-                    variant={step.tone === "act" ? "default" : "outline"}
-                    className={
-                      first.must_declare
-                        ? "ml-auto border-amber-400 bg-transparent text-amber-800 dark:text-amber-300"
-                        : step.tone === "act"
-                          ? "ml-auto"
-                          : "ml-auto font-normal text-muted-foreground"
-                    }
-                  >
-                    {step.label}
-                  </Badge>
+                  <span className="flex flex-wrap items-center gap-2 sm:justify-end">
+                    {due && (
+                      <span
+                        className={
+                          due.overdue
+                            ? "text-sm font-medium text-red-700 dark:text-red-400"
+                            : "text-sm text-muted-foreground"
+                        }
+                      >
+                        {(due.overdue ? "Overdue since " : "Due ") +
+                          (due.text.length === 10 ? day(due.text) : moment(due.text))}
+                      </span>
+                    )}
+                    <Badge
+                      variant={step.tone === "act" ? "default" : "outline"}
+                      className={
+                        declare
+                          ? "border-amber-400 bg-transparent text-amber-800 dark:text-amber-300"
+                          : step.tone === "act"
+                            ? ""
+                            : "font-normal text-muted-foreground"
+                      }
+                    >
+                      {step.label}
+                    </Badge>
+                  </span>
                 </Link>
               </li>
             );
