@@ -36,6 +36,7 @@ from .routes import (
     stages,
     tags,
     templates,
+    units,
     views,
     words,
 )
@@ -198,3 +199,5 @@ app.include_router(accounts.router)
 app.include_router(templates.router)
 app.include_router(cases.router)
 app.include_router(stages.router)
+# Units: declared one by one too.
+app.include_router(units.router)

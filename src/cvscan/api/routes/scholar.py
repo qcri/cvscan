@@ -9,6 +9,7 @@ from fastapi import APIRouter, HTTPException, Query
 from ...pipeline import lookup_indexes
 from ...scholar import LOOKUP_FLAG as SCHOLAR_FLAG
 from ...services.settings import scholar_lookup as configured_lookup
+from ..access import INSTALL_WIDE_ONLY
 from ..deps import (
     StoreDep,
 )
@@ -19,7 +20,12 @@ from ..schemas import (
 router = APIRouter()
 
 
-@router.post("/scholar/lookup", tags=["meta"], summary="Look up the h-index of candidates who need one")
+@router.post(
+    "/scholar/lookup",
+    tags=["meta"],
+    dependencies=INSTALL_WIDE_ONLY,
+    summary="Look up the h-index of candidates who need one",
+)
 def scholar_lookup(
     store: StoreDep,
     only_missing: Annotated[

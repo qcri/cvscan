@@ -16,6 +16,7 @@ from . import profiles
 from .focus.models import FieldOfWork
 from .models import POSITIONS, ROLE_BANDS, ROLE_LABELS, ROLE_LADDERS, DegreeLevel, Role
 from .profiles import CustomPosition, Position, Sort
+from .workflow.units import EVERYTHING, Reach
 
 #: The CV's repeated string fields, each indexed in a table of its own: `{table: value column}`.
 #: The table name is also the field name on `ExtractedCV`. Writes and filters are driven from here
@@ -218,6 +219,9 @@ class SearchQuery:
     #: Candidates the asker may not see here (`cvscan.workflow.narrowing`): left out of the matches
     #: and of their count, so paging and totals are those of what is shown.
     exclude_ids: frozenset[str] = frozenset()
+    #: The asker's CV database with units on (`cvscan.workflow.units.Reach`): only candidates in
+    #: their units match, and only their units' tags filter. Everything by default.
+    reach: Reach = EVERYTHING
     sort: Sort = Sort.combined
     limit: int | None = None
     offset: int = 0
@@ -301,6 +305,15 @@ def build_sql(query: SearchQuery) -> tuple[str, list[Any]]:
         hidden = sorted(query.exclude_ids)
         where.append(f"c.id NOT IN ({_placeholders(hidden)})")
         params.extend(hidden)
+
+    kept, kept_params = query.reach.candidates_sql("c.id")
+    if kept:
+        where.append(kept)
+        params.extend(kept_params)
+    tag_units = sorted(query.reach.seen) if query.reach.seen is not None else None
+    tag_seen = (
+        "" if tag_units is None else (f" AND t.unit_id IN ({_placeholders(tag_units)})" if tag_units else " AND 0")
+    )
 
     if countries := _present(query.countries):
         where.append(
@@ -407,17 +420,20 @@ def build_sql(query: SearchQuery) -> tuple[str, list[Any]]:
     if normalized := [tag.casefold() for tag in _present(query.tags)]:
         if query.tags_match is SkillsMatch.all:
             for tag in normalized:
-                where.append("EXISTS (SELECT 1 FROM tags t WHERE t.candidate_id = c.id AND t.tag_norm = ?)")
+                where.append(f"EXISTS (SELECT 1 FROM tags t WHERE t.candidate_id = c.id AND t.tag_norm = ?{tag_seen})")
                 params.append(tag)
+                params.extend(tag_units or [])
         else:
             where.append(
                 "EXISTS (SELECT 1 FROM tags t WHERE t.candidate_id = c.id "
-                f"AND t.tag_norm IN ({_placeholders(normalized)}))"
+                f"AND t.tag_norm IN ({_placeholders(normalized)}){tag_seen})"
             )
             params.extend(normalized)
+            params.extend(tag_units or [])
 
     if query.untagged_only:
-        where.append("NOT EXISTS (SELECT 1 FROM tags t WHERE t.candidate_id = c.id)")
+        where.append(f"NOT EXISTS (SELECT 1 FROM tags t WHERE t.candidate_id = c.id{tag_seen})")
+        params.extend(tag_units or [])
 
     if query.positions:
         # The placements the scorer stored, as ",one,two,": a rung is decided on measures the

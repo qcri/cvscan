@@ -441,3 +441,128 @@ exposure and labels the evaluation as not independent.
   case. The case page has shown every stage's state to everyone on the case since step 2: where a
   stage stands is the procedure, not its content, and `earlier_stages` governs evaluations and
   rationales, which stay hidden.
+
+## Step 4b design: units (reviewed by gpt-6.3-astra and gemini-4-carbon, then gpt-6.1-sol)
+
+**Scope.** One institution per install; units are departments, labs or teams inside it. A unit
+scopes which candidates a staff member's CV database holds, the unit's own annotations on them,
+which positions and templates they use, and which cases they may open. Units are off until an admin
+turns them on (an install setting, `units: on`); off, cvscan behaves exactly as today. Turning
+units on is one-way, and archiving the last unit never turns them off.
+
+### Authority stays where it is
+
+- **Coordination stays per case** (step 1: being staff never makes anyone a case's coordinator).
+  A unit grant lets staff browse the unit's candidates and **open** a case for the unit (the opener
+  becomes its first coordinator). Seeing that a unit's case exists (title, template, stage states,
+  coordinators) is allowed to the unit's staff on the Process tab and the Cases page; reading or
+  changing its workflow content needs a part in the case, as today.
+- **Affiliation is not authority.** Two tables: `unit_members(unit_id, user_id, added_by, added_at)`
+  (affiliation: whose people a unit lists) and `unit_grants(unit_id, user_id, granted_by,
+  granted_at)` (staff access to the unit's CV database). A role change or an affiliation never
+  creates a grant.
+- **Install-wide access is an explicit grant:** `users.all_units` defaults to **0**; turning units on
+  sets it to 1 for staff existing at that moment (compatibility). New or promoted staff start with
+  no access until an admin grants units or install-wide access. Admins always see everything.
+  Removing a staff member's last grant leaves them an empty CV database; it never widens.
+
+### The unit's recruitment record
+
+- `candidate_units(candidate_id, unit_id, how, position_ref, added_by, added_at, archived_at)`: a
+  unit's record of a candidate (how: upload, ingest, sourced, position, referral, manual). The CV,
+  its extraction, documents the candidate sent, and cvscan's AI-derived material (score, research
+  dossier, interview plan, field judgement -- all computed from the CV and the public web, not
+  written by a unit) are shared beneath it, content-addressed as today.
+- **What a unit writes is the unit's:** `tags.unit_id` and `saved_positions.unit_id` (NULL =
+  install-wide/legacy, seen by install-wide staff and admins). A unit sees and edits only its own
+  tags and positions; tag lists and facets come from the tags the viewer may see. Chats are already
+  private to their owner (step: private chats) and stay so.
+- **Re-uploading a PDF that is already in the store** creates the uploader's unit record (shared
+  CV beneath), and shows nothing another unit wrote: no tags, no positions, no other unit's name.
+- **Archiving, not detaching:** a unit's record is archived (hidden from the unit's CV database,
+  kept for history and retention) and cannot be archived while the unit has an open case for the
+  candidate (409, naming the case). Referral to another unit (an explicit action) creates the other
+  unit's record; it copies nothing the first unit wrote.
+- `positions` (saved) carry a unit; uploading or adding candidates into a unit's position creates
+  their record in that unit.
+
+### Scoping
+
+- **CV database** for scoped staff: candidates with an unarchived record in their units. One
+  per-person access value beside step 3b's narrowing: `scope` (an allow-list of units, or
+  install-wide) and `hidden` (case-driven). Out-of-scope candidates are simply absent -- never
+  counted as hidden; the hidden count counts only in-scope candidates withheld by a case.
+  Enforced in the same two places as narrowing: the app-wide check on routes naming
+  `{candidate_id}` (answered as not found, like a case outside one's part) and the SQL of every list,
+  search, export, ranking and similar-candidates query, so rankings are computed over the scope.
+- **The assistant** is off for scoped staff (it has a shell over the whole store).
+- **Metadata about other units is not disclosed:** a candidate's page shows only the viewer's units;
+  the Process tab and Cases page list the viewer's units' cases and cases they have a part in; the
+  other-cases warning at assignment says only that "this person has other recruitment
+  responsibilities about this candidate that may affect independence" when the overlapping case is
+  outside the asker's view (no count, no unit), and names cases the asker can see.
+- **Cases** carry `unit_id`, fixed when opened, from the candidate's records in units the opener
+  holds; a case references the unit record it was opened from. Cases opened before units were on
+  have no unit and belong to install-wide staff and admins.
+- **Templates:** `templates.unit_id` NULL (shared) or a unit (offered to its staff); admins write
+  templates.
+- **People:** scoped staff see their units' affiliated people and invite members into a unit they
+  hold; an existing account can be affiliated by exact email (no answer reveals whether an email
+  that is not affiliated exists). **Assign someone** lists the case unit's people and any account
+  found by exact email (cross-department committee members).
+- **Units archived:** no new records, uploads, cases, templates or invites into it; it cannot be
+  archived with open cases; grants to it stop giving corpus access; its records and closed cases
+  stay for history and retention.
+
+### Step 5 interplay
+
+Retention runs per unit record (start: the record's last activity -- its archive date, its latest
+case's closing) and per case, never per CV; the shared CV and derived material go only when no
+record, case or stage evidence still needs them. Erasure by person removes every record, case,
+evidence copy, exposure and tag; events are pseudonymised, not deleted. OIDC signs into an existing
+account; group claims never create grants.
+
+### Not in 4b
+
+Unit administrators (delegation), moving cases between units, multi-unit cases (a joint search has
+one owning unit and cross-unit members), per-unit retention settings.
+
+**Final review (gpt-6.1-sol) adopted.** (1) Authorship is not an access boundary: documents that
+arrive with a unit's application (`documents.unit_id`, the ingesting or attaching unit) belong to
+that unit's record; only the CV, its extraction and AI material computed from the CV and the
+public web alone are shared. (2) Every read and change of a unit-owned object (a tag, a saved
+position, a document) resolves the object's own unit and checks it, beside the candidate check;
+a destination unit given by the client is checked too; case participation never confers corpus or
+annotation access. (3) For step 5: every retention subject has a start (a record's `added_at`,
+advanced by named activity), and legacy candidates in no unit fall under an install-wide record.
+(4) For step 5: erasure resolves an audited set of candidate ids for the person (explicit links
+between CV versions, never a blind merge by email) before traversing records, cases, evidence and
+exposures; kept events lose identifying links.
+
+## Step 4b as built
+
+As designed, with these choices made while building and reviewing it (gpt-6.3-astra and
+gemini-4-carbon, then gpt-6.1-sol and its confirmation round):
+
+- **Turning units on** gives `all_units` to the staff whose accounts are active at that moment, so
+  nobody loses access at the switch; staff made, promoted or switched back on later start with no
+  unit. One-way.
+- **Unfiled** means never filed: the corpus from before units and uploads into no unit. A candidate
+  archived from every unit is not unfiled (that was a choice) and bulk filing leaves them. Bulk
+  filing is one transaction and refuses an archived unit.
+- **Filing after ingest** is all-or-none and runs after the CVs are read: a unit archived meanwhile
+  is a 409 that says the CVs are stored in no unit; a CV that turns out to be someone a case hides
+  from the sender (the same email) is not filed. A restored record takes the new arrival's how and
+  date, which retention counts from.
+- **Saved positions:** a unit's position gets a random id suffix, so an id never says that another
+  unit used the same title; label clashes are checked inside the write against the stored unit.
+- **Template versions** are readable to staff who see the template's unit, or who take part in a
+  case following it; otherwise they answer as missing.
+- **Documents sent twice** (two units, two places) are one document: listed from the copy still
+  present, served and frozen from the first copy that verifies against the digest.
+- **The web** resolves every unit choice through one rule (`resolveUnitChoice`): wait until the
+  units are known; use a scoped person's only unit; never send a unit that has gone, nor turn it
+  into "no unit".
+- **Declined from review:** listing a document hashes nothing (a size check only, so a listing of
+  many scans stays cheap); a copy replaced with other bytes of the same length can still name the
+  listing, while serving and stage evidence use the first copy that verifies.

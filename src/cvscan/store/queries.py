@@ -6,8 +6,10 @@ from contextlib import closing
 
 from ..models import Candidate, DegreeLevel, source_label
 from ..search import SearchQuery, build_count_sql, build_sql, escape_like
+from ..workflow.units import EVERYTHING, Reach
 from .base import StoreBase
 from .records import Facets
+from .tags import seen_sql
 
 
 class QueriesMixin(StoreBase):
@@ -79,12 +81,26 @@ class QueriesMixin(StoreBase):
             labels.append(row["full_name"] or source_label(row["source_path"]))
         return list(groups.values())
 
-    def facets(self) -> Facets:
+    def facets(self, reach: Reach = EVERYTHING) -> Facets:
+        """Counts for the filters, over the candidates in `reach` only: a scoped staff member's
+        sidebar says nothing about another unit's candidates, nor about its tags."""
         self._settled()
+        kept, kept_params = reach.candidates_sql("candidate_id")
+        whole, whole_params = reach.candidates_sql("id")
+        among = f" WHERE {whole}" if whole else ""
+        tag_clause, tag_params = seen_sql(reach.seen)
         with self.connect() as conn, closing(conn.cursor()) as cur:
 
-            def tally(sql: str) -> list[tuple[str, int]]:
-                return [(row[0], int(row[1])) for row in cur.execute(sql).fetchall() if row[0]]
+            def tally(sql: str, params: list[str] | None = None) -> list[tuple[str, int]]:
+                # Every tally reads one table with a `candidate_id`; the reach goes in front of
+                # its GROUP BY, after any WHERE it has (whose parameters come first).
+                params = list(params or [])
+                if kept:
+                    head, _, tail = sql.partition(" GROUP BY ")
+                    joiner = " AND " if " WHERE " in head else " WHERE "
+                    sql = f"{head}{joiner}{kept} GROUP BY {tail}"
+                    params += kept_params
+                return [(row[0], int(row[1])) for row in cur.execute(sql, params).fetchall() if row[0]]
 
             institutions = tally(
                 """SELECT display_name AS label, COUNT(DISTINCT candidate_id) AS n
@@ -112,8 +128,9 @@ class QueriesMixin(StoreBase):
                 # the same rule `add_tags` follows, so the sidebar and the cards cannot disagree
                 # about whether it is "Shortlist" or "shortlist". Ordered case-insensitively for
                 # the same reason.
-                """SELECT tag AS label, COUNT(DISTINCT candidate_id) AS n, MIN(added_at)
-                   FROM tags GROUP BY tag_norm ORDER BY n DESC, label COLLATE NOCASE ASC"""
+                f"""SELECT tag AS label, COUNT(DISTINCT candidate_id) AS n, MIN(added_at)
+                   FROM tags WHERE 1{tag_clause} GROUP BY tag_norm ORDER BY n DESC, label COLLATE NOCASE ASC""",
+                tag_params,
             )
             employers = tally(
                 """SELECT employer AS label, COUNT(DISTINCT candidate_id) AS n
@@ -126,16 +143,18 @@ class QueriesMixin(StoreBase):
             levels_present = {
                 row[0]: int(row[1])
                 for row in cur.execute(
-                    "SELECT best_degree_level, COUNT(*) FROM candidates GROUP BY best_degree_level"
+                    f"SELECT best_degree_level, COUNT(*) FROM candidates{among} GROUP BY best_degree_level",
+                    whole_params,
                 ).fetchall()
             }
             aggregate = cur.execute(
-                """SELECT COUNT(*) AS total,
+                f"""SELECT COUNT(*) AS total,
                           COALESCE(MIN(years_experience), 0) AS min_years,
                           COALESCE(MAX(years_experience), 0) AS max_years,
                           MIN(best_world_rank) AS min_rank,
                           MAX(best_world_rank) AS max_rank
-                   FROM candidates"""
+                   FROM candidates{among}""",
+                whole_params,
             ).fetchone()
 
         # DegreeLevel is declared highest-first, so this reads like a qualification ladder.

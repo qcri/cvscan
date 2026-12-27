@@ -65,6 +65,11 @@ CHAT_NARROWED = (
     "or have a declared conflict: it reads every record in cvscan and cannot leave one candidate out. It comes "
     "back once your cases no longer hide anyone from you."
 )
+#: Why the assistant is off for staff whose CV database is only their units'.
+CHAT_SCOPED = (
+    "The assistant reads every record in cvscan, so it is for staff who see the whole CV database. Your CV "
+    "database is your units' candidates."
+)
 
 
 def not_narrowed(narrowing: NarrowingDep) -> None:
@@ -74,6 +79,8 @@ def not_narrowed(narrowing: NarrowingDep) -> None:
     candidate out of what it reads or says. Listing, renaming and deleting one's conversations stay
     open; reading one, starting one and asking do not.
     """
+    if not narrowing.reach.everything:
+        raise HTTPException(status_code=403, detail={"message": CHAT_SCOPED, "why": "chat", "case_id": None})
     if narrowing:
         raise HTTPException(status_code=403, detail={"message": CHAT_NARROWED, "why": "chat", "case_id": None})
 

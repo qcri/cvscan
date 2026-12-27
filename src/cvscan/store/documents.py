@@ -7,6 +7,7 @@ The database holds rows; the bytes live in directories beside it (`<db>-original
 from __future__ import annotations
 
 import logging
+import sqlite3
 from collections.abc import Sequence
 from pathlib import Path
 from stat import S_ISREG
@@ -14,10 +15,11 @@ from typing import IO
 from uuid import uuid4
 
 from ..models import UPLOAD_SOURCE_PREFIX, Candidate, SuppliedDocument
-from ..pdf import content_hash, verified_copy
+from ..pdf import content_hash, document_at, verified_copy
 from ..research.models import stamp as research_stamp
 from .base import StoreBase
 from .records import Attachment
+from .tags import seen_sql
 
 logger = logging.getLogger(__name__)
 
@@ -25,6 +27,26 @@ logger = logging.getLogger(__name__)
 #: times the largest upload cvscan accepts by default, so a real scanned CV is never near it, and
 #: small enough that a `source_path` repointed at a disk image costs a stat instead of a copy.
 MOST_A_CV_CAN_BE = 128 * 1024 * 1024
+
+
+def copies_by_digest(rows: Sequence[sqlite3.Row]) -> dict[str, list[sqlite3.Row]]:
+    """Rows (oldest first) grouped by document, each group oldest first."""
+    by_digest: dict[str, list[sqlite3.Row]] = {}
+    for row in rows:
+        by_digest.setdefault(row["digest"], []).append(row)
+    return by_digest
+
+
+def one_per_digest(rows: Sequence[sqlite3.Row]) -> list[sqlite3.Row]:
+    """One whole row for each document, from rows ordered oldest first.
+
+    The same file can be attached for two units, from two places under two names. Each is kept
+    whole: the first whose file is still where it was attached, else the oldest, so a name is
+    never paired with another copy's path."""
+    return [
+        next((row for row in copies if document_at(row["source_path"], int(row["bytes"])) is not None), copies[0])
+        for copies in copies_by_digest(rows).values()
+    ]
 
 
 class DocumentsMixin(StoreBase):
@@ -228,7 +250,7 @@ class DocumentsMixin(StoreBase):
                 logger.warning("could not read %s to check it is %s: %s", path, candidate.id, exc)
         return None
 
-    def remember_document(self, candidate_id: str, document: SuppliedDocument) -> Attachment:
+    def remember_document(self, candidate_id: str, document: SuppliedDocument, unit: str = "") -> Attachment:
         """Attach one supplied document to a candidate, and say which of three things happened.
 
         Three, not two. "Already attached" and "there is no such candidate any more" are both a row
@@ -246,11 +268,12 @@ class DocumentsMixin(StoreBase):
         self._settled()
         with self.connect() as conn:
             changed = conn.execute(
-                "INSERT INTO documents (candidate_id, digest, filename, source_path, bytes, found_at) "
-                "SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM candidates WHERE id = ?) "
-                "ON CONFLICT (candidate_id, digest) DO NOTHING",
+                "INSERT INTO documents (candidate_id, unit_id, digest, filename, source_path, bytes, found_at) "
+                "SELECT ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM candidates WHERE id = ?) "
+                "ON CONFLICT (candidate_id, unit_id, digest) DO NOTHING",
                 (
                     candidate_id,
+                    unit,
                     document.digest,
                     document.filename,
                     document.source_path,
@@ -265,7 +288,8 @@ class DocumentsMixin(StoreBase):
             # there, or the candidate is not. Asked in the same connection so the answer is about
             # the database the insert just failed against.
             here = conn.execute(
-                "SELECT 1 FROM documents WHERE candidate_id = ? AND digest = ?", (candidate_id, document.digest)
+                "SELECT 1 FROM documents WHERE candidate_id = ? AND unit_id = ? AND digest = ?",
+                (candidate_id, unit, document.digest),
             ).fetchone()
         return Attachment.already if here else Attachment.no_candidate
 
@@ -287,14 +311,42 @@ class DocumentsMixin(StoreBase):
             ).rowcount
         return bool(changed)
 
-    def documents_for(self, candidate_id: str) -> list[SuppliedDocument]:
-        """Everything else this candidate sent, oldest first."""
+    def documents_for(self, candidate_id: str, seen: frozenset[str] | None = None) -> list[SuppliedDocument]:
+        """Everything else this candidate sent, oldest first: with units on, what came with the
+        applications of the units in `seen` (None: every unit's). One file sent to two units is
+        listed once."""
         self._settled()
+        clause, units = seen_sql(seen)
         with self.connect() as conn:
             rows = conn.execute(
                 "SELECT digest, filename, source_path, bytes, found_at FROM documents "
-                "WHERE candidate_id = ? ORDER BY found_at, filename",
-                (candidate_id,),
+                f"WHERE candidate_id = ?{clause} ORDER BY found_at, rowid",
+                (candidate_id, *units),
+            ).fetchall()
+        rows = one_per_digest(rows)
+        return [
+            SuppliedDocument(
+                digest=row["digest"],
+                filename=row["filename"],
+                source_path=row["source_path"],
+                bytes=int(row["bytes"]),
+                found_at=row["found_at"],
+            )
+            for row in rows
+        ]
+
+    def document_copies(
+        self, candidate_id: str, digest: str, seen: frozenset[str] | None = None
+    ) -> list[SuppliedDocument]:
+        """Every attachment of one document in `seen`, oldest first: the same file sent to two units
+        from two places. Serving tries each, so one copy replaced since does not hide another."""
+        self._settled()
+        clause, units = seen_sql(seen)
+        with self.connect() as conn:
+            rows = conn.execute(
+                "SELECT digest, filename, source_path, bytes, found_at FROM documents "
+                f"WHERE candidate_id = ? AND digest = ?{clause} ORDER BY found_at, rowid",
+                (candidate_id, digest, *units),
             ).fetchall()
         return [
             SuppliedDocument(
@@ -307,7 +359,7 @@ class DocumentsMixin(StoreBase):
             for row in rows
         ]
 
-    def forget_document(self, candidate_id: str, digest: str) -> bool:
+    def forget_document(self, candidate_id: str, digest: str, seen: frozenset[str] | None = None) -> bool:
         """Detach one document.
 
         A document attached from a folder is somebody else's file and is left exactly where it is.
@@ -317,8 +369,9 @@ class DocumentsMixin(StoreBase):
         """
         self._settled()
         with self.connect() as conn:
+            clause, units = seen_sql(seen)
             gone = conn.execute(
-                "DELETE FROM documents WHERE candidate_id = ? AND digest = ?", (candidate_id, digest)
+                f"DELETE FROM documents WHERE candidate_id = ? AND digest = ?{clause}", (candidate_id, digest, *units)
             ).rowcount
         # Outside the transaction: the row is gone and committed before its file is, so a crash
         # between the two leaves a file nothing refers to rather than a record pointing at nothing.

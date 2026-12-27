@@ -16,7 +16,7 @@ One `Store` class, assembled in `core` from a mixin per aggregate:
 - `records`, `errors`: the small values and the exceptions the store hands back.
 """
 
-from .accounts import AccountOff, EmailTaken, LastAdmin, NoAdmin
+from .accounts import AccountOff, EmailTaken, LastAdmin, NoAdmin, UnitGone
 from .base import LOCK_WAIT_SECONDS, MAX_PARAMETERS
 from .chats import EVERYONE
 from .core import Store
@@ -34,6 +34,7 @@ from .schema import (
     SCHEMA_VERSION,
     SCORING_KEY,
 )
+from .units import Unit, UnitEvent, UnitRecord, UnitRefused
 from .workflow import CaseNotFound
 
 __all__ = [
@@ -66,4 +67,9 @@ __all__ = [
     "StoreNotFound",
     "StoreUnusable",
     "StoreUpgradePending",
+    "Unit",
+    "UnitEvent",
+    "UnitGone",
+    "UnitRecord",
+    "UnitRefused",
 ]

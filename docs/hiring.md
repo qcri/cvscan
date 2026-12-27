@@ -244,6 +244,9 @@ not assigned manages a stage but reads none of them. Within a stage:
 
 A case someone has no part in answers *not found*, so the app does not reveal that it exists.
 
+With [units](units.md) on, each case belongs to one unit, fixed when it opens. Staff see the cases of
+their units and those they have a part in; admins and staff who see every unit see every case.
+
 Members land on **Your assignments**: one row per case, with its position and the next thing they
 need to do, such as *Answer the conflict question*, *Evaluate*, *Record the decision* (a chair, once the stage
 has revealed) or *Submitted — waiting for the others*. The rows are ordered by what is most pressing: the conflict question first, then overdue

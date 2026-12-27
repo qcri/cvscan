@@ -127,12 +127,15 @@ CREATE TABLE IF NOT EXISTS skipped (
 -- every upsert, and a re-ingest must not throw away the documents it is about to re-attach.
 CREATE TABLE IF NOT EXISTS documents (
     candidate_id TEXT    NOT NULL,
+    -- The unit whose application the document came with ('' = install-wide: no units, or found by
+    -- install-wide staff). What a candidate sent one department is that department's.
+    unit_id      TEXT    NOT NULL DEFAULT '',
     digest       TEXT    NOT NULL,
     filename     TEXT    NOT NULL,
     source_path  TEXT    NOT NULL,
     bytes        INTEGER NOT NULL,
     found_at     TEXT    NOT NULL,
-    PRIMARY KEY (candidate_id, digest)
+    PRIMARY KEY (candidate_id, unit_id, digest)
 );
 
 CREATE INDEX IF NOT EXISTS idx_documents_candidate ON documents(candidate_id);
@@ -167,10 +170,13 @@ CREATE TABLE IF NOT EXISTS scholar (
 
 CREATE TABLE IF NOT EXISTS tags (
     candidate_id TEXT NOT NULL,
+    -- The unit whose tag it is ('' = install-wide: no units, or written by install-wide staff).
+    -- A unit sees and changes only its own tags; the same word in two units is two tags.
+    unit_id      TEXT NOT NULL DEFAULT '',
     tag          TEXT NOT NULL,
     tag_norm     TEXT NOT NULL,
     added_at     TEXT NOT NULL,
-    PRIMARY KEY (candidate_id, tag_norm)
+    PRIMARY KEY (candidate_id, unit_id, tag_norm)
 );
 
 CREATE TABLE IF NOT EXISTS links (
@@ -302,14 +308,19 @@ CREATE TABLE IF NOT EXISTS embeddings (
 -- cannot be one choice in a picker.
 CREATE TABLE IF NOT EXISTS saved_positions (
     id         TEXT PRIMARY KEY,
-    label_norm TEXT NOT NULL UNIQUE,
+    -- The unit whose position it is ('' = install-wide). Labels are unique within a unit.
+    unit_id    TEXT NOT NULL DEFAULT '',
+    label_norm TEXT NOT NULL,
     doc        TEXT NOT NULL,
     created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL
+    updated_at TEXT NOT NULL,
+    UNIQUE (unit_id, label_norm)
 );
 
 -- People who sign in (`cvscan.accounts`). The first row switches the install from the shared
 -- password to accounts. `email` is stored casefolded; `id` is the identity, never the email.
+-- `all_units`, with units on: a staff member's access to every unit's CV database. Off by default,
+-- so new or promoted staff see nothing until granted; set for the staff of the moment units go on.
 CREATE TABLE IF NOT EXISTS users (
     id            TEXT PRIMARY KEY,
     email         TEXT NOT NULL UNIQUE,
@@ -317,7 +328,8 @@ CREATE TABLE IF NOT EXISTS users (
     role          TEXT NOT NULL,
     active        INTEGER NOT NULL DEFAULT 1,
     password_hash TEXT,
-    created_at    TEXT NOT NULL
+    created_at    TEXT NOT NULL,
+    all_units     INTEGER NOT NULL DEFAULT 0
 );
 
 -- A signed-in browser. Only the token's SHA-256 is kept.
@@ -341,7 +353,9 @@ CREATE TABLE IF NOT EXISTS invites (
     invited_by TEXT,
     created_at TEXT NOT NULL,
     expires_at TEXT NOT NULL,
-    used_at    TEXT
+    used_at    TEXT,
+    -- With units on: the unit the person invited joins on accepting (`unit_members`).
+    unit_id    TEXT
 );
 
 -- Every change to who may sign in and with what role, written in the same transaction as the
@@ -359,6 +373,7 @@ CREATE TABLE IF NOT EXISTS account_events (
 
 -- Hiring templates (`cvscan.workflow.templates`): the YAML an admin is editing, and each published
 -- version, frozen. A case points at a version, never at the template, so editing changes no case.
+-- A template's `unit_id` is '' when shared by every unit, else the unit whose staff it is offered to.
 CREATE TABLE IF NOT EXISTS templates (
     id         TEXT PRIMARY KEY,
     name       TEXT NOT NULL,
@@ -366,7 +381,8 @@ CREATE TABLE IF NOT EXISTS templates (
     created_by TEXT,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
-    archived   INTEGER NOT NULL DEFAULT 0
+    archived   INTEGER NOT NULL DEFAULT 0,
+    unit_id    TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS template_versions (
     id           TEXT PRIMARY KEY,
@@ -558,6 +574,62 @@ CREATE TABLE IF NOT EXISTS stage_evidence (
     at_upgrade  INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (case_id, stage_idx)
 );
+-- Units (docs/design/hiring-workflow.md, "Step 4b design: units"): departments, labs or teams of
+-- the one institution an install serves. Off until an admin turns them on (`meta` key `units`).
+CREATE TABLE IF NOT EXISTS units (
+    id          TEXT PRIMARY KEY,
+    name        TEXT NOT NULL,
+    name_norm   TEXT NOT NULL UNIQUE,
+    created_by  TEXT,
+    created_at  TEXT NOT NULL,
+    archived_at TEXT
+);
+-- Affiliation: whose people a unit lists. Never access.
+CREATE TABLE IF NOT EXISTS unit_members (
+    unit_id  TEXT NOT NULL REFERENCES units(id),
+    user_id  TEXT NOT NULL REFERENCES users(id),
+    added_by TEXT,
+    added_at TEXT NOT NULL,
+    PRIMARY KEY (unit_id, user_id)
+);
+-- Access: a staff member's grant to a unit's CV database. Separate from affiliation, so a role
+-- change or an affiliation never creates one.
+CREATE TABLE IF NOT EXISTS unit_grants (
+    unit_id    TEXT NOT NULL REFERENCES units(id),
+    user_id    TEXT NOT NULL REFERENCES users(id),
+    granted_by TEXT,
+    granted_at TEXT NOT NULL,
+    PRIMARY KEY (unit_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_unit_grants_user ON unit_grants(user_id);
+-- A unit's record of a candidate. The CV beneath is shared; what the unit writes is its own.
+-- Archived rather than deleted: kept for history and for retention to start from.
+CREATE TABLE IF NOT EXISTS candidate_units (
+    candidate_id TEXT NOT NULL,
+    unit_id      TEXT NOT NULL REFERENCES units(id),
+    how          TEXT NOT NULL,
+    position_ref TEXT,
+    added_by     TEXT,
+    added_at     TEXT NOT NULL,
+    archived_at  TEXT,
+    archived_by  TEXT,
+    PRIMARY KEY (candidate_id, unit_id)
+);
+CREATE INDEX IF NOT EXISTS idx_candidate_units_unit ON candidate_units(unit_id, candidate_id);
+-- Every change to units, affiliations, grants and records, in the same transaction as the change.
+CREATE TABLE IF NOT EXISTS unit_events (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    at           TEXT NOT NULL,
+    actor_kind   TEXT NOT NULL,
+    actor_id     TEXT,
+    action       TEXT NOT NULL,
+    unit_id      TEXT,
+    user_id      TEXT,
+    candidate_id TEXT,
+    detail       TEXT NOT NULL DEFAULT '{}'
+);
+CREATE INDEX IF NOT EXISTS idx_unit_events_unit ON unit_events(unit_id, id);
+
 CREATE TABLE IF NOT EXISTS stage_evidence_documents (
     case_id   TEXT NOT NULL,
     stage_idx INTEGER NOT NULL,
@@ -589,7 +661,7 @@ CREATE INDEX IF NOT EXISTS idx_candidates_featured ON candidates(featured);
 CREATE INDEX IF NOT EXISTS idx_candidates_holds_doctorate ON candidates(holds_doctorate);
 CREATE INDEX IF NOT EXISTS idx_candidates_h_index ON candidates(h_index);
 CREATE INDEX IF NOT EXISTS idx_candidates_integrity ON candidates(integrity_flagged);
-CREATE INDEX IF NOT EXISTS idx_tags_norm ON tags(tag_norm);
+CREATE INDEX IF NOT EXISTS idx_tags_norm ON tags(tag_norm, unit_id);
 
 CREATE VIRTUAL TABLE IF NOT EXISTS candidates_fts USING fts5(
     candidate_id UNINDEXED, name, text, skills,
@@ -611,6 +683,9 @@ CREATE VIRTUAL TABLE IF NOT EXISTS candidates_fts USING fts5(
 #: column added to any table needs a line here, and `test_store` now checks that from the schema
 #: itself rather than trusting this list to be remembered.
 ADDED_COLUMNS: dict[str, dict[str, str]] = {
+    "users": {"all_units": "all_units INTEGER NOT NULL DEFAULT 0"},
+    "invites": {"unit_id": "unit_id TEXT"},
+    "templates": {"unit_id": "unit_id TEXT NOT NULL DEFAULT ''"},
     "case_stages": {
         "opened_at": "opened_at TEXT",
         "opened_by": "opened_by TEXT",

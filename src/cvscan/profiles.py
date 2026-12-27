@@ -376,6 +376,11 @@ class SavedPosition(_Strict):
     job_description: str | None = Field(
         default=None, max_length=MOST_OF_A_JOB_DESCRIPTION, description="The job description it was drafted from."
     )
+    unit_id: str = Field(
+        default="",
+        max_length=64,
+        description="With units on, the unit the position is its own; '' for one saved install-wide.",
+    )
 
 
 def shipped_text() -> str:

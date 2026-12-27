@@ -3,15 +3,17 @@
 from __future__ import annotations
 
 import tempfile
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from ..accounts import Actor
 from ..extract import Extractor, without_sidecars
 from ..models import UPLOAD_SOURCE_PREFIX, basename
 from ..pipeline import IngestResult, ingest
 from ..scoring import Scorer
 from ..store import Store
+from ..workflow.units import RecordHow
 from .settings import scholar_lookup
 
 
@@ -39,6 +41,7 @@ def ingest_uploads(
     force: bool = False,
     untouchable: frozenset[str] = frozenset(),
     on_result: Callable[[IngestResult], None] | None = None,
+    unit: str = "",
 ) -> list[IngestResult]:
     """Write each upload to a scratch directory, ingest the batch, and remove the directory.
 
@@ -76,4 +79,30 @@ def ingest_uploads(
             attach_others=True,
             lookup_scholar=scholar_lookup(),
             on_result=on_result,
+            unit=unit,
         )
+
+
+def file_under(
+    store: Store,
+    results: Sequence[IngestResult],
+    unit: str,
+    how: RecordHow,
+    *,
+    actor: Actor,
+    skip: Collection[str] = (),
+) -> int:
+    """Give `unit` a record of every candidate these results stored or found already stored --
+    a re-sent CV is the unit's application too -- and return how many records are new. Nothing
+    for install-wide ingest (''), which files under no unit.
+
+    All or none: when the unit was archived while the CVs were being read, nothing is filed and
+    `UnitRefused` says so. The CVs stay read, in no unit, for an admin to file.
+
+    `skip`: candidates a case hides from whoever sent them, as narrowing stands after the CVs were
+    read -- a new CV of someone already hidden is hidden too, and is not filed for their unit."""
+    if not unit:
+        return 0
+    stored = (result.candidate.id for result in results if result.candidate is not None)
+    ids = [candidate_id for candidate_id in stored if candidate_id not in skip]
+    return store.add_records(ids, unit, how, actor=actor)

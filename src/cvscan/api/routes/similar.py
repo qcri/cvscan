@@ -10,7 +10,7 @@ from ...pipeline import embed_corpus
 from ...pipeline import similar_to as run_similar
 from ...similar import EmbeddingUnavailable, Match, needs_embedding
 from ...workflow.independence import ExposureSource
-from ..access import NarrowingDep, PrincipalDep, shown_assessment
+from ..access import INSTALL_WIDE_ONLY, NarrowingDep, PrincipalDep, left_out, shown_assessment
 from ..deps import (
     EmbedderDep,
     StoreDep,
@@ -71,7 +71,9 @@ def similar_candidates(
     """
     candidate = require_candidate(store, candidate_id)
     try:
-        found = run_similar(store, candidate, limit=limit, embed=embed, compute=False, exclude=narrowing.ids)
+        found = run_similar(
+            store, candidate, limit=limit, embed=embed, compute=False, exclude=left_out(narrowing, store)
+        )
     except EmbeddingUnavailable as exc:  # pragma: no cover - nothing is computed, so nothing can fail
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     shown_assessment(principal, store, [one.candidate.id for one in found.matches], ExposureSource.SIMILAR)
@@ -84,7 +86,9 @@ def similar_candidates(
 
 
 # ---------------------------------------------------------------------- embeddings
-@router.get("/embeddings", tags=["similar"], summary="How much of the corpus is embedded")
+@router.get(
+    "/embeddings", tags=["similar"], dependencies=INSTALL_WIDE_ONLY, summary="How much of the corpus is embedded"
+)
 def embedding_status(store: StoreDep, embed: EmbedderDep) -> EmbeddingStatus:
     """Asks exactly what the embedder asks, so it cannot report a corpus current that is not."""
     model = getattr(embed, "model", "") or ""
@@ -104,7 +108,9 @@ def embedding_status(store: StoreDep, embed: EmbedderDep) -> EmbeddingStatus:
     )
 
 
-@router.post("/embeddings", tags=["similar"], summary="Embed whoever still owes a vector")
+@router.post(
+    "/embeddings", tags=["similar"], dependencies=INSTALL_WIDE_ONLY, summary="Embed whoever still owes a vector"
+)
 def make_embeddings(store: StoreDep, embed: EmbedderDep) -> EmbeddingRun:
     """Warm the corpus in one deliberate call, rather than making whoever searches first pay for it."""
     try:
@@ -114,7 +120,7 @@ def make_embeddings(store: StoreDep, embed: EmbedderDep) -> EmbeddingRun:
     return EmbeddingRun(computed=embedded.computed, candidates=len(embedded.candidates), model=embedded.model)
 
 
-@router.delete("/embeddings", tags=["similar"], summary="Forget every stored vector")
+@router.delete("/embeddings", tags=["similar"], dependencies=INSTALL_WIDE_ONLY, summary="Forget every stored vector")
 def delete_embeddings(store: StoreDep) -> EmbeddingsForgotten:
     """For a change of embedding model. Searching still answers afterwards -- on shared skills and
     the shape of the career -- and reports everybody as `pending` until `POST /embeddings` runs."""

@@ -27,16 +27,21 @@ from enum import StrEnum
 
 from .cases import CaseRecord, standing
 from .stages import assessment_visible
+from .units import EVERYTHING, Reach
 
 
 class Why(StrEnum):
     CONFLICT = "conflict"
     DECLARE = "declare"
     EVALUATING = "evaluating"
+    #: Not in any of the person's units (`cvscan.workflow.units`). Not a case's doing: answered as
+    #: "not found", never counted among the hidden, and never explained -- explaining would say a
+    #: candidate exists in some other unit.
+    OUT_OF_REACH = "out_of_reach"
 
 
 #: Strongest first: when several cases say different things, the strongest is the one given.
-_STRENGTH = {Why.CONFLICT: 0, Why.DECLARE: 1, Why.EVALUATING: 2}
+_STRENGTH = {Why.CONFLICT: 0, Why.DECLARE: 1, Why.EVALUATING: 2, Why.OUT_OF_REACH: 3}
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,6 +54,8 @@ class Hidden:
     case_id: str | None
 
     def sentence(self) -> str:
+        if self.why is Why.OUT_OF_REACH:
+            return "No such candidate."
         if self.why is Why.CONFLICT:
             return (
                 "You have a conflict of interest with this candidate, so their record is not shown to you "
@@ -71,16 +78,40 @@ class Narrowing:
     """The candidates hidden from one person. Empty for nearly everyone, nearly always."""
 
     hidden: Mapping[str, Hidden] = field(default_factory=dict)
+    #: The units the person's CV database spans; every list reads it (`SearchQuery.reach`).
+    reach: Reach = EVERYTHING
+    #: The candidates in `reach`, when it is not everything: what a route naming one checks.
+    reachable: frozenset[str] | None = None
 
     @property
     def ids(self) -> frozenset[str]:
+        """The candidates a case hides, to leave out of lists that also read `reach`."""
         return frozenset(self.hidden)
 
+    @property
+    def hidden_count(self) -> int:
+        """How many candidates in the person's units a case withholds. Candidates outside their
+        units are not hidden from them -- they are not theirs -- and are not counted."""
+        if self.reachable is None:
+            return len(self.hidden)
+        return sum(1 for one in self.hidden if one in self.reachable)
+
     def __bool__(self) -> bool:
-        return bool(self.hidden)
+        """Whether anything is kept from the person: a case's doing, or a scope. Either turns the
+        assistant off, which has a shell over the whole store and honours neither."""
+        return bool(self.hidden) or not self.reach.everything
 
     def hides(self, candidate_id: str) -> Hidden | None:
+        if self.reachable is not None and candidate_id not in self.reachable:
+            return Hidden(candidate_id, Why.OUT_OF_REACH, None)
         return self.hidden.get(candidate_id)
+
+    def visible(self, candidate_id: str) -> bool:
+        return self.hides(candidate_id) is None
+
+    def within(self, reach: Reach, reachable: frozenset[str] | None) -> Narrowing:
+        """This narrowing, for a person whose CV database spans `reach`."""
+        return Narrowing(self.hidden, reach, None if reach.everything else reachable)
 
     def with_same_person(self, others: Mapping[str, Iterable[str]]) -> Narrowing:
         """This narrowing, also hiding each hidden candidate's other records.
@@ -100,7 +131,7 @@ class Narrowing:
                 held = found.get(other)
                 if held is None or _STRENGTH[source.why] < _STRENGTH[held.why]:
                     found[other] = Hidden(other, source.why, source.case_id)
-        return Narrowing(found)
+        return Narrowing(found, self.reach, self.reachable)
 
 
 NOT_NARROWED = Narrowing()

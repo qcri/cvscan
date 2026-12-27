@@ -20,8 +20,8 @@ from ...accounts import (
     password_matches,
     password_problem,
 )
-from ...store import AccountOff, EmailTaken, LastAdmin, NoAdmin
-from ..access import SESSION_HEADER, NarrowingDep, PrincipalDep
+from ...store import AccountOff, EmailTaken, LastAdmin, NoAdmin, UnitGone
+from ..access import SESSION_HEADER, NarrowingDep, PrincipalDep, receiving_unit
 from ..deps import StoreDep
 
 router = APIRouter(tags=["accounts"])
@@ -102,6 +102,12 @@ class UserChange(BaseModel):
 class InviteRequest(BaseModel):
     email: str = Field(min_length=3, max_length=320, pattern=r"^[^@\s]+@[^@\s]+$")
     role: AccountRole = AccountRole.MEMBER
+    unit_id: str | None = Field(
+        default=None,
+        max_length=64,
+        description="With units on, the unit they join on accepting. Scoped staff invite into one of "
+        "their units (needed only if they have several).",
+    )
 
 
 class InviteCreated(BaseModel):
@@ -110,6 +116,7 @@ class InviteCreated(BaseModel):
     email: str
     role: AccountRole
     expires_at: str
+    unit_id: str | None = None
     token: str = Field(description="Goes in the invite link. Shown once; only its hash is kept.")
 
 
@@ -121,6 +128,7 @@ class Invite(BaseModel):
     invited_by: str | None = None
     created_at: str
     expires_at: str
+    unit_id: str | None = None
 
 
 class InvitePeek(BaseModel):
@@ -214,7 +222,7 @@ class MyNarrowing(BaseModel):
 @router.get("/me/narrowing", summary="What your part in hiring cases keeps from you")
 def my_narrowing(principal: PrincipalDep, narrowing: NarrowingDep) -> MyNarrowing:
     _signed_in(principal)
-    return MyNarrowing(hidden=len(narrowing.hidden), assistant=not narrowing)
+    return MyNarrowing(hidden=narrowing.hidden_count, assistant=not narrowing)
 
 
 @router.post("/me/password", summary="Change your own password")
@@ -235,9 +243,28 @@ def change_password(
     return {"ok": True}
 
 
-@router.get("/users", summary="Everyone with an account")
-def list_users(store: StoreDep) -> list[User]:
-    return store.users()
+@router.get("/users", summary="Everyone with an account you may see")
+def list_users(
+    store: StoreDep,
+    narrowing: NarrowingDep,
+    principal: PrincipalDep,
+    email: str | None = Query(None, max_length=320, description="Exactly this email, and nobody else."),
+) -> list[User]:
+    """Admins and install-wide staff: everyone. With units on, scoped staff: their units' people and
+    themselves -- and anyone by exact email, to add to a committee or a unit without browsing the
+    install's accounts."""
+    if email is not None:
+        found = store.user_by_email(normal_email(email))
+        return [found[0]] if found else []
+    users = store.users()
+    reach = narrowing.reach
+    if reach.everything:
+        return users
+    units = reach.units or frozenset()
+    known = {one for people in store.unit_people(units).values() for one in people}
+    known |= {one for unit in units for one in store.granted_to(unit)}
+    me = principal.user.id if principal.user else None
+    return [user for user in users if user.id in known or user.id == me]
 
 
 @router.patch("/users/{user_id}", summary="Change someone's role, email or name, or switch their account off or on")
@@ -273,27 +300,46 @@ def account_events(store: StoreDep, limit: int = Query(200, ge=1, le=1000)) -> l
 
 
 @router.get("/invites", summary="Invite and reset links not yet used")
-def list_invites(store: StoreDep) -> list[Invite]:
-    return [Invite.model_validate(one) for one in store.invites()]
+def list_invites(store: StoreDep, narrowing: NarrowingDep) -> list[Invite]:
+    """With units on, scoped staff see the invites into their units only."""
+    units = narrowing.reach.units
+    return [
+        Invite.model_validate(one)
+        for one in store.invites()
+        if units is None or (one["unit_id"] is not None and one["unit_id"] in units)
+    ]
 
 
 @router.post("/invites", status_code=201, summary="Make an invite link for one email and role")
-def create_invite(body: InviteRequest, principal: PrincipalDep, store: StoreDep) -> InviteCreated:
+def create_invite(
+    body: InviteRequest, principal: PrincipalDep, store: StoreDep, narrowing: NarrowingDep
+) -> InviteCreated:
     if body.role is not AccountRole.MEMBER and not principal.is_admin:
         raise HTTPException(status_code=403, detail="Only an admin can invite someone as admin or staff.")
     if store.user_by_email(body.email):
         raise HTTPException(status_code=409, detail="That email already has an account.")
+    unit = receiving_unit(store, narrowing, body.unit_id) or None
     token = new_token()
-    made = store.add_invite(
-        token, body.email, body.role, principal.user.id if principal.user else None, actor=principal.actor
-    )
+    try:
+        made = store.add_invite(
+            token,
+            body.email,
+            body.role,
+            principal.user.id if principal.user else None,
+            actor=principal.actor,
+            unit_id=unit,
+        )
+    except UnitGone as exc:
+        raise HTTPException(status_code=409, detail="That unit is archived.") from exc
     return InviteCreated(**made, token=token)
 
 
 @router.delete("/invites/{invite_id}", summary="Withdraw an invite or reset link")
-def delete_invite(invite_id: str, principal: PrincipalDep, store: StoreDep) -> dict[str, bool]:
+def delete_invite(invite_id: str, principal: PrincipalDep, store: StoreDep, narrowing: NarrowingDep) -> dict[str, bool]:
     found = store.unused_link(invite_id)
-    if found is None:
+    units = narrowing.reach.units
+    # A link outside the person's units is missing to them, before saying who may withdraw it.
+    if found is None or (units is not None and found.get("unit_id") not in units):
         raise HTTPException(status_code=404, detail="No such unused link.")
     if not principal.is_admin and (found["kind"] != "invite" or found["role"] != AccountRole.MEMBER.value):
         raise HTTPException(status_code=403, detail="Only an admin can withdraw this link.")

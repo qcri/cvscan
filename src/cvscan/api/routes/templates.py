@@ -8,8 +8,9 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
+from ...store import UnitRefused
 from ...workflow.templates import STARTERS, TemplateDoc, TemplateProblem, parse_template, starter_source
-from ..access import PrincipalDep
+from ..access import NarrowingDep, PrincipalDep
 from ..deps import StoreDep
 
 router = APIRouter(tags=["templates"])
@@ -25,6 +26,12 @@ class TemplateSource(BaseModel):
 class NewTemplate(BaseModel):
     source: str = Field(max_length=MAX_SOURCE)
     name: str | None = Field(default=None, max_length=120, description="Defaults to the template's own name.")
+    unit_id: str | None = Field(
+        default=None,
+        max_length=64,
+        description="With units on, the unit whose cases may follow it; none (the default) for every unit. "
+        "Fixed once made.",
+    )
 
 
 class Checked(BaseModel):
@@ -42,6 +49,7 @@ class PublishedVersion(BaseModel):
 class TemplateSummary(BaseModel):
     id: str
     name: str
+    unit_id: str = Field("", description="The unit whose cases may follow it; '' for every unit.")
     updated_at: str
     latest: int | None = Field(None, description="The newest published version's number; none if never published.")
     published_at: str | None = None
@@ -60,6 +68,7 @@ class TemplateVersionInfo(BaseModel):
 class TemplateDetail(BaseModel):
     id: str
     name: str
+    unit_id: str = ""
     draft: str
     created_at: str
     updated_at: str
@@ -70,6 +79,7 @@ class TemplateVersion(BaseModel):
     id: str
     template_id: str
     template_name: str
+    unit_id: str = ""
     number: int
     published_at: str
     doc: TemplateDoc
@@ -95,12 +105,14 @@ def _draft_name(source: str) -> str:
 
 
 @router.get("/templates", summary="Hiring templates, with their latest published version")
-def list_templates(store: StoreDep) -> list[TemplateSummary]:
+def list_templates(store: StoreDep, narrowing: NarrowingDep) -> list[TemplateSummary]:
+    """With units on, the shared templates and your units' (all of them for install-wide staff)."""
     versions = store.published_versions()
+    seen = narrowing.reach.seen
     return [
         TemplateSummary.model_validate({**one, "versions": versions.get(one["id"], [])})
         for one in store.templates()
-        if not one["archived"]
+        if not one["archived"] and (seen is None or one["unit_id"] in seen)
     ]
 
 
@@ -120,7 +132,14 @@ def validate_template(body: TemplateSource) -> Checked:
 
 @router.post("/templates", status_code=201, summary="Make a template from YAML (saved as a draft)")
 def create_template(body: NewTemplate, principal: PrincipalDep, store: StoreDep) -> TemplateDetail:
-    template_id = store.add_template(body.name or _draft_name(body.source), body.source, actor=principal.actor)
+    if body.unit_id and not store.units_on():
+        raise HTTPException(status_code=409, detail="Units are off on this install.")
+    try:
+        template_id = store.add_template(
+            body.name or _draft_name(body.source), body.source, actor=principal.actor, unit_id=body.unit_id or ""
+        )
+    except UnitRefused as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     return TemplateDetail.model_validate(store.template(template_id))
 
 
@@ -155,8 +174,21 @@ def publish_template(
 
 
 @router.get("/template-versions/{version_id}", summary="One published version of a template")
-def get_template_version(version_id: str, store: StoreDep) -> TemplateVersion:
-    return _version(store, version_id)
+def get_template_version(
+    version_id: str, store: StoreDep, principal: PrincipalDep, narrowing: NarrowingDep
+) -> TemplateVersion:
+    """A version of a template you may see (your units' or a shared one), or one a case you take part
+    in follows. Any other answers as missing, as a version that does not exist does."""
+    found = store.template_version(version_id)
+    seen = narrowing.reach.seen
+    if found is not None and seen is not None and found[0]["unit_id"] not in seen:
+        user = principal.user
+        if user is None or not store.takes_part_in_version(user.id, version_id):
+            found = None
+    if found is None:
+        raise HTTPException(status_code=404, detail="No such template version.")
+    info, doc = found
+    return TemplateVersion(**info, doc=doc)
 
 
 def _version(store: Any, version_id: str) -> TemplateVersion:

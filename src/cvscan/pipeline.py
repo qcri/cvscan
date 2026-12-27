@@ -99,8 +99,12 @@ def ingest(
     attach_others: bool = True,
     lookup_scholar: Callable[[str, str | None], ScholarRecord | None] | None = None,
     on_result: Callable[[IngestResult], None] | None = None,
+    unit: str = "",
 ) -> list[IngestResult]:
     """Ingest each PDF in `paths`, returning one result per file in input order.
+
+    `unit` is the unit the documents sent with these CVs belong to (`cvscan.workflow.units`);
+    install-wide ('') by default. The unit's record of each candidate is the caller's to add.
 
     A file already in the store with identical content is reported as `unchanged` and not
     re-extracted unless `force` is set -- and never if its candidate is in `untouchable`, the ones
@@ -355,6 +359,7 @@ def ingest(
             # `sources` means the caller ingested copies, so the directories these sit in were made
             # by whatever wrote the copies rather than by whoever sent the application.
             as_a_batch=sources is not None,
+            unit=unit,
         )
 
     return [settled[path] for path in paths]
@@ -405,6 +410,7 @@ def attach_documents(
     ingested: Mapping[Path, str] | None = None,
     keep: bool = False,
     as_a_batch: bool = False,
+    unit: str = "",
 ) -> Attached:
     """Attach every non-CV PDF to the candidate whose CV shares its folder.
 
@@ -508,7 +514,7 @@ def attach_documents(
         document = SuppliedDocument(
             digest=digest, filename=path.name, source_path=str(at or path), bytes=size, found_at=stamp()
         )
-        match store.remember_document(owners[0], document):
+        match store.remember_document(owners[0], document, unit):
             case Attachment.attached:
                 attached += 1
             case Attachment.no_candidate:

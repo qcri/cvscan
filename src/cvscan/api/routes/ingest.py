@@ -3,6 +3,7 @@ the passes that recompute what is derived from stored extractions (review, resco
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from functools import partial
 from pathlib import Path
 from typing import Annotated
@@ -23,15 +24,26 @@ from ...pipeline import rescore as run_rescore
 from ...pipeline import review as run_review
 from ...scoring import Scorer
 from ...services.errors import NotConfigured
-from ...services.ingest import Upload
+from ...services.ingest import Upload, file_under
 from ...services.ingest import ingest_uploads as ingest_uploaded
 from ...services.profiles import profile_from_description
 from ...services.settings import scholar_lookup
 from ...sourcing import NothingFound, profile_id
-from ...store import Store
+from ...store import Store, UnitRefused
 from ...workflow.independence import ExposureSource
 from ...workflow.narrowing import Narrowing
-from ..access import NarrowingDep, Principal, PrincipalDep, refused_for, shown_assessment
+from ...workflow.units import RecordHow
+from ..access import (
+    INSTALL_WIDE_ONLY,
+    NarrowingDep,
+    Principal,
+    PrincipalDep,
+    left_out,
+    narrowing_now,
+    receiving_unit,
+    refused_for,
+    shown_assessment,
+)
 from ..deps import (
     ExtractorDep,
     SettingsDep,
@@ -81,17 +93,30 @@ def _discovery_note(found: Discovery) -> str:
     return f" ({'; '.join(notes)})" if notes else ""
 
 
+def _filed(file: Callable[[], object]) -> None:
+    """File what was just read into its unit; the unit archived meanwhile is a 409 that says the CVs
+    are read but in no unit, rather than an error that leaves the reader guessing."""
+    try:
+        file()
+    except UnitRefused as exc:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Read and stored, but not filed: {exc} In no unit until an admin files it.",
+        ) from exc
+
+
 def _after(store: Store, principal: Principal, narrowing: Narrowing) -> Narrowing:
     """What is hidden from the caller now that new records exist.
 
     A record just made can be the revised CV of a person the caller may not see, which the
-    narrowing worked out before it existed does not know about. Only someone already narrowed can be
-    narrowed by a new record (it is hidden as another record of a hidden person), so for everyone
-    else this costs nothing.
+    narrowing worked out before it existed does not know about; and with units on, the unit's new
+    records bring candidates into the caller's reach. Only someone already narrowed can be narrowed
+    by a new record (it is hidden as another record of a hidden person), so for everyone else this
+    costs nothing.
     """
     if not narrowing or principal.user is None:
         return narrowing
-    return store.narrowing_for(principal.user.id)
+    return narrowing_now(store, principal)
 
 
 def _ingest_response(
@@ -103,6 +128,7 @@ def _ingest_response(
     relative_to: Path | None = None,
     hidden: frozenset[str] = frozenset(),
     principal: Principal | None = None,
+    reachable: frozenset[str] | None = None,
 ) -> IngestResponse:
     """`principal`, when given, is recorded as shown the scores the response carries."""
     # Labels rather than bare basenames: a recursive scan holding `east/resume.pdf` and
@@ -150,7 +176,7 @@ def _ingest_response(
         failed=sum(1 for f in files if f.status == "failed"),
         ignored=ignored,
         unreadable=unreadable,
-        total_in_store=store.count(),
+        total_in_store=store.count() if reachable is None else len(reachable),
         files=files,
     )
 
@@ -167,9 +193,18 @@ def ingest_uploads(
     response: Response,
     files: Annotated[list[UploadFile], File(description="One or more PDF CVs.")],
     force: Annotated[bool, Query(description="Re-extract content already in the store.")] = False,
+    unit_id: Annotated[
+        str | None,
+        Query(
+            max_length=64,
+            description="With units on, the unit these CVs are for. Scoped staff with one unit may leave "
+            "it out; install-wide staff and admins who leave it out file the CVs under no unit.",
+        ),
+    ] = None,
 ) -> IngestResponse:
     if not files:
         raise HTTPException(status_code=422, detail="no files uploaded")
+    unit = receiving_unit(store, narrowing, unit_id)
     if settings.backend is Backend.sidecar:
         # An upload arrives without a sidecar and sidecar-only means never calling the model,
         # so every file would fail. Refuse the request instead, with the reason.
@@ -194,9 +229,15 @@ def ingest_uploads(
         ],
         extractor=extractor,
         force=force,
-        untouchable=narrowing.ids,
+        # Nobody rewrites a record hidden from them, or one outside their units: either is reported
+        # as unchanged, as a CV already in the store is.
+        untouchable=left_out(narrowing, store),
+        unit=unit,
     )
-    body = _ingest_response(results, store, hidden=_after(store, principal, narrowing).ids, principal=principal)
+    hidden_now = frozenset(_after(store, principal, narrowing).hidden)
+    _filed(lambda: file_under(store, results, unit, RecordHow.UPLOAD, actor=principal.actor, skip=hidden_now))
+    now = _after(store, principal, narrowing)
+    body = _ingest_response(results, store, hidden=now.ids, principal=principal, reachable=now.reachable)
     # 201 claims something was created; a batch of already-known CVs creates nothing.
     response.status_code = 201 if body.ingested else 200
     return body
@@ -214,9 +255,18 @@ def ingest_path(
     # in `auto` mode means paying for extraction of everything under the root.
     path: Annotated[str, Query(min_length=1, description="File or directory inside the server's CV root.")],
     force: Annotated[bool, Query()] = False,
+    unit_id: Annotated[
+        str | None,
+        Query(
+            max_length=64,
+            description="With units on, the unit these CVs are for. Scoped staff with one unit may leave "
+            "it out; install-wide staff and admins who leave it out file the CVs under no unit.",
+        ),
+    ] = None,
 ) -> IngestResponse:
     if settings.cv_root is None:
         raise HTTPException(status_code=404, detail="server-side ingest is disabled")
+    unit = receiving_unit(store, narrowing, unit_id)
     target = (settings.cv_root / path).resolve()
     # Containment check on the resolved path: without it, `?path=../../etc` would let a
     # caller walk the server's filesystem.
@@ -240,11 +290,15 @@ def ingest_path(
         extractor=extractor,
         scorer=Scorer(),
         force=force,
-        untouchable=narrowing.ids,
+        untouchable=left_out(narrowing, store),
+        unit=unit,
         # A research CV is featured on its h-index, so one that does not state it is looked up by
         # its ORCID as it lands, rather than waiting for a backfill nobody has scheduled.
         lookup_scholar=scholar_lookup(),
     )
+    hidden_now = frozenset(_after(store, principal, narrowing).hidden)
+    _filed(lambda: file_under(store, results, unit, RecordHow.INGEST, actor=principal.actor, skip=hidden_now))
+    now = _after(store, principal, narrowing)
     body = _ingest_response(
         results,
         store,
@@ -253,8 +307,9 @@ def ingest_path(
         # Relative to the root the caller addresses rather than to the target, so `?path=batch-3`
         # answers with "batch-3/east/cv.pdf" -- a name the next request can be made with.
         relative_to=settings.cv_root,
-        hidden=_after(store, principal, narrowing).ids,
+        hidden=now.ids,
         principal=principal,
+        reachable=now.reachable,
     )
     response.status_code = 201 if body.ingested else 200
     return body
@@ -263,6 +318,7 @@ def ingest_path(
 @router.post(
     "/review",
     tags=["ingest"],
+    dependencies=INSTALL_WIDE_ONLY,
     summary="Write the assessment and interview questions for candidates that lack them",
 )
 def review(store: StoreDep) -> dict[str, int]:
@@ -293,9 +349,16 @@ def make_profile(
     what the agent found. Takes a minute or two, and the connection is held for it. A description
     already profiled is served from the store unless `refresh` is set.
     """
-    # Before any work: a refresh rewrites the record, and nobody rewrites one hidden from them.
-    if (hidden := narrowing.hides(profile_id(request.description))) is not None:
+    unit = receiving_unit(store, narrowing, request.unit_id)
+    # Before any work: a refresh rewrites the record, and nobody rewrites one hidden from them by a
+    # case. A profile outside the caller's units is not refused: they describe the person in their
+    # own words, and finding the same person makes it theirs too, as re-sending a CV does. A
+    # refresh of it is refused all the same -- the record is not theirs to rewrite yet.
+    pid = profile_id(request.description)
+    if (hidden := narrowing.hidden.get(pid)) is not None:
         raise refused_for(hidden)
+    if request.refresh and narrowing.hides(pid) is not None and store.get(pid) is not None:
+        raise HTTPException(status_code=403, detail="Build it without a refresh first: it is not in your units yet.")
     try:
         made = profile_from_description(store, request.description, refresh=request.refresh)
     except NotConfigured as exc:
@@ -306,6 +369,12 @@ def make_profile(
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except (ChatUnavailable, ExtractionError) as exc:
         raise HTTPException(status_code=502, detail=f"could not build a profile: {exc}") from exc
+    # The person found may be someone a case hides from the caller (the same email as a candidate
+    # in it): refused before filing, so nothing is filed for a candidate left out.
+    if (hidden := _after(store, principal, narrowing).hidden.get(made.candidate.id)) is not None:
+        raise refused_for(hidden)
+    if unit:
+        _filed(lambda: store.add_record(made.candidate.id, unit, RecordHow.SOURCED, actor=principal.actor))
     if (hidden := _after(store, principal, narrowing).hides(made.candidate.id)) is not None:
         raise refused_for(hidden)
     if made.already:
@@ -314,6 +383,11 @@ def make_profile(
     return made.candidate
 
 
-@router.post("/rescore", tags=["ingest"], summary="Recompute rankings and scores from stored extractions")
+@router.post(
+    "/rescore",
+    tags=["ingest"],
+    dependencies=INSTALL_WIDE_ONLY,
+    summary="Recompute rankings and scores from stored extractions",
+)
 def rescore(store: StoreDep) -> RescoreResponse:
     return RescoreResponse(rescored=run_rescore(store, Scorer()))

@@ -44,6 +44,10 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
+class UnitGone(Exception):
+    """The unit an invite names does not exist or is archived."""
+
+
 def _user(row: sqlite3.Row) -> User:
     return User(
         id=row["id"],
@@ -52,6 +56,7 @@ def _user(row: sqlite3.Row) -> User:
         role=AccountRole(row["role"]),
         active=bool(row["active"]),
         created_at=row["created_at"],
+        all_units=bool(row["all_units"]),
     )
 
 
@@ -243,24 +248,57 @@ class AccountsMixin(StoreBase):
     # Invite and reset links
 
     def add_invite(
-        self, token: str, email: str, role: AccountRole, invited_by: str | None, *, actor: Actor
-    ) -> dict[str, str]:
+        self,
+        token: str,
+        email: str,
+        role: AccountRole,
+        invited_by: str | None,
+        *,
+        actor: Actor,
+        unit_id: str | None = None,
+    ) -> dict[str, str | None]:
+        """An invite link; with `unit_id`, the person joins that unit on accepting. The unit is
+        checked live in the same transaction: an archived unit takes no invites."""
         now = _now()
         invite_id = uuid.uuid4().hex
         expires = (now + timedelta(days=INVITE_DAYS)).isoformat()
         with self.connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            if unit_id is not None and (
+                conn.execute("SELECT 1 FROM units WHERE id = ? AND archived_at IS NULL", (unit_id,)).fetchone() is None
+            ):
+                raise UnitGone()
             conn.execute(
-                "INSERT INTO invites (id, token_hash, kind, email, role, invited_by, created_at, expires_at) "
-                "VALUES (?,?,'invite',?,?,?,?,?)",
-                (invite_id, token_digest(token), normal_email(email), role.value, invited_by, now.isoformat(), expires),
+                "INSERT INTO invites (id, token_hash, kind, email, role, invited_by, created_at, expires_at, unit_id) "
+                "VALUES (?,?,'invite',?,?,?,?,?,?)",
+                (
+                    invite_id,
+                    token_digest(token),
+                    normal_email(email),
+                    role.value,
+                    invited_by,
+                    now.isoformat(),
+                    expires,
+                    unit_id,
+                ),
             )
-            _record(conn, actor, "invite.created", None, invite=invite_id, email=normal_email(email), role=role.value)
+            _record(
+                conn,
+                actor,
+                "invite.created",
+                None,
+                invite=invite_id,
+                email=normal_email(email),
+                role=role.value,
+                **({"unit": unit_id} if unit_id else {}),
+            )
         return {
             "id": invite_id,
             "kind": "invite",
             "email": normal_email(email),
             "role": role.value,
             "expires_at": expires,
+            "unit_id": unit_id,
         }
 
     def add_reset(self, token: str, user_id: str, *, actor: Actor) -> dict[str, str] | None:
@@ -303,7 +341,7 @@ class AccountsMixin(StoreBase):
             # since the link was made; an invite keeps the email it was made for.
             rows = conn.execute(
                 "SELECT invites.id, kind, COALESCE(users.email, invites.email) AS email, invites.role, "
-                "invited_by, invites.created_at, expires_at FROM invites "
+                "invited_by, invites.created_at, expires_at, invites.unit_id FROM invites "
                 "LEFT JOIN users ON users.id = invites.user_id "
                 "WHERE used_at IS NULL ORDER BY invites.created_at DESC"
             ).fetchall()
@@ -312,7 +350,7 @@ class AccountsMixin(StoreBase):
     def unused_link(self, link_id: str) -> dict[str, str] | None:
         with self.connect() as conn:
             row = conn.execute(
-                "SELECT id, kind, email, role FROM invites WHERE id = ? AND used_at IS NULL", (link_id,)
+                "SELECT id, kind, email, role, unit_id FROM invites WHERE id = ? AND used_at IS NULL", (link_id,)
             ).fetchone()
         return dict(row) if row else None
 
@@ -348,7 +386,7 @@ class AccountsMixin(StoreBase):
         with self.connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
             row = conn.execute(
-                "SELECT id, kind, user_id, email, role FROM invites "
+                "SELECT id, kind, user_id, email, role, unit_id FROM invites "
                 "WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?",
                 (token_digest(token), _now().isoformat()),
             ).fetchone()
@@ -382,6 +420,32 @@ class AccountsMixin(StoreBase):
                 role=user.role.value,
                 invite=row["id"],
             )
+            # Joins the unit the invite named, if it is still live: an account is still made for
+            # an invite into a unit archived since, only without the unit.
+            if (
+                row["unit_id"]
+                and conn.execute(
+                    "SELECT 1 FROM units WHERE id = ? AND archived_at IS NULL", (row["unit_id"],)
+                ).fetchone()
+            ):
+                conn.execute(
+                    "INSERT INTO unit_members (unit_id, user_id, added_by, added_at) VALUES (?,?,?,?) "
+                    "ON CONFLICT DO NOTHING",
+                    (row["unit_id"], user.id, None, _now().isoformat()),
+                )
+                conn.execute(
+                    "INSERT INTO unit_events (at, actor_kind, actor_id, action, unit_id, user_id, detail) "
+                    "VALUES (?,?,?,?,?,?,?)",
+                    (
+                        _now().isoformat(),
+                        "invite",
+                        user.id,
+                        "member.added",
+                        row["unit_id"],
+                        user.id,
+                        json.dumps({"invite": row["id"]}),
+                    ),
+                )
             return user
 
     # History

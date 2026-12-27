@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Copy, LoaderCircle, MoreHorizontal, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -38,9 +39,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { UnitSelect } from "@/components/units/unit-select";
+import { useUnitChoice } from "@/components/units/use-unit-choice";
 import { api, unwrap } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
-import { useSession } from "@/lib/queries";
+import { useSession, useUnits } from "@/lib/queries";
 
 type Role = components["schemas"]["AccountRole"];
 type User = components["schemas"]["User"];
@@ -146,14 +149,22 @@ function InviteForm({ admin, onMade }: { admin: boolean; onMade: (link: MadeLink
   const client = useQueryClient();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("member");
+  const units = useUnits();
+  // Scoped staff invite into one of their units; with only one, it is that one.
+  const unitChoice = useUnitChoice(units, units.units);
   const invite = useMutation({
     mutationFn: async () =>
-      unwrap(await api.POST("/invites", { body: { email: email.trim(), role } })),
+      unwrap(
+        await api.POST("/invites", {
+          body: { email: email.trim(), role, unit_id: unitChoice.unit || null },
+        }),
+      ),
     onSuccess: (created) => {
+      const into = units.units.find((one) => one.id === created.unit_id)?.name;
       onMade({
         kind: "invite",
         url: `${window.location.origin}/invite/${created.token}`,
-        who: `${created.email}, as ${roleLabel(created.role).toLowerCase()}`,
+        who: `${created.email}, as ${roleLabel(created.role).toLowerCase()}${into ? `, joining ${into}` : ""}`,
       });
       setEmail("");
       void client.invalidateQueries({ queryKey: ["invites"] });
@@ -192,16 +203,41 @@ function InviteForm({ admin, onMade }: { admin: boolean; onMade: (link: MadeLink
             <RoleSelect id="invite-role" value={role} onChange={setRole} />
           </div>
         )}
+        {unitChoice.pick && (
+          <div className="space-y-1.5">
+            <Label htmlFor="invite-unit">Unit</Label>
+            <UnitSelect
+              id="invite-unit"
+              units={units.units}
+              value={unitChoice.value}
+              onChange={unitChoice.choose}
+              none={units.everything ? "No unit" : undefined}
+            />
+          </div>
+        )}
         <div className="space-y-1.5">
           <Label aria-hidden className="invisible">
             Send
           </Label>
-          <Button type="submit" disabled={invite.isPending || !email.trim()}>
+          <Button
+            type="submit"
+            disabled={invite.isPending || !email.trim() || unitChoice.unit === null}
+          >
             {invite.isPending && <LoaderCircle className="animate-spin" data-icon="inline-start" />}
             Make invite link
           </Button>
         </div>
       </form>
+      {unitChoice.none && (
+        <p className="text-xs text-muted-foreground">
+          You have no unit to invite people into yet. Ask an admin to grant you one.
+        </p>
+      )}
+      {unitChoice.stale && (
+        <p className="text-xs text-muted-foreground" role="status">
+          That unit is no longer available: choose another.
+        </p>
+      )}
       <p className="text-xs text-muted-foreground">
         {admin
           ? ROLES.find((one) => one.value === role)?.hint
@@ -213,6 +249,7 @@ function InviteForm({ admin, onMade }: { admin: boolean; onMade: (link: MadeLink
 
 function PendingLinks({ admin }: { admin: boolean }) {
   const client = useQueryClient();
+  const units = useUnits();
   const invites = useQuery({
     queryKey: ["invites"],
     queryFn: async () => unwrap(await api.GET("/invites")),
@@ -253,6 +290,12 @@ function PendingLinks({ admin }: { admin: boolean }) {
                     {one.kind === "reset"
                       ? "Password reset"
                       : `Joining as ${roleLabel(one.role).toLowerCase()}`}
+                    {one.unit_id && (
+                      <span className="text-muted-foreground">
+                        {" "}
+                        · {units.units.find((unit) => unit.id === one.unit_id)?.name ?? "a unit"}
+                      </span>
+                    )}
                   </TableCell>
                   <TableCell className="tabular-nums">
                     {expired ? <Badge variant="outline">Expired</Badge> : day(one.expires_at)}
@@ -618,6 +661,17 @@ function History() {
   );
 }
 
+/** To the Units page: always for admins (who turn units on there), for staff once units are on. */
+function UnitsLink({ admin }: { admin: boolean }) {
+  const units = useUnits();
+  if (!admin && !units.on) return null;
+  return (
+    <Button variant="outline" asChild>
+      <Link href="/people/units">Units</Link>
+    </Button>
+  );
+}
+
 /** Admins manage everyone; staff see who has an account and invite members. */
 export function PeoplePage() {
   const session = useSession();
@@ -635,13 +689,16 @@ export function PeoplePage() {
   const admin = role === "admin";
   return (
     <main className="mx-auto w-full max-w-[960px] flex-1 space-y-8 px-4 py-6 sm:px-6">
-      <div>
-        <h1 className="text-lg font-semibold tracking-tight">People</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {admin
-            ? "Who can sign in, and what each role may see."
-            : "Who has an account. You can invite members to evaluate."}
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-lg font-semibold tracking-tight">People</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {admin
+              ? "Who can sign in, and what each role may see."
+              : "Who has an account. You can invite members to evaluate."}
+          </p>
+        </div>
+        <UnitsLink admin={admin} />
       </div>
       <InviteForm admin={admin} onMade={setLink} />
       <PendingLinks admin={admin} />

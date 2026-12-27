@@ -33,7 +33,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 
 from ..accounts import CORPUS_ROLES, AccountRole, Actor, User
 from ..workflow.independence import ExposureKind, ExposureSource
-from ..workflow.narrowing import NOT_NARROWED, Hidden, Narrowing
+from ..workflow.narrowing import NOT_NARROWED, Hidden, Narrowing, Why
+from ..workflow.units import EVERYTHING, INSTALL_WIDE
 from .deps import SettingsDep, StoreDep
 
 SESSION_HEADER = "x-cvscan-session"
@@ -119,6 +120,26 @@ ROUTE_ACCESS: dict[tuple[str, str], Access] = {
     ("PATCH", "/users/{user_id}"): Access.ADMIN,
     ("POST", "/users/{user_id}/reset"): Access.ADMIN,
     ("GET", "/account-events"): Access.ADMIN,
+    # Units (step 4b): admins keep them and say who uses which CV database; staff see theirs, add
+    # people to them and keep their records. Units need accounts, so never before accounts exist.
+    ("GET", "/units/status"): Access.PEOPLE,
+    ("POST", "/units/on"): Access.ADMIN,
+    ("GET", "/units"): Access.PEOPLE,
+    ("POST", "/units"): Access.ADMIN,
+    ("PATCH", "/units/{unit_id}"): Access.ADMIN,
+    ("POST", "/units/{unit_id}/archive"): Access.ADMIN,
+    ("GET", "/units/{unit_id}/people"): Access.PEOPLE,
+    ("PUT", "/units/{unit_id}/grants/{user_id}"): Access.ADMIN,
+    ("DELETE", "/units/{unit_id}/grants/{user_id}"): Access.ADMIN,
+    ("PUT", "/users/{user_id}/all-units"): Access.ADMIN,
+    ("POST", "/units/{unit_id}/members"): Access.PEOPLE,
+    ("DELETE", "/units/{unit_id}/members/{user_id}"): Access.PEOPLE,
+    ("GET", "/unit-events"): Access.ADMIN,
+    ("GET", "/units/unfiled"): Access.ADMIN,
+    ("POST", "/units/{unit_id}/file-unfiled"): Access.ADMIN,
+    ("GET", "/candidates/{candidate_id}/units"): Access.PEOPLE,
+    ("POST", "/candidates/{candidate_id}/units"): Access.PEOPLE,
+    ("POST", "/candidates/{candidate_id}/units/{unit_id}/archive"): Access.PEOPLE,
     # Hiring templates: admins write them; staff read the published ones to open a case.
     ("GET", "/templates"): Access.PEOPLE,
     ("GET", "/template-versions/{version_id}"): Access.PEOPLE,
@@ -231,12 +252,95 @@ def narrowing_of(request: Request, store) -> Narrowing:
     cached = getattr(request.state, "narrowing", None)
     if cached is not None:
         return cached
-    principal = get_principal(request)
-    found = NOT_NARROWED
-    if principal.user is not None and principal.user.role in CORPUS_ROLES:
-        found = store.narrowing_for(principal.user.id)
+    found = narrowing_now(store, get_principal(request))
     request.state.narrowing = found
     return found
+
+
+def narrowing_now(store, principal: Principal) -> Narrowing:
+    """What is kept from this person as the store stands now: what their cases hide, and, with a
+    scope, everything outside their units. Only a person is narrowed: the service and the shared
+    password before accounts have no part in any case, and a member sees no corpus to narrow."""
+    if principal.user is None or principal.user.role not in CORPUS_ROLES:
+        return NOT_NARROWED
+    found = store.narrowing_for(principal.user.id)
+    reach = store.reach_for(principal.user)
+    if not reach.everything:
+        found = found.within(reach, store.candidates_in(reach))
+    return found
+
+
+def receiving_unit(store, narrowing: Narrowing, asked: str | None) -> str:
+    """The unit new candidates are filed under (an upload, an ingest, a sourced profile).
+
+    Units off: none ('') -- and a unit asked for is refused rather than ignored. Install-wide
+    staff and admins: the unit asked for, which must be live, or none (they file install-wide).
+    Scoped staff: one of their units -- the one asked for, or their only one.
+    """
+    if not store.units_on():
+        if asked:
+            raise HTTPException(status_code=409, detail="Units are off on this install.")
+        return INSTALL_WIDE
+    reach = narrowing.reach
+    if reach.everything:
+        if not asked:
+            return INSTALL_WIDE
+        unit = store.unit(asked)
+        if unit is None or unit.archived_at is not None:
+            raise HTTPException(status_code=422, detail="No such unit, or it is archived.")
+        return asked
+    mine = reach.units or frozenset()
+    if asked:
+        if asked not in mine:
+            raise HTTPException(status_code=403, detail="You can add candidates only to your own units.")
+        return asked
+    if len(mine) == 1:
+        return next(iter(mine))
+    if not mine:
+        raise HTTPException(status_code=403, detail="You have no unit to add candidates to. Ask an admin.")
+    names = ", ".join(sorted(unit.name for unit in store.units() if unit.id in mine))
+    raise HTTPException(status_code=422, detail=f"Say which of your units these are for: {names}.")
+
+
+def left_out(narrowing: Narrowing, store) -> frozenset[str]:
+    """Every candidate a list must leave out for this person: those a case hides, and, with a
+    scope, those outside their units -- for the lists that take ids to leave out rather than the
+    reach (similar candidates, duplicates)."""
+    if narrowing.reachable is None:
+        return narrowing.ids
+    return narrowing.ids | (store.candidates_in(EVERYTHING) - narrowing.reachable)
+
+
+def writing_unit(store, narrowing: Narrowing, candidate_id: str, asked: str | None) -> str:
+    """The unit something written about a candidate goes into (a tag, a document).
+
+    Install-wide: the unit asked for, if the candidate has a record there, else install-wide ('').
+    Scoped: one of the person's units with a record of the candidate -- the one asked for, or the
+    only one; with several and none asked, the person is asked to choose. A unit given by the
+    client is always checked, never trusted.
+    """
+    reach = narrowing.reach
+    live = {unit.id for unit in store.units()}
+    # Live records in live units only: nothing new is written into an archived unit.
+    held = {
+        record.unit_id: record.unit_name
+        for record in store.records_of(candidate_id, reach.seen)
+        if record.unit_id in live
+    }
+    if asked is not None:
+        if asked == INSTALL_WIDE and reach.everything:
+            return INSTALL_WIDE
+        if asked not in held:
+            raise HTTPException(status_code=403, detail="That unit has no record of this candidate that you can use.")
+        return asked
+    if reach.everything:
+        return INSTALL_WIDE
+    if len(held) == 1:
+        return next(iter(held))
+    if not held:  # pragma: no cover - a candidate out of reach is refused before any route runs
+        raise HTTPException(status_code=404, detail="No such candidate.")
+    names = ", ".join(sorted(held.values()))
+    raise HTTPException(status_code=422, detail=f"Say which of your units this is for: {names}.")
 
 
 def get_narrowing(request: Request, store: StoreDep) -> Narrowing:
@@ -252,6 +356,10 @@ def refused_for(hidden: Hidden) -> HTTPException:
     A 403 rather than a 404: the person already knows of the candidate through the case, so
     saying the record exists tells them nothing, and saying why tells them where to go.
     """
+    if hidden.why is Why.OUT_OF_REACH:
+        # As if it did not exist: the same answer as an unknown id, so nothing about another
+        # unit's candidates can be learned by asking.
+        return HTTPException(status_code=404, detail="No such candidate.")
     detail: dict[str, str | None] = {"message": hidden.sentence(), "why": hidden.why.value, "case_id": hidden.case_id}
     return HTTPException(status_code=403, detail=detail)
 
@@ -273,3 +381,14 @@ def get_principal(request: Request) -> Principal:
 
 
 PrincipalDep = Annotated[Principal, Depends(get_principal)]
+
+
+def install_wide(narrowing: NarrowingDep) -> None:
+    """Refuse work over the whole CV database (embedding it, rescoring it, looking every candidate
+    up) to staff whose CV database is only their units': it would act on, and count, candidates
+    that are not theirs."""
+    if not narrowing.reach.everything:
+        raise HTTPException(status_code=403, detail="This works on the whole CV database: ask an admin.")
+
+
+INSTALL_WIDE_ONLY = [Depends(install_wide)]

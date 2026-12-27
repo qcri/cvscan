@@ -1,4 +1,10 @@
-"""The reviewer's own labels on candidates. Never derived from the CV, so they survive rescoring."""
+"""The reviewer's own labels on candidates. Never derived from the CV, so they survive rescoring.
+
+With units, a tag belongs to the unit that wrote it (`''` is install-wide). Readers pass `seen`, the
+units whose tags they may see (None: all of them, for install-wide staff and admins, and for an
+install without units); writers pass the `unit` the tag goes into and, removing, the units they may
+change. The same word in two units is two tags, shown once to someone who sees both.
+"""
 
 from __future__ import annotations
 
@@ -21,10 +27,22 @@ def _clean_tags(tags: Iterable[str]) -> list[tuple[str, str]]:
     return [(display, norm) for norm, display in seen.items()]
 
 
+def seen_sql(seen: frozenset[str] | None, column: str = "unit_id") -> tuple[str, list[str]]:
+    """The `AND ...` clause keeping the tags of the units in `seen`, and its parameters."""
+    if seen is None:
+        return "", []
+    if not seen:
+        return " AND 0", []
+    units = sorted(seen)
+    return f" AND {column} IN ({','.join('?' * len(units))})", units
+
+
 class TagsMixin(StoreBase):
     """Adding, removing and reading tags."""
 
-    def add_tags(self, candidate_id: str, tags: Iterable[str]) -> list[str] | None:
+    def add_tags(
+        self, candidate_id: str, tags: Iterable[str], unit: str = "", seen: frozenset[str] | None = None
+    ) -> list[str] | None:
         """Tag a candidate, returning every tag it now carries, or None if there is no such record.
 
         Checked rather than trusted, because a mistyped id would otherwise leave an annotation
@@ -39,49 +57,54 @@ class TagsMixin(StoreBase):
             conn.executemany(
                 # The first spelling of a tag wins for display, so "Shortlist" typed once does not
                 # flip to "shortlist" because someone later typed it in lower case.
-                "INSERT INTO tags (candidate_id, tag, tag_norm, added_at) "
-                "SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM candidates WHERE id = ?) "
-                "ON CONFLICT(candidate_id, tag_norm) DO NOTHING",
-                [(candidate_id, tag, norm, now, candidate_id) for tag, norm in cleaned],
+                "INSERT INTO tags (candidate_id, unit_id, tag, tag_norm, added_at) "
+                "SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM candidates WHERE id = ?) "
+                "ON CONFLICT(candidate_id, unit_id, tag_norm) DO NOTHING",
+                [(candidate_id, unit, tag, norm, now, candidate_id) for tag, norm in cleaned],
             )
             # Read back in the same transaction, which by now holds the write lock: whatever it
             # says is what the inserts above were applied against.
             if conn.execute("SELECT 1 FROM candidates WHERE id = ?", (candidate_id,)).fetchone() is None:
                 return None
-            rows = conn.execute(
-                "SELECT tag FROM tags WHERE candidate_id = ? ORDER BY tag_norm", (candidate_id,)
-            ).fetchall()
-        return [row["tag"] for row in rows]
+        return self.tags_for(candidate_id, seen)
 
-    def remove_tags(self, candidate_id: str, tags: Iterable[str]) -> list[str]:
-        """Untag a candidate, returning what is left on it."""
+    def remove_tags(
+        self,
+        candidate_id: str,
+        tags: Iterable[str],
+        seen: frozenset[str] | None = None,
+        *,
+        read: frozenset[str] | None = None,
+    ) -> list[str]:
+        """Untag a candidate in the units the person may change (`seen`), returning what is left on
+        it that they may read (`read`; by default `seen`). Another unit's tag of the same word, and
+        an install-wide one for scoped staff, stays."""
         cleaned = _clean_tags(tags)
+        clause, units = seen_sql(seen)
         with self.connect() as conn:
             conn.executemany(
-                "DELETE FROM tags WHERE candidate_id = ? AND tag_norm = ?",
-                [(candidate_id, norm) for _, norm in cleaned],
+                f"DELETE FROM tags WHERE candidate_id = ? AND tag_norm = ?{clause}",
+                [(candidate_id, norm, *units) for _, norm in cleaned],
             )
-        return self.tags_for(candidate_id)
+        return self.tags_for(candidate_id, read if read is not None else seen)
 
-    def tags_for(self, candidate_id: str) -> list[str]:
-        with self.connect() as conn:
-            rows = conn.execute(
-                "SELECT tag FROM tags WHERE candidate_id = ? ORDER BY tag_norm", (candidate_id,)
-            ).fetchall()
-        return [row["tag"] for row in rows]
+    def tags_for(self, candidate_id: str, seen: frozenset[str] | None = None) -> list[str]:
+        return self.tags_for_many([candidate_id], seen).get(candidate_id, [])
 
-    def tags_for_many(self, candidate_ids: Sequence[str]) -> dict[str, list[str]]:
+    def tags_for_many(self, candidate_ids: Sequence[str], seen: frozenset[str] | None = None) -> dict[str, list[str]]:
         """Tags for a page of candidates in one query, rather than one query per card."""
         if not candidate_ids:
             return {}
-        found: dict[str, list[str]] = {}
+        clause, units = seen_sql(seen)
+        found: dict[str, dict[str, str]] = {}
         with self.connect() as conn:
-            for chunk in _chunked(list(candidate_ids), MAX_PARAMETERS):
+            for chunk in _chunked(list(candidate_ids), max(100, MAX_PARAMETERS - len(units))):
                 rows = conn.execute(
-                    f"SELECT candidate_id, tag FROM tags WHERE candidate_id IN ({','.join('?' * len(chunk))}) "
-                    "ORDER BY tag_norm",
-                    chunk,
+                    f"SELECT candidate_id, tag, tag_norm FROM tags WHERE candidate_id IN ({','.join('?' * len(chunk))})"
+                    f"{clause} ORDER BY tag_norm, added_at",
+                    [*chunk, *units],
                 ).fetchall()
                 for row in rows:
-                    found.setdefault(row["candidate_id"], []).append(row["tag"])
-        return found
+                    # One word in two units reads once, in its first spelling.
+                    found.setdefault(row["candidate_id"], {}).setdefault(row["tag_norm"], row["tag"])
+        return {candidate_id: list(tags.values()) for candidate_id, tags in found.items()}

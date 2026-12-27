@@ -74,6 +74,25 @@ the stored schema; the store upgrades itself when opened, and the notes say when
     filter now takes in the person's other records; `position_ref` and `mine: to_decide` on
     `/assignments/mine`. No schema change.
 
+- **Units** ([docs/units.md](docs/units.md)), the second part of the fourth step: departments,
+  labs or teams, each with its own part of the CV database. Off until an admin turns them on, and
+  then for good; staff whose accounts are active at that moment keep the whole database.
+  - A candidate belongs to the units that have a record of them: received there, built for them,
+    referred, or added by hand. The CV and its extraction are shared, so nothing is read twice.
+  - Staff granted some units see only those units' candidates, tags, saved positions, documents,
+    templates and cases. Others' candidates answer *not found*; counts and facets cover only theirs.
+    The assistant and whole-database jobs (embeddings, rescoring, the review, publication lookups)
+    stay with admins and staff who see every unit.
+  - A Units page under People: make, rename and archive units, grants, each unit's people, filing
+    the candidates from before units. Unit pickers in the Library, on Start a case, Save as a
+    position and New template; a units line with **Add or refer** on the candidate's page; invites
+    into a unit. `cvscan units …` and `cvscan ingest --unit`.
+  - Every change goes into a unit history (`GET /unit-events`, `cvscan units history`).
+  - Schema: new tables `units`, `unit_members`, `unit_grants`, `candidate_units` and `unit_events`;
+    new columns `users.all_units`, `invites.unit_id` and `templates.unit_id`; `tags`,
+    `saved_positions` and `documents` are rebuilt with a `unit_id` in their keys. All done when the
+    store is opened, with existing rows install-wide. No schema version change.
+
 - **Private conversations.** With accounts, each chat conversation is visible only to the person
   who started it, admins included ([docs/chat.md](docs/chat.md)). The ones from before accounts go
   to the first admin, and the account history says so. Without accounts nothing changes.
