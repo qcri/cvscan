@@ -42,7 +42,8 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { candidateHref, listHref, useFilters } from "@/hooks/use-filters";
-import { api, unwrap } from "@/lib/api/client";
+import { HiddenHere, hiddenFrom } from "@/components/hiring/hidden-here";
+import { type ApiError, api, unwrap } from "@/lib/api/client";
 import type { Candidate } from "@/lib/api/types";
 import { candidateFacts, indexPositions } from "@/lib/present";
 import {
@@ -374,6 +375,15 @@ export function CandidateView({
       <div>
         <div className="border-b px-4 py-2 sm:px-6">{toolbar}</div>
         <ViewSkeleton />
+      </div>
+    );
+  if (candidate.isError && hiddenFrom(candidate.error))
+    return (
+      <div>
+        <div className="border-b px-4 py-2 sm:px-6">{toolbar}</div>
+        <div className="p-6">
+          <HiddenHere error={candidate.error as ApiError} />
+        </div>
       </div>
     );
   if (candidate.isError)

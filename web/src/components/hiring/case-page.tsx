@@ -39,6 +39,7 @@ import { api, ApiError, unwrap } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { useSession } from "@/lib/queries";
 import { cn } from "cn";
+import { IndependenceWarning } from "./independence";
 import { StageControls } from "./stage-controls";
 import {
   day,
@@ -294,6 +295,19 @@ function AddPerson({
   });
   const people = (users.data ?? []).filter((one) => one.active);
   const ready = userId && (!replacing || (replaces && reason.trim()));
+  // Before assigning an evaluator: would they be independent? What cvscan has already shown them
+  // that this stage withholds, so the coordinator decides knowing it.
+  const preview = useQuery({
+    queryKey: ["independence", detail.id, stage, userId],
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/cases/{case_id}/stages/{idx}/independence", {
+          params: { path: { case_id: detail.id, idx: Number(stage) }, query: { user_id: userId } },
+        }),
+      ),
+    enabled: open && role === "evaluator" && Boolean(userId),
+  });
+  const chosenName = people.find((one) => one.id === userId)?.name ?? "This person";
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent>
@@ -415,6 +429,9 @@ function AddPerson({
                 </>
               )}
             </div>
+          )}
+          {role === "evaluator" && preview.data && (
+            <IndependenceWarning notes={preview.data} who={chosenName} />
           )}
           <p className="text-xs text-muted-foreground">{ROLE_HINT[role]}</p>
         </form>

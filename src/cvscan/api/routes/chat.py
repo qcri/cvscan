@@ -13,21 +13,32 @@ from __future__ import annotations
 import json
 import queue
 import threading
-from collections.abc import Iterator
+from collections.abc import Callable, Iterable, Iterator
 from contextlib import suppress
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 
-from ...chat import Agent, Answer, ChatBusy, ChatGone, ChatSettings, ChatUnavailable, Progress, mentioned
+from ...chat import (
+    Agent,
+    Answer,
+    ChatBusy,
+    ChatGone,
+    ChatSettings,
+    ChatUnavailable,
+    Mentions,
+    Progress,
+    mentioned,
+)
 from ...models import Candidate
 from ...pipeline import answer as run_answer
 from ...pipeline import claim_conversation
 from ...services.listing import candidate_groups
 from ...services.positions import saved_groups
 from ...store import EVERYONE, ChatSession, Store
-from ..access import Principal, PrincipalDep
+from ...workflow.independence import ExposureSource
+from ..access import NarrowingDep, Principal, PrincipalDep, shown_assessment
 from ..deps import (
     AgentDep,
     ChatSettingsDep,
@@ -46,6 +57,28 @@ from ..schemas import (
 )
 
 router = APIRouter()
+
+
+#: Why the assistant is off for someone with a part in a hiring case that narrows what they see.
+CHAT_NARROWED = (
+    "The assistant is off for you while you evaluate a candidate blind, owe a conflict-of-interest declaration, "
+    "or have a declared conflict: it reads every record in cvscan and cannot leave one candidate out. It comes "
+    "back once your cases no longer hide anyone from you."
+)
+
+
+def not_narrowed(narrowing: NarrowingDep) -> None:
+    """Refuse the assistant to someone the corpus hides any candidate from.
+
+    The agent has a shell over the whole store, so no filter on its inputs could keep a hidden
+    candidate out of what it reads or says. Listing, renaming and deleting one's conversations stay
+    open; reading one, starting one and asking do not.
+    """
+    if narrowing:
+        raise HTTPException(status_code=403, detail={"message": CHAT_NARROWED, "why": "chat", "case_id": None})
+
+
+NOT_NARROWED_ONLY = [Depends(not_narrowed)]
 
 
 #: Events a streamed turn may hold for a reader that is behind. Deep enough that a reader keeping
@@ -128,6 +161,60 @@ def _about_to_ask(store: Store, session_id: str, chat: ChatSettings, principal: 
         raise HTTPException(status_code=409, detail=chat.why_not_ready())
 
 
+def _answered(store: Store, principal: Principal, session_id: str, reply: Answer) -> AnswerResponse:
+    """The answer as sent, after recording whom it put in front of the asker.
+
+    That is the conversation's candidates, read after the turn since a turn can add some, and anyone
+    else in cvscan the answer names: the assistant reads every record, not only the conversation's.
+    Recorded once the answer exists, not when the question arrives, so a turn that fails records
+    nothing it did not show.
+    """
+    about = _spoken_about(store, session_id)
+    named = {one.id for one in mentioned(reply.text, store.iter_candidates())} if reply.text else set()
+    shown_assessment(principal, store, [*(one.id for one in about), *sorted(named)], ExposureSource.CHAT)
+    return _answer_response(reply, about)
+
+
+class _Witness:
+    """Records, as a streamed turn goes, what it puts in front of the asker.
+
+    A stream shows text before it has an answer, and may never get one, so waiting for the answer
+    would miss what a failed turn showed and date the rest too late (after an evaluation submitted
+    in between). The conversation's candidates are recorded with the first thing shown, and anyone
+    else in cvscan as soon as the text names them.
+    """
+
+    #: How much text before each new piece is searched again, for a name split across two pieces.
+    OVERLAP = 120
+
+    def __init__(self, store: Store, principal: Principal, session_id: str) -> None:
+        self._store, self._principal, self._session_id = store, principal, session_id
+        self._started = False
+        self._said = ""
+        self._mentions: Mentions | None = None
+        self._recorded: set[str] = set()
+
+    def shown(self, text: str = "") -> None:
+        if self._principal.user is None:
+            return
+        if not self._started:
+            self._started = True
+            session = self._store.chat_session(self._session_id, with_messages=False)
+            self._record(session.candidate_ids if session else [])
+        if text:
+            start = max(0, len(self._said) - self.OVERLAP)
+            self._said += text
+            if self._mentions is None:
+                self._mentions = Mentions(self._store.iter_candidates())
+            self._record([one.id for one in self._mentions.of(self._said[start:])])
+
+    def _record(self, candidate_ids: Iterable[str]) -> None:
+        new = [one for one in candidate_ids if one not in self._recorded]
+        if new:
+            self._recorded.update(new)
+            shown_assessment(self._principal, self._store, new, ExposureSource.CHAT)
+
+
 def _spoken_about(store: Store, session_id: str) -> list[Candidate]:
     """The conversation's candidates, read after the turn so the links in an answer name the people
     the turn was actually about rather than the ones it was about when the request arrived."""
@@ -138,7 +225,13 @@ def _spoken_about(store: Store, session_id: str) -> list[Candidate]:
     return [found[one] for one in session.candidate_ids if one in found]
 
 
-@router.post("/chats", tags=["chat"], summary="Open a conversation about some candidates", status_code=201)
+@router.post(
+    "/chats",
+    tags=["chat"],
+    dependencies=NOT_NARROWED_ONLY,
+    summary="Open a conversation about some candidates",
+    status_code=201,
+)
 def start_chat(body: ChatStart, store: StoreDep, principal: PrincipalDep) -> ChatSessionResponse:
     """The conversation exists from here, owned by whoever opened it; asking it something is a
     separate call."""
@@ -167,7 +260,9 @@ def list_chats(
     return [_session_response(one) for one in found[:limit]]
 
 
-@router.get("/chat-groups", tags=["chat"], summary="The groups a conversation can be about")
+@router.get(
+    "/chat-groups", tags=["chat"], dependencies=NOT_NARROWED_ONLY, summary="The groups a conversation can be about"
+)
 def chat_groups(store: StoreDep) -> list[ChatGroup]:
     """Everyone, then each position people hold in the ladders' order, then the saved positions
     somebody fits, then Featured and No open position: `services.listing.candidate_groups` over the
@@ -176,9 +271,14 @@ def chat_groups(store: StoreDep) -> list[ChatGroup]:
     return [ChatGroup(name=name, ids=ids) for name, ids in groups.items()]
 
 
-@router.get("/chats/{session_id}", tags=["chat"], summary="One conversation with its transcript")
+@router.get(
+    "/chats/{session_id}", tags=["chat"], dependencies=NOT_NARROWED_ONLY, summary="One conversation with its transcript"
+)
 def get_chat(session_id: str, store: StoreDep, principal: PrincipalDep) -> ChatSessionResponse:
-    return _session_response(_chat(store, session_id, principal), _spoken_about(store, session_id))
+    session = _chat(store, session_id, principal)
+    # The transcript is the assistant's reading of these candidates: cvscan's opinion, like a score.
+    shown_assessment(principal, store, session.candidate_ids, ExposureSource.CHAT)
+    return _session_response(session, _spoken_about(store, session_id))
 
 
 @router.patch("/chats/{session_id}", tags=["chat"], summary="Rename a conversation")
@@ -197,7 +297,12 @@ def delete_chat(session_id: str, store: StoreDep, principal: PrincipalDep) -> De
     return DeleteResponse(deleted=session_id)
 
 
-@router.post("/chats/{session_id}/messages", tags=["chat"], summary="Ask the conversation a question")
+@router.post(
+    "/chats/{session_id}/messages",
+    tags=["chat"],
+    dependencies=NOT_NARROWED_ONLY,
+    summary="Ask the conversation a question",
+)
 def ask(
     session_id: str,
     body: Question,
@@ -226,7 +331,7 @@ def ask(
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     except Exception as exc:  # a runtime that dies, a route that 400s, a timeout
         raise HTTPException(status_code=502, detail=f"the agent could not answer: {exc}") from exc
-    return _answer_response(reply, _spoken_about(store, session_id))
+    return _answered(store, principal, session_id, reply)
 
 
 def _turn(
@@ -236,6 +341,7 @@ def _turn(
     *,
     chat: ChatSettings,
     agent: Agent | None,
+    principal: Principal,
     holding: str | None = None,
 ) -> Iterator[str]:
     """Start one turn and return its events as they happen: what the agent writes and does, then
@@ -269,6 +375,8 @@ def _turn(
                 with suppress(queue.Full):
                     events.put_nowait((name, payload))
 
+    witness = _Witness(store, principal, session_id)
+
     def watch(progress: Progress) -> None:
         if progress.step is not None:
             tell("step", {"tool": progress.step.tool, "detail": progress.step.detail})
@@ -278,7 +386,7 @@ def _turn(
     def work() -> None:
         try:
             reply = run_answer(store, session_id, question, settings=chat, agent=agent, watch=watch, holding=holding)
-            tell("answer", _answer_response(reply, _spoken_about(store, session_id)).model_dump())
+            tell("answer", _answered(store, principal, session_id, reply).model_dump())
         except ChatBusy as exc:
             tell("error", {"detail": str(exc)})
         except Exception as exc:  # reported to the caller as an event; the turn is stored either way
@@ -298,11 +406,25 @@ def _turn(
         if holding is not None:
             store.release_chat(session_id, holding)
         raise
-    return _drain(events, worker)
+
+    def sent(name: str, payload: object) -> None:
+        """What reached the asker: recorded on delivery, so progress dropped on the way is not."""
+        if isinstance(payload, dict):
+            # A step is shown too: its detail is on the asker's screen as it runs.
+            witness.shown(str(payload.get("text") or payload.get("detail") or "") if name in ("text", "step") else "")
+
+    return _drain(events, worker, sent)
 
 
-def _drain(events: queue.Queue[tuple[str, object] | None], worker: threading.Thread) -> Iterator[str]:
-    """What the worker queues, as server-sent events, until it has nothing left to say."""
+def _drain(
+    events: queue.Queue[tuple[str, object] | None],
+    worker: threading.Thread,
+    sent: Callable[[str, object], None] | None = None,
+) -> Iterator[str]:
+    """What the worker queues, as server-sent events, until it has nothing left to say.
+
+    `sent` hears of each progress event as it is handed on to the asker.
+    """
     silent = 0.0
     while True:
         try:
@@ -324,12 +446,19 @@ def _drain(events: queue.Queue[tuple[str, object] | None], worker: threading.Thr
         name, payload = event
         # `json.dumps` for the data line whatever it holds: an SSE frame ends at a blank line, and a
         # newline inside a payload written raw would end it early and truncate the answer.
+        # Reported as it is handed to the server, not after the reader comes back for more: one who
+        # hangs up straight after a frame would otherwise go unrecorded. A frame lost to a socket
+        # that has just died is counted; the generator cannot tell, and counting errs on the side
+        # of saying what may have been seen. Progress dropped from the queue is never reported.
+        if sent is not None and name in ("text", "step"):
+            sent(name, payload)
         yield f"event: {name}\ndata: {json.dumps(payload)}\n\n"
 
 
 @router.post(
     "/chats/{session_id}/messages/stream",
     tags=["chat"],
+    dependencies=NOT_NARROWED_ONLY,
     summary="Ask, and watch the turn as it happens",
     response_class=StreamingResponse,
 )
@@ -359,7 +488,7 @@ def ask_streaming(
     except ChatGone as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return StreamingResponse(
-        _turn(store, session_id, body.question, chat=chat, agent=agent, holding=holding),
+        _turn(store, session_id, body.question, chat=chat, agent=agent, principal=principal, holding=holding),
         media_type="text/event-stream",
         # Neither a proxy nor a browser may buffer this: buffering it delivers the whole turn at the
         # end, which is the thing this route exists not to do.

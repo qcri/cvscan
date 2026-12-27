@@ -244,8 +244,8 @@ Each step ships with tests and review, and is its own PR to main.
 2. **Templates and cases** — template schema and versions, cases, assignments, conflict declaration.
 3. **Evaluations and reveal** — forms, drafts, submission, the four reveal rules, chair modes, AI
    visibility, amendments, discussion, decisions, events. Split in two: **3a** (done) the
-   evaluation core, the stage page and the case-scoped candidate packet; **3b** hiding AI output
-   on every corpus surface, gating conflicted staff off the candidate's corpus pages, an
+   evaluation core, the stage page and the case-scoped candidate packet; **3b** (done) hiding AI
+   output on every corpus surface, gating conflicted staff off the candidate's corpus pages, an
    exposures ledger and per-stage evidence snapshots.
 4. **Interface** — Process tab, inbox, evaluation page, admin pages.
 5. **Retention and erasure**, then **OIDC**.
@@ -385,3 +385,34 @@ case. A coordinator or observer of an earlier stage, or an evaluator who has see
 assessment there, can still be assigned to evaluate a later stage whose rules would have withheld
 it. Refusing outright would forbid the common panel that sits on every stage, so 3b records each
 exposure and labels the evaluation as not independent.
+
+## Step 3b as built
+
+- **Narrowing, not stripping.** A candidate the corpus would have to show stripped (an evaluator
+  under a hiding AI rule) is left out of the corpus altogether for that person, like a conflicted
+  or undeclared one. Stripping field by field across a dozen surfaces would leave orderings and
+  counts that still reveal the score; leaving the candidate out leaves nothing to leak, and the
+  person reads them through the case under the case's rules. One rule decides it
+  (`cvscan.workflow.narrowing`), the same `assessment_visible` the packet uses.
+- **Enforced in one place for routes that name a candidate** (the app-wide access check refuses any
+  route with a `{candidate_id}` the person may not see), and per route for lists. A test calls
+  every staff GET route as a narrowed person and fails if any byte of the candidate appears.
+- **The assistant** (the chat-agent question) is off for anyone narrowed: it has a shell over the
+  whole store, and no filter on its inputs could keep one candidate out of what it reads.
+- **The hidden count says nothing about anyone:** it counts every left-out candidate, never those
+  matching the filters, so a search cannot ask whether a hidden candidate scores above a line.
+- **Exposures** are kept at the first showing per person, candidate, kind, source and stage. The
+  label is computed from them against each stage's rules, so it never drifts from the rules.
+  Coordinators and observers become exposed by what they actually read, not by their role.
+- **Evidence** is copied in the opening's transaction; documents go into the store's own
+  content-addressed copies, which the document clean-up now leaves alone while any stage evidence
+  holds them. Erasure (step 5) must remove these copies and the exposure rows with the candidate.
+- **Review follow-ups kept for later steps.** (1) A person is still a PDF: conflicts and
+  narrowing reach the person's other records through a shared email, but an audited, manual
+  person link belongs with step 5's erasure, which must also erase by person. (2) Concurrent
+  roles in two cases about one candidate (a coordinator here, a blind evaluator there) are
+  surfaced as "not independent" after the fact; the step-4 assignment form should warn before
+  assigning. (3) The assistant being off while anything is hidden is a real cost for staff on long
+  searches; the way back is an agent run over a copy of the store without the hidden records.
+  (4) Candidate deletion keeps cases, stage evidence and exposures; step 5's erasure removes them,
+  and works for an admin with a conflict (from the command line, which is never narrowed).

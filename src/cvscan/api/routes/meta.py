@@ -8,6 +8,7 @@ from fastapi import APIRouter, Query
 
 from ...models import UniversityMatch
 from ...store import Facets
+from ..access import NarrowingDep
 from ..deps import (
     StoreDep,
 )
@@ -24,8 +25,11 @@ def facets(store: StoreDep) -> Facets:
 
 
 @router.get("/duplicates", tags=["meta"], summary="Candidates sharing an email address")
-def duplicates(store: StoreDep) -> list[DuplicateGroup]:
-    return [DuplicateGroup(email=email, names=names) for email, names in store.probable_duplicates()]
+def duplicates(store: StoreDep, narrowing: NarrowingDep) -> list[DuplicateGroup]:
+    return [
+        DuplicateGroup(email=email, names=names)
+        for email, names in store.probable_duplicates(exclude_ids=narrowing.ids)
+    ]
 
 
 @router.get("/institutions/resolve", tags=["meta"], summary="Resolve a name against the ranking table")

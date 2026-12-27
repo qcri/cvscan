@@ -146,6 +146,11 @@ class DocumentsMixin(StoreBase):
                 digest
                 for digest in dict.fromkeys(digests)
                 if conn.execute("SELECT 1 FROM documents WHERE digest = ? LIMIT 1", (digest,)).fetchone() is None
+                # A stage's evidence holds on to its copy: what evaluators read stays readable.
+                and conn.execute(
+                    "SELECT 1 FROM stage_evidence_documents WHERE digest = ? AND kept = 1 LIMIT 1", (digest,)
+                ).fetchone()
+                is None
             ]
 
     def _forget_kept_copies(self, digests: Sequence[str]) -> None:

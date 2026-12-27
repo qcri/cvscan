@@ -21,10 +21,28 @@ export class ApiError extends Error {
     readonly unreachable = false,
     /** Every problem, when the API listed them in words (an evaluation that does not fit its form). */
     readonly problems: string[] = [],
+    /** Why a candidate (or the assistant) is kept from this person by their part in hiring cases. */
+    readonly hidden: Hidden | null = null,
   ) {
     super(message);
     this.name = "ApiError";
   }
+}
+
+/** A refusal because of someone's part in hiring cases: what is hidden, why, and where to go instead. */
+export interface Hidden {
+  why: "conflict" | "declare" | "evaluating" | "chat";
+  caseId: string | null;
+}
+
+function hiddenOf(body: unknown): Hidden | null {
+  if (!body || typeof body !== "object" || !("detail" in body)) return null;
+  const detail = (body as { detail: unknown }).detail;
+  if (!detail || typeof detail !== "object" || Array.isArray(detail)) return null;
+  const { why, case_id } = detail as { why?: unknown; case_id?: unknown };
+  if (why !== "conflict" && why !== "declare" && why !== "evaluating" && why !== "chat")
+    return null;
+  return { why, caseId: typeof case_id === "string" ? case_id : null };
 }
 
 /** The sentence FastAPI put in `detail`, or a fallback that still says what happened. */
@@ -32,6 +50,11 @@ export function detailOf(body: unknown, status: number): string {
   if (body && typeof body === "object" && "detail" in body) {
     const detail = (body as { detail: unknown }).detail;
     if (typeof detail === "string") return detail;
+    // A refusal that explains itself: `{message, why, case_id}`.
+    if (detail && typeof detail === "object" && !Array.isArray(detail)) {
+      const message = (detail as { message?: unknown }).message;
+      if (typeof message === "string") return message;
+    }
     if (Array.isArray(detail) && detail.length && detail.every((one) => typeof one === "string"))
       return detail.join("; ");
     if (Array.isArray(detail) && detail.length) {
@@ -56,6 +79,7 @@ export function unwrap<T>(result: { data?: T; error?: unknown; response: Respons
     result.response.status,
     unreachable,
     problemsOf(body),
+    hiddenOf(body),
   );
 }
 

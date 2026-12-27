@@ -18,6 +18,8 @@ from ...search import Role
 from ...services import interviews as service
 from ...services.errors import CandidateGone, NeedsConfirmation, NoneReadable, VersionNotFound, VersionUnreadable
 from ...store import InterviewSummary
+from ...workflow.independence import ExposureSource
+from ..access import PrincipalDep, shown_assessment
 from ..deps import (
     StoreDep,
     require_candidate,
@@ -89,6 +91,7 @@ def interview_basis(candidate_id: str, store: StoreDep) -> InterviewBasisView:
 def get_interview(
     candidate_id: str,
     store: StoreDep,
+    principal: PrincipalDep,
     version: Annotated[int | None, Query(ge=1, description="A specific version. Default is the newest.")] = None,
 ) -> InterviewView:
     """What the record answered when pushed with the questions for their position.
@@ -133,6 +136,7 @@ def get_interview(
                 + ". POST to this path to run one."
             ),
         )
+    shown_assessment(principal, store, [candidate_id], ExposureSource.INTERVIEW)
     return _view(service.with_notices(store, candidate_id, interview, newest=version is None))
 
 

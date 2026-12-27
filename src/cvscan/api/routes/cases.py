@@ -33,7 +33,7 @@ from ...workflow.stages import (
     stage_access,
 )
 from ...workflow.templates import AIVisibility, ChairAccess, Decision, EarlierStages, FormField, Reveal
-from ..access import Principal, PrincipalDep
+from ..access import NarrowingDep, Principal, PrincipalDep, refused_for
 from ..deps import StoreDep
 
 router = APIRouter(tags=["cases"])
@@ -369,10 +369,14 @@ def _refused(exc: AssignmentRefused) -> HTTPException:
 
 
 @router.post("/cases", status_code=201, summary="Open a hiring case for a candidate")
-def open_case(body: NewCase, principal: PrincipalDep, store: StoreDep) -> CaseDetail:
+def open_case(body: NewCase, principal: PrincipalDep, store: StoreDep, narrowing: NarrowingDep) -> CaseDetail:
     user = principal.user
     if user is None:
         raise HTTPException(status_code=400, detail="A case needs a person as its coordinator; sign in to open one.")
+    if (hidden := narrowing.hides(body.candidate_id)) is not None:
+        # Someone conflicted with, evaluating blind, or yet to declare on this candidate cannot be the
+        # coordinator of another case about them: coordinating reads what they may not.
+        raise refused_for(hidden)
     candidate = store.get(body.candidate_id)
     if candidate is None:
         raise HTTPException(status_code=404, detail="No such candidate.")

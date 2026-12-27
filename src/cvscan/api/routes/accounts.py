@@ -21,7 +21,7 @@ from ...accounts import (
     password_problem,
 )
 from ...store import AccountOff, EmailTaken, LastAdmin, NoAdmin
-from ..access import SESSION_HEADER, PrincipalDep
+from ..access import SESSION_HEADER, NarrowingDep, PrincipalDep
 from ..deps import StoreDep
 
 router = APIRouter(tags=["accounts"])
@@ -199,6 +199,22 @@ def sign_out(request: Request, store: StoreDep) -> dict[str, bool]:
 @router.get("/me", summary="Who is signed in")
 def me(principal: PrincipalDep) -> User:
     return _signed_in(principal)
+
+
+class MyNarrowing(BaseModel):
+    """What your part in hiring cases keeps from you in the CV database, in counts only."""
+
+    hidden: int = Field(description="Candidates left out of every list, search and page for you.")
+    assistant: bool = Field(
+        description="Whether you may use the assistant: it cannot leave anyone out, so it is "
+        "off while anything is hidden from you."
+    )
+
+
+@router.get("/me/narrowing", summary="What your part in hiring cases keeps from you")
+def my_narrowing(principal: PrincipalDep, narrowing: NarrowingDep) -> MyNarrowing:
+    _signed_in(principal)
+    return MyNarrowing(hidden=len(narrowing.hidden), assistant=not narrowing)
 
 
 @router.post("/me/password", summary="Change your own password")

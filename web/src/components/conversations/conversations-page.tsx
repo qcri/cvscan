@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowUp,
   ChevronDown,
+  EyeOff,
   LockKeyhole,
   MessagesSquare,
   MoreHorizontal,
@@ -15,7 +16,7 @@ import {
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { cn } from "cn";
 import { DemoNote } from "@/components/demo";
@@ -43,7 +44,9 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { api, unwrap } from "@/lib/api/client";
+import { Notice } from "@/components/candidates/states";
+import { HiddenHere, hiddenFrom } from "@/components/hiring/hidden-here";
+import { api, unwrap, type ApiError } from "@/lib/api/client";
 import type { AnswerStep, ChatMessage, ChatSession } from "@/lib/api/types";
 import {
   askStreaming,
@@ -100,6 +103,15 @@ export function ConversationsPage() {
     setReadHandover(true);
   }, [fresh]);
   const open = Boolean(current) || fresh;
+  // Off while someone's part in a hiring case hides a candidate from them: the assistant reads
+  // every record and cannot leave one out. Said here, before they type a question it would refuse.
+  const accounts = useSession().data?.accounts;
+  const narrowing = useQuery({
+    queryKey: ["me-narrowing"],
+    queryFn: async () => unwrap(await api.GET("/me/narrowing")),
+    enabled: Boolean(accounts),
+  });
+  const off = narrowing.data?.assistant === false;
   const pick = (picked: AskScope) => {
     // Handed over like a scope from the Candidates page, so the read that follows the move to
     // ?new=1 finds this one, not nothing (or an older hand-over).
@@ -118,11 +130,15 @@ export function ConversationsPage() {
         )}
         aria-label="Conversations"
       >
-        <ChatList current={current} />
+        <ChatList current={current} off={off} />
       </aside>
       <section className={cn("flex min-w-0 flex-1 flex-col", !open && "max-md:hidden")}>
         {current ? (
           <Thread key={current} id={current} />
+        ) : off ? (
+          <div className="m-auto w-full max-w-xl p-6">
+            <AssistantOff />
+          </div>
         ) : fresh && readHandover && scope ? (
           <NewThread
             scope={scope}
@@ -143,7 +159,25 @@ export function ConversationsPage() {
   );
 }
 
-function ChatList({ current }: { current: string | null }) {
+function AssistantOff() {
+  return (
+    <Notice
+      icon={<EyeOff />}
+      title="The assistant is off for you for now"
+      action={
+        <Button variant="outline" asChild>
+          <Link href="/cases">Go to your cases</Link>
+        </Button>
+      }
+    >
+      You evaluate a candidate blind, owe a conflict-of-interest declaration, or have a declared
+      conflict. The assistant reads every record in cvscan and cannot leave one candidate out, so it
+      comes back once your cases no longer hide anyone from you. Your conversations stay listed.
+    </Notice>
+  );
+}
+
+function ChatList({ current, off }: { current: string | null; off: boolean }) {
   const chats = useChats();
   const demo = useDemo();
   // With accounts, a conversation is its starter's alone; said once, where the list begins, so
@@ -153,7 +187,7 @@ function ChatList({ current }: { current: string | null }) {
     <>
       <div className="flex h-12 items-center justify-between border-b px-4">
         <h1 className="text-sm font-medium">Conversations</h1>
-        {!demo && (
+        {!demo && !off && (
           <IconButton label="New conversation" size="icon-sm" asChild>
             <Link href="/conversations?new=1">
               <Plus />
@@ -468,6 +502,13 @@ function Thread({ id }: { id: string }) {
       <div className="space-y-3 p-6" aria-label="Loading the conversation">
         <Skeleton className="h-6 w-60" />
         <Skeleton className="h-24" />
+      </div>
+    );
+  }
+  if (chat.isError && hiddenFrom(chat.error)) {
+    return (
+      <div className="m-auto w-full max-w-xl p-6">
+        <HiddenHere error={chat.error as ApiError} />
       </div>
     );
   }

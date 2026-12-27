@@ -25,6 +25,7 @@ from ...scoring import (
 )
 from ...search import ROLE_PRESETS, Sort
 from ...services.listing import research_summary
+from ..access import NarrowingDep
 from ..deps import StoreDep, require_candidate
 from ..schemas import CandidateLines
 
@@ -158,6 +159,7 @@ def employment_of(candidate: Candidate) -> EmploymentView | None:
 @router.get("/employment", tags=["views"], summary="Where each candidate works now, or last worked")
 def employment(
     store: StoreDep,
+    narrowing: NarrowingDep,
     ids: Annotated[list[str], Query(alias="id", description="Candidate ids; repeatable.", max_length=MOST_IDS)],
 ) -> list[EmploymentView]:
     """One entry per id that has an employer worth showing; ids unknown or with none are omitted.
@@ -167,6 +169,8 @@ def employment(
     """
     found = []
     for candidate_id in dict.fromkeys(ids):
+        if narrowing.hides(candidate_id):
+            continue
         candidate = store.get(candidate_id)
         if candidate is not None and (view := employment_of(candidate)) is not None:
             found.append(view)

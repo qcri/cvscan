@@ -527,6 +527,48 @@ CREATE TABLE IF NOT EXISTS case_events (
 );
 CREATE INDEX IF NOT EXISTS idx_case_events_case ON case_events(case_id, id);
 
+-- What cvscan showed each person about each candidate that a stage may withhold, and when it first
+-- did: cvscan's assessment, others' evaluations, a full decision. Kept across removal, reassignment
+-- and cases; read to label an evaluation "not independent". Never holds the content itself.
+-- case_id '' and stage_idx -1 for what the CV database showed, so the key has no NULLs in it.
+CREATE TABLE IF NOT EXISTS exposures (
+    user_id      TEXT NOT NULL,
+    candidate_id TEXT NOT NULL,
+    kind         TEXT NOT NULL,
+    source       TEXT NOT NULL,
+    case_id      TEXT NOT NULL DEFAULT '',
+    stage_idx    INTEGER NOT NULL DEFAULT -1,
+    first_at     TEXT NOT NULL,
+    PRIMARY KEY (user_id, candidate_id, kind, source, case_id, stage_idx)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS idx_exposures_candidate ON exposures(candidate_id, user_id);
+
+-- The evidence a stage's evaluators read, fixed as the stage opened: the candidate's record as it
+-- stood (the CV is its PDF's hash, so it cannot change) and the documents attached then, whose
+-- bytes are kept in the store's own document copies. So every evaluator in the stage reads the
+-- same thing, whatever is re-extracted, attached or detached while they work.
+CREATE TABLE IF NOT EXISTS stage_evidence (
+    case_id     TEXT NOT NULL REFERENCES cases(id),
+    stage_idx   INTEGER NOT NULL,
+    taken_at    TEXT NOT NULL,
+    record      TEXT NOT NULL,
+    fingerprint TEXT NOT NULL,
+    -- 1 for a stage that was already open when the store gained evidence: kept at the upgrade,
+    -- not as the stage opened, and said so to its readers.
+    at_upgrade  INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (case_id, stage_idx)
+);
+CREATE TABLE IF NOT EXISTS stage_evidence_documents (
+    case_id   TEXT NOT NULL,
+    stage_idx INTEGER NOT NULL,
+    digest    TEXT NOT NULL,
+    filename  TEXT NOT NULL,
+    bytes     INTEGER NOT NULL,
+    kept      INTEGER NOT NULL,
+    PRIMARY KEY (case_id, stage_idx, digest)
+);
+CREATE INDEX IF NOT EXISTS idx_stage_evidence_documents_digest ON stage_evidence_documents(digest);
+
 CREATE INDEX IF NOT EXISTS idx_education_name ON education(display_name, candidate_id);
 CREATE INDEX IF NOT EXISTS idx_education_country ON education(country);
 CREATE INDEX IF NOT EXISTS idx_experience_employer ON experience(employer);

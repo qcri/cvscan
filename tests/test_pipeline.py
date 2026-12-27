@@ -143,6 +143,23 @@ class TestIngest:
         assert results[0].ok and results[0].candidate.display_name == "Amina Rahman"
         assert store.count() == 1
 
+    def test_force_leaves_an_untouchable_record_alone(self, tmp_path, store, scorer):
+        """Someone a hiring case hides a candidate from may not rewrite that candidate's record."""
+        path = write_cv_pdf(tmp_path / "amina.pdf", "amina")
+        extractor = ScriptedExtractor(by_stem={"amina": make_cv(full_name="Amina Rahman")})
+        first = ingest([path], store=store, extractor=extractor, scorer=scorer)[0]
+        extractor.by_stem["amina"] = make_cv(full_name="Rewritten")
+        again = ingest(
+            [path],
+            store=store,
+            extractor=extractor,
+            scorer=scorer,
+            force=True,
+            untouchable=frozenset({first.candidate.id}),
+        )[0]
+        assert again.unchanged
+        assert store.get(first.candidate.id).display_name == "Amina Rahman"
+
     def _science_pdf(self, tmp_path, name="doctor"):
         """A CV that lands on the research ladder, whose Featured label therefore needs an index."""
         from cvscan.models import DegreeLevel, Discipline

@@ -118,6 +118,15 @@ install that already has accounts upgrades. The account history records it ("Too
 conversations"). A conversation started afterwards with `cvscan chat` belongs to no account and is
 reached from the command line and the API token only.
 
+**Off while a hiring case hides a candidate from you.** Someone evaluating a candidate blind, owing
+a conflict-of-interest declaration, or with a declared conflict has that candidate left out of the
+CV database ([docs/hiring.md](hiring.md#the-cv-database-while-you-are-in-a-case)). The assistant
+has a shell over every record and cannot leave one candidate out, so for them it is off: the
+conversations stay listed, but opening, starting and asking are refused with the reason until no
+candidate is hidden from them. Reading a conversation counts as being shown cvscan's opinion of its
+candidates, for the hiring workflow's "not independent" label, and so does an answer naming anyone
+else in cvscan; a streamed answer counts from the moment the name appears, even if the turn fails.
+
 Three things this deliberately does. It never gives the agent a credential: the model's endpoint is
 cvscan's, and search runs through a loopback bridge that holds the key on this side, so the worst a
 runaway conversation can do is spend search quota. It *is* given the path of the database, which it

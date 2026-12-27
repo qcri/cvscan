@@ -45,6 +45,20 @@ the stored schema; the store upgrades itself when opened, and the notes say when
   - Schema: new tables `evaluations`, `stage_decisions` and `stage_comments`, and new columns on
     `case_stages` and `assignments`, added when the store is opened. No schema version change.
 
+- **Independence beyond the case** ([docs/hiring.md](docs/hiring.md#the-cv-database-while-you-are-in-a-case)),
+  the last part of the third step.
+  - Staff and admins who evaluate a candidate blind, owe a declaration, or have a conflict no longer
+    meet that candidate anywhere in the CV database: lists, search, exports, pages, files, similar
+    candidates, duplicates. The list says how many are left out; the page says why and links to the
+    case. The assistant is off for them meanwhile.
+  - A record of what cvscan showed each person that a stage may withhold. An evaluator shown any of
+    it before submitting is marked **Not independent**, with what and when, for everyone on the
+    stage; the assign form warns beforehand.
+  - The evidence each stage's evaluators read is fixed when the stage opens: the record and the
+    documents attached then, kept even if the record changes or a document goes.
+  - Schema: new tables `exposures`, `stage_evidence` and `stage_evidence_documents`, added when the
+    store is opened. No schema version change.
+
 - **Private conversations.** With accounts, each chat conversation is visible only to the person
   who started it, admins included ([docs/chat.md](docs/chat.md)). The ones from before accounts go
   to the first admin, and the account history says so. Without accounts nothing changes.

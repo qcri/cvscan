@@ -27,8 +27,11 @@ from ...services.ingest import Upload
 from ...services.ingest import ingest_uploads as ingest_uploaded
 from ...services.profiles import profile_from_description
 from ...services.settings import scholar_lookup
-from ...sourcing import NothingFound
+from ...sourcing import NothingFound, profile_id
 from ...store import Store
+from ...workflow.independence import ExposureSource
+from ...workflow.narrowing import Narrowing
+from ..access import NarrowingDep, Principal, PrincipalDep, refused_for, shown_assessment
 from ..deps import (
     ExtractorDep,
     SettingsDep,
@@ -78,6 +81,19 @@ def _discovery_note(found: Discovery) -> str:
     return f" ({'; '.join(notes)})" if notes else ""
 
 
+def _after(store: Store, principal: Principal, narrowing: Narrowing) -> Narrowing:
+    """What is hidden from the caller now that new records exist.
+
+    A record just made can be the revised CV of a person the caller may not see, which the
+    narrowing worked out before it existed does not know about. Only someone already narrowed can be
+    narrowed by a new record (it is hidden as another record of a hidden person), so for everyone
+    else this costs nothing.
+    """
+    if not narrowing or principal.user is None:
+        return narrowing
+    return store.narrowing_for(principal.user.id)
+
+
 def _ingest_response(
     results: list[IngestResult],
     store: Store,
@@ -85,7 +101,10 @@ def _ingest_response(
     ignored: int = 0,
     unreadable: int = 0,
     relative_to: Path | None = None,
+    hidden: frozenset[str] = frozenset(),
+    principal: Principal | None = None,
 ) -> IngestResponse:
+    """`principal`, when given, is recorded as shown the scores the response carries."""
     # Labels rather than bare basenames: a recursive scan holding `east/resume.pdf` and
     # `west/resume.pdf` would otherwise answer with two rows called "resume.pdf", one of them
     # naming "resume.pdf" as the file it duplicated.
@@ -105,6 +124,10 @@ def _ingest_response(
             status = "duplicate"
         elif result.unchanged:
             status = "unchanged"
+        # A file whose candidate is hidden from the uploader (`cvscan.workflow.narrowing`) is
+        # reported without cvscan's scores: re-uploading the PDF a case shows them is not a way
+        # round the case's rules.
+        scored = candidate is not None and candidate.id not in hidden
         files.append(
             IngestedFile(
                 filename=name,
@@ -112,10 +135,13 @@ def _ingest_response(
                 duplicate_of=labels.get(result.duplicate_of) if result.duplicate_of else None,
                 candidate_id=candidate.id if candidate else None,
                 name=candidate.display_name if candidate else None,
-                education_score=candidate.education_score.total if candidate else None,
-                experience_score=candidate.experience_score.total if candidate else None,
+                education_score=candidate.education_score.total if scored and candidate else None,
+                experience_score=candidate.experience_score.total if scored and candidate else None,
             )
         )
+    if principal is not None:
+        shown = [one.candidate_id for one in files if one.candidate_id and one.education_score is not None]
+        shown_assessment(principal, store, shown, ExposureSource.UPLOAD)
     return IngestResponse(
         ingested=sum(1 for f in files if f.status == "ingested"),
         unchanged=sum(1 for f in files if f.status == "unchanged"),
@@ -134,6 +160,8 @@ def _ingest_response(
 # its worker pool where a coroutine would run on the event loop and stall every other request.
 def ingest_uploads(
     store: StoreDep,
+    narrowing: NarrowingDep,
+    principal: PrincipalDep,
     settings: SettingsDep,
     extractor: ExtractorDep,
     response: Response,
@@ -166,8 +194,9 @@ def ingest_uploads(
         ],
         extractor=extractor,
         force=force,
+        untouchable=narrowing.ids,
     )
-    body = _ingest_response(results, store)
+    body = _ingest_response(results, store, hidden=_after(store, principal, narrowing).ids, principal=principal)
     # 201 claims something was created; a batch of already-known CVs creates nothing.
     response.status_code = 201 if body.ingested else 200
     return body
@@ -176,6 +205,8 @@ def ingest_uploads(
 @router.post("/ingest/path", tags=["ingest"], summary="Ingest PDFs already on the server", status_code=201)
 def ingest_path(
     store: StoreDep,
+    narrowing: NarrowingDep,
+    principal: PrincipalDep,
     extractor: ExtractorDep,
     settings: SettingsDep,
     response: Response,
@@ -209,6 +240,7 @@ def ingest_path(
         extractor=extractor,
         scorer=Scorer(),
         force=force,
+        untouchable=narrowing.ids,
         # A research CV is featured on its h-index, so one that does not state it is looked up by
         # its ORCID as it lands, rather than waiting for a backfill nobody has scheduled.
         lookup_scholar=scholar_lookup(),
@@ -221,6 +253,8 @@ def ingest_path(
         # Relative to the root the caller addresses rather than to the target, so `?path=batch-3`
         # answers with "batch-3/east/cv.pdf" -- a name the next request can be made with.
         relative_to=settings.cv_root,
+        hidden=_after(store, principal, narrowing).ids,
+        principal=principal,
     )
     response.status_code = 201 if body.ingested else 200
     return body
@@ -245,7 +279,9 @@ def review(store: StoreDep) -> dict[str, int]:
     summary="Build a candidate from a description, by searching the public record",
     status_code=201,
 )
-def make_profile(request: ProfileRequest, store: StoreDep, response: Response) -> Candidate:
+def make_profile(
+    request: ProfileRequest, store: StoreDep, response: Response, narrowing: NarrowingDep, principal: PrincipalDep
+) -> Candidate:
     """Research a person nobody has sent a CV for, and store what the public record supports.
 
     The result is an ordinary candidate -- scored, filterable, searchable -- carrying `sourced`,
@@ -257,6 +293,9 @@ def make_profile(request: ProfileRequest, store: StoreDep, response: Response) -
     what the agent found. Takes a minute or two, and the connection is held for it. A description
     already profiled is served from the store unless `refresh` is set.
     """
+    # Before any work: a refresh rewrites the record, and nobody rewrites one hidden from them.
+    if (hidden := narrowing.hides(profile_id(request.description))) is not None:
+        raise refused_for(hidden)
     try:
         made = profile_from_description(store, request.description, refresh=request.refresh)
     except NotConfigured as exc:
@@ -267,8 +306,11 @@ def make_profile(request: ProfileRequest, store: StoreDep, response: Response) -
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except (ChatUnavailable, ExtractionError) as exc:
         raise HTTPException(status_code=502, detail=f"could not build a profile: {exc}") from exc
+    if (hidden := _after(store, principal, narrowing).hides(made.candidate.id)) is not None:
+        raise refused_for(hidden)
     if made.already:
         response.status_code = 200
+    shown_assessment(principal, store, [made.candidate.id], ExposureSource.PROFILE)
     return made.candidate
 
 
