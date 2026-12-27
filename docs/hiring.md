@@ -13,9 +13,21 @@ Cases need [accounts](accounts.md): each case has a person as its coordinator.
 
 ## Templates
 
-Admins write templates in YAML on the **Templates** page (Cases, then Templates). It has three
+Admins write templates on the **Templates** page (Cases, then Templates). It has three
 ready-made templates to start from: *Faculty search*, *Engineering loop* and *Fellowship panel*.
-The page checks the YAML as you type, and names each problem by its stage and field. For example:
+
+The editor has two tabs that edit the same template:
+
+- **Form**: the template's name, description and outcomes, then one card per stage with its
+  questions (kind, required, scale and the words for each point, choice options), its
+  recommendation, who sees what when, and how it is decided. Stages and questions can be added,
+  moved and removed.
+- **YAML**: the template as text. Changes made on the Form tab edit this text in place, so
+  comments and layout written here are kept.
+
+While the YAML has a syntax error or a half-written stage or question, or reuses parts through
+anchors and aliases (`&name`, `*name`), the Form tab sends you to the YAML tab instead. The page
+checks the template as you type, and names each problem by its stage and field. For example:
 
 ```
 stage 2 ("Interview"): reveal: quorum_or_close needs a quorum
@@ -51,8 +63,8 @@ twice is an error rather than silently taking the second value.
 
 ## Cases
 
-Staff and admins open a case from a candidate's page: **More actions**, then **Start a hiring
-case**. They pick a published template (and a version, if there is more than one), can give a
+Staff and admins open a case from a candidate's page, on its **Process** tab (or **More
+actions**, then **Start a hiring case**). They pick a published template (and a version, if there is more than one), can give a
 position, and confirm that they have no conflict of interest with the candidate. The person who
 opens the case becomes its **coordinator**.
 
@@ -70,6 +82,21 @@ Rules the app enforces:
   stage. An evaluator is not also an observer of the same stage.
 - Coordinators are staff or admins. A case always keeps at least one coordinator.
 - A closed case cannot change.
+
+The **Process** tab on a candidate's page lists their cases: each one's template, its stages and
+where each stands, and your part. Cases opened on another CV of the same person (the same email)
+are listed too, and say so, so nobody opens a second case for someone who already has one. The **Cases** page shows the same stages for every case, with
+the position under the title.
+
+### Parts in other cases about the same candidate
+
+When a coordinator picks someone in **Assign someone**, the form says if that person already has a
+part in another open case about the same candidate (or another record of theirs with the same
+email), and which; a case the coordinator cannot read is counted but not named. While the check
+runs, **Assign** waits; if it fails, the form says so, and assigning then takes a deliberate
+**Assign without the check**. Two parts can pull against each other: what a chair or observer reads here that
+a stage there withholds marks their evaluation there **not independent**, and evaluating blind
+there hides the candidate from them in the CV database. The form warns; it does not refuse.
 
 ## Stages and evaluations
 
@@ -217,8 +244,12 @@ not assigned manages a stage but reads none of them. Within a stage:
 
 A case someone has no part in answers *not found*, so the app does not reveal that it exists.
 
-Members land on **Your assignments**: one row per case, with the next thing they need to do, such
-as *Conflict question first*, *Evaluate* or *Submitted — waiting for the others*.
+Members land on **Your assignments**: one row per case, with its position and the next thing they
+need to do, such as *Answer the conflict question*, *Evaluate*, *Record the decision* (a chair, once the stage
+has revealed) or *Submitted — waiting for the others*. The rows are ordered by what is most pressing: the conflict question first, then overdue
+work, then work by its deadline, then work without one, then cases waiting on someone else. A
+deadline shows as *Due* or, once passed, *Overdue since*; an assignment's deadline is a day, due by
+its end (UTC).
 
 ## The CV database while you are in a case
 
@@ -249,7 +280,6 @@ whole database, such as the filter facets, still include everyone.
 
 ## Not yet
 
-- Templates are written in YAML; there is no visual editor.
 - Deleting a candidate from the CV database does not remove their hiring cases, the copies their
   stages read, or what cvscan recorded showing them. Erasing a person everywhere comes with
   retention, in a later version.

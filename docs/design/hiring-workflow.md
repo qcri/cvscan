@@ -247,7 +247,8 @@ Each step ships with tests and review, and is its own PR to main.
    evaluation core, the stage page and the case-scoped candidate packet; **3b** (done) hiding AI
    output on every corpus surface, gating conflicted staff off the candidate's corpus pages, an
    exposures ledger and per-stage evidence snapshots.
-4. **Interface** — Process tab, inbox, evaluation page, admin pages.
+4. **Interface** — split in two: **4a** (done) the Process tab, the template form editor, the
+   warning about parts in other cases, the inbox order; **4b** units.
 5. **Retention and erasure**, then **OIDC**.
 
 ## Tests that prove the guarantees
@@ -416,3 +417,27 @@ exposure and labels the evaluation as not independent.
   searches; the way back is an agent run over a copy of the store without the hidden records.
   (4) Candidate deletion keeps cases, stage evidence and exposures; step 5's erasure removes them,
   and works for an admin with a conflict (from the command line, which is never narrowed).
+
+## Step 4a as built
+
+- **The form editor edits the YAML, not a copy of it.** Each change is applied to the parsed YAML
+  document (the `yaml` library's document model) and written back, so comments, key order and
+  quoting survive a round trip through the form. A template stays one text; the form is a view of
+  it, and the server's checks stay the only judge of validity.
+- **Parts in other cases** (review follow-up (2) of step 3b) are named in the assign form, from
+  `GET /cases/{case_id}/other-cases`: open cases only, about the same person (records sharing an
+  email count), coordinators only. It warns rather than refuses: a small department may have no one
+  else, and the "not independent" label still records what happens.
+- **The inbox order** is computed in the browser from `/assignments/mine`: conflict question,
+  overdue, by deadline, undated, waiting, nothing to do. Deadlines are read as the API reads them
+  (a date is due at the end of that day, UTC).
+- **Review round (gpt-6.3-astra, gemini-4-carbon).** Taken: assigning waits for the independence
+  checks, and a failed check needs a deliberate choice; the overlap answer separates *that* a part
+  exists from *which* cases the asker may read (`unseen`), ready for units; a half-written draft
+  sends the form's user to the YAML tab instead of failing; scale words are a mapping, lists of
+  words are edited item by item (comments kept), and text over several lines becomes a block;
+  moments without a zone are UTC in display as in ranking; a chair's decision is in the inbox; the
+  Process tab counts the person's other records. Not taken: hiding stage states from members of a
+  case. The case page has shown every stage's state to everyone on the case since step 2: where a
+  stage stands is the procedure, not its content, and `earlier_stages` governs evaluations and
+  rationales, which stay hidden.

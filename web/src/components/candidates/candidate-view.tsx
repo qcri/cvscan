@@ -57,6 +57,7 @@ import {
   useSession,
 } from "@/lib/queries";
 import { StartCaseDialog } from "@/components/hiring/cases-page";
+import { ProcessTab } from "@/components/hiring/process-tab";
 import { CandidateBadges } from "./badges";
 import { ContactLine, Documents, Overview, Scores } from "./detail-tabs";
 import { FactsLine } from "./facts";
@@ -442,6 +443,7 @@ export function CandidateView({
             <TabsTrigger value="scores">Scores</TabsTrigger>
             <TabsTrigger value="documents">Documents</TabsTrigger>
             <TabsTrigger value="investigate">Investigate</TabsTrigger>
+            {hires && <TabsTrigger value="process">Process</TabsTrigger>}
           </TabsList>
         </div>
         <div className="px-4 py-5 sm:px-7 sm:py-6">
@@ -457,6 +459,15 @@ export function CandidateView({
           <TabsContent value="investigate">
             <Investigate candidate={data} active={tab === "investigate"} onAsk={askAbout} />
           </TabsContent>
+          {hires && (
+            <TabsContent value="process">
+              <ProcessTab
+                candidateId={id}
+                active={tab === "process"}
+                onStart={() => setStarting(true)}
+              />
+            </TabsContent>
+          )}
         </div>
       </Tabs>
       <DeleteDialog

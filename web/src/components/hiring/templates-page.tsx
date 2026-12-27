@@ -14,10 +14,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { api, unwrap } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { cn } from "cn";
+import { TemplateForm } from "./template-form";
 import { day, describeRules } from "./words";
 
 type Checked = components["schemas"]["Checked"];
@@ -112,14 +114,29 @@ function Editor({ id }: { id: string }) {
           )}
           {latest && !unchanged && <Badge variant="outline">Draft differs</Badge>}
         </div>
-        <Textarea
-          aria-label="Template, in YAML"
-          spellCheck={false}
-          wrap="off"
-          value={text}
-          onChange={(event) => setSource(event.target.value)}
-          className="min-h-[28rem] overflow-x-auto font-mono text-xs leading-relaxed whitespace-pre"
-        />
+        <Tabs defaultValue="form" className="gap-3">
+          <TabsList>
+            <TabsTrigger value="form">Form</TabsTrigger>
+            <TabsTrigger value="yaml">YAML</TabsTrigger>
+          </TabsList>
+          <TabsContent value="form">
+            <TemplateForm source={text} onChange={setSource} />
+          </TabsContent>
+          <TabsContent value="yaml" className="space-y-1.5">
+            <Textarea
+              aria-label="Template, in YAML"
+              spellCheck={false}
+              wrap="off"
+              value={text}
+              onChange={(event) => setSource(event.target.value)}
+              className="min-h-[28rem] overflow-x-auto font-mono text-xs leading-relaxed whitespace-pre"
+            />
+            <p className="text-xs text-muted-foreground">
+              The form and the YAML are the same template: edits on either show on the other, and
+              comments here are kept.
+            </p>
+          </TabsContent>
+        </Tabs>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" disabled={save.isPending} onClick={() => save.mutate()}>
             Save draft

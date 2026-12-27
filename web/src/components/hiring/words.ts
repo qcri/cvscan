@@ -73,11 +73,22 @@ export function describeRules(given: RulesLike): string[] {
   return [reveal, ai, chair, earlier, `${how}: ${decision.outcomes.join(", ")}.`];
 }
 
+/** A day. A bare date ("2027-01-04") is a calendar day, so it reads the same in every time zone. */
 export const day = (iso: string) =>
-  new Date(iso).toLocaleDateString(undefined, { dateStyle: "medium" });
-/** A moment, without the year when it is this year's: "Dec 27, 2:45 PM". */
+  new Date(iso).toLocaleDateString(undefined, {
+    dateStyle: "medium",
+    ...(iso.length === 10 ? { timeZone: "UTC" } : {}),
+  });
+/** When a moment the API sends falls. One without a zone is UTC, as the API reads it; the browser
+ * alone would read it as local time. */
+export const instant = (iso: string): number =>
+  iso.length === 10
+    ? Date.parse(`${iso}T23:59:59Z`)
+    : Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(iso) ? iso : `${iso}Z`);
+
+/** A moment, in the reader's time, without the year when it is this year's: "Dec 27, 2:45 PM". */
 export const moment = (iso: string) => {
-  const at = new Date(iso);
+  const at = new Date(instant(iso));
   const thisYear = at.getFullYear() === new Date().getFullYear();
   return at.toLocaleString(undefined, {
     month: "short",
