@@ -1033,6 +1033,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/narrowing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What your part in hiring cases keeps from you */
+        get: operations["my_narrowing_me_narrowing_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/password": {
         parameters: {
             query?: never;
@@ -1617,6 +1634,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/cases/{case_id}/stages/{idx}/independence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether someone would evaluate this stage independently, before assigning them
+         * @description What cvscan has shown this person about the candidate that the stage withholds.
+         *
+         *     For whoever assigns people: an evaluator assigned anyway is labelled "not independent" with
+         *     these reasons, for everyone on the stage to see. Empty when they would be independent.
+         */
+        get: operations["independence_preview_cases__case_id__stages__idx__independence_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cases/{case_id}/candidate": {
         parameters: {
             query?: never;
@@ -1998,6 +2038,13 @@ export interface components {
              * @description Why the assessment is not shown, when it is not.
              */
             assessment_note?: string | null;
+            /** @description The stage evidence this is: the record and documents as that stage opened. None: as now. */
+            evidence?: components["schemas"]["EvidenceView"] | null;
+            /**
+             * Evidence Stages
+             * @description The stages whose evidence you may read, for choosing between them.
+             */
+            evidence_stages?: components["schemas"]["StageChoice"][];
         };
         /**
          * Capabilities
@@ -2867,6 +2914,11 @@ export interface components {
              * @description Every submitted version, oldest (the original) first.
              */
             versions: components["schemas"]["EvaluationView"][];
+            /**
+             * Independence
+             * @description Why the original is not independent: what cvscan showed its author before they submitted it.
+             */
+            independence?: components["schemas"]["IndependenceNote"][];
         };
         /**
          * Evidence
@@ -2893,6 +2945,29 @@ export interface components {
              * @default both
              */
             supports: components["schemas"]["Track"];
+        };
+        /** EvidenceView */
+        EvidenceView: {
+            /** Stage Idx */
+            stage_idx: number;
+            /** Stage Name */
+            stage_name: string;
+            /**
+             * Taken At
+             * @description When the stage opened and its evidence was fixed.
+             */
+            taken_at: string;
+            /**
+             * Changed Since
+             * @description The candidate's record in cvscan has changed since then.
+             */
+            changed_since: boolean;
+            /**
+             * At Upgrade
+             * @description Fixed when cvscan was upgraded, after the stage had opened: what it opened with is not known.
+             * @default false
+             */
+            at_upgrade: boolean;
         };
         /**
          * Exchange
@@ -3027,6 +3102,17 @@ export interface components {
              */
             summary?: string | null;
         };
+        /**
+         * ExposureKind
+         * @enum {string}
+         */
+        ExposureKind: "assessment" | "evaluations" | "rationale";
+        /**
+         * ExposureSource
+         * @description Where it was shown: the words a reader needs to judge how much it weighs.
+         * @enum {string}
+         */
+        ExposureSource: "list" | "sheet" | "export" | "similar" | "research" | "interview" | "chat" | "upload" | "profile" | "case" | "stage";
         /**
          * ExtractedCV
          * @description Everything read off the CV itself. No derived or computed values.
@@ -3465,6 +3551,20 @@ export interface components {
          * @enum {string}
          */
         Hiring: "hire" | "no-hire" | "cannot-judge";
+        /**
+         * IndependenceNote
+         * @description One reason an evaluation is not independent, in words, with when it happened.
+         */
+        IndependenceNote: {
+            kind: components["schemas"]["ExposureKind"];
+            source: components["schemas"]["ExposureSource"];
+            /** At */
+            at: string;
+            /** Text */
+            text: string;
+            /** Before Case */
+            before_case: boolean;
+        };
         /** IngestResponse */
         IngestResponse: {
             /** Ingested */
@@ -3851,6 +3951,22 @@ export interface components {
              * @description Your evaluation: to_do, draft, submitted, lapsed (evaluators).
              */
             mine?: string | null;
+        };
+        /**
+         * MyNarrowing
+         * @description What your part in hiring cases keeps from you in the CV database, in counts only.
+         */
+        MyNarrowing: {
+            /**
+             * Hidden
+             * @description Candidates left out of every list, search and page for you.
+             */
+            hidden: number;
+            /**
+             * Assistant
+             * @description Whether you may use the assistant: it cannot leave anyone out, so it is off while anything is hidden from you.
+             */
+            assistant: boolean;
         };
         /** NewAssignment */
         NewAssignment: {
@@ -4463,6 +4579,11 @@ export interface components {
              * @description Has answered the conflict-of-interest question.
              */
             declared: boolean;
+            /**
+             * Independence
+             * @description Evaluators: why their evaluation here is not independent -- what cvscan showed them, before they submitted, that this stage withholds. Empty when it is independent.
+             */
+            independence?: components["schemas"]["IndependenceNote"][];
         };
         /** SavePositionRequest */
         SavePositionRequest: {
@@ -4627,6 +4748,12 @@ export interface components {
              * @description With `saved_position` or `custom_position`: the rule that position applied, in words.
              */
             rule?: string | null;
+            /**
+             * Hidden For You
+             * @description How many candidates are left out for you, whatever the filters, because of your part in hiring cases: you evaluate them blind, owe a declaration, or have a conflict of interest. A count of all of them, never of those that match, so it says nothing about any of them.
+             * @default 0
+             */
+            hidden_for_you: number;
         };
         /**
          * Sector
@@ -4815,6 +4942,13 @@ export interface components {
             /** Reopen */
             reopen: boolean;
         };
+        /** StageChoice */
+        StageChoice: {
+            /** Idx */
+            idx: number;
+            /** Name */
+            name: string;
+        };
         /** StageClosing */
         StageClosing: {
             /**
@@ -4921,6 +5055,12 @@ export interface components {
             outcomes: string[];
             /** My Roles */
             my_roles: components["schemas"]["CaseRole"][];
+            /**
+             * Manages
+             * @description Whether you manage this stage: open, close, assign.
+             * @default false
+             */
+            manages: boolean;
             /** Deadline */
             deadline?: string | null;
             /** Opened At */
@@ -7371,6 +7511,26 @@ export interface operations {
             };
         };
     };
+    my_narrowing_me_narrowing_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyNarrowing"];
+                };
+            };
+        };
+    };
     change_password_me_password_post: {
         parameters: {
             query?: never;
@@ -8651,9 +8811,46 @@ export interface operations {
             };
         };
     };
+    independence_preview_cases__case_id__stages__idx__independence_get: {
+        parameters: {
+            query: {
+                user_id: string;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+                idx: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IndependenceNote"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     candidate_packet_cases__case_id__candidate_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Read the evidence this stage opened with. */
+                stage?: number | null;
+            };
             header?: never;
             path: {
                 case_id: string;
@@ -8713,7 +8910,10 @@ export interface operations {
     };
     candidate_document_cases__case_id__candidate_documents__digest__get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description The stage whose evidence lists the document. */
+                stage?: number | null;
+            };
             header?: never;
             path: {
                 case_id: string;

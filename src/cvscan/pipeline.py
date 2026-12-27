@@ -93,6 +93,7 @@ def ingest(
     scorer: Scorer | None = None,
     workers: int = DEFAULT_WORKERS,
     force: bool = False,
+    untouchable: frozenset[str] = frozenset(),
     sources: Mapping[Path, str] | None = None,
     keep_originals: bool = False,
     attach_others: bool = True,
@@ -102,7 +103,9 @@ def ingest(
     """Ingest each PDF in `paths`, returning one result per file in input order.
 
     A file already in the store with identical content is reported as `unchanged` and not
-    re-extracted unless `force` is set. Two paths holding the same bytes are extracted once,
+    re-extracted unless `force` is set -- and never if its candidate is in `untouchable`, the ones
+    hidden from whoever asked (`cvscan.workflow.narrowing`), who may not rewrite a record they may
+    not read. Two paths holding the same bytes are extracted once,
     and the second reports the first's outcome -- including its failure, so a file is never
     announced as ingested when its content is not in the database.
 
@@ -135,7 +138,7 @@ def ingest(
     Memory is bounded by `workers`, not by the size of the batch.
     """
     scorer = scorer or Scorer()
-    known = store.known_ids() if not force else set()
+    known = store.known_ids() if not force else store.known_ids() & untouchable
     # Documents already found not to be CVs. A folder of applications is rescanned as it grows,
     # and its certificates and cover letters do not become CVs in the meantime, so reading them
     # again is a call per document to reach the same answer. `--force` skips this ledger.
@@ -1047,6 +1050,7 @@ def similar_to(
     embed: Vectorise | None = None,
     compute: bool = True,
     on_progress: Callable[[int, int], None] | None = None,
+    exclude: frozenset[str] = frozenset(),
 ) -> Similar:
     """The candidates most like this one, embedding whatever still needs it first.
 
@@ -1058,10 +1062,13 @@ def similar_to(
     `compute` False ranks on the vectors already stored and reports the rest as `pending`, for a
     caller that must not have side effects. The ranking still answers -- shared skills and the shape
     of the career carry it -- but the part only a vector can see is missing for those records.
+
+    `exclude`: candidates the asker may not see (`cvscan.workflow.narrowing`), never offered as matches.
     """
     embedded = embed_corpus(store, embed=embed, compute=compute, on_progress=on_progress)
     held = {one.candidate_id: one.values for one in embedded.vectors.values() if one.model == embedded.model}
-    return Similar(rank(candidate, embedded.candidates, held, limit=limit), embedded.pending)
+    pool = [one for one in embedded.candidates if one.id not in exclude] if exclude else embedded.candidates
+    return Similar(rank(candidate, pool, held, limit=limit), embedded.pending)
 
 
 @dataclass(frozen=True, slots=True)

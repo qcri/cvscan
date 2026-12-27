@@ -17,6 +17,7 @@ from typing import Any
 
 from ..accounts import Actor
 from ..workflow.cases import CaseRecord
+from ..workflow.narrowing import NOT_NARROWED, Narrowing, narrowing
 from ..workflow.stages import (
     Evaluation,
     EvaluationState,
@@ -166,6 +167,37 @@ class StagesMixin(StoreBase):
         for case_id in ids:
             self.settle(case_id)
 
+    def narrowing_for(self, user_id: str) -> Narrowing:
+        """The candidates the CV database hides from `user_id` because of their part in cases.
+
+        Only the cases they have or had a part in are read -- an assignment or a declaration --
+        so this costs nothing for the many people who are in none.
+        """
+        with self.connect() as conn:
+            ids = [
+                row["case_id"]
+                for row in conn.execute(
+                    "SELECT case_id FROM assignments WHERE user_id = ? "
+                    "UNION SELECT case_id FROM case_declarations WHERE user_id = ?",
+                    (user_id, user_id),
+                )
+            ]
+        if not ids:
+            return NOT_NARROWED
+        for case_id in ids:
+            # A stage past its deadline reveals when anyone looks; looking here counts.
+            self.settle(case_id)
+        with self.connect() as conn:
+            records = [record for case_id in ids if (record := _load(conn, case_id)) is not None]
+            submitted: dict[str, set[int]] = {}
+            for row in conn.execute(
+                "SELECT DISTINCT case_id, stage_idx FROM evaluations WHERE user_id = ? AND state = 'submitted'",
+                (user_id,),
+            ):
+                submitted.setdefault(row["case_id"], set()).add(row["stage_idx"])
+        found = narrowing(records, user_id, submitted)
+        return found.with_same_person(self.same_person(found.ids)) if found else found
+
     def stage_file(self, case_id: str, idx: int) -> StageFile:
         with self.connect() as conn:
             record = _load(conn, case_id)
@@ -195,6 +227,8 @@ class StagesMixin(StoreBase):
                 "deadline = ? WHERE case_id = ? AND idx = ? AND state = 'waiting'",
                 (now.isoformat(), actor.id, roster, deadline.isoformat() if deadline else None, case_id, idx),
             )
+            # The evidence is fixed in the same transaction, so a stage is never open without it.
+            self._take_evidence(conn, case_id, idx, file.record.case.candidate_id, now.isoformat())
             _event(
                 conn,
                 case_id,

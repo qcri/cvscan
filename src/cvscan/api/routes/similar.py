@@ -9,6 +9,8 @@ from fastapi import APIRouter, HTTPException, Query
 from ...pipeline import embed_corpus
 from ...pipeline import similar_to as run_similar
 from ...similar import EmbeddingUnavailable, Match, needs_embedding
+from ...workflow.independence import ExposureSource
+from ..access import NarrowingDep, PrincipalDep, shown_assessment
 from ..deps import (
     EmbedderDep,
     StoreDep,
@@ -53,6 +55,8 @@ def similar_candidates(
     candidate_id: str,
     store: StoreDep,
     embed: EmbedderDep,
+    narrowing: NarrowingDep,
+    principal: PrincipalDep,
     limit: Annotated[int, Query(ge=1, le=100)] = 8,
 ) -> SimilarResponse:
     """Matched on what they do rather than on how the CV reads.
@@ -67,9 +71,10 @@ def similar_candidates(
     """
     candidate = require_candidate(store, candidate_id)
     try:
-        found = run_similar(store, candidate, limit=limit, embed=embed, compute=False)
+        found = run_similar(store, candidate, limit=limit, embed=embed, compute=False, exclude=narrowing.ids)
     except EmbeddingUnavailable as exc:  # pragma: no cover - nothing is computed, so nothing can fail
         raise HTTPException(status_code=502, detail=str(exc)) from exc
+    shown_assessment(principal, store, [one.candidate.id for one in found.matches], ExposureSource.SIMILAR)
     return SimilarResponse(
         candidate_id=candidate_id,
         limit=limit,

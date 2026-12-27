@@ -6,7 +6,7 @@ from dataclasses import replace
 from typing import Annotated
 from urllib.parse import quote
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import ValidationError
 
@@ -16,6 +16,8 @@ from ...models import UPLOAD_SOURCE_PREFIX, Candidate, DegreeLevel, basename
 from ...profiles import CustomPosition
 from ...search import DEFAULT_TAGS_MATCH, Role, SearchQuery, SkillsMatch, Sort, describe_custom, for_custom, for_role
 from ...services.positions import PositionNotFound, find_position
+from ...workflow.independence import ExposureSource
+from ..access import NarrowingDep, PrincipalDep, shown_assessment
 from ..deps import (
     StoreDep,
     file_chunks,
@@ -45,7 +47,10 @@ WITHOUT_TEXT = {"items": {"__all__": {"raw_text"}}}
     response_model_exclude=WITHOUT_TEXT,
 )
 def search_candidates(
+    request: Request,
     store: StoreDep,
+    narrowing: NarrowingDep,
+    principal: PrincipalDep,
     q: Annotated[str | None, Query(description='Free text over the whole CV. `"quoted"` for phrases.')] = None,
     university: Annotated[list[str] | None, Query(description="Exact institution name; repeatable.")] = None,
     country: Annotated[list[str] | None, Query(description="Institution country; repeatable.")] = None,
@@ -186,6 +191,7 @@ def search_candidates(
         exclude_fields=exclude_field or [],
         keep_also_ai=keep_also_ai,
         not_assessed_left_out=not_assessed_left_out,
+        exclude_ids=narrowing.ids,
         # No sort asked for: rank by relevance when there are terms to rank against, by score
         # otherwise. An explicit `sort` is honoured either way -- "filter by text, order by
         # score" is a real request, and it used to be silently overridden.
@@ -205,6 +211,9 @@ def search_candidates(
     elif role is not None:
         query = for_role(query, role)
     found = store.search(query)
+    # Every row carries cvscan's scores. An export reaches here as a dependency of its own route.
+    source = ExposureSource.LIST if request.url.path.rstrip("/").endswith("/candidates") else ExposureSource.EXPORT
+    shown_assessment(principal, store, [one.id for one in found], source)
     return SearchResponse(
         total=store.count_matching(query),
         limit=limit,
@@ -212,6 +221,7 @@ def search_candidates(
         items=found,
         tags=store.tags_for_many([candidate.id for candidate in found]),
         rule=_sentence(describe_custom(own)) if own is not None else None,
+        hidden_for_you=len(narrowing.hidden),
     )
 
 
@@ -254,9 +264,11 @@ def _own_position(
 def get_candidate(
     candidate_id: str,
     store: StoreDep,
+    principal: PrincipalDep,
     include_text: Annotated[bool, Query(description="Include the full CV text.")] = False,
 ) -> Candidate:
     candidate = require_candidate(store, candidate_id)
+    shown_assessment(principal, store, [candidate.id], ExposureSource.SHEET)
     return candidate if include_text else candidate.model_copy(update={"raw_text": ""})
 
 

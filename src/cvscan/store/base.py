@@ -87,3 +87,16 @@ class StoreBase:
         def original_path(self, candidate_id: str) -> Path: ...  # documents
         def _forget_kept_copies(self, digests: Sequence[str]) -> None: ...  # documents
         def forget_chat_files(self, session_id: str) -> None: ...  # chats
+        def kept_document_path(self, digest: str) -> Path: ...  # documents
+        def same_person(self, candidate_ids: frozenset[str]) -> dict[str, list[str]]: ...  # evidence
+        def keep_document(self, digest: str, source: Path) -> Path | None: ...  # documents
+        def _take_evidence(
+            self,
+            conn: sqlite3.Connection,
+            case_id: str,
+            idx: int,
+            candidate_id: str,
+            at: str,
+            *,
+            at_upgrade: bool = False,
+        ) -> None: ...  # evidence

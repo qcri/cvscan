@@ -32,6 +32,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from ..accounts import CORPUS_ROLES, AccountRole, Actor, User
+from ..workflow.independence import ExposureKind, ExposureSource
+from ..workflow.narrowing import NOT_NARROWED, Hidden, Narrowing
 from .deps import SettingsDep, StoreDep
 
 SESSION_HEADER = "x-cvscan-session"
@@ -108,6 +110,7 @@ ROUTE_ACCESS: dict[tuple[str, str], Access] = {
     ("POST", "/auth/signout"): Access.SIGNED_IN,
     ("GET", "/me"): Access.SIGNED_IN,
     ("POST", "/me/password"): Access.SIGNED_IN,
+    ("GET", "/me/narrowing"): Access.SIGNED_IN,
     # Staff pick people for committees and invite members; the routes refuse them anything more.
     ("GET", "/users"): Access.PEOPLE,
     ("GET", "/invites"): Access.PEOPLE,
@@ -151,6 +154,7 @@ ROUTE_ACCESS: dict[tuple[str, str], Access] = {
     ("POST", "/cases/{case_id}/stages/{idx}/evaluation/submit"): Access.SIGNED_IN,
     ("POST", "/cases/{case_id}/stages/{idx}/evaluation/amend"): Access.SIGNED_IN,
     ("POST", "/cases/{case_id}/stages/{idx}/comments"): Access.SIGNED_IN,
+    ("GET", "/cases/{case_id}/stages/{idx}/independence"): Access.SIGNED_IN,
     # The candidate through the case: its declared people, members included.
     ("GET", "/cases/{case_id}/candidate"): Access.SIGNED_IN,
     ("GET", "/cases/{case_id}/candidate/pdf"): Access.SIGNED_IN,
@@ -201,6 +205,12 @@ def enforce_access(request: Request, store: StoreDep, settings: SettingsDep) -> 
     principal = _principal(request, store, settings)
     request.state.principal = principal
     if principal.may(access_for(request.method, route_path)):
+        # Every route naming a candidate in its path -- the sheet, its PDF, documents, tags,
+        # research, interviews, similar, and any added later -- is refused for a candidate the
+        # person's part in hiring cases hides from them. Lists filter for themselves.
+        candidate_id = request.path_params.get("candidate_id")
+        if candidate_id and (hidden := narrowing_of(request, store).hides(str(candidate_id))) is not None:
+            raise refused_for(hidden)
         return
     if principal.legacy:
         raise HTTPException(
@@ -209,6 +219,51 @@ def enforce_access(request: Request, store: StoreDep, settings: SettingsDep) -> 
     if principal.anonymous:
         raise HTTPException(status_code=401, detail="Sign in first.", headers={"X-Cvscan-Signin": "1"})
     raise HTTPException(status_code=403, detail="Your account does not have access to this.")
+
+
+def narrowing_of(request: Request, store) -> Narrowing:
+    """The candidates hidden from this request's person, worked out once per request.
+
+    Only a person is narrowed: the service and the shared password before accounts have no part
+    in any case, and a member sees no corpus to narrow.
+    """
+    cached = getattr(request.state, "narrowing", None)
+    if cached is not None:
+        return cached
+    principal = get_principal(request)
+    found = NOT_NARROWED
+    if principal.user is not None and principal.user.role in CORPUS_ROLES:
+        found = store.narrowing_for(principal.user.id)
+    request.state.narrowing = found
+    return found
+
+
+def get_narrowing(request: Request, store: StoreDep) -> Narrowing:
+    return narrowing_of(request, store)
+
+
+NarrowingDep = Annotated[Narrowing, Depends(get_narrowing)]
+
+
+def refused_for(hidden: Hidden) -> HTTPException:
+    """The refusal for a hidden candidate: why, and the case to go to instead, if there is one.
+
+    A 403 rather than a 404: the person already knows of the candidate through the case, so
+    saying the record exists tells them nothing, and saying why tells them where to go.
+    """
+    detail: dict[str, str | None] = {"message": hidden.sentence(), "why": hidden.why.value, "case_id": hidden.case_id}
+    return HTTPException(status_code=403, detail=detail)
+
+
+def shown_assessment(principal: Principal, store, candidate_ids, source: ExposureSource) -> None:
+    """Note that this person was just shown cvscan's assessment of these candidates.
+
+    The ledger `cvscan.workflow.independence` reads, to say whether a later evaluation of one of
+    them is independent. Only people are noted: the service and the shared password have no part
+    in any case.
+    """
+    if principal.user is not None:
+        store.record_exposures(principal.user.id, candidate_ids, ExposureKind.ASSESSMENT, source)
 
 
 def get_principal(request: Request) -> Principal:

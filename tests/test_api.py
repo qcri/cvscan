@@ -22,6 +22,7 @@ from cvscan.api import (
     get_settings,
     get_store,
 )
+from cvscan.api.access import Principal
 from cvscan.api.routes import chat as chat_routes
 from cvscan.chat import UNTITLED, Answer, ChatSettings, Progress, Step
 from cvscan.extract import ExtractionError
@@ -154,7 +155,15 @@ class TestHealth:
 class TestSearch:
     def test_empty_store_returns_an_empty_page(self, client):
         body = client.get("/candidates").json()
-        assert body == {"total": 0, "limit": 50, "offset": 0, "items": [], "tags": {}, "rule": None}
+        assert body == {
+            "total": 0,
+            "limit": 50,
+            "offset": 0,
+            "items": [],
+            "tags": {},
+            "rule": None,
+            "hidden_for_you": 0,
+        }
 
     def test_returns_scored_candidates(self, client):
         seed(client, full_name="Amina Rahman")
@@ -1359,6 +1368,7 @@ def _streamed(client: TestClient, agent: FakeAgent, session: str, question: str)
         question,
         chat=ChatSettings(base_url="http://chat.invalid/v1", api_key="k", model="test-model"),
         agent=agent,
+        principal=Principal(service=True),
     )
     return list(frames)
 
@@ -1393,6 +1403,7 @@ def test_a_stream_drops_progress_rather_than_hoarding_it(
         "Say a lot?",
         chat=ChatSettings(base_url="http://chat.invalid/v1", api_key="k", model="test-model"),
         agent=agent,
+        principal=Principal(service=True),
     )
     frames = [next(turn)]
     assert written.wait(timeout=10), "the agent never finished writing"

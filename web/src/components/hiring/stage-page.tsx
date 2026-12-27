@@ -38,6 +38,7 @@ import type { components } from "@/lib/api/schema";
 import { useSession } from "@/lib/queries";
 import { cn } from "cn";
 import { EvaluationCard, EvaluationForm } from "./evaluation";
+import { NotIndependent } from "./independence";
 import { StageControls } from "./stage-controls";
 import {
   describeRules,
@@ -96,12 +97,33 @@ function Notice({
 
 // The candidate
 
-function CandidateSide({ caseId }: { caseId: string }) {
+/** What the candidate side reads: a stage's evidence, or (coordinators only) the record now. */
+type Asked = number | "now";
+
+function CandidateSide({
+  caseId,
+  stage,
+  manages,
+}: {
+  caseId: string;
+  stage: number | null;
+  manages: boolean;
+}) {
+  // A stage page shows the evidence its own stage opened with: the evaluations beside it were
+  // written against that record, whatever other stages the reader is on. `stage` is null when the
+  // reader has no part in this stage and does not manage it (someone from a later stage, say);
+  // the API then serves the evidence of the stage they are on.
+  const [asked, setAsked] = useState<Asked | null>(stage);
   const packet = useQuery({
-    queryKey: ["case-candidate", caseId],
+    queryKey: ["case-candidate", caseId, asked],
     queryFn: async () =>
       unwrap(
-        await api.GET("/cases/{case_id}/candidate", { params: { path: { case_id: caseId } } }),
+        await api.GET("/cases/{case_id}/candidate", {
+          params: {
+            path: { case_id: caseId },
+            query: typeof asked === "number" ? { stage: asked } : {},
+          },
+        }),
       ),
   });
   if (packet.isPending)
@@ -113,12 +135,80 @@ function CandidateSide({ caseId }: { caseId: string }) {
     );
   if (packet.isError)
     return <p className="text-sm text-muted-foreground">{packet.error.message}</p>;
-  return <CandidatePacket packet={packet.data} />;
+  return <CandidatePacket packet={packet.data} manages={manages} onAsk={setAsked} />;
 }
 
-function CandidatePacket({ packet }: { packet: Packet }) {
+/** Which version of the record this is: a stage's evidence, fixed as it opened, or the record now. */
+function EvidenceLine({
+  packet,
+  manages,
+  onAsk,
+}: {
+  packet: Packet;
+  manages: boolean;
+  onAsk: (asked: Asked) => void;
+}) {
+  const evidence = packet.evidence;
+  const reading = evidence?.stage_idx ?? null;
+  // The other stages' evidence this reader may open; a coordinator may also read the record now.
+  const others = (packet.evidence_stages ?? []).filter((one) => one.idx !== reading);
+  const canNow = manages && evidence != null;
+  const canChoose = others.length > 0 || canNow;
+  return (
+    <div className="space-y-1 text-xs text-muted-foreground" data-testid="evidence-line">
+      {evidence ? (
+        <p className="flex items-start gap-1.5">
+          <LockKeyhole className="mt-px size-3.5 shrink-0" aria-hidden />
+          <span>
+            {evidence.at_upgrade
+              ? `As it stood when cvscan was upgraded, ${moment(evidence.taken_at)}, after “${evidence.stage_name}” had opened: everyone in the stage reads this same record from then on.`
+              : `As it stood when “${evidence.stage_name}” opened, ${moment(evidence.taken_at)}: everyone in the stage reads this same record.`}
+            {evidence.changed_since ? " The record in cvscan has changed since." : ""}
+          </span>
+        </p>
+      ) : (
+        (packet.evidence_stages ?? []).length > 0 && <p>The record as it is in cvscan now.</p>
+      )}
+      {canChoose && (
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span>Read instead:</span>
+          {canNow && (
+            <button
+              type="button"
+              className="text-primary hover:underline"
+              onClick={() => onAsk("now")}
+            >
+              the record now
+            </button>
+          )}
+          {others.map((one) => (
+            <button
+              key={one.idx}
+              type="button"
+              className="text-primary hover:underline"
+              onClick={() => onAsk(one.idx)}
+            >
+              what “{one.name}” opened with
+            </button>
+          ))}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function CandidatePacket({
+  packet,
+  manages,
+  onAsk,
+}: {
+  packet: Packet;
+  manages: boolean;
+  onAsk: (asked: Asked) => void;
+}) {
   const cv = packet.cv;
   const base = `${BACKEND}/cases/${encodeURIComponent(packet.case_id)}/candidate`;
+  const stageQuery = packet.evidence ? `&stage=${packet.evidence.stage_idx}` : "";
   return (
     <div className="space-y-5">
       <header className="space-y-1">
@@ -127,6 +217,7 @@ function CandidatePacket({ packet }: { packet: Packet }) {
         <p className="text-xs text-muted-foreground">
           {[cv.location, cv.email, cv.phone].filter(Boolean).join(" · ")}
         </p>
+        <EvidenceLine packet={packet} manages={manages} onAsk={onAsk} />
       </header>
       <div className="flex flex-wrap gap-2">
         {packet.has_pdf && (
@@ -139,7 +230,11 @@ function CandidatePacket({ packet }: { packet: Packet }) {
         )}
         {packet.documents.map((doc) => (
           <Button key={doc.digest} variant="outline" size="sm" asChild disabled={!doc.present}>
-            <a href={`${base}/documents/${doc.digest}?inline=1`} target="_blank" rel="noreferrer">
+            <a
+              href={`${base}/documents/${doc.digest}?inline=1${stageQuery}`}
+              target="_blank"
+              rel="noreferrer"
+            >
               <Download data-icon="inline-start" />
               {doc.filename}
             </a>
@@ -254,6 +349,7 @@ function Roster({ work }: { work: StageWork }) {
                 replacement
               </Badge>
             )}
+            <NotIndependent notes={one.independence ?? []} who={one.user_name} />
             <span className="ml-auto flex items-center gap-1 text-xs tabular-nums">
               {one.submitted_at ? (
                 <>
@@ -324,6 +420,7 @@ function Evaluations({ work, me }: { work: StageWork; me: string | undefined }) 
     <div className="grid gap-3 xl:grid-cols-2">
       {work.evaluations.map((one) => {
         const showOriginal = originals[one.user_id] ?? false;
+        const notes = one.independence ?? [];
         const shown = showOriginal ? one.versions[0] : one.current;
         return (
           <div key={one.user_id} className="space-y-1.5">
@@ -332,14 +429,17 @@ function Evaluations({ work, me }: { work: StageWork; me: string | undefined }) 
               evaluation={shown}
               title={one.user_id === me ? `${one.user_name} (you)` : one.user_name}
               badges={
-                one.amended ? (
-                  <Badge
-                    variant="outline"
-                    className="border-amber-400 font-normal text-amber-900 dark:text-amber-200"
-                  >
-                    {showOriginal ? "Original" : "Amended after the reveal"}
-                  </Badge>
-                ) : null
+                <>
+                  {one.amended ? (
+                    <Badge
+                      variant="outline"
+                      className="border-amber-400 font-normal text-amber-900 dark:text-amber-200"
+                    >
+                      {showOriginal ? "Original" : "Amended after the reveal"}
+                    </Badge>
+                  ) : null}
+                  <NotIndependent notes={notes} who={one.user_name} />
+                </>
               }
             />
             {one.amended && (
@@ -909,7 +1009,12 @@ export function StagePage() {
             forceMount
             className="data-[state=inactive]:hidden lg:sticky lg:top-4 lg:block lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto lg:pr-2 lg:data-[state=inactive]:block"
           >
-            <CandidateSide caseId={work.case_id} />
+            <CandidateSide
+              key={work.idx}
+              caseId={work.case_id}
+              stage={work.my_roles.length > 0 || work.manages ? work.idx : null}
+              manages={work.manages}
+            />
           </TabsContent>
           <TabsContent
             value="work"

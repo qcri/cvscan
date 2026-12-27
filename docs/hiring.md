@@ -146,9 +146,35 @@ opinion like an evaluator's. Each stage's `ai_visibility` says when its evaluato
 have submitted, `never` not while the case is open, `always` from the start. The strictest of
 their stages wins.
 
-**The candidate.** People with a part in a case read the candidate through the case: the extracted CV, the CV
-file and the candidate's documents, on the left of the stage page. On a phone the candidate and
-the evaluation are two tabs.
+**The candidate.** People with a part in a case read the candidate through the case: the extracted
+CV, the CV file and the candidate's documents, on the left of the stage page. On a phone the
+candidate and the evaluation are two tabs.
+
+**The evidence is fixed when a stage opens.** Opening a stage keeps a copy of the candidate's record
+and of every document attached at that moment. Everyone on the stage reads that copy, even if the
+CV is extracted again, a document is attached or removed, or a file moves while they work. The CV
+file itself never changes: a candidate is their CV's hash. The page says when the copy was made.
+A stage's page shows that stage's copy to everyone who reads it, whatever other stages they are on;
+a coordinator can switch to the record as it is now, or to another stage's copy. Someone on a
+stage that has not opened yet reads the copy of their latest open stage, never the record as it is
+now; until one of their stages opens, there is nothing to read yet. A stage that was
+already open when an install was upgraded to this version gets its copy at the upgrade, and the
+page says so.
+
+**Not independent.** cvscan keeps a record of what it showed each person that a stage may
+withhold: its assessment (on the candidate page, in the list's scores, in an export, among similar
+candidates, in a research or interview verdict, through the assistant, or through a case), other
+people's evaluations of a stage, and a decision's full rationale. An evaluator who was shown any of
+these before submitting, where their stage would have withheld it, is marked **Not independent**.
+Everyone on the stage sees the mark beside their name and on their evaluation, with what they saw
+and when, including whether it was before the case opened. Seeing scores in the candidate list or
+when uploading a CV counts, since those show the scores. Through the assistant, it counts for the
+conversation's candidates and for anyone else its answer names. Another committee's evaluations
+always count, even where a stage shows its own case's earlier stages in full. What someone read about
+the person's other records (an earlier CV with the same email) counts too, and says so. The evaluation still counts. When a
+coordinator picks someone as an evaluator, the assign form says beforehand whether this would
+happen. The record starts when an install is upgraded to this version, and it knows only what
+cvscan itself showed.
 
 ## Conflicts of interest
 
@@ -194,13 +220,37 @@ A case someone has no part in answers *not found*, so the app does not reveal th
 Members land on **Your assignments**: one row per case, with the next thing they need to do, such
 as *Conflict question first*, *Evaluate* or *Submitted — waiting for the others*.
 
+## The CV database while you are in a case
+
+Staff and admins have the whole CV database. Taking part in a case narrows that, never widens it.
+While one of these is true, the candidate is left out of everything in the CV database for that
+person: the list, search, exports, similar candidates, duplicates, the candidate's page, files,
+tags, research and interviews.
+
+- **Evaluating blind:** an open case's rules hide cvscan's assessment from them now. The candidate
+  comes back once the rules allow it, for example after the reveal and their own submission.
+- **A declaration still owed** in an open case about the candidate.
+- **A conflict of interest** declared or entered in any case about the candidate, open or closed.
+
+The same person's other records are left out too: cvscan treats records with the same email as
+one person, as the duplicates list does.
+
+The candidate list says how many candidates are left out, never which or why each one. Opening a
+left-out candidate's page says why and links to the case. Such a person cannot open another case
+about the candidate, and uploading the candidate's CV again does not show cvscan's scores.
+
+**The assistant** reads every record in cvscan and cannot leave one candidate out. So it is off for
+anyone with a candidate left out: they keep their list of conversations, but cannot open one,
+start one or ask anything until no candidate is left out for them.
+
+Re-extracting a left-out candidate's CV (uploading it again with *force*) leaves their record as
+it is. Scripts using the API token and installs without accounts are never narrowed. Counts across the
+whole database, such as the filter facets, still include everyone.
+
 ## Not yet
 
-- Staff with a conflict being kept away from that candidate in the CV database itself. They keep
-  database-wide access, as they had before the case.
-- cvscan's own assessment is hidden in the case's candidate view, but not yet on every other page
-  where staff evaluators could meet it, such as the candidate page in the CV database.
-- A record of what each evaluator was shown, and a snapshot of the candidate's evidence when a
-  stage opens. Until then, someone who read an earlier stage as its coordinator or observer can
-  still be assigned to evaluate a later one; step 3b labels such an evaluation as not independent.
 - Templates are written in YAML; there is no visual editor.
+- Deleting a candidate from the CV database does not remove their hiring cases, the copies their
+  stages read, or what cvscan recorded showing them. Erasing a person everywhere comes with
+  retention, in a later version.
+- Records of one person are matched by email only; there is no way yet to link records by hand.

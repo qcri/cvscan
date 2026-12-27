@@ -12,6 +12,8 @@ from ...extract import (
 from ...research import Dossier, ResearchUnavailable
 from ...services import research as service
 from ...services.errors import CandidateGone, NoneReadable, NotConfigured, VersionNotFound, VersionUnreadable
+from ...workflow.independence import ExposureSource
+from ..access import PrincipalDep, shown_assessment
 from ..deps import (
     ResearcherDep,
     StoreDep,
@@ -55,6 +57,7 @@ def research_versions(candidate_id: str, store: StoreDep) -> list[ResearchVersio
 def get_research(
     candidate_id: str,
     store: StoreDep,
+    principal: PrincipalDep,
     version: Annotated[int | None, Query(ge=1, description="A specific version. Default is the newest.")] = None,
 ) -> ResearchView:
     """What the public record said about this candidate on the day it was researched.
@@ -83,6 +86,7 @@ def get_research(
         ) from None
     if dossier is None:
         raise HTTPException(status_code=404, detail=f"no research on {candidate_id} yet; POST to this path to start it")
+    shown_assessment(principal, store, [candidate_id], ExposureSource.RESEARCH)
     return ResearchView(**dossier.model_dump(), reading=service.reading(dossier, candidate))
 
 

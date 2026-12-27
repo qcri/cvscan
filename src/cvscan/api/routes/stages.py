@@ -11,14 +11,17 @@ from __future__ import annotations
 from dataclasses import asdict
 from datetime import UTC, datetime
 from typing import Any
+from urllib.parse import quote
 
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, HTTPException, Query, Response
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
 from ...models import ExtractedCV, IntegrityFlag, ScoreBreakdown
-from ...pdf import document_at
+from ...pdf import document_at, open_document
 from ...store import CaseNotFound
-from ...workflow.cases import CaseRecord, CaseRole, Sight, Standing
+from ...workflow.cases import Assignment, CaseRecord, CaseRole, Sight, Standing
+from ...workflow.independence import Exposure, ExposureKind, ExposureSource, IndependenceNote, notes
 from ...workflow.stages import (
     AnswersRefused,
     DecisionSight,
@@ -37,7 +40,7 @@ from ...workflow.stages import (
 )
 from ...workflow.templates import FormField
 from ..access import Principal, PrincipalDep
-from ..deps import StoreDep
+from ..deps import StoreDep, file_chunks
 from ..schemas import DocumentRow
 from .candidates import get_pdf
 from .cases import StageRules, _seen
@@ -70,6 +73,10 @@ class EvaluatorFile(BaseModel):
     current: EvaluationView
     amended: bool = Field(description="The current version is an amendment made after the reveal.")
     versions: list[EvaluationView] = Field(description="Every submitted version, oldest (the original) first.")
+    independence: list[IndependenceNote] = Field(
+        default_factory=list,
+        description="Why the original is not independent: what cvscan showed its author before they submitted it.",
+    )
 
 
 class RosterLine(BaseModel):
@@ -82,6 +89,11 @@ class RosterLine(BaseModel):
     late: bool = Field(False, description="Their own or the stage's deadline has passed and they have not submitted.")
     replaces: str | None = Field(None, description="The assignment this one replaces, if any.")
     declared: bool = Field(description="Has answered the conflict-of-interest question.")
+    independence: list[IndependenceNote] = Field(
+        default_factory=list,
+        description="Evaluators: why their evaluation here is not independent -- what cvscan showed them, before "
+        "they submitted, that this stage withholds. Empty when it is independent.",
+    )
 
 
 class DepartedLine(BaseModel):
@@ -149,6 +161,7 @@ class StageWork(BaseModel):
     recommendation: list[str]
     outcomes: list[str] = Field(description="What the decider picks from.")
     my_roles: list[CaseRole]
+    manages: bool = Field(False, description="Whether you manage this stage: open, close, assign.")
     deadline: str | None = None
     opened_at: str | None = None
     roster_size: int | None = None
@@ -253,6 +266,22 @@ class Assessment(BaseModel):
     integrity_flags: list[IntegrityFlag] = Field(default_factory=list)
 
 
+class EvidenceView(BaseModel):
+    stage_idx: int
+    stage_name: str
+    taken_at: str = Field(description="When the stage opened and its evidence was fixed.")
+    changed_since: bool = Field(description="The candidate's record in cvscan has changed since then.")
+    at_upgrade: bool = Field(
+        False,
+        description="Fixed when cvscan was upgraded, after the stage had opened: what it opened with is not known.",
+    )
+
+
+class StageChoice(BaseModel):
+    idx: int
+    name: str
+
+
 class CandidatePacket(BaseModel):
     """What an assigned person reads about the candidate: the CV and what came with it."""
 
@@ -265,6 +294,12 @@ class CandidatePacket(BaseModel):
     documents: list[DocumentRow]
     assessment: Assessment | None = None
     assessment_note: str | None = Field(None, description="Why the assessment is not shown, when it is not.")
+    evidence: EvidenceView | None = Field(
+        None, description="The stage evidence this is: the record and documents as that stage opened. None: as now."
+    )
+    evidence_stages: list[StageChoice] = Field(
+        default_factory=list, description="The stages whose evidence you may read, for choosing between them."
+    )
 
 
 # Building responses
@@ -293,7 +328,9 @@ def _moment(text: str) -> datetime:
     return found if found.tzinfo else found.replace(tzinfo=UTC)
 
 
-def _work(file: StageFile, seen: Standing, access: StageAccess, user_id: str | None) -> StageWork:
+def _work(
+    file: StageFile, seen: Standing, access: StageAccess, user_id: str | None, exposures: list[Exposure]
+) -> StageWork:
     record, rules, stage = file.record, file.rules, file.stage
     now = datetime.now(UTC)
     manager = seen.sight is Sight.MANAGER
@@ -317,6 +354,9 @@ def _work(file: StageFile, seen: Standing, access: StageAccess, user_id: str | N
                     late=one.role is CaseRole.EVALUATOR and first is None and _late(file, one.deadline, now),
                     replaces=one.replaces,
                     declared=one.user_id in record.declarations,
+                    independence=notes(record, one, exposures, first.submitted_at if first else None)
+                    if one.role is CaseRole.EVALUATOR
+                    else [],
                 )
             )
         # Who took each departed evaluator's place, ever: a replacement who later left still did.
@@ -339,9 +379,11 @@ def _work(file: StageFile, seen: Standing, access: StageAccess, user_id: str | N
         by_assignment: dict[str, list[Evaluation]] = {}
         for written in file.submitted():
             by_assignment.setdefault(written.assignment_id, []).append(written)
-        for versions in by_assignment.values():
+        assigned = {one.id: one for one in record.assignments}
+        for assignment_id, versions in by_assignment.items():
             versions.sort(key=lambda ev: ev.version)
             current = versions[-1]
+            author = assigned.get(assignment_id)
             evaluations.append(
                 EvaluatorFile(
                     user_id=current.user_id,
@@ -349,6 +391,7 @@ def _work(file: StageFile, seen: Standing, access: StageAccess, user_id: str | N
                     current=_view(current),
                     amended=len(versions) > 1,
                     versions=[_view(one) for one in versions],
+                    independence=notes(record, author, exposures, versions[0].submitted_at) if author else [],
                 )
             )
         evaluations.sort(key=lambda one: one.versions[0].submitted_at or "")
@@ -397,6 +440,7 @@ def _work(file: StageFile, seen: Standing, access: StageAccess, user_id: str | N
         recommendation=list(rules.recommendation),
         outcomes=list(rules.decision.outcomes),
         my_roles=sorted(access.roles),
+        manages=access.manage,
         deadline=stage.deadline,
         opened_at=stage.opened_at,
         roster_size=stage.roster_size,
@@ -454,7 +498,36 @@ def _respond(store, case_id: str, idx: int, principal: Principal) -> StageWork:
     if access.early:
         # Logged when what they can read grows: who, and how many evaluations they could see.
         store.log_early_read(case_id, idx, count=len(file.current()), actor=principal.actor)
-    return _work(file, seen, access, _user_id(principal))
+    record = file.record
+    # Everyone who evaluated here, departed too: an evaluation that stays on the stage keeps its label.
+    evaluators = sorted(
+        {one.user_id for one in record.assignments if one.stage_idx == idx and one.role is CaseRole.EVALUATOR}
+    )
+    exposures = store.exposures_about(record.case.candidate_id, evaluators) if access.status else []
+    work = _work(file, seen, access, _user_id(principal), exposures)
+    _note_exposures(store, work, record, principal)
+    return work
+
+
+def _note_exposures(store, work: StageWork, record: CaseRecord, principal: Principal) -> None:
+    """Write down what this response showed its reader that a stage may withhold from them later."""
+    user_id = _user_id(principal)
+    if user_id is None:
+        return
+    candidate = [record.case.candidate_id]
+    if any(one.user_id != user_id for one in work.evaluations):
+        store.record_exposures(
+            user_id,
+            candidate,
+            ExposureKind.EVALUATIONS,
+            ExposureSource.STAGE,
+            case_id=record.case.id,
+            stage_idx=work.idx,
+        )
+    if any(one.rationale is not None for one in work.decisions):
+        store.record_exposures(
+            user_id, candidate, ExposureKind.RATIONALE, ExposureSource.STAGE, case_id=record.case.id, stage_idx=work.idx
+        )
 
 
 def _refused(exc: Exception) -> HTTPException:
@@ -630,10 +703,42 @@ def post_comment(case_id: str, idx: int, body: CommentBody, principal: Principal
     return _respond(store, case_id, idx, principal)
 
 
+@router.get(
+    "/cases/{case_id}/stages/{idx}/independence",
+    summary="Whether someone would evaluate this stage independently, before assigning them",
+)
+def independence_preview(
+    case_id: str,
+    idx: int,
+    principal: PrincipalDep,
+    store: StoreDep,
+    user_id: str = Query(min_length=1, max_length=200),
+) -> list[IndependenceNote]:
+    """What cvscan has shown this person about the candidate that the stage withholds.
+
+    For whoever assigns people: an evaluator assigned anyway is labelled "not independent" with
+    these reasons, for everyone on the stage to see. Empty when they would be independent.
+    """
+    file, _, access = _load(store, case_id, idx, principal)
+    if not access.manage:
+        raise HTTPException(status_code=403, detail="Only the case's coordinators assign people.")
+    record = file.record
+    probe = Assignment(
+        id="preview",
+        case_id=case_id,
+        stage_idx=idx,
+        user_id=user_id,
+        user_name="",
+        role=CaseRole.EVALUATOR,
+        assigned_at=datetime.now(UTC).isoformat(),
+    )
+    return notes(record, probe, store.exposures_about(record.case.candidate_id, [user_id]), None)
+
+
 # The candidate, through the case
 
 
-def _packet_access(store, case_id: str, principal: Principal) -> CaseRecord:
+def _packet_seen(store, case_id: str, principal: Principal) -> tuple[CaseRecord, Standing]:
     """The case, for someone with a part in it. Seeing that a case exists -- as staff and admins
     do -- is not a part in it: the candidate's files through the case are for its people only."""
     record, seen = _seen(store, case_id, principal)
@@ -641,7 +746,11 @@ def _packet_access(store, case_id: str, principal: Principal) -> CaseRecord:
         raise HTTPException(status_code=403, detail="Declare whether you have a conflict of interest first.")
     if not seen.mine:
         raise HTTPException(status_code=404, detail="Case not found.")
-    return record
+    return record, seen
+
+
+def _packet_access(store, case_id: str, principal: Principal) -> CaseRecord:
+    return _packet_seen(store, case_id, principal)[0]
 
 
 def _candidate(store, record: CaseRecord):
@@ -655,13 +764,81 @@ def _candidate(store, record: CaseRecord):
 OPINIONS_HIDDEN: dict[str, Any] = {"update": {"analysis": None, "interview_questions": [], "addressed_to_screener": []}}
 
 
+def _evidence_stage(store, record: CaseRecord, seen: Standing, asked: int | None) -> int | None:
+    """Which stage's evidence to serve: the one asked for, or the latest the person is on.
+
+    Someone on a stage reads that stage's evidence, the same as everyone else on it. A coordinator
+    may ask for any stage that has evidence; with none asked, they read the record as it is now.
+    """
+    taken = store.evidence_stages(record.case.id)
+    theirs = {one.stage_idx for one in seen.mine if one.stage_idx is not None}
+    if asked is not None:
+        if asked not in theirs and not seen.manages:
+            raise HTTPException(status_code=404, detail="You have no part in that stage.")
+        if asked in taken:
+            return asked
+        if seen.manages:
+            return None  # a stage not open yet: the record as it is now, which a coordinator may read
+    # A stage of theirs that has not opened has no evidence yet. They read the latest one that has,
+    # not the record as it is now: that would show what was attached after their open stage froze.
+    on = sorted(theirs & taken)
+    if on:
+        return on[-1]
+    if seen.manages:
+        return None
+    # None of their stages has opened: there is no evidence for them to read yet, and the record as
+    # it is now is not theirs to read in its place.
+    raise HTTPException(status_code=409, detail="The candidate's record is shown here once your stage opens.")
+
+
 @router.get("/cases/{case_id}/candidate", summary="The candidate's CV and documents, for the case's people")
-def candidate_packet(case_id: str, principal: PrincipalDep, store: StoreDep) -> CandidatePacket:
-    record = _packet_access(store, case_id, principal)
-    candidate = _candidate(store, record)
+def candidate_packet(
+    case_id: str,
+    principal: PrincipalDep,
+    store: StoreDep,
+    stage: int | None = Query(None, ge=0, description="Read the evidence this stage opened with."),
+) -> CandidatePacket:
+    record, seen = _packet_seen(store, case_id, principal)
     user_id = _user_id(principal)
     submitted = store.submitted_stages(case_id, user_id) if user_id else set()
     visible = assessment_visible(record, user_id, submitted)
+    idx = _evidence_stage(store, record, seen, stage)
+    evidence = store.stage_evidence(case_id, idx) if idx is not None else None
+    if evidence is not None:
+        candidate = evidence.candidate
+        live = store.record_fingerprint(candidate.id)
+        evidence_view: EvidenceView | None = EvidenceView(
+            stage_idx=evidence.stage_idx,
+            stage_name=record.doc.stages[evidence.stage_idx].name,
+            taken_at=evidence.taken_at,
+            changed_since=live != evidence.fingerprint,
+            at_upgrade=evidence.at_upgrade,
+        )
+        documents = [
+            DocumentRow(
+                digest=one.digest,
+                filename=one.filename,
+                source_path="",
+                bytes=one.bytes,
+                found_at=evidence.taken_at,
+                present=one.kept and store.evidence_document(one.digest).is_file(),
+            )
+            for one in evidence.documents
+        ]
+    else:
+        candidate = _candidate(store, record)
+        evidence_view = None
+        documents = [
+            DocumentRow(
+                digest=one.digest,
+                filename=one.filename,
+                source_path=one.source_path,
+                bytes=one.bytes,
+                found_at=one.found_at,
+                present=document_at(one.source_path, one.bytes) is not None,
+            )
+            for one in store.documents_for(candidate.id)
+        ]
     assessment = (
         Assessment(
             education_score=candidate.education_score,
@@ -673,10 +850,16 @@ def candidate_packet(case_id: str, principal: PrincipalDep, store: StoreDep) -> 
         if visible
         else None
     )
+    if visible and user_id:
+        store.record_exposures(
+            user_id, [candidate.id], ExposureKind.ASSESSMENT, ExposureSource.CASE, case_id=case_id, stage_idx=idx
+        )
     # Three parts of the extraction are cvscan's opinion rather than the CV's content -- its
     # assessment paragraph, the questions it aims at the profile's weak points, and the passages it
     # flagged as addressed to a screener -- so they follow the assessment's rule too.
     cv = candidate.cv if visible else candidate.cv.model_copy(**OPINIONS_HIDDEN)
+    taken = sorted(store.evidence_stages(case_id))
+    theirs = {one.stage_idx for one in seen.mine if one.stage_idx is not None}
     return CandidatePacket(
         case_id=case_id,
         candidate_id=candidate.id,
@@ -684,22 +867,16 @@ def candidate_packet(case_id: str, principal: PrincipalDep, store: StoreDep) -> 
         cv=cv,
         raw_text=candidate.raw_text,
         has_pdf=not candidate.from_search,
-        documents=[
-            DocumentRow(
-                digest=one.digest,
-                filename=one.filename,
-                source_path=one.source_path,
-                bytes=one.bytes,
-                found_at=one.found_at,
-                present=document_at(one.source_path, one.bytes) is not None,
-            )
-            for one in store.documents_for(candidate.id)
-        ],
+        documents=documents,
         assessment=assessment,
         assessment_note=None
         if visible
         else "cvscan's own assessment is hidden while you still have an evaluation to write in this case, "
         "so your judgement is your own. The stage's rules say when it appears.",
+        evidence=evidence_view,
+        evidence_stages=[
+            StageChoice(idx=one, name=record.doc.stages[one].name) for one in taken if seen.manages or one in theirs
+        ],
     )
 
 
@@ -718,6 +895,32 @@ def candidate_pdf(case_id: str, principal: PrincipalDep, store: StoreDep) -> Res
     summary="One of the candidate's documents, for the case's people",
     response_class=Response,
 )
-def candidate_document(case_id: str, digest: str, principal: PrincipalDep, store: StoreDep) -> Response:
-    record = _packet_access(store, case_id, principal)
+def candidate_document(
+    case_id: str,
+    digest: str,
+    principal: PrincipalDep,
+    store: StoreDep,
+    stage: int | None = Query(None, ge=0, description="The stage whose evidence lists the document."),
+) -> Response:
+    record, seen = _packet_seen(store, case_id, principal)
+    idx = _evidence_stage(store, record, seen, stage)
+    evidence = store.stage_evidence(case_id, idx) if idx is not None else None
+    if evidence is not None:
+        for one in evidence.documents:
+            if one.digest != digest:
+                continue
+            handle = (
+                open_document(one.digest, str(store.evidence_document(one.digest)), one.bytes) if one.kept else None
+            )
+            if handle is None:
+                raise HTTPException(
+                    status_code=410,
+                    detail=f"{one.filename!r} was attached when the stage opened, but its file could not be kept.",
+                )
+            return StreamingResponse(
+                file_chunks(handle),
+                media_type="application/pdf",
+                headers={"content-disposition": f"inline; filename*=utf-8''{quote(one.filename)}"},
+            )
+        raise HTTPException(status_code=404, detail="That document is not part of this stage's evidence.")
     return get_document(_candidate(store, record).id, digest, store)

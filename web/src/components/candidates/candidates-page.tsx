@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   ChevronLeft,
   ChevronRight,
@@ -120,6 +121,33 @@ function Pager({
 }
 
 /** "1 more CV left out by the field-of-work rule · Show", with the rule a click away. */
+/** How many candidates the list keeps from you because of your part in hiring cases, and why. */
+function HiddenForYouLine({ count }: { count: number }) {
+  return (
+    <p className="text-[13px] text-muted-foreground" data-testid="hidden-for-you">
+      {count === 1 ? "1 candidate is" : `${count.toLocaleString()} candidates are`} not shown to you
+      because of your part in{" "}
+      <Popover>
+        <PopoverTrigger className="underline decoration-dotted underline-offset-4 hover:text-foreground">
+          hiring cases
+        </PopoverTrigger>
+        <PopoverContent className="w-80 text-sm" align="start">
+          <p className="font-medium">Why some candidates are not here</p>
+          <p className="mt-1 text-muted-foreground">
+            You evaluate them in a case whose rules hide cvscan&apos;s assessment for now, you still
+            owe a conflict-of-interest declaration, or you declared a conflict. Read the ones you
+            evaluate through the case; they come back here when its rules allow.
+          </p>
+        </PopoverContent>
+      </Popover>{" "}
+      ·{" "}
+      <Link href="/cases" className="text-primary underline-offset-4 hover:underline">
+        Your cases
+      </Link>
+    </p>
+  );
+}
+
 function LeftOutLine({
   count,
   shown,
@@ -554,6 +582,9 @@ export function CandidatesPage() {
         </div>
       )}
 
+      {results.data?.hidden_for_you ? (
+        <HiddenForYouLine count={results.data.hidden_for_you} />
+      ) : null}
       {hidden.data ? (
         <LeftOutLine
           count={hidden.data}

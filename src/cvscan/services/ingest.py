@@ -37,6 +37,7 @@ def ingest_uploads(
     *,
     extractor: Extractor,
     force: bool = False,
+    untouchable: frozenset[str] = frozenset(),
     on_result: Callable[[IngestResult], None] | None = None,
 ) -> list[IngestResult]:
     """Write each upload to a scratch directory, ingest the batch, and remove the directory.
@@ -69,6 +70,7 @@ def ingest_uploads(
             extractor=without_sidecars(extractor),
             scorer=Scorer(),
             force=force,
+            untouchable=untouchable,
             sources=sources,
             keep_originals=True,
             attach_others=True,

@@ -16,6 +16,7 @@ from .chats import ChatsMixin
 from .documents import DocumentsMixin
 from .dossiers import DossiersMixin
 from .errors import StoreNotFound, StoreUnusable
+from .evidence import EvidenceMixin
 from .interviews import InterviewsMixin
 from .judgements import JudgementsMixin
 from .maintenance import MaintenanceMixin
@@ -34,6 +35,7 @@ class Store(
     CandidatesMixin,
     QueriesMixin,
     DocumentsMixin,
+    EvidenceMixin,
     InterviewsMixin,
     DossiersMixin,
     JudgementsMixin,
@@ -96,3 +98,6 @@ class Store(
         # one writer at a time.
         if (stale := self._scores_are_stale()) or upgraded:
             self._rebuild(schema=upgraded, scores=stale)
+        # Stages opened before the store kept evidence get theirs now, marked as such, so nobody
+        # reading one silently reads a record that moves under them (`EvidenceMixin`).
+        self._evidence_for_open_stages()

@@ -45,27 +45,33 @@ class QueriesMixin(StoreBase):
         with self.connect() as conn:
             return int(conn.execute(sql, params).fetchone()[0])
 
-    def probable_duplicates(self) -> list[tuple[str, list[str]]]:
-        self._settled()
+    def probable_duplicates(self, exclude_ids: frozenset[str] = frozenset()) -> list[tuple[str, list[str]]]:
         """Emails held by more than one candidate: the same person under two files.
 
         Candidate identity is the PDF's content hash, so an updated CV is a second
         candidate. Nothing merges them automatically -- that is a judgment call -- but
         hiding the collision would let a reviewer double-count a person.
+
+        `exclude_ids`: candidates the asker may not see. They are left out before the grouping, so a
+        hidden candidate neither appears nor turns a visible one into a "duplicate".
         """
+        self._settled()
+        hidden = sorted(exclude_ids)
+        leave_out = f"AND id NOT IN ({', '.join('?' * len(hidden))})" if hidden else ""
         with self.connect() as conn:
             # Rows, not a GROUP_CONCAT of labels: a candidate with no name is labelled by where
             # it came from, and that needs `source_label` rather than the stored provenance.
             rows = conn.execute(
-                """SELECT email, full_name, source_path
+                f"""SELECT email, full_name, source_path
                    FROM candidates
-                   WHERE email IS NOT NULL AND TRIM(email) != ''
+                   WHERE email IS NOT NULL AND TRIM(email) != '' {leave_out}
                      AND LOWER(TRIM(email)) IN (
                          SELECT LOWER(TRIM(email)) FROM candidates
-                         WHERE email IS NOT NULL AND TRIM(email) != ''
+                         WHERE email IS NOT NULL AND TRIM(email) != '' {leave_out}
                          GROUP BY LOWER(TRIM(email))
                          HAVING COUNT(*) > 1)
-                   ORDER BY email"""
+                   ORDER BY email""",
+                [*hidden, *hidden],
             ).fetchall()
         groups: dict[str, tuple[str, list[str]]] = {}
         for row in rows:

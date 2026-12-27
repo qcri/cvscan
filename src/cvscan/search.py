@@ -215,6 +215,9 @@ class SearchQuery:
     #: (`reads_unassessed_years`). Every other filter still applies. Informational: what a reviewer
     #: reads to decide whether to re-extract them. Matches nobody without such a position.
     not_assessed_left_out: bool = False
+    #: Candidates the asker may not see here (`cvscan.workflow.narrowing`): left out of the matches
+    #: and of their count, so paging and totals are those of what is shown.
+    exclude_ids: frozenset[str] = frozenset()
     sort: Sort = Sort.combined
     limit: int | None = None
     offset: int = 0
@@ -293,6 +296,11 @@ def build_sql(query: SearchQuery) -> tuple[str, list[Any]]:
             f"AND e.display_name IN ({_placeholders(institutions)}))"
         )
         params.extend(institutions)
+
+    if query.exclude_ids:
+        hidden = sorted(query.exclude_ids)
+        where.append(f"c.id NOT IN ({_placeholders(hidden)})")
+        params.extend(hidden)
 
     if countries := _present(query.countries):
         where.append(

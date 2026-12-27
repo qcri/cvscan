@@ -34,6 +34,12 @@ class SearchResponse(BaseModel):
         default=None,
         description="With `saved_position` or `custom_position`: the rule that position applied, in words.",
     )
+    hidden_for_you: int = Field(
+        default=0,
+        description="How many candidates are left out for you, whatever the filters, because of your part in "
+        "hiring cases: you evaluate them blind, owe a declaration, or have a conflict of interest. A count of "
+        "all of them, never of those that match, so it says nothing about any of them.",
+    )
 
 
 class TagRequest(BaseModel):
