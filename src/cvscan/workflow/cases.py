@@ -17,7 +17,7 @@ from enum import Enum, StrEnum
 
 from pydantic import BaseModel
 
-from .templates import ChairAccess, TemplateDoc
+from .templates import ChairAccess, Reveal, TemplateDoc
 
 
 class CaseRole(StrEnum):
@@ -49,6 +49,10 @@ class Assignment(BaseModel):
     assigned_at: str
     removed_at: str | None = None
     remove_reason: str | None = None
+    #: For an evaluator added after the stage opened: the assignment they replace, and why. The
+    #: reason is free text, kept here for the case's people, never in the case's log.
+    replaces: str | None = None
+    replace_reason: str | None = None
 
     @property
     def active(self) -> bool:
@@ -67,9 +71,23 @@ class Declaration(BaseModel):
 
 
 class CaseStage(BaseModel):
+    """A stage of one case as it stands. The rules are the template version's; this is the state."""
+
     idx: int
     name: str
     state: str
+    deadline: str | None = None
+    opened_at: str | None = None
+    opened_by: str | None = None
+    roster_size: int | None = None
+    revealed_at: str | None = None
+    revealed_how: str | None = None
+    revealed_submitted: int | None = None
+    decided_at: str | None = None
+    round: int = 1
+    close_reason: str | None = None
+    skip_reason: str | None = None
+    reopen_reason: str | None = None
 
 
 class Case(BaseModel):
@@ -179,13 +197,29 @@ class AssignmentRefused(ValueError):
 
 
 def check_assignment(
-    record: CaseRecord, *, user_id: str, user_corpus: bool, role: CaseRole, stage_idx: int | None
+    record: CaseRecord,
+    *,
+    user_id: str,
+    user_corpus: bool,
+    role: CaseRole,
+    stage_idx: int | None,
+    replaces: str | None = None,
+    reason: str | None = None,
 ) -> None:
-    """Refuse an assignment the rules do not allow. The store calls this inside its transaction."""
+    """Refuse an assignment the rules do not allow. The store calls this inside its transaction.
+
+    Once a stage has opened its roster is fixed: an evaluator joins only to replace one who left
+    (`replaces`, with a reason), so the stage's count of evaluators is never quietly changed. That
+    holds after the reveal too, until the decision: a replacement reads nobody else's evaluation
+    until they submit their own. A chair joins a started stage only when it has none; observers
+    join any time the case is open.
+    """
     if record.case.state != "open":
         raise AssignmentRefused("The case is closed.")
     if record.conflicted(user_id):
         raise AssignmentRefused("This person has a conflict of interest with this case.")
+    if replaces is not None and role is not CaseRole.EVALUATOR:
+        raise AssignmentRefused("Only an evaluator is replaced.")
     if role is CaseRole.COORDINATOR:
         if stage_idx is not None:
             raise AssignmentRefused("A coordinator runs the whole case, not one stage.")
@@ -195,8 +229,26 @@ def check_assignment(
         if stage_idx is None or not 0 <= stage_idx < len(record.doc.stages):
             raise AssignmentRefused("Pick one of the case's stages.")
         state = next((one.state for one in record.stages if one.idx == stage_idx), "waiting")
-        if state != "waiting":
-            raise AssignmentRefused("That stage has started; its people are fixed.")
+        if state in ("decided", "skipped"):
+            raise AssignmentRefused("That stage is over.")
+        if role is CaseRole.EVALUATOR and state == "waiting" and replaces is not None:
+            raise AssignmentRefused("The stage has not opened: assign them directly.")
+        if role is CaseRole.EVALUATOR and state != "waiting":
+            _check_replacement(record, stage_idx, replaces, reason)
+            # A replacement arrives knowing nothing of the stage: never anyone who ever had a part
+            # from which it can be read -- this stage (a chair who read early, an observer, an
+            # evaluator removed from it), a later stage (which may read it once decided), or the
+            # case's coordination (which reads every stage once it reveals). An earlier stage's
+            # people never read a later one, so they may.
+            if any(
+                one.user_id == user_id
+                and (one.role is CaseRole.COORDINATOR or (one.stage_idx is not None and one.stage_idx >= stage_idx))
+                for one in record.assignments
+            ):
+                raise AssignmentRefused(
+                    "Someone who has a part in this stage or a later one, or coordinates the case, "
+                    "cannot replace an evaluator here."
+                )
     same_stage = [one for one in record.active() if one.stage_idx == stage_idx]
     theirs = {one.role for one in same_stage if one.user_id == user_id}
     if role in theirs:
@@ -212,16 +264,60 @@ def check_assignment(
             )
         if {CaseRole.OBSERVER, CaseRole.EVALUATOR} <= pair:
             raise AssignmentRefused("An evaluator already reads the stage after it reveals; observer adds nothing.")
+        if (
+            {CaseRole.CHAIR, CaseRole.EVALUATOR} <= pair
+            and rules.reveal is Reveal.SEALED
+            and rules.decision.decider == "chair"
+        ):
+            # The decider reads every evaluation, and a sealed stage promises its evaluators that no
+            # fellow evaluator ever reads theirs.
+            raise AssignmentRefused("In a sealed stage the chair decides and reads every evaluation: not an evaluator.")
 
 
-def check_removal(record: CaseRecord, assignment: Assignment) -> None:
+def _check_replacement(record: CaseRecord, stage_idx: int, replaces: str | None, reason: str | None) -> None:
+    if replaces is None:
+        raise AssignmentRefused(
+            "The stage has opened and its roster is fixed: an evaluator can only replace one who left."
+        )
+    if not (reason or "").strip():
+        raise AssignmentRefused("Say why the evaluator is replaced.")
+    gone = next((one for one in record.assignments if one.id == replaces), None)
+    if gone is None or gone.stage_idx != stage_idx or gone.role is not CaseRole.EVALUATOR:
+        raise AssignmentRefused("That is not an evaluator of this stage.")
+    # Each place on the roster the stage opened with is filled by one person at a time: the one
+    # replaced must have held such a place -- on the roster at opening, or a replacement -- and a
+    # place is refilled from its latest holder only, so the roster never grows.
+    opened = next((one.opened_at for one in record.stages if one.idx == stage_idx), None)
+    on_roster = gone.replaces is not None or (opened is not None and gone.assigned_at <= opened)
+    if not on_roster or (gone.removed_at is not None and opened is not None and gone.removed_at < opened):
+        raise AssignmentRefused("That evaluator was not on the stage when it opened.")
+    if gone.active and not record.conflicted(gone.user_id):
+        raise AssignmentRefused("That evaluator is still on the stage.")
+    if any(one.replaces == replaces for one in record.assignments):
+        raise AssignmentRefused("That evaluator has already been replaced; replace whoever replaced them.")
+
+
+def check_removal(record: CaseRecord, assignment: Assignment, *, submitted: bool, reason: str | None) -> None:
+    """Refuse a removal the rules do not allow. `submitted`: the assignee has submitted in the stage.
+
+    After a stage opens, an evaluator who has not submitted can still be removed (a no-show), with
+    a reason: the stage then shows the gap until they are replaced or it is closed early. Someone
+    who has submitted stays -- only a conflict of interest takes their evaluation out.
+    """
     if record.case.state != "open":
         raise AssignmentRefused("The case is closed.")
     if not assignment.active:
         raise AssignmentRefused("That assignment was already removed.")
     if assignment.role is CaseRole.COORDINATOR and len(record.coordinators()) <= 1:
         raise AssignmentRefused("A case needs a coordinator. Add another before removing this one.")
-    if assignment.stage_idx is not None:
-        state = next((one.state for one in record.stages if one.idx == assignment.stage_idx), "waiting")
-        if state != "waiting":
-            raise AssignmentRefused("That stage has started; its people are fixed.")
+    if assignment.stage_idx is None:
+        return
+    state = next((one.state for one in record.stages if one.idx == assignment.stage_idx), "waiting")
+    if state == "waiting":
+        return
+    if state in ("decided", "skipped"):
+        raise AssignmentRefused("That stage is over; its people stay on the record.")
+    if not (reason or "").strip():
+        raise AssignmentRefused("The stage has opened: say why they are removed.")
+    if assignment.role is CaseRole.EVALUATOR and submitted:
+        raise AssignmentRefused("They have submitted. A submitted evaluation stays; only a conflict removes it.")

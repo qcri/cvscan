@@ -19,6 +19,8 @@ export class ApiError extends Error {
     readonly status: number,
     /** True when the API itself could not be reached, as opposed to refusing the request. */
     readonly unreachable = false,
+    /** Every problem, when the API listed them in words (an evaluation that does not fit its form). */
+    readonly problems: string[] = [],
   ) {
     super(message);
     this.name = "ApiError";
@@ -30,6 +32,8 @@ export function detailOf(body: unknown, status: number): string {
   if (body && typeof body === "object" && "detail" in body) {
     const detail = (body as { detail: unknown }).detail;
     if (typeof detail === "string") return detail;
+    if (Array.isArray(detail) && detail.length && detail.every((one) => typeof one === "string"))
+      return detail.join("; ");
     if (Array.isArray(detail) && detail.length) {
       // A 422: name the field and the complaint.
       const first = detail[0] as { loc?: unknown[]; msg?: string };
@@ -47,5 +51,17 @@ export function unwrap<T>(result: { data?: T; error?: unknown; response: Respons
   const unreachable = Boolean(
     body && typeof body === "object" && "unreachable" in body && body.unreachable,
   );
-  throw new ApiError(detailOf(body, result.response.status), result.response.status, unreachable);
+  throw new ApiError(
+    detailOf(body, result.response.status),
+    result.response.status,
+    unreachable,
+    problemsOf(body),
+  );
+}
+
+/** The API's own list of problems, when `detail` is a list of sentences rather than FastAPI's shape. */
+function problemsOf(body: unknown): string[] {
+  if (!body || typeof body !== "object" || !("detail" in body)) return [];
+  const detail = (body as { detail: unknown }).detail;
+  return Array.isArray(detail) && detail.every((one) => typeof one === "string") ? detail : [];
 }

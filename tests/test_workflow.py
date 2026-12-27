@@ -83,6 +83,7 @@ class World:
             ("maya", AccountRole.MEMBER),
             ("omar", AccountRole.MEMBER),
             ("lina", AccountRole.MEMBER),
+            ("sami", AccountRole.MEMBER),
         ]:
             email = f"{name}@example.org"
             self.ids[name] = store.add_user(email, name.title(), role, hash_password(PASSWORD), actor=CLI).id

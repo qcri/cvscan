@@ -139,6 +139,22 @@ ROUTE_ACCESS: dict[tuple[str, str], Access] = {
     ("POST", "/cases/{case_id}/conflicts"): Access.SIGNED_IN,
     ("POST", "/cases/{case_id}/close"): Access.SIGNED_IN,
     ("GET", "/cases/{case_id}/events"): Access.SIGNED_IN,
+    # Stages at work: the route asks `cvscan.workflow.stages.stage_access` for every principal.
+    ("GET", "/cases/{case_id}/stages/{idx}"): Access.SIGNED_IN,
+    ("POST", "/cases/{case_id}/stages/{idx}/open"): Access.SIGNED_IN,
+    ("POST", "/cases/{case_id}/stages/{idx}/close"): Access.SIGNED_IN,
+    ("POST", "/cases/{case_id}/stages/{idx}/skip"): Access.SIGNED_IN,
+    ("POST", "/cases/{case_id}/stages/{idx}/reopen"): Access.SIGNED_IN,
+    ("POST", "/cases/{case_id}/stages/{idx}/decision"): Access.SIGNED_IN,
+    ("PUT", "/cases/{case_id}/stages/{idx}/evaluation"): Access.SIGNED_IN,
+    ("DELETE", "/cases/{case_id}/stages/{idx}/evaluation"): Access.SIGNED_IN,
+    ("POST", "/cases/{case_id}/stages/{idx}/evaluation/submit"): Access.SIGNED_IN,
+    ("POST", "/cases/{case_id}/stages/{idx}/evaluation/amend"): Access.SIGNED_IN,
+    ("POST", "/cases/{case_id}/stages/{idx}/comments"): Access.SIGNED_IN,
+    # The candidate through the case: its declared people, members included.
+    ("GET", "/cases/{case_id}/candidate"): Access.SIGNED_IN,
+    ("GET", "/cases/{case_id}/candidate/pdf"): Access.SIGNED_IN,
+    ("GET", "/cases/{case_id}/candidate/documents/{digest}"): Access.SIGNED_IN,
 }
 
 

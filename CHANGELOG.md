@@ -27,6 +27,24 @@ the stored schema; the store upgrades itself when opened, and the notes say when
     name. A conflict is permanent and takes the person out of the case. Members get an inbox of
     their cases.
 
+- **Blind evaluations** ([docs/hiring.md](docs/hiring.md#stages-and-evaluations)), the third
+  step of hiring workflows.
+  - Coordinators open a stage, which fixes who evaluates. Evaluators write private drafts, saved as
+    they type, and submit; a submission never changes.
+  - Four reveal rules: when all have submitted, at a quorum or when closed, at a deadline, or
+    sealed. Revealing early needs a reason and stays visible. Chair access follows the template,
+    and every early read is recorded. Someone who has not submitted by the reveal can still
+    submit, reading nobody else's evaluation until they do.
+  - After the reveal: a discussion, amendments kept beside the original, a count of
+    recommendations for the decider, and a decision with a rationale. Reopening needs a reason.
+  - A replacement for someone who recused, with a reason, or a stage marked as needing
+    intervention. A stage opens only if someone can decide it, and a decision is refused if the
+    evaluations changed while the decider was reading them.
+  - A stage page with the candidate beside the evaluation (two tabs on a phone), and inbox rows
+    that say what to do next. cvscan's own assessment stays hidden until the stage allows.
+  - Schema: new tables `evaluations`, `stage_decisions` and `stage_comments`, and new columns on
+    `case_stages` and `assignments`, added when the store is opened. No schema version change.
+
 - **Private conversations.** With accounts, each chat conversation is visible only to the person
   who started it, admins included ([docs/chat.md](docs/chat.md)). The ones from before accounts go
   to the first admin, and the account history says so. Without accounts nothing changes.
