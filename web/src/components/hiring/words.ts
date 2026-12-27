@@ -75,5 +75,75 @@ export function describeRules(given: RulesLike): string[] {
 
 export const day = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { dateStyle: "medium" });
-export const moment = (iso: string) =>
-  new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+/** A moment, without the year when it is this year's: "Dec 27, 2:45 PM". */
+export const moment = (iso: string) => {
+  const at = new Date(iso);
+  const thisYear = at.getFullYear() === new Date().getFullYear();
+  return at.toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    ...(thisYear ? {} : { year: "numeric" }),
+    hour: "numeric",
+    minute: "2-digit",
+  });
+};
+
+/** A label as a sentence starts: "invite to interview" reads "Invite to interview". CSS
+ * `capitalize` would make it "Invite To Interview". */
+export const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+export type StageState = components["schemas"]["StageState"];
+
+/** A stage's state, as a short label for a chip. */
+export const STAGE_STATE: Record<StageState, string> = {
+  waiting: "Not started",
+  evaluating: "Evaluating",
+  revealed: "Revealed",
+  decided: "Decided",
+  skipped: "Skipped",
+};
+
+/** The chip's tone for each state: what needs attention reads at a glance. */
+export const STAGE_TONE: Record<StageState, string> = {
+  waiting: "border-border text-muted-foreground",
+  evaluating:
+    "border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-200",
+  revealed:
+    "border-violet-300 bg-violet-50 text-violet-900 dark:border-violet-800 dark:bg-violet-950/40 dark:text-violet-200",
+  decided:
+    "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200",
+  skipped: "border-dashed border-border text-muted-foreground",
+};
+
+/** How the evaluations became readable, in words that stay beside them for good. */
+export function revealedLine(
+  how: string | null | undefined,
+  submitted: number | null | undefined,
+  roster: number | null | undefined,
+  sealed: boolean,
+): string | null {
+  if (!how) return null;
+  const verb = sealed ? "Closed" : "Revealed";
+  const count = submitted != null && roster != null ? `${submitted} of ${roster} submitted` : "";
+  switch (how) {
+    case "all_submitted":
+      return `${verb} when every evaluator had submitted.`;
+    case "deadline":
+      return `${verb} at the deadline${count ? `, ${count}` : ""}.`;
+    case "closed":
+      return `${verb} by the coordinator once the quorum was in${count ? `, ${count}` : ""}.`;
+    case "closed_early":
+      return `${verb} early by the coordinator${count ? `: ${count}` : ""}.`;
+    default:
+      return null;
+  }
+}
+
+export type MyEvaluation = "to_do" | "draft" | "submitted" | "lapsed";
+
+export const MY_EVALUATION: Record<MyEvaluation, string> = {
+  to_do: "To do",
+  draft: "Draft saved",
+  submitted: "Submitted",
+  lapsed: "Not submitted before the decision",
+};

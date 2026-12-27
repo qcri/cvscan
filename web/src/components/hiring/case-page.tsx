@@ -1,7 +1,15 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, LoaderCircle, ShieldAlert, Trash2, UserPlus } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  LoaderCircle,
+  ShieldAlert,
+  Trash2,
+  TriangleAlert,
+  UserPlus,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -30,10 +38,26 @@ import { Textarea } from "@/components/ui/textarea";
 import { api, ApiError, unwrap } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { useSession } from "@/lib/queries";
-import { day, describeRules, moment, ROLE_HINT, ROLE_LABEL, type CaseRole } from "./words";
+import { cn } from "cn";
+import { StageControls } from "./stage-controls";
+import {
+  day,
+  describeRules,
+  moment,
+  MY_EVALUATION,
+  revealedLine,
+  ROLE_HINT,
+  sentence,
+  ROLE_LABEL,
+  STAGE_STATE,
+  STAGE_TONE,
+  type CaseRole,
+  type MyEvaluation,
+} from "./words";
 
 type CaseDetail = components["schemas"]["CaseDetail"];
 type Assignment = components["schemas"]["AssignmentView"];
+type StageView = components["schemas"]["StageView"];
 
 function useCase(id: string) {
   return useQuery({
@@ -223,6 +247,26 @@ function AddPerson({
   const [role, setRole] = useState<CaseRole>("evaluator");
   const [stage, setStage] = useState("0");
   const [deadline, setDeadline] = useState("");
+  const [replaces, setReplaces] = useState("");
+  const [reason, setReason] = useState("");
+  const chosen = detail.stages.find((one) => String(one.idx) === stage);
+  // Once a stage has opened its evaluators are fixed, until its decision: one can only take the
+  // place of one who left -- someone on the roster when it opened, or who replaced such a person
+  // -- and each place is refilled from its latest holder. The API checks the same.
+  const replacing =
+    role === "evaluator" && (chosen?.state === "evaluating" || chosen?.state === "revealed");
+  const replaceable = replacing
+    ? detail.assignments.filter(
+        (one) =>
+          one.role === "evaluator" &&
+          one.stage_idx === chosen.idx &&
+          one.removed_at &&
+          chosen.opened_at &&
+          (one.replaces || one.assigned_at <= chosen.opened_at) &&
+          one.removed_at >= chosen.opened_at &&
+          !detail.assignments.some((other) => other.replaces === one.id),
+      )
+    : [];
   const add = useMutation({
     mutationFn: async () =>
       unwrap(
@@ -233,6 +277,8 @@ function AddPerson({
             role,
             stage_idx: role === "coordinator" ? null : Number(stage),
             deadline: deadline || null,
+            replaces: replacing ? replaces || null : null,
+            reason: replacing ? reason.trim() || null : null,
           },
         }),
       ),
@@ -240,11 +286,14 @@ function AddPerson({
       client.setQueryData(["case", detail.id], updated);
       void client.invalidateQueries({ queryKey: ["case-events", detail.id] });
       setUserId("");
+      setReplaces("");
+      setReason("");
       onClose();
     },
     onError: (error) => toast.error(error.message),
   });
   const people = (users.data ?? []).filter((one) => one.active);
+  const ready = userId && (!replacing || (replaces && reason.trim()));
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent>
@@ -324,14 +373,57 @@ function AddPerson({
               </div>
             )}
           </div>
+          {replacing && (
+            <div className="space-y-3 rounded-md border border-amber-300 bg-amber-50/60 p-3 dark:border-amber-700/60 dark:bg-amber-950/20">
+              <p className="text-sm">
+                This stage has opened, so its evaluators are fixed. Someone can join only to replace
+                an evaluator who left, and never someone who already had a part in the stage. The
+                replacement is shown to everyone on the stage
+                {chosen?.state === "revealed"
+                  ? ". They read the others' evaluations only once they have submitted their own."
+                  : "."}
+              </p>
+              {replaceable.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No evaluator place is open.</p>
+              ) : (
+                <>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="assign-replaces">Replaces</Label>
+                    <Select value={replaces} onValueChange={setReplaces}>
+                      <SelectTrigger id="assign-replaces" className="w-full">
+                        <SelectValue placeholder="Choose who left" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {replaceable.map((one) => (
+                          <SelectItem key={one.id} value={one.id}>
+                            {one.user_name}
+                            {one.remove_reason ? ` · ${one.remove_reason}` : ""}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="assign-reason">Reason</Label>
+                    <Textarea
+                      id="assign-reason"
+                      value={reason}
+                      maxLength={1000}
+                      onChange={(event) => setReason(event.target.value)}
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+          )}
           <p className="text-xs text-muted-foreground">{ROLE_HINT[role]}</p>
         </form>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" form="add-person" disabled={!userId || add.isPending}>
-            Assign
+          <Button type="submit" form="add-person" disabled={!ready || add.isPending}>
+            {replacing ? "Replace" : "Assign"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -506,6 +598,7 @@ function Person({
   caseId,
   me,
   owes = false,
+  started = false,
 }: {
   one: Assignment;
   manages: boolean;
@@ -514,18 +607,27 @@ function Person({
   me: string | undefined;
   /** Shown to coordinators: assigned, and not yet asked-and-answered about conflicts. */
   owes?: boolean;
+  /** Their stage has opened: a removal then needs a reason, and leaves a gap the stage shows. */
+  started?: boolean;
 }) {
   const client = useQueryClient();
+  const [asking, setAsking] = useState(false);
+  const [reason, setReason] = useState("");
   const remove = useMutation({
     mutationFn: async () =>
       unwrap(
         await api.DELETE("/assignments/{assignment_id}", {
-          params: { path: { assignment_id: one.id } },
+          params: {
+            path: { assignment_id: one.id },
+            query: { reason: reason.trim() || null },
+          },
         }),
       ),
     onSuccess: (updated) => {
       client.setQueryData(["case", caseId], updated);
       void client.invalidateQueries({ queryKey: ["case-events", caseId] });
+      setAsking(false);
+      setReason("");
     },
     onError: (error) => toast.error(error.message),
   });
@@ -555,10 +657,46 @@ function Person({
           className="ml-auto"
           aria-label={`Remove ${one.user_name} as ${ROLE_LABEL[one.role].toLowerCase()}`}
           disabled={remove.isPending}
-          onClick={() => remove.mutate()}
+          onClick={() => (started ? setAsking(true) : remove.mutate())}
         >
           <Trash2 />
         </Button>
+      )}
+      {started && (
+        <Dialog open={asking} onOpenChange={setAsking}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Remove {one.user_name}?</DialogTitle>
+              <DialogDescription>
+                {one.role === "evaluator"
+                  ? "The stage has opened. Removing an evaluator who has not submitted leaves a gap: the stage cannot reveal on its own until you replace them, or you close it early. Someone who has submitted cannot be removed."
+                  : "The stage has opened. The removal and its reason stay on the record."}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-1.5">
+              <Label htmlFor={`remove-reason-${one.id}`}>Reason</Label>
+              <Textarea
+                id={`remove-reason-${one.id}`}
+                value={reason}
+                maxLength={500}
+                onChange={(event) => setReason(event.target.value)}
+                placeholder="For example: has not responded for two weeks."
+              />
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setAsking(false)}>
+                Cancel
+              </Button>
+              <Button
+                variant="destructive"
+                disabled={!reason.trim() || remove.isPending}
+                onClick={() => remove.mutate()}
+              >
+                Remove
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       )}
     </li>
   );
@@ -593,6 +731,36 @@ function Events({ id, stageNames }: { id: string; stageNames: Map<number, string
         return `recorded a conflict of interest for ${who}`;
       case "declared.no_conflict":
         return "declared no conflict of interest";
+      case "assignment.replaced":
+        return `brought in ${part} as a replacement`;
+      case "stage.opened":
+        return `opened ${stage ?? "a stage"} with ${String(detail.roster ?? "?")} evaluators`;
+      case "stage.revealed":
+      case "stage.closed": {
+        const how =
+          revealedLine(
+            String(detail.how ?? ""),
+            detail.submitted as number,
+            detail.roster as number,
+            kind === "stage.closed",
+          ) ?? "";
+        // "Revealed when every evaluator had submitted." -> "revealed Interview when every …"
+        return `${how.replace(/^(Revealed|Closed)/, (verb) => `${verb.toLowerCase()} ${stage ?? "a stage"}`).replace(/\.$/, "")}`;
+      }
+      case "stage.skipped":
+        return `skipped ${stage ?? "a stage"}`;
+      case "stage.decided":
+        return `recorded the decision for ${stage ?? "a stage"}: ${String(detail.outcome ?? "")}`;
+      case "stage.reopened":
+        return `reopened ${stage ?? "a stage"}`;
+      case "evaluation.submitted":
+        return `submitted an evaluation in ${stage ?? "a stage"}${detail.after_reveal ? ", after the reveal" : ""}`;
+      case "evaluation.amended":
+        return `amended their evaluation in ${stage ?? "a stage"}`;
+      case "evaluations.read_early":
+        return `read ${String(detail.count ?? "")} evaluation(s) in ${stage ?? "a stage"} before the reveal`;
+      case "comment.posted":
+        return `posted in the discussion of ${stage ?? "a stage"}`;
       default:
         return kind;
     }
@@ -611,7 +779,12 @@ function Events({ id, stageNames }: { id: string; stageNames: Map<number, string
               </span>
               <span>
                 <strong className="font-medium">
-                  {event.actor_name ?? (event.actor_kind === "service" ? "A script" : "System")}
+                  {event.actor_name ??
+                    (event.actor_kind === "service"
+                      ? "A script"
+                      : event.actor_kind === "system"
+                        ? "Automatically:"
+                        : "System")}
                 </strong>{" "}
                 {say(event.kind, event.detail, event.subject_name)}
               </span>
@@ -620,6 +793,146 @@ function Events({ id, stageNames }: { id: string; stageNames: Map<number, string
         })}
       </ol>
     </section>
+  );
+}
+
+function StageCard({
+  stage,
+  detail,
+  me,
+  declared,
+}: {
+  stage: StageView;
+  detail: CaseDetail;
+  me: string | undefined;
+  declared: Set<string>;
+}) {
+  const open = detail.state === "open";
+  const people = detail.assignments.filter((one) => one.stage_idx === stage.idx);
+  const active = people.filter((one) => !one.removed_at);
+  const evaluators = active.filter((one) => one.role === "evaluator").length;
+  const started = stage.state !== "waiting";
+  const sealed = stage.rules.reveal === "sealed";
+  const stamp = revealedLine(
+    stage.revealed_how,
+    stage.revealed_submitted,
+    stage.roster_size,
+    sealed,
+  );
+  const href = `/cases/${encodeURIComponent(detail.id)}/stages/${stage.idx}`;
+  return (
+    <article className="space-y-3 rounded-lg border p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="font-medium">
+          {stage.idx + 1}. {stage.name}
+        </h3>
+        <Badge
+          variant="outline"
+          className={cn("font-medium", STAGE_TONE[stage.state as keyof typeof STAGE_TONE])}
+        >
+          {STAGE_STATE[stage.state as keyof typeof STAGE_STATE] ?? stage.state}
+        </Badge>
+        {stage.mine && (
+          <Badge
+            variant={stage.mine === "to_do" || stage.mine === "draft" ? "default" : "secondary"}
+            className="font-normal"
+          >
+            You: {MY_EVALUATION[stage.mine as MyEvaluation].toLowerCase()}
+          </Badge>
+        )}
+        {stage.readable && (
+          <Button size="sm" variant="ghost" asChild className="ml-auto">
+            <Link href={href}>
+              {stage.mine === "to_do" || stage.mine === "draft" ? "Evaluate" : "Go to stage"}
+              <ArrowRight data-icon="inline-end" />
+            </Link>
+          </Button>
+        )}
+      </div>
+      {stage.description && <p className="text-sm text-muted-foreground">{stage.description}</p>}
+      <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
+        {stage.submitted != null && stage.roster_size != null && (
+          <span>
+            {stage.submitted} of {stage.roster_size} submitted
+          </span>
+        )}
+        {stage.deadline && <span>Stage deadline {moment(stage.deadline)}</span>}
+        {stamp && <span>{stamp}</span>}
+        {stage.outcome && (
+          <span>
+            Decision:{" "}
+            <strong className="font-medium text-foreground">{sentence(stage.outcome)}</strong>
+          </span>
+        )}
+      </p>
+      {stage.needs_intervention.map((line) => (
+        <p
+          key={line}
+          className="flex items-start gap-1.5 rounded-md border border-amber-300 bg-amber-50/60 p-2 text-sm dark:border-amber-700/60 dark:bg-amber-950/20"
+        >
+          <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+          {line}
+        </p>
+      ))}
+      <details className="group text-xs text-muted-foreground">
+        <summary className="cursor-pointer font-medium select-none">Rules of this stage</summary>
+        <ul className="mt-1.5 list-disc space-y-0.5 pl-4">
+          {describeRules(stage.rules).map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </details>
+      <ul className="divide-y border-t">
+        {people
+          .filter((one) => !one.removed_at || detail.manages)
+          .map((one) => (
+            <Person
+              key={one.id}
+              one={one}
+              manages={detail.manages && stage.state !== "decided" && stage.state !== "skipped"}
+              open={open}
+              caseId={detail.id}
+              me={me}
+              owes={detail.manages && !declared.has(one.user_id)}
+              started={started}
+            />
+          ))}
+        {people.length === 0 && (
+          <li className="py-1.5 text-sm text-muted-foreground">No one assigned yet.</li>
+        )}
+      </ul>
+      {detail.manages && open && (
+        <StageControls
+          summary={{
+            caseId: detail.id,
+            idx: stage.idx,
+            name: stage.name,
+            reveal: stage.rules.reveal,
+            quorum: stage.rules.quorum,
+            evaluators,
+            submitted: stage.submitted,
+            rosterSize: stage.roster_size,
+          }}
+          allowed={{
+            open: stage.state === "waiting",
+            skip: stage.state === "waiting",
+            reopen: stage.state === "decided",
+            // Closing early needs the counts and the reason in front of the coordinator: it lives
+            // on the stage's own page.
+            close: null,
+          }}
+        />
+      )}
+      {detail.manages && open && stage.state === "evaluating" && (
+        <p className="text-xs text-muted-foreground">
+          To reveal before the stage&apos;s rule does,{" "}
+          <Link href={href} className="font-medium text-foreground underline underline-offset-2">
+            go to the stage
+          </Link>
+          .
+        </p>
+      )}
+    </article>
   );
 }
 
@@ -734,45 +1047,9 @@ export function CasePage() {
         <h2 id="stages-heading" className="text-sm font-semibold">
           Stages
         </h2>
-        {data.stages.map((stage) => {
-          const people = data.assignments.filter((one) => one.stage_idx === stage.idx);
-          return (
-            <article key={stage.idx} className="rounded-lg border p-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-medium">
-                  {stage.idx + 1}. {stage.name}
-                </h3>
-                <span className="text-xs text-muted-foreground">
-                  {stage.state === "waiting" ? "Not started" : stage.state}
-                </span>
-              </div>
-              {stage.description && (
-                <p className="mt-1 text-sm text-muted-foreground">{stage.description}</p>
-              )}
-              <ul className="mt-2 list-disc space-y-0.5 pl-4 text-xs text-muted-foreground">
-                {describeRules(stage.rules).map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-              <ul className="mt-3 divide-y border-t">
-                {people.map((one) => (
-                  <Person
-                    key={one.id}
-                    one={one}
-                    manages={data.manages}
-                    open={open}
-                    caseId={data.id}
-                    me={me}
-                    owes={data.manages && !declared.has(one.user_id)}
-                  />
-                ))}
-                {people.length === 0 && (
-                  <li className="py-1.5 text-sm text-muted-foreground">No one assigned yet.</li>
-                )}
-              </ul>
-            </article>
-          );
-        })}
+        {data.stages.map((stage) => (
+          <StageCard key={stage.idx} stage={stage} detail={data} me={me} declared={declared} />
+        ))}
       </section>
 
       {!declareFirst && (

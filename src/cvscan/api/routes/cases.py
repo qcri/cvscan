@@ -24,6 +24,14 @@ from ...workflow.cases import (
     Standing,
     standing,
 )
+from ...workflow.stages import (
+    NO_ACCESS,
+    DecisionSight,
+    EvaluationState,
+    StageFile,
+    needs_intervention,
+    stage_access,
+)
 from ...workflow.templates import AIVisibility, ChairAccess, Decision, EarlierStages, FormField, Reveal
 from ..access import Principal, PrincipalDep
 from ..deps import StoreDep
@@ -65,6 +73,19 @@ class StageView(BaseModel):
     rules: StageRules
     form: list[FormField]
     recommendation: list[str]
+    deadline: str | None = None
+    opened_at: str | None = None
+    roster_size: int | None = None
+    submitted: int | None = Field(None, description="How many have submitted, for those who see the stage's status.")
+    revealed_at: str | None = None
+    revealed_how: str | None = None
+    revealed_submitted: int | None = None
+    outcome: str | None = Field(None, description="The stage's decision, for those who may read it.")
+    mine: str | None = Field(
+        None, description="Your evaluation here: to_do, draft, submitted, lapsed; absent if you do not evaluate."
+    )
+    needs_intervention: list[str] = Field(description="For those who see the status.")
+    readable: bool = Field(False, description="You may open the stage's page.")
 
 
 class AssignmentView(BaseModel):
@@ -77,6 +98,7 @@ class AssignmentView(BaseModel):
     assigned_at: str
     removed_at: str | None = None
     remove_reason: str | None = Field(None, description="Coordinators only.")
+    replaces: str | None = Field(None, description="The evaluator this one replaced, after the stage opened.")
 
 
 class DeclarationView(BaseModel):
@@ -133,8 +155,11 @@ class MyAssignment(BaseModel):
     role: CaseRole
     stage_idx: int | None
     stage_name: str | None
+    stage_state: str | None = None
+    stage_deadline: str | None = None
     deadline: str | None = None
     must_declare: bool
+    mine: str | None = Field(None, description="Your evaluation: to_do, draft, submitted, lapsed (evaluators).")
 
 
 class NewAssignment(BaseModel):
@@ -142,6 +167,10 @@ class NewAssignment(BaseModel):
     role: CaseRole
     stage_idx: int | None = Field(None, ge=0, description="Required except for a coordinator.")
     deadline: date | None = None
+    replaces: str | None = Field(
+        None, max_length=64, description="Once a stage has opened: the departed evaluator this one replaces."
+    )
+    reason: str | None = Field(None, max_length=1000, description="Why, for a replacement.")
 
 
 class DeadlineChange(BaseModel):
@@ -181,7 +210,9 @@ def _standing(record: CaseRecord, principal: Principal) -> Standing:
 
 
 def _seen(store, case_id: str, principal: Principal) -> tuple[CaseRecord, Standing]:
-    """The case and where the principal stands, or 404 if they may not know of it."""
+    """The case and where the principal stands, or 404 if they may not know of it. A stage whose
+    deadline has passed reveals first, so nobody reads a case its own rules have moved on from."""
+    store.settle(case_id)
     record = store.case_record(case_id)
     if record is None:
         raise HTTPException(status_code=404, detail=_NOT_FOUND)
@@ -205,28 +236,58 @@ def _assignment_view(one: Assignment, *, manager: bool) -> AssignmentView:
     return view if manager else view.model_copy(update={"remove_reason": None})
 
 
-def _detail(record: CaseRecord, seen: Standing) -> CaseDetail:
+def _my_evaluation(file: StageFile, user_id: str | None) -> str | None:
+    """Where the person's own evaluation in the stage stands, if they evaluate there."""
+    if user_id is None or not any(one.user_id == user_id for one in file.evaluators()):
+        return None
+    mine = file.mine(user_id)
+    if any(one.state is EvaluationState.SUBMITTED for one in mine):
+        return "submitted"
+    if any(one.user_id == user_id and file.decided_without(one) for one in file.evaluators()):
+        return "lapsed"
+    if any(one.state is EvaluationState.DRAFT for one in mine):
+        return "draft"
+    if any(one.state is EvaluationState.LAPSED for one in mine):
+        return "lapsed"
+    return "to_do"
+
+
+def _stage_view(file: StageFile, seen: Standing, user_id: str | None) -> StageView:
+    rules, stage = file.rules, file.stage
+    access = stage_access(file, seen, user_id) if seen.sight is not Sight.DECLARE_FIRST else NO_ACCESS
+    decision = file.decision()
+    return StageView(
+        idx=file.idx,
+        name=rules.name,
+        state=stage.state,
+        description=rules.description,
+        rules=StageRules(
+            reveal=rules.reveal,
+            ai_visibility=rules.ai_visibility,
+            chair_access=rules.chair_access,
+            earlier_stages=rules.earlier_stages,
+            decision=rules.decision,
+            quorum=rules.quorum,
+        ),
+        form=list(rules.form),
+        recommendation=list(rules.recommendation),
+        deadline=stage.deadline,
+        opened_at=stage.opened_at,
+        roster_size=stage.roster_size,
+        submitted=len(file.current()) if access.status else None,
+        revealed_at=stage.revealed_at,
+        revealed_how=stage.revealed_how,
+        revealed_submitted=stage.revealed_submitted,
+        outcome=decision.outcome if decision and access.decision is not DecisionSight.NONE else None,
+        mine=_my_evaluation(file, user_id) if access.roles else None,
+        needs_intervention=needs_intervention(file) if access.status else [],
+        readable=access.any or access.manage,
+    )
+
+
+def _detail(store, record: CaseRecord, seen: Standing, user_id: str | None) -> CaseDetail:
     case, doc = record.case, record.doc
-    states = {one.idx: one.state for one in record.stages}
-    stages = [
-        StageView(
-            idx=idx,
-            name=stage.name,
-            state=states.get(idx, "waiting"),
-            description=stage.description,
-            rules=StageRules(
-                reveal=stage.reveal,
-                ai_visibility=stage.ai_visibility,
-                chair_access=stage.chair_access,
-                earlier_stages=stage.earlier_stages,
-                decision=stage.decision,
-                quorum=stage.quorum,
-            ),
-            form=list(stage.form),
-            recommendation=list(stage.recommendation),
-        )
-        for idx, stage in enumerate(doc.stages)
-    ]
+    stages = [_stage_view(store.stage_file(case.id, idx), seen, user_id) for idx in range(len(doc.stages))]
     manager = seen.sight is Sight.MANAGER
     if seen.sight is Sight.DECLARE_FIRST:
         people = list(seen.mine)
@@ -271,6 +332,15 @@ def _detail(record: CaseRecord, seen: Standing) -> CaseDetail:
         declarations=declarations,
         outcomes=[*doc.outcomes, "withdrawn"],
     )
+
+
+def _user(principal: Principal) -> str | None:
+    return principal.user.id if principal.user else None
+
+
+def _view(store, case_id: str, principal: Principal) -> CaseDetail:
+    record, seen = _seen(store, case_id, principal)
+    return _detail(store, record, seen, _user(principal))
 
 
 def _left(record: CaseRecord) -> CaseDetail:
@@ -322,14 +392,14 @@ def open_case(body: NewCase, principal: PrincipalDep, store: StoreDep) -> CaseDe
         coordinator_id=user.id,
         actor=principal.actor,
     )
-    record, seen = _seen(store, case_id, principal)
-    return _detail(record, seen)
+    return _view(store, case_id, principal)
 
 
 @router.get("/cases", summary="Cases you can see")
 def list_cases(
     principal: PrincipalDep, store: StoreDep, candidate_id: str | None = Query(None, max_length=200)
 ) -> list[CaseSummary]:
+    store.settle_all()
     found = []
     for record in store.case_records(candidate_id=candidate_id):
         seen = _standing(record, principal)
@@ -355,17 +425,19 @@ def list_cases(
 
 @router.get("/cases/{case_id}", summary="A case: its stages and rules, and who is assigned")
 def get_case(case_id: str, principal: PrincipalDep, store: StoreDep) -> CaseDetail:
-    return _detail(*_seen(store, case_id, principal))
+    return _view(store, case_id, principal)
 
 
 @router.get("/assignments/mine", summary="What you are assigned to, with any declaration still owed")
 def my_assignments(principal: PrincipalDep, store: StoreDep) -> list[MyAssignment]:
     if principal.user is None:
         return []
+    store.settle_all()
     mine = []
     for record in store.case_records():
         seen = _standing(record, principal)
         for one in seen.mine:
+            file = store.stage_file(record.case.id, one.stage_idx) if one.stage_idx is not None else None
             mine.append(
                 MyAssignment(
                     id=one.id,
@@ -376,8 +448,13 @@ def my_assignments(principal: PrincipalDep, store: StoreDep) -> list[MyAssignmen
                     role=one.role,
                     stage_idx=one.stage_idx,
                     stage_name=record.doc.stages[one.stage_idx].name if one.stage_idx is not None else None,
+                    stage_state=file.stage.state if file else None,
+                    stage_deadline=file.stage.deadline if file else None,
                     deadline=one.deadline,
                     must_declare=seen.must_declare,
+                    mine=_my_evaluation(file, principal.user.id)
+                    if file and one.role is CaseRole.EVALUATOR and not seen.must_declare
+                    else None,
                 )
             )
     return mine
@@ -398,10 +475,12 @@ def add_assignment(case_id: str, body: NewAssignment, principal: PrincipalDep, s
             stage_idx=body.stage_idx,
             deadline=body.deadline.isoformat() if body.deadline else None,
             actor=principal.actor,
+            replaces=body.replaces,
+            reason=(body.reason or "").strip() or None,
         )
     except AssignmentRefused as exc:
         raise _refused(exc) from exc
-    return _detail(*_seen(store, case_id, principal))
+    return _view(store, case_id, principal)
 
 
 @router.delete("/assignments/{assignment_id}", summary="Remove someone's assignment")
@@ -419,7 +498,7 @@ def remove_assignment(
         store.remove_assignment(assignment_id, reason=reason, actor=principal.actor)
     except AssignmentRefused as exc:
         raise _refused(exc) from exc
-    return _detail(*_seen(store, case_id, principal))
+    return _view(store, case_id, principal)
 
 
 @router.patch("/assignments/{assignment_id}", summary="Change an assignment's deadline")
@@ -432,7 +511,7 @@ def change_assignment(assignment_id: str, body: DeadlineChange, principal: Princ
         store.set_deadline(assignment_id, body.deadline.isoformat() if body.deadline else None, actor=principal.actor)
     except AssignmentRefused as exc:
         raise _refused(exc) from exc
-    return _detail(*_seen(store, case_id, principal))
+    return _view(store, case_id, principal)
 
 
 @router.put("/cases/{case_id}/declaration", summary="Declare whether you have a conflict of interest")
@@ -451,7 +530,7 @@ def declare(case_id: str, body: DeclarationBody, principal: PrincipalDep, store:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     if body.conflict:
         return _left(record)
-    return _detail(*_seen(store, case_id, principal))
+    return _view(store, case_id, principal)
 
 
 @router.post("/cases/{case_id}/conflicts", status_code=201, summary="Record that someone has a conflict of interest")
@@ -465,7 +544,7 @@ def enter_conflict(case_id: str, body: EnteredConflict, principal: PrincipalDep,
         store.declare(case_id, body.user_id, conflict=True, note=body.note, entered=not yourself, actor=principal.actor)
     except AssignmentRefused as exc:
         raise _refused(exc) from exc
-    return _left(record) if yourself else _detail(*_seen(store, case_id, principal))
+    return _left(record) if yourself else _view(store, case_id, principal)
 
 
 @router.post("/cases/{case_id}/close", summary="Close the case with an outcome")
@@ -478,7 +557,7 @@ def close_case(case_id: str, body: Closing, principal: PrincipalDep, store: Stor
         store.close_case(case_id, outcome=body.outcome, reason=body.reason, actor=principal.actor)
     except AssignmentRefused as exc:
         raise _refused(exc) from exc
-    return _detail(*_seen(store, case_id, principal))
+    return _view(store, case_id, principal)
 
 
 @router.get("/cases/{case_id}/events", summary="The case's log: who did what, when")

@@ -23,6 +23,7 @@ from .migrations import _upgrade
 from .positions import PositionsMixin
 from .queries import QueriesMixin
 from .schema import NEEDS_SQLITE, SCHEMA
+from .stages import StagesMixin
 from .tags import TagsMixin
 from .vectors import VectorsMixin
 from .workflow import WorkflowMixin
@@ -42,6 +43,7 @@ class Store(
     PositionsMixin,
     AccountsMixin,
     WorkflowMixin,
+    StagesMixin,
 ):
     """Thin, synchronous SQLite wrapper. One connection per operation, WAL enabled."""
 

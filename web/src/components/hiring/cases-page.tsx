@@ -36,7 +36,10 @@ import {
 } from "@/components/ui/table";
 import { api, unwrap } from "@/lib/api/client";
 import { useSession } from "@/lib/queries";
+import type { components } from "@/lib/api/schema";
 import { day, ROLE_LABEL } from "./words";
+
+type MyAssignment = components["schemas"]["MyAssignment"];
 
 /** Every case the signed-in person can see: all of them for staff and admins. */
 export function CasesPage() {
@@ -266,6 +269,50 @@ export function StartCaseDialog({
   );
 }
 
+/** What a row of the inbox asks of the person now, most pressing first. */
+function nextStep(parts: MyAssignment[]): {
+  label: string;
+  tone: "act" | "wait" | "done";
+  href?: string;
+} {
+  const first = parts[0];
+  const caseHref = `/cases/${first.case_id}`;
+  if (first.must_declare) return { label: "Conflict question first", tone: "act", href: caseHref };
+  const evaluating = parts.find(
+    (one) => one.role === "evaluator" && (one.mine === "to_do" || one.mine === "draft"),
+  );
+  if (evaluating && evaluating.stage_state === "evaluating")
+    return {
+      label: evaluating.mine === "draft" ? "Draft saved — finish it" : "Evaluate",
+      tone: "act",
+      href: `${caseHref}/stages/${evaluating.stage_idx}`,
+    };
+  const late = parts.find(
+    (one) =>
+      one.role === "evaluator" &&
+      (one.mine === "to_do" || one.mine === "draft") &&
+      one.stage_state === "revealed",
+  );
+  if (late)
+    return {
+      label: "Revealed — submit yours to read the others",
+      tone: "act",
+      href: `${caseHref}/stages/${late.stage_idx}`,
+    };
+  const revealed = parts.find((one) => one.stage_state === "revealed");
+  if (revealed)
+    return {
+      label: "Revealed — read and discuss",
+      tone: "act",
+      href: `${caseHref}/stages/${revealed.stage_idx}`,
+    };
+  if (parts.some((one) => one.stage_state === "waiting" && one.role === "evaluator"))
+    return { label: "Waiting for the stage to open", tone: "wait", href: caseHref };
+  if (parts.some((one) => one.mine === "submitted" && one.stage_state === "evaluating"))
+    return { label: "Submitted — waiting for the others", tone: "done", href: caseHref };
+  return { label: "Nothing to do now", tone: "done", href: caseHref };
+}
+
 /** A member's home: the cases they are in, one row each, with any declaration still owed. */
 export function Inbox({ name }: { name: string }) {
   const mine = useQuery({
@@ -294,6 +341,7 @@ export function Inbox({ name }: { name: string }) {
         <ul className="divide-y rounded-lg border">
           {cases.map((parts) => {
             const first = parts[0];
+            const step = nextStep(parts);
             const due = parts
               .map((one) => one.deadline)
               .filter((one): one is string => Boolean(one))
@@ -301,7 +349,7 @@ export function Inbox({ name }: { name: string }) {
             return (
               <li key={first.case_id}>
                 <Link
-                  href={`/cases/${first.case_id}`}
+                  href={step.href ?? `/cases/${first.case_id}`}
                   className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 hover:bg-muted/50"
                 >
                   <span className="font-medium">{first.candidate_name}</span>
@@ -314,14 +362,18 @@ export function Inbox({ name }: { name: string }) {
                       .join("; ")}
                     {due ? ` · first due ${day(due)}` : ""}
                   </span>
-                  {first.must_declare && (
-                    <Badge
-                      variant="outline"
-                      className="ml-auto border-amber-400 text-amber-800 dark:text-amber-300"
-                    >
-                      Conflict question first
-                    </Badge>
-                  )}
+                  <Badge
+                    variant={step.tone === "act" ? "default" : "outline"}
+                    className={
+                      first.must_declare
+                        ? "ml-auto border-amber-400 bg-transparent text-amber-800 dark:text-amber-300"
+                        : step.tone === "act"
+                          ? "ml-auto"
+                          : "ml-auto font-normal text-muted-foreground"
+                    }
+                  >
+                    {step.label}
+                  </Badge>
                 </Link>
               </li>
             );

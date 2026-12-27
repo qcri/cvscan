@@ -243,7 +243,10 @@ Each step ships with tests and review, and is its own PR to main.
    every existing route, the web sign-in. No workflow yet; on its own it replaces the shared password.
 2. **Templates and cases** — template schema and versions, cases, assignments, conflict declaration.
 3. **Evaluations and reveal** — forms, drafts, submission, the four reveal rules, chair modes, AI
-   visibility, amendments, discussion, decisions, events.
+   visibility, amendments, discussion, decisions, events. Split in two: **3a** (done) the
+   evaluation core, the stage page and the case-scoped candidate packet; **3b** hiding AI output
+   on every corpus surface, gating conflicted staff off the candidate's corpus pages, an
+   exposures ledger and per-stage evidence snapshots.
 4. **Interface** — Process tab, inbox, evaluation page, admin pages.
 5. **Retention and erasure**, then **OIDC**.
 
@@ -365,3 +368,20 @@ that needs a new password). Carried to step 2: the chat agent cannot honour a un
   `consensus` and `after_own_submission` are refused with `sealed`.
 - **A stage-wide deadline** (`case_stages.deadline`, UTC) drives `reveal: deadline`. An
   assignment's deadline is only that person's due date.
+
+## Step 3a review (gpt-6.3-astra, gemini-4-carbon, then gpt-6.1-sol), carried to step 3b
+
+Fixed in 3a: roster places refilled from their latest holder only; a replacement never someone who
+could have read the stage (a part in it or a later stage, or coordination); submission carries the
+confirmed answers; one definition of who may decide, checked at opening; evaluators who had not
+submitted by the reveal (and replacements) read nobody else's evaluation until they submit, and
+only the outcome of an earlier decision; no first evaluation after a decision; each AI-visibility
+rule judged on its own terms; a decision bound to the evaluations its decider read; reasons for
+replacements and reopenings kept per act; the candidate packet only for the case's people; early
+reads logged once per new submission read.
+
+Carried to 3b, with the exposures ledger: what a person has already been shown elsewhere in the
+case. A coordinator or observer of an earlier stage, or an evaluator who has seen cvscan's
+assessment there, can still be assigned to evaluate a later stage whose rules would have withheld
+it. Refusing outright would forbid the common panel that sits on every stage, so 3b records each
+exposure and labels the evaluation as not independent.

@@ -33,6 +33,7 @@ from .routes import (
     research,
     scholar,
     similar,
+    stages,
     tags,
     templates,
     views,
@@ -196,3 +197,4 @@ app.include_router(accounts.router)
 # Hiring workflow routes: likewise declared one by one.
 app.include_router(templates.router)
 app.include_router(cases.router)
+app.include_router(stages.router)

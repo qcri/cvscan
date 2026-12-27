@@ -408,11 +408,30 @@ CREATE TABLE IF NOT EXISTS case_stages (
     -- The stage's own deadline (ISO-8601, UTC), which a `reveal: deadline` stage reveals at. Set
     -- when the stage opens (step 3); an assignment's deadline is that person's due date.
     deadline TEXT,
+    -- Set when a coordinator opens the stage (`cvscan.workflow.stages`): from then on its rules
+    -- and roster are fixed. `roster_size` is how many evaluators it opened with; a departure is
+    -- replaced, or the stage is closed early, never quietly shrunk.
+    opened_at    TEXT,
+    opened_by    TEXT,
+    roster_size  INTEGER,
+    -- How and when evaluations became readable: all_submitted, deadline, closed, closed_early.
+    -- Permanent. `revealed_submitted` is how many were in at that moment.
+    revealed_at        TEXT,
+    revealed_how       TEXT,
+    revealed_submitted INTEGER,
+    decided_at   TEXT,
+    -- 1, then one more each time a decided stage is reopened.
+    round        INTEGER NOT NULL DEFAULT 1,
+    -- Free text stays here, for the case's people: the log never carries it.
+    close_reason  TEXT,
+    skip_reason   TEXT,
+    reopen_reason TEXT,
     PRIMARY KEY (case_id, idx)
 );
 
 -- A person's part in a case: coordinator (stage NULL: the whole case), or chair, evaluator or
--- observer of one stage. Never deleted: a removal is recorded on the row.
+-- observer of one stage. Never deleted: a removal is recorded on the row. `replaces`: the assignment
+-- an evaluator added after the stage opened stands in for.
 CREATE TABLE IF NOT EXISTS assignments (
     id            TEXT PRIMARY KEY,
     case_id       TEXT NOT NULL REFERENCES cases(id),
@@ -424,7 +443,9 @@ CREATE TABLE IF NOT EXISTS assignments (
     assigned_at   TEXT NOT NULL,
     removed_at    TEXT,
     removed_by    TEXT,
-    remove_reason TEXT
+    remove_reason TEXT,
+    replaces      TEXT REFERENCES assignments(id),
+    replace_reason TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_assignments_case ON assignments(case_id);
 CREATE INDEX IF NOT EXISTS idx_assignments_user ON assignments(user_id);
@@ -442,6 +463,56 @@ CREATE TABLE IF NOT EXISTS case_declarations (
     recorded_at TEXT NOT NULL,
     PRIMARY KEY (case_id, user_id)
 );
+
+-- An evaluator's answer in one stage. Version 1 is the original; each amendment (after the reveal
+-- only) is a new version, so what was submitted before anyone else's was read stays as it was.
+-- `state`: draft (its author alone reads it), submitted (immutable), or lapsed (a draft the reveal
+-- overtook: frozen, still its author's alone). `after_reveal` marks anything submitted once the
+-- stage's evaluations could be read.
+CREATE TABLE IF NOT EXISTS evaluations (
+    id             TEXT PRIMARY KEY,
+    case_id        TEXT NOT NULL REFERENCES cases(id),
+    stage_idx      INTEGER NOT NULL,
+    assignment_id  TEXT NOT NULL REFERENCES assignments(id),
+    user_id        TEXT NOT NULL REFERENCES users(id),
+    version        INTEGER NOT NULL,
+    answers        TEXT NOT NULL DEFAULT '{}',
+    recommendation TEXT,
+    state          TEXT NOT NULL DEFAULT 'draft',
+    after_reveal   INTEGER NOT NULL DEFAULT 0,
+    created_at     TEXT NOT NULL,
+    updated_at     TEXT NOT NULL,
+    submitted_at   TEXT,
+    UNIQUE (assignment_id, version)
+);
+CREATE INDEX IF NOT EXISTS idx_evaluations_stage ON evaluations(case_id, stage_idx);
+
+-- A stage's outcome, recorded by its decider with a rationale. Reopening supersedes it; the row stays.
+CREATE TABLE IF NOT EXISTS stage_decisions (
+    id            TEXT PRIMARY KEY,
+    case_id       TEXT NOT NULL REFERENCES cases(id),
+    stage_idx     INTEGER NOT NULL,
+    round         INTEGER NOT NULL,
+    outcome       TEXT NOT NULL,
+    rationale     TEXT NOT NULL,
+    decided_by    TEXT NOT NULL REFERENCES users(id),
+    decided_at    TEXT NOT NULL,
+    superseded_at TEXT,
+    reopen_reason TEXT,
+    basis         TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_stage_decisions_stage ON stage_decisions(case_id, stage_idx);
+
+-- The discussion on a stage, after it reveals. Never edited or deleted.
+CREATE TABLE IF NOT EXISTS stage_comments (
+    id         TEXT PRIMARY KEY,
+    case_id    TEXT NOT NULL REFERENCES cases(id),
+    stage_idx  INTEGER NOT NULL,
+    user_id    TEXT NOT NULL REFERENCES users(id),
+    body       TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_stage_comments_stage ON stage_comments(case_id, stage_idx, created_at);
 
 -- Append-only log of a case: who (actor_kind user/service/system and the user's id), what, when.
 -- Never holds evaluation text; written in the same transaction as the change it records.
@@ -498,6 +569,23 @@ CREATE VIRTUAL TABLE IF NOT EXISTS candidates_fts USING fts5(
 #: column added to any table needs a line here, and `test_store` now checks that from the schema
 #: itself rather than trusting this list to be remembered.
 ADDED_COLUMNS: dict[str, dict[str, str]] = {
+    "case_stages": {
+        "opened_at": "opened_at TEXT",
+        "opened_by": "opened_by TEXT",
+        "roster_size": "roster_size INTEGER",
+        "revealed_at": "revealed_at TEXT",
+        "revealed_how": "revealed_how TEXT",
+        "revealed_submitted": "revealed_submitted INTEGER",
+        "decided_at": "decided_at TEXT",
+        "round": "round INTEGER NOT NULL DEFAULT 1",
+        "close_reason": "close_reason TEXT",
+        "skip_reason": "skip_reason TEXT",
+        "reopen_reason": "reopen_reason TEXT",
+    },
+    "assignments": {
+        "replaces": "replaces TEXT REFERENCES assignments(id)",
+        "replace_reason": "replace_reason TEXT",
+    },
     "candidates": {
         "publications_count": "publications_count INTEGER",
         "education_in_field": "education_in_field INTEGER NOT NULL DEFAULT 1",

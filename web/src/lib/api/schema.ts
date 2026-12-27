@@ -1446,6 +1446,228 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/cases/{case_id}/stages/{idx}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A stage: its status, your evaluation, and what you may read */
+        get: operations["get_stage_cases__case_id__stages__idx__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cases/{case_id}/stages/{idx}/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open a stage for evaluations; its roster is then fixed */
+        post: operations["open_stage_cases__case_id__stages__idx__open_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cases/{case_id}/stages/{idx}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close a stage: its evaluations are revealed, for good */
+        post: operations["close_stage_cases__case_id__stages__idx__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cases/{case_id}/stages/{idx}/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Skip a stage that has not opened */
+        post: operations["skip_stage_cases__case_id__stages__idx__skip_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cases/{case_id}/stages/{idx}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen a decided stage, with a reason */
+        post: operations["reopen_stage_cases__case_id__stages__idx__reopen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cases/{case_id}/stages/{idx}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record the stage's outcome, with its rationale */
+        post: operations["decide_stage_cases__case_id__stages__idx__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cases/{case_id}/stages/{idx}/evaluation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save your draft evaluation (only you can read it) */
+        put: operations["save_draft_cases__case_id__stages__idx__evaluation_put"];
+        post?: never;
+        /** Discard the amendment you have not submitted */
+        delete: operations["discard_amendment_cases__case_id__stages__idx__evaluation_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cases/{case_id}/stages/{idx}/evaluation/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit your evaluation, for good: exactly the answers sent, which must be complete */
+        post: operations["submit_evaluation_cases__case_id__stages__idx__evaluation_submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cases/{case_id}/stages/{idx}/evaluation/amend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start amending your submitted evaluation */
+        post: operations["amend_evaluation_cases__case_id__stages__idx__evaluation_amend_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cases/{case_id}/stages/{idx}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post to the stage's discussion */
+        post: operations["post_comment_cases__case_id__stages__idx__comments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cases/{case_id}/candidate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The candidate's CV and documents, for the case's people */
+        get: operations["candidate_packet_cases__case_id__candidate_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cases/{case_id}/candidate/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The candidate's CV as it arrived, for the case's people */
+        get: operations["candidate_pdf_cases__case_id__candidate_pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cases/{case_id}/candidate/documents/{digest}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of the candidate's documents, for the case's people */
+        get: operations["candidate_document_cases__case_id__candidate_documents__digest__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1521,6 +1743,20 @@ export interface components {
             /** Detail */
             detail: string;
         };
+        /**
+         * Assessment
+         * @description cvscan's own reading of the candidate: an opinion, shown per the stage's AI-visibility rule.
+         */
+        Assessment: {
+            education_score: components["schemas"]["ScoreBreakdown"];
+            experience_score: components["schemas"]["ScoreBreakdown"];
+            /** Best World Rank */
+            best_world_rank?: number | null;
+            /** Featured For */
+            featured_for?: string[];
+            /** Integrity Flags */
+            integrity_flags?: components["schemas"]["IntegrityFlag"][];
+        };
         /** AssignmentView */
         AssignmentView: {
             /** Id */
@@ -1543,6 +1779,11 @@ export interface components {
              * @description Coordinators only.
              */
             remove_reason?: string | null;
+            /**
+             * Replaces
+             * @description The evaluator this one replaced, after the stage opened.
+             */
+            replaces?: string | null;
         };
         /**
          * Attribution
@@ -1732,6 +1973,31 @@ export interface components {
              * @description Why a scientist sits at their rung and how their record reads against its bars; empty for anyone off the research ladder.
              */
             research_summary: string;
+        };
+        /**
+         * CandidatePacket
+         * @description What an assigned person reads about the candidate: the CV and what came with it.
+         */
+        CandidatePacket: {
+            /** Case Id */
+            case_id: string;
+            /** Candidate Id */
+            candidate_id: string;
+            /** Name */
+            name: string;
+            cv: components["schemas"]["ExtractedCV"];
+            /** Raw Text */
+            raw_text: string;
+            /** Has Pdf */
+            has_pdf: boolean;
+            /** Documents */
+            documents: components["schemas"]["DocumentRow"][];
+            assessment?: components["schemas"]["Assessment"] | null;
+            /**
+             * Assessment Note
+             * @description Why the assessment is not shown, when it is not.
+             */
+            assessment_note?: string | null;
         };
         /**
          * Capabilities
@@ -2055,6 +2321,24 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
+        /** CommentBody */
+        CommentBody: {
+            /** Body */
+            body: string;
+        };
+        /** CommentView */
+        CommentView: {
+            /** Id */
+            id: string;
+            /** User Id */
+            user_id: string;
+            /** User Name */
+            user_name: string;
+            /** Body */
+            body: string;
+            /** Created At */
+            created_at: string;
+        };
         /**
          * Coverage
          * @description How far the record went towards answering one question.
@@ -2132,6 +2416,46 @@ export interface components {
             /** Outcomes */
             outcomes?: string[];
         };
+        /** DecisionBody */
+        DecisionBody: {
+            /** Outcome */
+            outcome: string;
+            /** Rationale */
+            rationale: string;
+            /**
+             * Basis
+             * @description The stage's `decision_basis` as you read it: what you decided on.
+             */
+            basis: string;
+        };
+        /** DecisionView */
+        DecisionView: {
+            /** Round */
+            round: number;
+            /** Outcome */
+            outcome: string;
+            /**
+             * Rationale
+             * @description Absent where only the outcome may be read.
+             */
+            rationale?: string | null;
+            /** Decided By Name */
+            decided_by_name: string;
+            /** Decided At */
+            decided_at: string;
+            /** Superseded At */
+            superseded_at?: string | null;
+            /**
+             * Reopen Reason
+             * @description Why the stage was reopened, superseding this decision.
+             */
+            reopen_reason?: string | null;
+            /**
+             * Evaluations Counted
+             * @description How many evaluations the decision rested on.
+             */
+            evaluations_counted?: number | null;
+        };
         /** DeclarationBody */
         DeclarationBody: {
             /** Conflict */
@@ -2166,6 +2490,28 @@ export interface components {
         DeleteResponse: {
             /** Deleted */
             deleted: string;
+        };
+        /** DepartedLine */
+        DepartedLine: {
+            /** Assignment Id */
+            assignment_id: string;
+            /** User Name */
+            user_name: string;
+            role: components["schemas"]["CaseRole"];
+            /** Removed At */
+            removed_at: string;
+            /**
+             * Reason
+             * @description Why they left. Coordinators only.
+             */
+            reason?: string | null;
+            /** Replaced */
+            replaced: boolean;
+            /**
+             * Replace Reason
+             * @description Why they were replaced as they were. Coordinators only.
+             */
+            replace_reason?: string | null;
         };
         /**
          * Discipline
@@ -2299,6 +2645,15 @@ export interface components {
             no_publications: string;
             publications?: components["schemas"]["PublicationsReading"] | null;
             frontier?: components["schemas"]["FrontierReading"] | null;
+        };
+        /** Draft */
+        Draft: {
+            /** Answers */
+            answers?: {
+                [key: string]: unknown;
+            };
+            /** Recommendation */
+            recommendation?: string | null;
         };
         /** DraftRequest */
         DraftRequest: {
@@ -2459,6 +2814,59 @@ export interface components {
             user_id: string;
             /** Note */
             note?: string | null;
+        };
+        /**
+         * EvaluationState
+         * @enum {string}
+         */
+        EvaluationState: "draft" | "submitted" | "lapsed";
+        /** EvaluationView */
+        EvaluationView: {
+            /** Id */
+            id: string;
+            /** User Id */
+            user_id: string;
+            /** User Name */
+            user_name: string;
+            /** Version */
+            version: number;
+            /** Answers */
+            answers: {
+                [key: string]: unknown;
+            };
+            /** Recommendation */
+            recommendation?: string | null;
+            state: components["schemas"]["EvaluationState"];
+            /**
+             * After Reveal
+             * @description Submitted (or, for a draft, started) once evaluations could be read.
+             */
+            after_reveal: boolean;
+            /** Updated At */
+            updated_at: string;
+            /** Submitted At */
+            submitted_at?: string | null;
+        };
+        /**
+         * EvaluatorFile
+         * @description One evaluator's evaluation as others read it: the current version, and every one before it.
+         */
+        EvaluatorFile: {
+            /** User Id */
+            user_id: string;
+            /** User Name */
+            user_name: string;
+            current: components["schemas"]["EvaluationView"];
+            /**
+             * Amended
+             * @description The current version is an amendment made after the reveal.
+             */
+            amended: boolean;
+            /**
+             * Versions
+             * @description Every submitted version, oldest (the original) first.
+             */
+            versions: components["schemas"]["EvaluationView"][];
         };
         /**
          * Evidence
@@ -3430,10 +3838,19 @@ export interface components {
             stage_idx: number | null;
             /** Stage Name */
             stage_name: string | null;
+            /** Stage State */
+            stage_state?: string | null;
+            /** Stage Deadline */
+            stage_deadline?: string | null;
             /** Deadline */
             deadline?: string | null;
             /** Must Declare */
             must_declare: boolean;
+            /**
+             * Mine
+             * @description Your evaluation: to_do, draft, submitted, lapsed (evaluators).
+             */
+            mine?: string | null;
         };
         /** NewAssignment */
         NewAssignment: {
@@ -3447,6 +3864,16 @@ export interface components {
             stage_idx?: number | null;
             /** Deadline */
             deadline?: string | null;
+            /**
+             * Replaces
+             * @description Once a stage has opened: the departed evaluator this one replaces.
+             */
+            replaces?: string | null;
+            /**
+             * Reason
+             * @description Why, for a replacement.
+             */
+            reason?: string | null;
         };
         /** NewCase */
         NewCase: {
@@ -3483,6 +3910,14 @@ export interface components {
              * @description Defaults to the template's own name.
              */
             name?: string | null;
+        };
+        /** Opening */
+        Opening: {
+            /**
+             * Deadline
+             * @description The stage's deadline. Required for `reveal: deadline`; without a zone it is read as UTC.
+             */
+            deadline?: string | null;
         };
         /** PassFailField */
         PassFailField: {
@@ -3850,6 +4285,11 @@ export interface components {
             /** @description The current filters narrowed by the request: send these to /candidates. */
             filters: components["schemas"]["Filters"];
         };
+        /** Reasoned */
+        Reasoned: {
+            /** Reason */
+            reason: string;
+        };
         /**
          * Repository
          * @description One public repository, as GitHub reports it.
@@ -3991,6 +4431,39 @@ export interface components {
          * @enum {string}
          */
         Role: "research-assistant" | "software-engineer" | "senior-software-engineer" | "principal-software-engineer" | "scientist" | "senior-scientist" | "principal-scientist";
+        /** RosterLine */
+        RosterLine: {
+            /** Assignment Id */
+            assignment_id: string;
+            /** User Id */
+            user_id: string;
+            /** User Name */
+            user_name: string;
+            role: components["schemas"]["CaseRole"];
+            /** Deadline */
+            deadline?: string | null;
+            /**
+             * Submitted At
+             * @description When they first submitted; evaluators only.
+             */
+            submitted_at?: string | null;
+            /**
+             * Late
+             * @description Their own or the stage's deadline has passed and they have not submitted.
+             * @default false
+             */
+            late: boolean;
+            /**
+             * Replaces
+             * @description The assignment this one replaces, if any.
+             */
+            replaces?: string | null;
+            /**
+             * Declared
+             * @description Has answered the conflict-of-interest question.
+             */
+            declared: boolean;
+        };
         /** SavePositionRequest */
         SavePositionRequest: {
             position: components["schemas"]["CustomPosition"];
@@ -4320,6 +4793,36 @@ export interface components {
             /** Quorum */
             quorum?: number | null;
         };
+        /** StageAllowed */
+        StageAllowed: {
+            /** Evaluate */
+            evaluate: boolean;
+            /** Amend */
+            amend: boolean;
+            /** Decide */
+            decide: boolean;
+            /** Comment */
+            comment: boolean;
+            /** Open */
+            open: boolean;
+            /**
+             * Close
+             * @description `closed` or `closed_early` if the stage can be closed now.
+             */
+            close?: string | null;
+            /** Skip */
+            skip: boolean;
+            /** Reopen */
+            reopen: boolean;
+        };
+        /** StageClosing */
+        StageClosing: {
+            /**
+             * Reason
+             * @description Required when closing early.
+             */
+            reason?: string | null;
+        };
         /** StageRules */
         StageRules: {
             reveal: components["schemas"]["Reveal"];
@@ -4330,6 +4833,11 @@ export interface components {
             /** Quorum */
             quorum?: number | null;
         };
+        /**
+         * StageState
+         * @enum {string}
+         */
+        StageState: "waiting" | "evaluating" | "revealed" | "decided" | "skipped";
         /** StageView */
         StageView: {
             /** Idx */
@@ -4345,6 +4853,146 @@ export interface components {
             form: (components["schemas"]["ScaleField"] | components["schemas"]["ChoiceField"] | components["schemas"]["PassFailField"] | components["schemas"]["TextField"])[];
             /** Recommendation */
             recommendation: string[];
+            /** Deadline */
+            deadline?: string | null;
+            /** Opened At */
+            opened_at?: string | null;
+            /** Roster Size */
+            roster_size?: number | null;
+            /**
+             * Submitted
+             * @description How many have submitted, for those who see the stage's status.
+             */
+            submitted?: number | null;
+            /** Revealed At */
+            revealed_at?: string | null;
+            /** Revealed How */
+            revealed_how?: string | null;
+            /** Revealed Submitted */
+            revealed_submitted?: number | null;
+            /**
+             * Outcome
+             * @description The stage's decision, for those who may read it.
+             */
+            outcome?: string | null;
+            /**
+             * Mine
+             * @description Your evaluation here: to_do, draft, submitted, lapsed; absent if you do not evaluate.
+             */
+            mine?: string | null;
+            /**
+             * Needs Intervention
+             * @description For those who see the status.
+             */
+            needs_intervention: string[];
+            /**
+             * Readable
+             * @description You may open the stage's page.
+             * @default false
+             */
+            readable: boolean;
+        };
+        /** StageWork */
+        StageWork: {
+            /** Case Id */
+            case_id: string;
+            /** Case Title */
+            case_title: string;
+            /** Candidate Name */
+            candidate_name: string;
+            /** Case State */
+            case_state: string;
+            /** Idx */
+            idx: number;
+            /** Name */
+            name: string;
+            /** Description */
+            description?: string | null;
+            state: components["schemas"]["StageState"];
+            rules: components["schemas"]["StageRules"];
+            /** Form */
+            form: (components["schemas"]["ScaleField"] | components["schemas"]["ChoiceField"] | components["schemas"]["PassFailField"] | components["schemas"]["TextField"])[];
+            /** Recommendation */
+            recommendation: string[];
+            /**
+             * Outcomes
+             * @description What the decider picks from.
+             */
+            outcomes: string[];
+            /** My Roles */
+            my_roles: components["schemas"]["CaseRole"][];
+            /** Deadline */
+            deadline?: string | null;
+            /** Opened At */
+            opened_at?: string | null;
+            /** Roster Size */
+            roster_size?: number | null;
+            /**
+             * Submitted
+             * @description How many have submitted; for those who see the status.
+             */
+            submitted?: number | null;
+            /** Revealed At */
+            revealed_at?: string | null;
+            /** Revealed How */
+            revealed_how?: string | null;
+            /** Revealed Submitted */
+            revealed_submitted?: number | null;
+            /** Close Reason */
+            close_reason?: string | null;
+            /** Skip Reason */
+            skip_reason?: string | null;
+            /** Reopen Reason */
+            reopen_reason?: string | null;
+            /** Round */
+            round: number;
+            /** Roster */
+            roster: components["schemas"]["RosterLine"][];
+            /** Departed */
+            departed: components["schemas"]["DepartedLine"][];
+            /**
+             * Mine
+             * @description Everything you wrote here, drafts too.
+             */
+            mine: components["schemas"]["EvaluationView"][];
+            /** Evaluations */
+            evaluations: components["schemas"]["EvaluatorFile"][];
+            /**
+             * Reads Evaluations
+             * @description You may read the stage's submitted evaluations now (so an empty list means none).
+             * @default false
+             */
+            reads_evaluations: boolean;
+            /**
+             * Read Early
+             * @description You are reading evaluations before the reveal; it is logged.
+             * @default false
+             */
+            read_early: boolean;
+            /**
+             * Blind Until Submitted
+             * @description Revealed, but you have not submitted: you read the others once yours is in, so your evaluation stays independent.
+             * @default false
+             */
+            blind_until_submitted: boolean;
+            /**
+             * Decision Basis
+             * @description For the decider: send it with the decision; it is refused if the evaluations changed.
+             */
+            decision_basis?: string | null;
+            tally?: components["schemas"]["TallyView"] | null;
+            /** Decisions */
+            decisions: components["schemas"]["DecisionView"][];
+            /** Comments */
+            comments: components["schemas"]["CommentView"][];
+            /**
+             * Discussion
+             * @default false
+             */
+            discussion: boolean;
+            allowed: components["schemas"]["StageAllowed"];
+            /** Needs Intervention */
+            needs_intervention: string[];
         };
         /**
          * Standing
@@ -4412,6 +5060,35 @@ export interface components {
              * @description Every tag the candidate carries now.
              */
             tags: string[];
+        };
+        /** TallyView */
+        TallyView: {
+            /** Options */
+            options: string[];
+            /**
+             * Current
+             * @description Each evaluator's latest submitted recommendation, counted.
+             */
+            current: {
+                [key: string]: number;
+            };
+            /**
+             * Original
+             * @description The same count over first submissions, before any amendment.
+             */
+            original: {
+                [key: string]: number;
+            };
+            /** Submitted */
+            submitted: number;
+            /** Roster */
+            roster: number;
+            /** Leading */
+            leading?: string | null;
+            /** Carries */
+            carries?: boolean | null;
+            /** Needed */
+            needed?: number | null;
         };
         /** TemplateDetail */
         TemplateDetail: {
@@ -7578,6 +8255,480 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CaseEvent"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_stage_cases__case_id__stages__idx__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                idx: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageWork"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_stage_cases__case_id__stages__idx__open_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                idx: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Opening"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageWork"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_stage_cases__case_id__stages__idx__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                idx: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StageClosing"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageWork"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    skip_stage_cases__case_id__stages__idx__skip_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                idx: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reasoned"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageWork"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_stage_cases__case_id__stages__idx__reopen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                idx: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reasoned"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageWork"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_stage_cases__case_id__stages__idx__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                idx: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageWork"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_draft_cases__case_id__stages__idx__evaluation_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                idx: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Draft"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    discard_amendment_cases__case_id__stages__idx__evaluation_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                idx: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageWork"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_evaluation_cases__case_id__stages__idx__evaluation_submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                idx: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Draft"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageWork"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    amend_evaluation_cases__case_id__stages__idx__evaluation_amend_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                idx: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageWork"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_comment_cases__case_id__stages__idx__comments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                idx: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageWork"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    candidate_packet_cases__case_id__candidate_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidatePacket"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    candidate_pdf_cases__case_id__candidate_pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    candidate_document_cases__case_id__candidate_documents__digest__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                digest: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

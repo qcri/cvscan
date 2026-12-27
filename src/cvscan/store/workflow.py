@@ -54,7 +54,7 @@ def _load(conn: sqlite3.Connection, case_id: str) -> CaseRecord | None:
         {**{key: row[key] for key in Case.model_fields if key != "template_name"}, "template_name": doc.name}
     )
     stages = [
-        CaseStage(idx=one["idx"], name=one["name"], state=one["state"])
+        CaseStage.model_validate({key: value for key, value in dict(one).items() if key != "case_id"})
         for one in conn.execute("SELECT * FROM case_stages WHERE case_id = ? ORDER BY idx", (case_id,))
     ]
     assignments = [
@@ -266,6 +266,8 @@ class WorkflowMixin(StoreBase):
         stage_idx: int | None,
         deadline: str | None,
         actor: Actor,
+        replaces: str | None = None,
+        reason: str | None = None,
     ) -> str:
         """Assign someone, if the case's rules allow it (`AssignmentRefused` says why not)."""
         with self.connect() as conn:
@@ -275,23 +277,47 @@ class WorkflowMixin(StoreBase):
                 raise CaseNotFound(case_id)
             if conn.execute("SELECT 1 FROM users WHERE id = ? AND active = 1", (user_id,)).fetchone() is None:
                 raise AssignmentRefused("No active account with that id.")
-            check_assignment(record, user_id=user_id, user_corpus=user_corpus, role=role, stage_idx=stage_idx)
+            check_assignment(
+                record,
+                user_id=user_id,
+                user_corpus=user_corpus,
+                role=role,
+                stage_idx=stage_idx,
+                replaces=replaces,
+                reason=reason,
+            )
             assignment_id = uuid.uuid4().hex
             conn.execute(
-                "INSERT INTO assignments (id, case_id, stage_idx, user_id, role, deadline, assigned_by, assigned_at) "
-                "VALUES (?,?,?,?,?,?,?,?)",
-                (assignment_id, case_id, stage_idx, user_id, role.value, deadline, actor.id, _now()),
+                "INSERT INTO assignments (id, case_id, stage_idx, user_id, role, deadline, assigned_by, assigned_at, "
+                "replaces, replace_reason, remove_reason) VALUES (?,?,?,?,?,?,?,?,?,?,NULL)",
+                (
+                    assignment_id,
+                    case_id,
+                    stage_idx,
+                    user_id,
+                    role.value,
+                    deadline,
+                    actor.id,
+                    _now(),
+                    replaces,
+                    (reason or "").strip() or None if replaces else None,
+                ),
+            )
+            started = stage_idx is not None and any(
+                one.idx == stage_idx and one.state != "waiting" for one in record.stages
             )
             _event(
                 conn,
                 case_id,
                 actor,
-                "assignment.added",
+                "assignment.replaced" if replaces else "assignment.added",
                 assignment=assignment_id,
                 user=user_id,
                 role=role.value,
                 stage=stage_idx,
                 deadline=deadline,
+                replaces=replaces,
+                after_start=started,
             )
         return assignment_id
 
@@ -303,7 +329,13 @@ class WorkflowMixin(StoreBase):
             if record is None:
                 raise CaseNotFound(assignment_id)
             assignment = next(one for one in record.assignments if one.id == assignment_id)
-            check_removal(record, assignment)
+            submitted = (
+                conn.execute(
+                    "SELECT 1 FROM evaluations WHERE assignment_id = ? AND state = 'submitted'", (assignment_id,)
+                ).fetchone()
+                is not None
+            )
+            check_removal(record, assignment, submitted=submitted, reason=reason)
             conn.execute(
                 "UPDATE assignments SET removed_at = ?, removed_by = ?, remove_reason = ? WHERE id = ?",
                 (_now(), actor.id, reason, assignment_id),
