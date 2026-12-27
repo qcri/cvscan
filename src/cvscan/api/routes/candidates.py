@@ -192,6 +192,7 @@ def search_candidates(
         keep_also_ai=keep_also_ai,
         not_assessed_left_out=not_assessed_left_out,
         exclude_ids=narrowing.ids,
+        reach=narrowing.reach,
         # No sort asked for: rank by relevance when there are terms to rank against, by score
         # otherwise. An explicit `sort` is honoured either way -- "filter by text, order by
         # score" is a real request, and it used to be silently overridden.
@@ -199,7 +200,13 @@ def search_candidates(
         limit=limit,
         offset=offset,
     )
-    own = _own_position(store, saved_position, custom_position, file_positions=bool(position) or role is not None)
+    own = _own_position(
+        store,
+        saved_position,
+        custom_position,
+        file_positions=bool(position) or role is not None,
+        seen=narrowing.reach.seen,
+    )
     if own is not None:
         query = for_custom(query, own)
     elif position:
@@ -219,9 +226,9 @@ def search_candidates(
         limit=limit,
         offset=offset,
         items=found,
-        tags=store.tags_for_many([candidate.id for candidate in found]),
+        tags=store.tags_for_many([candidate.id for candidate in found], narrowing.reach.seen),
         rule=_sentence(describe_custom(own)) if own is not None else None,
-        hidden_for_you=len(narrowing.hidden),
+        hidden_for_you=narrowing.hidden_count,
     )
 
 
@@ -230,7 +237,12 @@ def _sentence(rule: str) -> str:
 
 
 def _own_position(
-    store: StoreDep, saved: str | None, custom: str | None, *, file_positions: bool
+    store: StoreDep,
+    saved: str | None,
+    custom: str | None,
+    *,
+    file_positions: bool,
+    seen: frozenset[str] | None = None,
 ) -> CustomPosition | None:
     """The position of one's own a search names, if any: 404 for an unknown id, 422 for a bad one.
 
@@ -246,7 +258,7 @@ def _own_position(
         )
     if saved is not None:
         try:
-            return find_position(store, saved).position
+            return find_position(store, saved, seen).position
         except PositionNotFound as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
     try:

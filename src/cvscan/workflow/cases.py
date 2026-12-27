@@ -106,6 +106,9 @@ class Case(BaseModel):
     opened_at: str
     closed_by: str | None = None
     closed_at: str | None = None
+    #: The unit the case was opened for, fixed when it opens; None for one opened install-wide or
+    #: before units (`cvscan.workflow.units`).
+    unit_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

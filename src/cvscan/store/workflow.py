@@ -27,6 +27,7 @@ from ..workflow.cases import (
 )
 from ..workflow.templates import FROZEN, TemplateDoc
 from .base import StoreBase
+from .units import UnitRefused
 
 
 def _now() -> str:
@@ -97,7 +98,7 @@ class WorkflowMixin(StoreBase):
         """Every template with its latest published version, if any."""
         with self.connect() as conn:
             rows = conn.execute(
-                "SELECT templates.id, templates.name, templates.updated_at, templates.archived, "
+                "SELECT templates.id, templates.name, templates.updated_at, templates.archived, templates.unit_id, "
                 "MAX(template_versions.number) AS latest, MAX(template_versions.published_at) AS published_at "
                 "FROM templates LEFT JOIN template_versions ON template_versions.template_id = templates.id "
                 "GROUP BY templates.id ORDER BY templates.name COLLATE NOCASE"
@@ -118,13 +119,23 @@ class WorkflowMixin(StoreBase):
             ).fetchall()
         return {**dict(row), "versions": [dict(one) for one in versions]}
 
-    def add_template(self, name: str, draft: str, *, actor: Actor) -> str:
+    def add_template(self, name: str, draft: str, *, actor: Actor, unit_id: str = "") -> str:
+        """A new template, shared ('') or one unit's. The unit is checked live in the same
+        transaction: an archived unit gets no new template."""
         template_id = uuid.uuid4().hex
         now = _now()
         with self.connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            if (
+                unit_id
+                and conn.execute("SELECT 1 FROM units WHERE id = ? AND archived_at IS NULL", (unit_id,)).fetchone()
+                is None
+            ):
+                raise UnitRefused("No such unit, or it is archived.")
             conn.execute(
-                "INSERT INTO templates (id, name, draft, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?)",
-                (template_id, name, draft, actor.id, now, now),
+                "INSERT INTO templates (id, name, draft, created_by, created_at, updated_at, unit_id) "
+                "VALUES (?,?,?,?,?,?,?)",
+                (template_id, name, draft, actor.id, now, now, unit_id),
             )
         return template_id
 
@@ -161,10 +172,25 @@ class WorkflowMixin(StoreBase):
             )
         return {"id": version_id, "template_id": template_id, "number": number, "published_at": now}
 
+    def takes_part_in_version(self, user_id: str, version_id: str) -> bool:
+        """Whether the person has a part (any role, coordinating included) in a case following this
+        template version."""
+        with self.connect() as conn:
+            return (
+                conn.execute(
+                    "SELECT 1 FROM assignments JOIN cases ON cases.id = assignments.case_id "
+                    "WHERE assignments.user_id = ? AND cases.template_version_id = ? LIMIT 1",
+                    (user_id, version_id),
+                ).fetchone()
+                is not None
+            )
+
     def template_version(self, version_id: str) -> tuple[dict[str, Any], TemplateDoc] | None:
         with self.connect() as conn:
             row = conn.execute(
-                "SELECT id, template_id, number, published_at FROM template_versions WHERE id = ?",
+                "SELECT template_versions.id, template_id, number, published_at, templates.unit_id AS unit_id "
+                "FROM template_versions JOIN templates ON templates.id = template_versions.template_id "
+                "WHERE template_versions.id = ?",
                 (version_id,),
             ).fetchone()
             doc = conn.execute("SELECT doc FROM template_versions WHERE id = ?", (version_id,)).fetchone()
@@ -197,16 +223,27 @@ class WorkflowMixin(StoreBase):
         doc: TemplateDoc,
         coordinator_id: str,
         actor: Actor,
+        unit_id: str | None = None,
     ) -> str:
-        """Open a case on a template version, with `coordinator_id` as its coordinator."""
+        """Open a case on a template version, with `coordinator_id` as its coordinator, for `unit_id`
+        (None: install-wide). The unit is checked live in the same transaction as the insert, so a
+        unit archived a moment earlier gets no case."""
         case_id = uuid.uuid4().hex
         now = _now()
         with self.connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
+            if unit_id is not None:
+                live = conn.execute(
+                    "SELECT 1 FROM candidate_units cu JOIN units u ON u.id = cu.unit_id WHERE cu.unit_id = ? "
+                    "AND cu.candidate_id = ? AND cu.archived_at IS NULL AND u.archived_at IS NULL",
+                    (unit_id, candidate_id),
+                ).fetchone()
+                if live is None:
+                    raise UnitRefused("That unit is archived or no longer holds a record of this candidate.")
             conn.execute(
                 "INSERT INTO cases (id, candidate_id, candidate_name, title, position_ref, template_version_id, "
-                "opened_by, opened_at) VALUES (?,?,?,?,?,?,?,?)",
-                (case_id, candidate_id, candidate_name, title, position_ref, version_id, coordinator_id, now),
+                "opened_by, opened_at, unit_id) VALUES (?,?,?,?,?,?,?,?,?)",
+                (case_id, candidate_id, candidate_name, title, position_ref, version_id, coordinator_id, now, unit_id),
             )
             conn.executemany(
                 "INSERT INTO case_stages (case_id, idx, name) VALUES (?,?,?)",

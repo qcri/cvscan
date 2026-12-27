@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException, Response
 from fastapi.responses import StreamingResponse
 
 from ...pdf import document_at, open_document
+from ..access import NarrowingDep
 from ..deps import (
     StoreDep,
     file_chunks,
@@ -26,7 +27,7 @@ router = APIRouter()
     tags=["documents"],
     summary="Everything else this candidate sent",
 )
-def list_documents(candidate_id: str, store: StoreDep) -> list[DocumentRow]:
+def list_documents(candidate_id: str, store: StoreDep, narrowing: NarrowingDep) -> list[DocumentRow]:
     """Cover letters, references, transcripts -- whatever arrived beside the CV.
 
     None of it has been parsed. cvscan records that these documents exist and serves them on
@@ -43,7 +44,8 @@ def list_documents(candidate_id: str, store: StoreDep) -> list[DocumentRow]:
             found_at=one.found_at,
             present=document_at(one.source_path, one.bytes) is not None,
         )
-        for one in store.documents_for(candidate_id)
+        # With units on: what came with your units' applications, and what was filed install-wide.
+        for one in store.documents_for(candidate_id, narrowing.reach.seen)
     ]
 
 
@@ -53,24 +55,18 @@ def list_documents(candidate_id: str, store: StoreDep) -> list[DocumentRow]:
     summary="Download one of a candidate's documents",
     response_class=Response,
 )
-def get_document(candidate_id: str, digest: str, store: StoreDep) -> Response:
+def get_document(candidate_id: str, digest: str, store: StoreDep, narrowing: NarrowingDep) -> Response:
     """The file as it arrived. Served from where it was found, and checked against its hash first.
 
     A path whose contents have changed is not the document that was attached, and handing it over
     under that document's name would show an operator something nobody sent.
     """
     require_candidate(store, candidate_id)
-    for one in store.documents_for(candidate_id):
-        if one.digest == digest:
-            handle = open_document(one.digest, one.source_path, one.bytes)
-            if handle is None:
-                raise HTTPException(
-                    status_code=410,
-                    detail=(
-                        f"{one.filename!r} was attached from {one.source_path!r}, and that file "
-                        "cannot be read now or no longer matches. The record stands; the copy is gone."
-                    ),
-                )
+    copies = store.document_copies(candidate_id, digest, narrowing.reach.seen)
+    for one in copies:
+        # The first copy that is still these bytes: one replaced since must not hide another.
+        handle = open_document(one.digest, one.source_path, one.bytes)
+        if handle is not None:
             # Streamed from the verified handle, like the CV: the bytes sent are the bytes that were
             # hashed, and a folder of scans is never fully resident. The filename is percent-encoded
             # because it comes off a candidate's own disk -- a name holding a quote or a newline
@@ -80,6 +76,15 @@ def get_document(candidate_id: str, digest: str, store: StoreDep) -> Response:
                 media_type="application/pdf",
                 headers={"content-disposition": f"inline; filename*=utf-8''{quote(one.filename)}"},
             )
+    if copies:
+        first = copies[0]
+        raise HTTPException(
+            status_code=410,
+            detail=(
+                f"{first.filename!r} was attached from {first.source_path!r}, and that file "
+                "cannot be read now or no longer matches. The record stands; the copy is gone."
+            ),
+        )
     raise HTTPException(status_code=404, detail=f"no document {digest} for {candidate_id}")
 
 
@@ -88,9 +93,10 @@ def get_document(candidate_id: str, digest: str, store: StoreDep) -> Response:
     tags=["documents"],
     summary="Detach one document from a candidate",
 )
-def delete_document(candidate_id: str, digest: str, store: StoreDep) -> DocumentDeleted:
-    """Detaches the record. The file on disk is untouched -- it is not cvscan's to delete."""
+def delete_document(candidate_id: str, digest: str, store: StoreDep, narrowing: NarrowingDep) -> DocumentDeleted:
+    """Detaches the record. The file on disk is untouched -- it is not cvscan's to delete. With
+    units on, only from your own units: another unit's copy, or one filed install-wide, stays."""
     require_candidate(store, candidate_id)
-    if not store.forget_document(candidate_id, digest):
+    if not store.forget_document(candidate_id, digest, narrowing.reach.editable):
         raise HTTPException(status_code=404, detail=f"no document {digest} for {candidate_id}")
     return DocumentDeleted(candidate_id=candidate_id, detached=digest)

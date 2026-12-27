@@ -41,7 +41,9 @@ import {
   type Doctorate,
   type Editable,
 } from "@/lib/own-position";
-import { useDemo, useFeaturedOn } from "@/lib/queries";
+import { useDemo, useFeaturedOn, useUnits } from "@/lib/queries";
+import { UnitSelect } from "@/components/units/unit-select";
+import { useUnitChoice } from "@/components/units/use-unit-choice";
 import { DemoNote } from "@/components/demo";
 import { CheckRow, Field, NumberInput, TextInput } from "./controls";
 
@@ -151,6 +153,11 @@ export function PositionEditor({
       });
     },
   });
+  const units = useUnits();
+  // A new position's unit, with units on: scoped staff with one unit save into it; install-wide
+  // staff may save it for every unit. An edit keeps the unit it has, so sends none.
+  const unitChoice = useUnitChoice(units, units.units);
+  const needsUnit = !saved && unitChoice.unit === null;
   const saving = useMutation({
     mutationFn: async (position: Editable) => {
       const body = {
@@ -158,6 +165,7 @@ export function PositionEditor({
         // Only the quotes for parts left as drafted: the rest no longer say what the position does.
         evidence: context ? standingEvidence(context.evidence, context.original, position) : null,
         job_description: context?.advert || null,
+        ...(saved ? {} : { unit_id: unitChoice.unit || null }),
       };
       return saved
         ? unwrap(
@@ -460,6 +468,29 @@ export function PositionEditor({
               The list below is ranked with this draft. Save it to keep it.
             </p>
           )}
+          {!saved && !demo && unitChoice.pick && (
+            <div className="flex flex-wrap items-center gap-2 text-[13px]">
+              <span className="text-muted-foreground">Save it for</span>
+              <UnitSelect
+                label="The unit the position is for"
+                units={units.units}
+                value={unitChoice.value}
+                onChange={unitChoice.choose}
+                none={units.everything ? "Every unit" : undefined}
+                className="h-8"
+              />
+              {unitChoice.stale && (
+                <span className="text-muted-foreground" role="status">
+                  That unit is no longer available: choose another.
+                </span>
+              )}
+            </div>
+          )}
+          {!saved && !demo && unitChoice.none && (
+            <p className="text-[13px] text-muted-foreground">
+              You have no unit to save positions into yet. Ask an admin to grant you one.
+            </p>
+          )}
           <div className="flex flex-wrap gap-2 pt-1">
             {!saved && (
               <Button
@@ -475,7 +506,7 @@ export function PositionEditor({
               <Button
                 size="sm"
                 variant={saved ? "default" : "outline"}
-                disabled={Boolean(problem) || saving.isPending || unchanged}
+                disabled={Boolean(problem) || saving.isPending || unchanged || needsUnit}
                 // Per call, so a reply arriving after this editor closed (or another opened) moves nothing.
                 onClick={() => saving.mutate(edit, { onSuccess: onSaved })}
               >

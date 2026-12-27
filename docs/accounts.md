@@ -40,6 +40,9 @@ you would send a password.
 Conversations with the chat agent are the exception to "everything": each is private to the person
 who started it, admins included ([chat](chat.md)). The ones from before accounts go to the first admin.
 
+Once [units](units.md) are on, staff see only the units an admin grants them, unless they are
+given every unit; staff whose accounts were active when units were turned on keep every unit.
+
 These are the only install-wide roles. Running a hiring case, chairing it and evaluating in it are
 given per case, so someone can coordinate one search and sit on another as an evaluator.
 

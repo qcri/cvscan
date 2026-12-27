@@ -86,7 +86,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One candidate's tags */
+        /**
+         * One candidate's tags
+         * @description Your units' tags only, with units on: another unit's tags are its own.
+         */
         get: operations["get_tags_candidates__candidate_id__tags_get"];
         put?: never;
         /** Tag a candidate */
@@ -107,7 +110,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Remove one tag */
+        /**
+         * Remove one tag
+         * @description Removes the tag in your units only; another unit's tag of the same word stays.
+         */
         delete: operations["remove_tag_candidates__candidate_id__tags__tag__delete"];
         options?: never;
         head?: never;
@@ -121,7 +127,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Every tag in use, with how many candidates carry it */
+        /**
+         * Every tag in use, with how many candidates carry it
+         * @description The asker's units' tags, counted over the candidates in their units.
+         */
         get: operations["list_tags_tags_get"];
         put?: never;
         post?: never;
@@ -138,7 +147,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Filter vocabulary and ranges present in the store */
+        /**
+         * Filter vocabulary and ranges present in the store
+         * @description Over the asker's units only, with units on: the counts say nothing about another unit's.
+         */
         get: operations["facets_facets_get"];
         put?: never;
         post?: never;
@@ -397,7 +409,8 @@ export interface paths {
         post?: never;
         /**
          * Detach one document from a candidate
-         * @description Detaches the record. The file on disk is untouched -- it is not cvscan's to delete.
+         * @description Detaches the record. The file on disk is untouched -- it is not cvscan's to delete. With
+         *     units on, only from your own units: another unit's copy, or one filed install-wide, stays.
          */
         delete: operations["delete_document_candidates__candidate_id__documents__digest__delete"];
         options?: never;
@@ -882,7 +895,8 @@ export interface paths {
         };
         /**
          * The positions saved in the database
-         * @description In the order they were first saved. The profiles file's positions are `GET /positions`.
+         * @description In the order they were first saved: with units on, your units' and the install-wide ones.
+         *     The profiles file's positions are `GET /positions`.
          */
         get: operations["list_saved_saved_positions_get"];
         put?: never;
@@ -915,7 +929,7 @@ export interface paths {
         post?: never;
         /**
          * Delete a saved position
-         * @description Forgets the rule; no candidate is touched. 404 for no such position.
+         * @description Forgets the rule; no candidate is touched. 404 for no such position, or none you may change.
          */
         delete: operations["delete_saved_positions__position_id__delete"];
         options?: never;
@@ -1074,7 +1088,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Everyone with an account */
+        /**
+         * Everyone with an account you may see
+         * @description Admins and install-wide staff: everyone. With units on, scoped staff: their units' people and
+         *     themselves -- and anyone by exact email, to add to a committee or a unit without browsing the
+         *     install's accounts.
+         */
         get: operations["list_users_users_get"];
         put?: never;
         post?: never;
@@ -1142,7 +1161,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Invite and reset links not yet used */
+        /**
+         * Invite and reset links not yet used
+         * @description With units on, scoped staff see the invites into their units only.
+         */
         get: operations["list_invites_invites_get"];
         put?: never;
         /** Make an invite link for one email and role */
@@ -1211,7 +1233,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Hiring templates, with their latest published version */
+        /**
+         * Hiring templates, with their latest published version
+         * @description With units on, the shared templates and your units' (all of them for install-wide staff).
+         */
         get: operations["list_templates_templates_get"];
         put?: never;
         /** Make a template from YAML (saved as a draft) */
@@ -1298,7 +1323,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One published version of a template */
+        /**
+         * One published version of a template
+         * @description A version of a template you may see (your units' or a shared one), or one a case you take part
+         *     in follows. Any other answers as missing, as a version that does not exist does.
+         */
         get: operations["get_template_version_template_versions__version_id__get"];
         put?: never;
         post?: never;
@@ -1733,6 +1762,290 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/units/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether units are on, and whether you see all of them */
+        get: operations["units_status_units_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/units/on": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn units on, for good
+         * @description Today's staff keep the whole CV database; staff made later start with none. Cannot be undone.
+         */
+        post: operations["turn_on_units_on_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The units you may see
+         * @description Admins and install-wide staff: every unit. Scoped staff: theirs.
+         */
+        get: operations["list_units_units_get"];
+        put?: never;
+        /** Make a unit */
+        post: operations["create_unit_units_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/units/{unit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Rename a unit */
+        patch: operations["rename_unit_units__unit_id__patch"];
+        trace?: never;
+    };
+    "/units/{unit_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a unit
+         * @description No new records, uploads, cases, templates or invites into it, and its grants stop giving
+         *     access. Refused while it has open cases. Its records and closed cases are kept.
+         */
+        post: operations["archive_unit_units__unit_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/units/unfiled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many candidates no unit has a record of */
+        get: operations["count_unfiled_units_unfiled_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/units/{unit_id}/file-unfiled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give a unit a record of every candidate in no unit
+         * @description For the CV database from before units: until a unit has a record of them, only admins and
+         *     install-wide staff see those candidates.
+         */
+        post: operations["file_unfiled_units__unit_id__file_unfiled_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/units/{unit_id}/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A unit's people: its staff and members */
+        get: operations["unit_people_units__unit_id__people_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/units/{unit_id}/grants/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Let a staff member use a unit's CV database */
+        put: operations["grant_units__unit_id__grants__user_id__put"];
+        post?: never;
+        /** Take a unit's CV database from a staff member */
+        delete: operations["revoke_units__unit_id__grants__user_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{user_id}/all-units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Give or take a staff member's access to every unit */
+        put: operations["set_everything_users__user_id__all_units_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/units/{unit_id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * List an existing account among a unit's people
+         * @description By exact email, so nobody browses the install's accounts to find one. Listing someone gives
+         *     them no access: a member still sees only the cases they are assigned to.
+         */
+        post: operations["add_member_units__unit_id__members_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/units/{unit_id}/members/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take someone off a unit's people */
+        delete: operations["remove_member_units__unit_id__members__user_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/unit-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who changed which unit, grant or record, and when */
+        get: operations["unit_events_unit_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/candidates/{candidate_id}/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A candidate's records in the units you see */
+        get: operations["candidate_units_candidates__candidate_id__units_get"];
+        put?: never;
+        /**
+         * Add a candidate to a unit, or refer them
+         * @description `added`: for one of your units, whether its record is new (false: it had one already). Not said
+         *     for a referral -- whether another unit already had the candidate is that unit's business.
+         */
+        post: operations["add_record_candidates__candidate_id__units_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/candidates/{candidate_id}/units/{unit_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive a unit's record of a candidate
+         * @description Out of the unit's CV database, kept for its history. Refused while the unit has an open case
+         *     for the candidate.
+         */
+        post: operations["archive_record_candidates__candidate_id__units__unit_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2070,6 +2383,24 @@ export interface components {
              * @description The stages whose evidence you may read, for choosing between them.
              */
             evidence_stages?: components["schemas"]["StageChoice"][];
+        };
+        /**
+         * CandidateUnits
+         * @description A candidate's records in the units you see, and where you may add one.
+         */
+        CandidateUnits: {
+            /** Records */
+            records: components["schemas"]["RecordView"][];
+            /**
+             * Add To
+             * @description Your units without a record of the candidate.
+             */
+            add_to: components["schemas"]["UnitRef"][];
+            /**
+             * Refer To
+             * @description Other live units you may refer the candidate to.
+             */
+            refer_to: components["schemas"]["UnitRef"][];
         };
         /**
          * Capabilities
@@ -2957,6 +3288,11 @@ export interface components {
              */
             independence?: components["schemas"]["IndependenceNote"][];
         };
+        /** Everything */
+        Everything: {
+            /** On */
+            on: boolean;
+        };
         /**
          * Evidence
          * @description One thing the candidate did, and where cvscan saw it.
@@ -3335,6 +3671,19 @@ export interface components {
              * @description What the classifier was asked, which is what the field means.
              */
             meaning: string;
+        };
+        /** Filed */
+        Filed: {
+            /**
+             * Added
+             * @description New records: candidates the unit now has.
+             */
+            added: number;
+            /**
+             * Unfiled
+             * @description Candidates still in no unit.
+             */
+            unfiled: number;
         };
         /**
          * Filters
@@ -3869,6 +4218,8 @@ export interface components {
             created_at: string;
             /** Expires At */
             expires_at: string;
+            /** Unit Id */
+            unit_id?: string | null;
         };
         /** InviteAccept */
         InviteAccept: {
@@ -3894,6 +4245,8 @@ export interface components {
             role: components["schemas"]["AccountRole"];
             /** Expires At */
             expires_at: string;
+            /** Unit Id */
+            unit_id?: string | null;
             /**
              * Token
              * @description Goes in the invite link. Shown once; only its hash is kept.
@@ -3922,6 +4275,11 @@ export interface components {
             email: string;
             /** @default member */
             role: components["schemas"]["AccountRole"];
+            /**
+             * Unit Id
+             * @description With units on, the unit they join on accepting. Scoped staff invite into one of their units (needed only if they have several).
+             */
+            unit_id?: string | null;
         };
         /**
          * LeftOut
@@ -4055,6 +4413,30 @@ export interface components {
              * @constant
              */
             no_conflict: true;
+            /**
+             * Unit Id
+             * @description With units on, the unit the case is for: one holding a record of the candidate. Fixed once the case opens. Scoped staff with one such unit may leave it out; install-wide staff and admins who leave it out open an install-wide case.
+             */
+            unit_id?: string | null;
+        };
+        /** NewMember */
+        NewMember: {
+            /**
+             * Email
+             * @description The exact email of an existing account.
+             */
+            email: string;
+        };
+        /** NewRecord */
+        NewRecord: {
+            /** Unit Id */
+            unit_id: string;
+            /**
+             * How
+             * @description `manual`: add to one of your units. `referral`: hand to another unit, which gets a record of its own and nothing your unit wrote.
+             * @enum {string}
+             */
+            how: "manual" | "referral";
         };
         /** NewTemplate */
         NewTemplate: {
@@ -4065,6 +4447,11 @@ export interface components {
              * @description Defaults to the template's own name.
              */
             name?: string | null;
+            /**
+             * Unit Id
+             * @description With units on, the unit whose cases may follow it; none (the default) for every unit. Fixed once made.
+             */
+            unit_id?: string | null;
         };
         /** Opening */
         Opening: {
@@ -4133,6 +4520,28 @@ export interface components {
             current: string;
             /** New */
             new: string;
+        };
+        /** PersonView */
+        PersonView: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Email */
+            email: string;
+            role: components["schemas"]["AccountRole"];
+            /** Active */
+            active: boolean;
+            /**
+             * Granted
+             * @description A staff member granted the unit's CV database.
+             */
+            granted: boolean;
+            /**
+             * Member
+             * @description Listed among the unit's people.
+             */
+            member: boolean;
         };
         /**
          * PositionDraft
@@ -4232,6 +4641,11 @@ export interface components {
              * @description The person in the caller's own words: their name and whatever pins it down -- an employer, a university, a city, a link. The description is the profile's identity: the same words name the same profile.
              */
             description: string;
+            /**
+             * Unit Id
+             * @description With units on, the unit the profile is for (as for an upload).
+             */
+            unit_id?: string | null;
             /**
              * Refresh
              * @description Search again for a description already profiled, replacing what is stored. Without it, a description already profiled is returned as it stands and nothing is spent.
@@ -4480,6 +4894,31 @@ export interface components {
             reason: string;
         };
         /**
+         * RecordHow
+         * @description How a candidate came to be in a unit.
+         * @enum {string}
+         */
+        RecordHow: "upload" | "ingest" | "sourced" | "position" | "referral" | "manual";
+        /** RecordView */
+        RecordView: {
+            /** Unit Id */
+            unit_id: string;
+            /** Unit Name */
+            unit_name: string;
+            how: components["schemas"]["RecordHow"];
+            /** Position Ref */
+            position_ref?: string | null;
+            /** Added At */
+            added_at: string;
+            /** Archived At */
+            archived_at?: string | null;
+            /**
+             * Yours
+             * @description One of your units: you may archive it.
+             */
+            yours: boolean;
+        };
+        /**
          * Repository
          * @description One public repository, as GitHub reports it.
          */
@@ -4668,6 +5107,11 @@ export interface components {
             evidence?: components["schemas"]["Quote"][] | null;
             /** Job Description */
             job_description?: string | null;
+            /**
+             * Unit Id
+             * @description With units on, the unit a new position is for: one of yours (needed only if you have several). Install-wide staff who leave it out save it install-wide. Ignored on an edit: a position keeps its unit.
+             */
+            unit_id?: string | null;
         };
         /** SavedPositionView */
         SavedPositionView: {
@@ -4687,6 +5131,12 @@ export interface components {
              * @description The job description it was drafted from.
              */
             job_description?: string | null;
+            /**
+             * Unit Id
+             * @description With units on, the unit the position is its own; '' for one saved install-wide.
+             * @default
+             */
+            unit_id: string;
             /**
              * Rule
              * @description What a shortlist for this position applies, in words.
@@ -5275,6 +5725,11 @@ export interface components {
              * @description Tags to add. Case-insensitive; repeats are ignored.
              */
             tags: string[];
+            /**
+             * Unit Id
+             * @description With units on, the unit the tags belong to: one of yours that has a record of the candidate. Needed only when you hold more than one such unit.
+             */
+            unit_id?: string | null;
         };
         /** TagResponse */
         TagResponse: {
@@ -5282,7 +5737,7 @@ export interface components {
             candidate_id: string;
             /**
              * Tags
-             * @description Every tag the candidate carries now.
+             * @description Every tag the candidate carries now that you may see.
              */
             tags: string[];
         };
@@ -5321,6 +5776,11 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+            /**
+             * Unit Id
+             * @default
+             */
+            unit_id: string;
             /** Draft */
             draft: string;
             /** Created At */
@@ -5358,6 +5818,12 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+            /**
+             * Unit Id
+             * @description The unit whose cases may follow it; '' for every unit.
+             * @default
+             */
+            unit_id: string;
             /** Updated At */
             updated_at: string;
             /**
@@ -5381,6 +5847,11 @@ export interface components {
             template_id: string;
             /** Template Name */
             template_name: string;
+            /**
+             * Unit Id
+             * @default
+             */
+            unit_id: string;
             /** Number */
             number: number;
             /** Published At */
@@ -5476,6 +5947,82 @@ export interface components {
              */
             rests_on: components["schemas"]["Evidence"][];
         };
+        /** UnitEventView */
+        UnitEventView: {
+            /** Id */
+            id: number;
+            /** At */
+            at: string;
+            /** Actor Kind */
+            actor_kind: string;
+            /** Actor Id */
+            actor_id: string | null;
+            /** Action */
+            action: string;
+            /** Unit Id */
+            unit_id: string | null;
+            /** User Id */
+            user_id: string | null;
+            /** Candidate Id */
+            candidate_id: string | null;
+            /** Detail */
+            detail: {
+                [key: string]: unknown;
+            };
+        };
+        /** UnitName */
+        UnitName: {
+            /** Name */
+            name: string;
+        };
+        /** UnitRef */
+        UnitRef: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** UnitView */
+        UnitView: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Created At */
+            created_at: string;
+            /** Archived At */
+            archived_at?: string | null;
+            /**
+             * Records
+             * @description Candidates the unit has a live record of.
+             */
+            records: number;
+            /**
+             * Staff
+             * @description Staff granted the unit's CV database.
+             */
+            staff: number;
+            /**
+             * Members
+             * @description People listed in the unit.
+             */
+            members: number;
+            /** Open Cases */
+            open_cases: number;
+        };
+        /** UnitsStatus */
+        UnitsStatus: {
+            /**
+             * On
+             * @description Whether units are on. Once on, they stay on.
+             */
+            on: boolean;
+            /**
+             * Everything
+             * @description Whether you see every unit's CV database (admins, install-wide staff).
+             */
+            everything: boolean;
+        };
         /**
          * UniversityMatch
          * @description Result of resolving an institution name against the bundled ranking table.
@@ -5508,6 +6055,11 @@ export interface components {
             active: boolean;
             /** Created At */
             created_at: string;
+            /**
+             * All Units
+             * @default false
+             */
+            all_units: boolean;
         };
         /** UserChange */
         UserChange: {
@@ -6020,6 +6572,8 @@ export interface operations {
             query?: {
                 /** @description Re-extract content already in the store. */
                 force?: boolean;
+                /** @description With units on, the unit these CVs are for. Scoped staff with one unit may leave it out; install-wide staff and admins who leave it out file the CVs under no unit. */
+                unit_id?: string | null;
             };
             header?: never;
             path?: never;
@@ -6057,6 +6611,8 @@ export interface operations {
                 /** @description File or directory inside the server's CV root. */
                 path: string;
                 force?: boolean;
+                /** @description With units on, the unit these CVs are for. Scoped staff with one unit may leave it out; install-wide staff and admins who leave it out file the CVs under no unit. */
+                unit_id?: string | null;
             };
             header?: never;
             path?: never;
@@ -7653,7 +8209,10 @@ export interface operations {
     };
     list_users_users_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Exactly this email, and nobody else. */
+                email?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -7667,6 +8226,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["User"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -9047,6 +9615,567 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    units_status_units_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitsStatus"];
+                };
+            };
+        };
+    };
+    turn_on_units_on_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitsStatus"];
+                };
+            };
+        };
+    };
+    list_units_units_get: {
+        parameters: {
+            query?: {
+                /** @description Include archived units (admins). */
+                archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_unit_units_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnitName"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rename_unit_units__unit_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnitName"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitRef"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_unit_units__unit_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitRef"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_unfiled_units_unfiled_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Filed"];
+                };
+            };
+        };
+    };
+    file_unfiled_units__unit_id__file_unfiled_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Filed"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unit_people_units__unit_id__people_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    grant_units__unit_id__grants__user_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: boolean;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_units__unit_id__grants__user_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: boolean;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_everything_users__user_id__all_units_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Everything"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: boolean;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_member_units__unit_id__members_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMember"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_member_units__unit_id__members__user_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: boolean;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unit_events_unit_events_get: {
+        parameters: {
+            query?: {
+                unit_id?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitEventView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    candidate_units_candidates__candidate_id__units_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                candidate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateUnits"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_record_candidates__candidate_id__units_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                candidate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewRecord"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: boolean | null;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_record_candidates__candidate_id__units__unit_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                candidate_id: string;
+                unit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: boolean;
+                    };
+                };
             };
             /** @description Validation Error */
             422: {

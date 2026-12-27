@@ -58,6 +58,7 @@ import {
 } from "@/lib/queries";
 import { StartCaseDialog } from "@/components/hiring/cases-page";
 import { ProcessTab } from "@/components/hiring/process-tab";
+import { UnitsLine } from "@/components/units/units-line";
 import { CandidateBadges } from "./badges";
 import { ContactLine, Documents, Overview, Scores } from "./detail-tabs";
 import { FactsLine } from "./facts";
@@ -423,6 +424,7 @@ export function CandidateView({
         </div>
         <FactsLine facts={candidateFacts(data, positionIndex, employment.data?.get(id))} />
         <ContactLine candidate={data} />
+        <UnitsLine candidateId={id} />
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <TagsLine candidate={data} />
           <div className="flex gap-5">

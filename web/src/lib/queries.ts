@@ -506,3 +506,33 @@ export function useSavedPositions() {
     queryFn: async ({ signal }) => unwrap(await api.GET("/saved-positions", { signal })),
   });
 }
+
+/**
+ * Whether units are on, and the units the signed-in person may see (admins and install-wide staff:
+ * every live unit; scoped staff: theirs). Off, or before accounts, is an empty list: every unit
+ * control hides itself then.
+ */
+export function useUnits() {
+  const session = useSession();
+  const user = session.data?.user;
+  const people = user?.role === "admin" || user?.role === "staff";
+  const status = useQuery({
+    queryKey: ["units", "status"],
+    enabled: people,
+    queryFn: async () => unwrap(await api.GET("/units/status")),
+  });
+  const on = status.data?.on === true;
+  const units = useQuery({
+    queryKey: ["units", "list"],
+    enabled: people && on,
+    queryFn: async () => unwrap(await api.GET("/units")),
+  });
+  return {
+    on,
+    /** Admins and install-wide staff: they may file things under no unit. */
+    everything: status.data?.everything !== false,
+    units: on ? (units.data ?? []) : [],
+    /** Known: whether units are on, for whom, and (on) which. Unit-dependent actions wait for it. */
+    ready: session.isSuccess && (!people || (status.isSuccess && (!on || units.isSuccess))),
+  };
+}

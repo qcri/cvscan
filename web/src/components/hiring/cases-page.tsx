@@ -34,8 +34,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { UnitSelect } from "@/components/units/unit-select";
+import { useUnitChoice } from "@/components/units/use-unit-choice";
 import { api, unwrap } from "@/lib/api/client";
-import { useSession } from "@/lib/queries";
+import { useSession, useUnits } from "@/lib/queries";
 import { StageStrip } from "./process-tab";
 import { inboxRows } from "./inbox";
 import { day, moment, ROLE_LABEL } from "./words";
@@ -139,18 +141,57 @@ export function StartCaseDialog({
   onClose: () => void;
 }) {
   const router = useRouter();
+  const units = useUnits();
   const templates = useQuery({
     queryKey: ["templates"],
     queryFn: async () => unwrap(await api.GET("/templates")),
     enabled: open,
   });
-  const published = (templates.data ?? []).filter((one) => one.latest);
-  const [templateId, setTemplateId] = useState("");
-  const [versionId, setVersionId] = useState("");
+  // With units on, the case is for one of the units holding the candidate, fixed once it opens.
+  const held = useQuery({
+    queryKey: ["units", "candidate", candidateId],
+    enabled: open && units.on,
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/candidates/{candidate_id}/units", {
+          params: { path: { candidate_id: candidateId } },
+        }),
+      ),
+  });
+  const holding = (held.data?.records ?? [])
+    .filter((one) => one.yours && !one.archived_at)
+    .map((one) => ({ id: one.unit_id, name: one.unit_name }));
+  const unitChoice = useUnitChoice(units, holding, { known: !units.on || held.isSuccess });
+  const unit = unitChoice.unit;
+  // A unit's own templates only for that unit's cases; shared ones for every case.
+  const published = (templates.data ?? []).filter(
+    (one) => one.latest && (!one.unit_id || one.unit_id === unit),
+  );
+  const [chosenTemplate, setTemplateId] = useState("");
+  const [chosenVersion, setVersionId] = useState("");
   const [declared, setDeclared] = useState(false);
-  const versions = published.find((one) => one.id === templateId)?.versions ?? [];
   const [title, setTitle] = useState("");
   const [position, setPosition] = useState("");
+  // Each opening starts afresh, for this candidate: nothing chosen for someone else carries over.
+  const openedFor = open ? candidateId : null;
+  const [shownFor, setShownFor] = useState<string | null>(null);
+  if (openedFor !== shownFor) {
+    setShownFor(openedFor);
+    if (openedFor !== null) {
+      unitChoice.choose("");
+      setTemplateId("");
+      setVersionId("");
+      setDeclared(false);
+      setTitle("");
+      setPosition("");
+    }
+  }
+  // Only what still fits the unit as it is now: a template of a unit no longer chosen, or a
+  // version gone from the list, is no choice.
+  const templateId = published.some((one) => one.id === chosenTemplate) ? chosenTemplate : "";
+  const versions = published.find((one) => one.id === templateId)?.versions ?? [];
+  const versionId = versions.some((one) => one.id === chosenVersion) ? chosenVersion : "";
+  const needsUnit = unit === null;
   const start = useMutation({
     mutationFn: async () =>
       unwrap(
@@ -161,6 +202,7 @@ export function StartCaseDialog({
             no_conflict: true as const,
             title: title.trim() || null,
             position_ref: position.trim() || null,
+            unit_id: unit || null,
           },
         }),
       ),
@@ -182,6 +224,43 @@ export function StartCaseDialog({
           </p>
         ) : (
           <div className="space-y-3">
+            {unitChoice.pick && (
+              <div className="space-y-1.5">
+                <Label htmlFor="case-unit">Unit</Label>
+                <UnitSelect
+                  id="case-unit"
+                  units={holding}
+                  value={unitChoice.value}
+                  onChange={(next) => {
+                    unitChoice.choose(next);
+                    setTemplateId("");
+                    setVersionId("");
+                  }}
+                  none={units.everything ? "No unit" : undefined}
+                  className="w-full"
+                />
+                <p className="text-xs text-muted-foreground">
+                  The unit&apos;s staff see the case on their Cases page. It cannot be changed
+                  later.
+                </p>
+              </div>
+            )}
+            {unitChoice.only && (
+              <p className="text-sm text-muted-foreground">
+                For <span className="font-medium text-foreground">{unitChoice.only.name}</span>.
+              </p>
+            )}
+            {unitChoice.none && (
+              <p className="text-sm text-muted-foreground" role="status">
+                None of your units has a record of {candidateName}, so you cannot open a case for
+                them. Add them to one of your units first.
+              </p>
+            )}
+            {unitChoice.stale && (
+              <p className="text-sm text-muted-foreground" role="status">
+                That unit no longer has a record of {candidateName}: choose another.
+              </p>
+            )}
             <div className="space-y-1.5">
               <Label htmlFor="case-template">Template</Label>
               <Select
@@ -265,7 +344,7 @@ export function StartCaseDialog({
             Cancel
           </Button>
           <Button
-            disabled={!versionId || !declared || start.isPending}
+            disabled={!versionId || !declared || needsUnit || start.isPending}
             onClick={() => start.mutate()}
           >
             {start.isPending && <LoaderCircle className="animate-spin" data-icon="inline-start" />}

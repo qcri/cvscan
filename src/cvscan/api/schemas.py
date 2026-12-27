@@ -44,11 +44,17 @@ class SearchResponse(BaseModel):
 
 class TagRequest(BaseModel):
     tags: list[str] = Field(description="Tags to add. Case-insensitive; repeats are ignored.")
+    unit_id: str | None = Field(
+        None,
+        max_length=64,
+        description="With units on, the unit the tags belong to: one of yours that has a record of the "
+        "candidate. Needed only when you hold more than one such unit.",
+    )
 
 
 class TagResponse(BaseModel):
     candidate_id: str
-    tags: list[str] = Field(description="Every tag the candidate carries now.")
+    tags: list[str] = Field(description="Every tag the candidate carries now that you may see.")
 
 
 class IngestedFile(BaseModel):
@@ -121,6 +127,11 @@ class ProfileRequest(BaseModel):
         description="The person in the caller's own words: their name and whatever pins it down "
         "-- an employer, a university, a city, a link. The description is the profile's identity: "
         "the same words name the same profile.",
+    )
+    unit_id: str | None = Field(
+        None,
+        max_length=64,
+        description="With units on, the unit the profile is for (as for an upload).",
     )
     refresh: bool = Field(
         default=False,

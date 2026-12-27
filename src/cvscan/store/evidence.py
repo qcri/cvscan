@@ -18,6 +18,7 @@ from ..models import Candidate
 from ..pdf import document_at
 from ..workflow.independence import Exposure, ExposureKind, ExposureSource
 from .base import StoreBase
+from .documents import copies_by_digest
 
 
 def fingerprint(record_json: str) -> str:
@@ -70,13 +71,23 @@ class EvidenceMixin(StoreBase):
             "VALUES (?, ?, ?, ?, ?, ?)",
             (case_id, idx, at, record, fingerprint(record), int(at_upgrade)),
         )
+        # The documents of the case's unit and the institution's (no unit); a case with no unit
+        # (opened before units, or install-wide) reads every one, as it did before units.
+        unit = conn.execute("SELECT unit_id FROM cases WHERE id = ?", (case_id,)).fetchone()
+        unit_id = unit["unit_id"] if unit is not None else None
         documents = conn.execute(
-            "SELECT digest, filename, source_path, bytes FROM documents WHERE candidate_id = ? "
-            "ORDER BY found_at, filename",
-            (candidate_id,),
+            "SELECT digest, filename, source_path, bytes FROM documents WHERE candidate_id = ?"
+            + (" AND unit_id IN (?, '')" if unit_id else "")
+            + " ORDER BY found_at, rowid",
+            (candidate_id, unit_id) if unit_id else (candidate_id,),
         ).fetchall()
-        for one in documents:
-            kept = self._keep_for_evidence(one["digest"], one["source_path"], int(one["bytes"]))
+        for copies in copies_by_digest(documents).values():
+            # The first copy that can be kept, verified against its digest; else the oldest, unkept.
+            keep = self._keep_for_evidence
+            keepable = (row for row in copies if keep(row["digest"], row["source_path"], int(row["bytes"])))
+            one = next(keepable, None)
+            kept = one is not None
+            one = one or copies[0]
             conn.execute(
                 "INSERT OR IGNORE INTO stage_evidence_documents (case_id, stage_idx, digest, filename, bytes, kept) "
                 "VALUES (?, ?, ?, ?, ?, ?)",

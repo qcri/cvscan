@@ -23,6 +23,7 @@ from ...focus import FieldOfWork
 from ...interpret import Reader, as_query, interpret, narrowed_by
 from ...models import DegreeLevel, Role
 from ...search import DEFAULT_TAGS_MATCH, SearchQuery, SkillsMatch
+from ..access import NarrowingDep
 from ..deps import SettingsDep, StoreDep
 
 router = APIRouter()
@@ -177,14 +178,16 @@ ReaderDep = Annotated[Reader | None, Depends(get_reader)]
 
 
 @router.post("/interpret", tags=["views"], summary="Read a request in words into filters, without applying them")
-def read_words(body: ReadRequest, store: StoreDep, settings: SettingsDep, reader: ReaderDep) -> Reading:
+def read_words(
+    body: ReadRequest, store: StoreDep, settings: SettingsDep, reader: ReaderDep, narrowing: NarrowingDep
+) -> Reading:
     """409 when this deployment calls no model, 502 when the model did not answer."""
     if reader is None and settings.backend is Backend.sidecar:
         raise HTTPException(
             status_code=409,
             detail="reading a request needs a model, and this deployment calls none (CVSCAN_BACKEND=sidecar)",
         )
-    read = interpret(body.words, facets=store.facets(), reader=reader)
+    read = interpret(body.words, facets=store.facets(narrowing.reach), reader=reader)
     if read is None:
         raise HTTPException(status_code=502, detail="The request could not be read just now. Nothing was changed.")
     base = body.current.as_query()

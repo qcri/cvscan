@@ -129,6 +129,49 @@ def _hand_over(conn: sqlite3.Connection) -> None:
     )
 
 
+#: Tables that gained a `unit_id` in their key with units (step 4b): the columns they had, in order.
+#: SQLite cannot change a key in place, so each is rebuilt once, every row going to the install-wide
+#: unit ('') -- which is what every row written before units was.
+_UNIT_KEYED = {
+    "tags": ("candidate_id", "tag", "tag_norm", "added_at"),
+    "saved_positions": ("id", "label_norm", "doc", "created_at", "updated_at"),
+    "documents": ("candidate_id", "digest", "filename", "source_path", "bytes", "found_at"),
+}
+
+
+def _key_by_unit(conn: sqlite3.Connection, tables: set[str]) -> None:
+    """Rebuild the unit-keyed tables of a store written before units. Idempotent: a table that has
+    `unit_id` already is left alone."""
+    from .schema import SCHEMA
+
+    for table, columns in _UNIT_KEYED.items():
+        if table not in tables:
+            continue
+        if any(row["name"] == "unit_id" for row in conn.execute(f"PRAGMA table_info({table})")):
+            continue
+        logger.info("rebuilding %s so each row belongs to a unit (all install-wide for now)", table)
+        start = SCHEMA.index(f"CREATE TABLE IF NOT EXISTS {table} (")
+        # The statement's own end: ");" at the start of a line, never one inside a comment.
+        create = SCHEMA[start : SCHEMA.index("\n);", start) + 3].replace(
+            f"CREATE TABLE IF NOT EXISTS {table} (", f"CREATE TABLE {table}_keyed ("
+        )
+        listed = ", ".join(columns)
+        outer = conn.in_transaction
+        conn.execute(f"SAVEPOINT key_{table}" if outer else "BEGIN IMMEDIATE")
+        try:
+            conn.execute(f"DROP TABLE IF EXISTS {table}_keyed")
+            conn.execute(create)
+            conn.execute(f"INSERT INTO {table}_keyed ({listed}) SELECT {listed} FROM {table}")
+            conn.execute(f"DROP TABLE {table}")
+            conn.execute(f"ALTER TABLE {table}_keyed RENAME TO {table}")
+        except BaseException:
+            conn.execute(f"ROLLBACK TO key_{table}" if outer else "ROLLBACK")
+            if outer:
+                conn.execute(f"RELEASE key_{table}")
+            raise
+        conn.execute(f"RELEASE key_{table}" if outer else "COMMIT")
+
+
 def _upgrade(conn: sqlite3.Connection) -> bool:
     """Bring an existing database up to the current schema. True if its rows need re-indexing.
 
@@ -159,6 +202,8 @@ def _upgrade(conn: sqlite3.Connection) -> bool:
     # Before the early return below, like the columns above: `SCHEMA` indexes `owner_id`, so a
     # conversations table from before it must have the column whatever else the store is missing.
     _own_chats(conn, tables)
+    # Before `SCHEMA` too: it indexes `tags(tag_norm, unit_id)`.
+    _key_by_unit(conn, tables)
     if "candidates" not in tables:
         conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
         return False  # nothing to re-index: `SCHEMA` creates what is missing, complete and empty

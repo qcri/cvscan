@@ -14,7 +14,7 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from ...accounts import CORPUS_ROLES
-from ...store import CaseNotFound
+from ...store import CaseNotFound, UnitRefused
 from ...workflow.cases import (
     Assignment,
     AssignmentRefused,
@@ -34,6 +34,7 @@ from ...workflow.stages import (
     stage_access,
 )
 from ...workflow.templates import AIVisibility, ChairAccess, Decision, EarlierStages, FormField, Reveal
+from ...workflow.units import EVERYTHING, Reach
 from ..access import NarrowingDep, Principal, PrincipalDep, refused_for
 from ..deps import StoreDep
 
@@ -54,6 +55,13 @@ class NewCase(BaseModel):
     no_conflict: Literal[True] = Field(
         description="You open the case as its coordinator, so you declare first that you have no "
         "conflict of interest with the candidate."
+    )
+    unit_id: str | None = Field(
+        default=None,
+        max_length=64,
+        description="With units on, the unit the case is for: one holding a record of the candidate. "
+        "Fixed once the case opens. Scoped staff with one such unit may leave it out; install-wide "
+        "staff and admins who leave it out open an install-wide case.",
     )
 
 
@@ -220,9 +228,19 @@ class CaseEvent(BaseModel):
     detail: dict[str, object]
 
 
-def _standing(record: CaseRecord, principal: Principal) -> Standing:
+def _reach(store, principal: Principal) -> Reach:
+    """The units whose cases a staff member sees without a part in them (`cvscan.workflow.units`)."""
     user = principal.user
-    corpus = principal.service or (user is not None and user.role in CORPUS_ROLES)
+    if user is None or user.role not in CORPUS_ROLES:
+        return EVERYTHING
+    return store.reach_for(user)
+
+
+def _standing(record: CaseRecord, principal: Principal, reach: Reach = EVERYTHING) -> Standing:
+    """`reach`: with units on, staff see a case they have no part in only if it is one of their
+    units' -- or, for install-wide staff, any case, including those opened before units."""
+    user = principal.user
+    corpus = principal.service or (user is not None and user.role in CORPUS_ROLES and reach.covers_case(record.case))
     return standing(record, user.id if user else None, admin=principal.is_admin, corpus=corpus)
 
 
@@ -233,7 +251,7 @@ def _seen(store, case_id: str, principal: Principal) -> tuple[CaseRecord, Standi
     record = store.case_record(case_id)
     if record is None:
         raise HTTPException(status_code=404, detail=_NOT_FOUND)
-    seen = _standing(record, principal)
+    seen = _standing(record, principal, _reach(store, principal))
     if seen.sight is Sight.NONE:
         raise HTTPException(status_code=404, detail=_NOT_FOUND)
     return record, seen
@@ -408,22 +426,57 @@ def open_case(body: NewCase, principal: PrincipalDep, store: StoreDep, narrowing
     if candidate is None:
         raise HTTPException(status_code=404, detail="No such candidate.")
     found = store.template_version(body.template_version_id)
-    if found is None:
+    seen = narrowing.reach.seen
+    if found is None or (seen is not None and found[0]["unit_id"] not in seen):
+        # Another unit's template is not there for this person, as a missing one is not.
         raise HTTPException(status_code=404, detail="No such published template version.")
     info, doc = found
     version_id = info["id"]
+    unit = _case_unit(store, narrowing, candidate.id, body.unit_id)
+    if info["unit_id"] and info["unit_id"] != unit:
+        raise HTTPException(
+            status_code=422, detail="That template is another unit's: choose a shared one or your unit's."
+        )
     name = candidate.display_name
-    case_id = store.open_case(
-        candidate_id=candidate.id,
-        candidate_name=name,
-        title=(body.title or "").strip() or f"{name} — {info['template_name']}",
-        position_ref=body.position_ref,
-        version_id=version_id,
-        doc=doc,
-        coordinator_id=user.id,
-        actor=principal.actor,
-    )
+    try:
+        case_id = store.open_case(
+            candidate_id=candidate.id,
+            candidate_name=name,
+            title=(body.title or "").strip() or f"{name} — {info['template_name']}",
+            position_ref=body.position_ref,
+            version_id=version_id,
+            doc=doc,
+            coordinator_id=user.id,
+            actor=principal.actor,
+            unit_id=unit,
+        )
+    except UnitRefused as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     return _view(store, case_id, principal)
+
+
+def _case_unit(store, narrowing, candidate_id: str, asked: str | None) -> str | None:
+    """The unit a new case is for: one of the opener's units holding a live record of the candidate.
+    None for a case opened install-wide (units off, or install-wide staff naming no unit)."""
+    if not store.units_on():
+        if asked:
+            raise HTTPException(status_code=409, detail="Units are off on this install.")
+        return None
+    reach = narrowing.reach
+    live = {unit.id: unit.name for unit in store.units()}
+    holding = {r.unit_id for r in store.records_of(candidate_id, reach.units) if r.unit_id in live}
+    if asked:
+        if asked not in holding:
+            raise HTTPException(
+                status_code=422, detail="That unit has no record of this candidate you can open a case for."
+            )
+        return asked
+    if reach.everything:
+        return None
+    if len(holding) == 1:
+        return next(iter(holding))
+    names = ", ".join(sorted(live[one] for one in holding))
+    raise HTTPException(status_code=422, detail=f"Say which of your units the case is for: {names}.")
 
 
 @router.get("/cases", summary="Cases you can see")
@@ -439,8 +492,9 @@ def list_cases(
     if candidate_id is not None:
         about += store.same_person(frozenset({candidate_id})).get(candidate_id, [])
     records = [record for one in about for record in store.case_records(candidate_id=one)]
+    reach = _reach(store, principal)
     for record in records:
-        seen = _standing(record, principal)
+        seen = _standing(record, principal, reach)
         if seen.sight is Sight.NONE:
             continue
         case = record.case
@@ -643,7 +697,7 @@ def other_cases(
             theirs = [one for one in other.active() if one.user_id == user_id]
             if not theirs:
                 continue
-            if _standing(other, principal).sight is Sight.NONE:
+            if _standing(other, principal, _reach(store, principal)).sight is Sight.NONE:
                 # A case the asker cannot see (a conflict there; another unit's, from step 4b):
                 # the overlap still counts, but the case stays unnamed, as everywhere else.
                 unseen += 1

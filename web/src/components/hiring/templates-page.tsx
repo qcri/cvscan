@@ -16,6 +16,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { useUnits } from "@/lib/queries";
+import { UnitSelect } from "@/components/units/unit-select";
+import { useUnitChoice } from "@/components/units/use-unit-choice";
 import { api, unwrap } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { cn } from "cn";
@@ -227,9 +230,15 @@ export function TemplatesPage() {
   });
   const [chosen, setChosen] = useState<string | null>(null);
   const selected = chosen ?? templates.data?.[0]?.id ?? null;
+  const units = useUnits();
+  // With units on: the unit a new template is for; none means every unit's cases may follow it.
+  const forUnit = useUnitChoice(units, units.units);
+  // A unit missing from the live list was archived; a template with no unit is for every unit.
+  const unitOf = (id?: string | null) =>
+    !id ? "Every unit" : (units.units.find((one) => one.id === id)?.name ?? "Archived unit");
   const create = useMutation({
     mutationFn: async (source: string) =>
-      unwrap(await api.POST("/templates", { body: { source } })),
+      unwrap(await api.POST("/templates", { body: { source, unit_id: forUnit.unit || null } })),
     onSuccess: (made) => {
       void client.invalidateQueries({ queryKey: ["templates"] });
       setChosen(made.id);
@@ -246,26 +255,43 @@ export function TemplatesPage() {
             The stages a case goes through, what each evaluator fills in, and who sees what when.
           </p>
         </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button>
-              <Plus data-icon="inline-start" />
-              New template
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={() => create.mutate(BLANK)}>Blank</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel className="text-xs text-muted-foreground">
-              Start from
-            </DropdownMenuLabel>
-            {starters.data?.map((starter) => (
-              <DropdownMenuItem key={starter.name} onSelect={() => create.mutate(starter.source)}>
-                {starter.title}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div className="flex flex-wrap items-center gap-2">
+          {forUnit.pick && (
+            <UnitSelect
+              label="New templates are for"
+              units={units.units}
+              value={forUnit.value}
+              onChange={forUnit.choose}
+              none="Every unit"
+              className="w-[12rem]"
+            />
+          )}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                disabled={forUnit.unit === null || create.isPending}
+                title={
+                  forUnit.stale ? "That unit is no longer available: choose another." : undefined
+                }
+              >
+                <Plus data-icon="inline-start" />
+                New template
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => create.mutate(BLANK)}>Blank</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="text-xs text-muted-foreground">
+                Start from
+              </DropdownMenuLabel>
+              {starters.data?.map((starter) => (
+                <DropdownMenuItem key={starter.name} onSelect={() => create.mutate(starter.source)}>
+                  {starter.title}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
       {templates.data?.length === 0 && (
         <p className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
@@ -295,6 +321,7 @@ export function TemplatesPage() {
                 <span className="block truncate">{one.name}</span>
                 <span className="block text-xs font-normal text-muted-foreground">
                   {one.latest ? `Version ${one.latest}` : "Draft only"}
+                  {units.on && units.ready && ` · ${unitOf(one.unit_id)}`}
                 </span>
               </button>
             ))}

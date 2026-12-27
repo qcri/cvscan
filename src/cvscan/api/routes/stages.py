@@ -22,6 +22,7 @@ from ...pdf import document_at, open_document
 from ...store import CaseNotFound
 from ...workflow.cases import Assignment, CaseRecord, CaseRole, Sight, Standing
 from ...workflow.independence import Exposure, ExposureKind, ExposureSource, IndependenceNote, notes
+from ...workflow.narrowing import NOT_NARROWED, Narrowing
 from ...workflow.stages import (
     AnswersRefused,
     DecisionSight,
@@ -39,6 +40,7 @@ from ...workflow.stages import (
     tally,
 )
 from ...workflow.templates import FormField
+from ...workflow.units import Reach
 from ..access import Principal, PrincipalDep
 from ..deps import StoreDep, file_chunks
 from ..schemas import DocumentRow
@@ -837,7 +839,9 @@ def candidate_packet(
                 found_at=one.found_at,
                 present=document_at(one.source_path, one.bytes) is not None,
             )
-            for one in store.documents_for(candidate.id)
+            for one in store.documents_for(
+                candidate.id, frozenset({record.case.unit_id, ""}) if record.case.unit_id else None
+            )
         ]
     assessment = (
         Assessment(
@@ -923,4 +927,7 @@ def candidate_document(
                 headers={"content-disposition": f"inline; filename*=utf-8''{quote(one.filename)}"},
             )
         raise HTTPException(status_code=404, detail="That document is not part of this stage's evidence.")
-    return get_document(_candidate(store, record).id, digest, store)
+    # The live record's documents as the case's unit sees them: its own and the institution's.
+    unit = record.case.unit_id
+    as_case = Narrowing(reach=Reach(frozenset({unit}))) if unit else NOT_NARROWED
+    return get_document(_candidate(store, record).id, digest, store, as_case)

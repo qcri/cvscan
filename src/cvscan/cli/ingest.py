@@ -12,6 +12,7 @@ from typing import Annotated
 import typer
 from rich.markup import escape
 
+from ..accounts import CLI
 from ..chat import ChatUnavailable
 from ..extract import (
     DEFAULT_MAX_TOKENS,
@@ -31,11 +32,15 @@ from ..pipeline import (
     unique_labels,
 )
 from ..services.errors import NotConfigured
+from ..services.ingest import file_under
 from ..services.profiles import profile_from_description
 from ..services.profiles import unavailable as profile_unavailable
 from ..services.settings import scholar_lookup
 from ..sourcing import NothingFound
+from ..store import UnitRefused
+from ..workflow.units import RecordHow
 from .common import DEFAULT_DB, DbOption, _existing, _ingest_progress, _one, _store, console, errors
+from .units import find_unit
 
 #: Outcomes in the order the summary reads them, worst last.
 OUTCOMES = ("ingested", "unchanged", "duplicated in this batch", "not a CV", "failed")
@@ -120,6 +125,10 @@ def ingest_cmd(
         str | None,
         typer.Option(envvar="CVSCAN_OPENALEX_MAILTO", help="Your address, which OpenAlex asks callers to send."),
     ] = None,
+    unit: Annotated[
+        str | None,
+        typer.Option(help="With units on, the unit these CVs are for (its name or id): it gets a record of each."),
+    ] = None,
 ) -> None:
     """Ingest one or more PDF CVs."""
     found = discover(list(paths))
@@ -146,6 +155,12 @@ def ingest_cmd(
         extractor = without_sidecars(extractor)
 
     store = _store(db)
+    unit_id = ""
+    if unit is not None:
+        if not store.units_on():
+            errors.print("[red]Units are off. `cvscan units on` turns them on.[/red]")
+            raise typer.Exit(1)
+        unit_id = find_unit(store, unit).id
     console.print(f"Ingesting {len(files)} PDF(s) into {db} via {backend.value}...")
 
     # One name per file, distinguishing `east/resume.pdf` from `west/resume.pdf`: a recursive
@@ -191,13 +206,22 @@ def ingest_cmd(
             # ORCID lookup here, rather than waiting for someone to remember `cvscan scholar`.
             lookup_scholar=scholar_lookup(wanted=lookup_h_index, mailto=mailto),
             on_result=report,
+            unit=unit_id,
         )
+    not_filed = False
+    if unit_id:
+        try:
+            filed = file_under(store, results, unit_id, RecordHow.INGEST, actor=CLI)
+            console.print(f"[dim]{filed} new record(s) in {unit}.[/]")
+        except UnitRefused as exc:
+            not_filed = True
+            errors.print(f"[yellow]Read, but not filed: {exc} Use `cvscan units file` to file them.[/yellow]")
 
     counts = Counter(_outcome(r) for r in results)
     tally = ", ".join(f"{counts[key]} {key}" for key in OUTCOMES if counts[key])
     console.print(f"\n{tally or 'nothing to do'}. {store.count()} candidate(s) in {db}.")
     failed = counts["failed"]
-    if failed:
+    if failed or not_filed:
         raise typer.Exit(1)
 
 

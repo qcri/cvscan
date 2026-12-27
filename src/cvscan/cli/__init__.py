@@ -13,6 +13,7 @@ they were added, and `cvscan --help` reads in the order below rather than module
     chat.py      chat, chats, websearch, query
     serve.py     serve
     admin.py     admin create, list, password
+    units.py     units on, list, create, grant, file, history, ...
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ from .positions import app as position_app
 from .research import interview_command, research_command, similar_command
 from .scoring import focus_command, rescore_cmd, review, scholar_command
 from .serve import serve_command
+from .units import app as units_app
 
 app = typer.Typer(
     name="cvscan",
@@ -67,5 +69,7 @@ for name, command in COMMANDS:
 app.add_typer(position_app, name="position")
 # `cvscan admin create|list|password`: the accounts that sign in to the web app.
 app.add_typer(admin_app, name="admin")
+# `cvscan units ...`: which part of the CV database each staff member uses.
+app.add_typer(units_app, name="units")
 
 __all__ = ["app"]

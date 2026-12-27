@@ -28,6 +28,8 @@ interactive docs at `/docs` and a schema at `/openapi.json`.
 | `POST /rescore` | Recompute rankings and scores from stored extractions |
 | `POST /review` | Write the assessment and interview questions for candidates that lack them |
 | `POST /scholar/lookup` | Fill in the h-index of candidates whose Featured label hangs on one |
+| `GET /units/status`, `/units`, `/units/{id}/people`, `/unit-events`, … | [Units](units.md): turning them on, making and archiving units, grants, people, history |
+| `GET`/`POST /candidates/{id}/units`, `POST /candidates/{id}/units/{unit}/archive` | A candidate's records in your units; add them to a unit or refer them; archive a record |
 | `GET /capabilities` | Which of the optional features below this deployment has |
 | `GET /candidates/{id}/similar` | Candidates like this one, with the reasons |
 | `GET`/`POST`/`DELETE /embeddings` | How much of the corpus is embedded; embed the rest; forget it all |
@@ -139,6 +141,11 @@ keep working. On its own it is one shared secret — enough to keep a service ho
 contact details off the open network. For people with their own sign-in and roles, see
 [Accounts](accounts.md): a request then carries `X-Cvscan-Session`, and a script sends the token
 with `X-Cvscan-Via: service` to act as the service.
+
+With [units](units.md) on, the upload, `/ingest/path`, `/profiles`, tag, saved-position,
+template and case requests take a `unit_id` (empty for install-wide). Staff granted only some
+units may leave it out when they have one unit; with several, the answer is 422 and lists them.
+A candidate outside the asker's units answers 404, and a whole-database job answers 403.
 
 Set `CVSCAN_DEMO=1` for the public read-only demo: every request but a read of a listed route
 answers 403, and `GET /capabilities` reports `demo: true`. See [the public demo](demo.md).

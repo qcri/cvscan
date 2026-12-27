@@ -9,11 +9,14 @@ import { useJobs, type Job } from "@/components/jobs";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { UnitSelect } from "@/components/units/unit-select";
+import { type UnitChoice, useUnitChoice } from "@/components/units/use-unit-choice";
 import { api, ApiError, BACKEND, detailOf, unwrap } from "@/lib/api/client";
 import type { Capability, Facets, IngestResponse } from "@/lib/api/types";
 import { degreeLabel } from "@/lib/filters";
-import { useCapabilities, useDemo, useFacets, useFieldsOfWork } from "@/lib/queries";
+import { useCapabilities, useDemo, useFacets, useFieldsOfWork, useUnits } from "@/lib/queries";
 import { DemoNote } from "@/components/demo";
 
 const IMPORT = "import";
@@ -101,19 +104,20 @@ function useImports() {
     );
 }
 
-function Upload({ capability }: { capability?: Capability }) {
+function Upload({ capability, unit }: { capability?: Capability; unit: Into }) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const importing = useImports();
-  const ready = capability?.ready !== false;
+  const ready = capability?.ready !== false && unit.ready;
 
   function send(files: File[]) {
     const pdfs = files.filter((file) => file.name.toLowerCase().endsWith(".pdf"));
     if (!pdfs.length) return;
-    void importing(`Uploading ${plural(pdfs.length, "PDF")}`, async () => {
+    void importing(`Uploading ${plural(pdfs.length, "PDF")}${unit.label}`, async () => {
       const body = new FormData();
       for (const file of pdfs) body.append("files", file);
-      const response = await fetch(`${BACKEND}/ingest`, { method: "POST", body });
+      const query = unit.id ? `?unit_id=${encodeURIComponent(unit.id)}` : "";
+      const response = await fetch(`${BACKEND}/ingest${query}`, { method: "POST", body });
       const json = await response.json().catch(() => undefined);
       if (!response.ok) throw new ApiError(detailOf(json, response.status), response.status);
       return json as IngestResponse;
@@ -172,10 +176,10 @@ function Upload({ capability }: { capability?: Capability }) {
   );
 }
 
-function ScanFolder({ capability }: { capability?: Capability }) {
+function ScanFolder({ capability, unit }: { capability?: Capability; unit: Into }) {
   const [path, setPath] = useState("");
   const importing = useImports();
-  const ready = capability?.ready !== false;
+  const ready = capability?.ready !== false && unit.ready;
   return (
     <Card
       icon={<FolderSearch />}
@@ -188,8 +192,14 @@ function ScanFolder({ capability }: { capability?: Capability }) {
         onSubmit={(event) => {
           event.preventDefault();
           const target = path.trim() || ".";
-          void importing(`Scanning ${target === "." ? "the CV folder" : target}`, async () =>
-            unwrap(await api.POST("/ingest/path", { params: { query: { path: target } } })),
+          void importing(
+            `Scanning ${target === "." ? "the CV folder" : target}${unit.label}`,
+            async () =>
+              unwrap(
+                await api.POST("/ingest/path", {
+                  params: { query: { path: target, unit_id: unit.id || null } },
+                }),
+              ),
           );
         }}
       >
@@ -214,11 +224,11 @@ function ScanFolder({ capability }: { capability?: Capability }) {
   );
 }
 
-function BuildProfile({ capability }: { capability?: Capability }) {
+function BuildProfile({ capability, unit }: { capability?: Capability; unit: Into }) {
   const [description, setDescription] = useState("");
   const client = useQueryClient();
   const { start } = useJobs();
-  const ready = capability?.ready !== false;
+  const ready = capability?.ready !== false && unit.ready;
   return (
     <Card
       icon={<Globe />}
@@ -234,7 +244,9 @@ function BuildProfile({ capability }: { capability?: Capability }) {
           setDescription("");
           void start(`Profile of ${said.slice(0, 40)}`, async () => {
             const made = unwrap(
-              await api.POST("/profiles", { body: { description: said, refresh: false } }),
+              await api.POST("/profiles", {
+                body: { description: said, refresh: false, unit_id: unit.id || null },
+              }),
             );
             await client.invalidateQueries({ queryKey: ["candidates"] });
             await client.invalidateQueries({ queryKey: ["facets"] });
@@ -421,10 +433,60 @@ function CorpusStats({ facets }: { facets: Facets }) {
 }
 
 /** Where CVs come in: three ways to add them, what each import did, and what the library holds. */
+/** The unit new candidates go into, with units on: what every way of adding CVs sends. */
+type Into = { id: string; label: string; ready: boolean };
+
+function intoUnit(units: ReturnType<typeof useUnits>, choice: UnitChoice): Into {
+  const name = units.units.find((one) => one.id === choice.unit)?.name;
+  return { id: choice.unit ?? "", label: name ? ` into ${name}` : "", ready: choice.unit !== null };
+}
+
+function IntoUnit({ units, choice }: { units: ReturnType<typeof useUnits>; choice: UnitChoice }) {
+  if (!units.ready || !units.on) return null;
+  if (choice.none) {
+    return (
+      <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+        You have no unit to add candidates to yet. Ask an admin to grant you one.
+      </p>
+    );
+  }
+  if (choice.only) {
+    return (
+      <p className="text-[13px] text-muted-foreground">
+        New candidates go into{" "}
+        <span className="font-medium text-foreground">{choice.only.name}</span>.
+      </p>
+    );
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-[13px]">
+      <Label htmlFor="library-unit">New candidates go into</Label>
+      <UnitSelect
+        id="library-unit"
+        units={units.units}
+        value={choice.value}
+        onChange={choice.choose}
+        none={units.everything ? "No unit (only staff who see every unit)" : undefined}
+        className="w-[18rem]"
+      />
+      {choice.unit === null && (
+        <span className="text-muted-foreground" role="status">
+          {choice.stale
+            ? "That unit is no longer available: choose another."
+            : "Choose one of your units first."}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function LibraryPage() {
   const capabilities = useCapabilities();
   const demo = useDemo();
   const facets = useFacets();
+  const units = useUnits();
+  const choice = useUnitChoice(units, units.units);
+  const into = intoUnit(units, choice);
   const { jobs } = useJobs();
   const imports = jobs.filter((job) => job.kind === IMPORT);
   return (
@@ -432,7 +494,9 @@ export function LibraryPage() {
       <div>
         <h1 className="text-lg font-semibold tracking-tight">Library</h1>
         <p className="text-[13px] text-muted-foreground">
-          {facets.data ? `${facets.data.total.toLocaleString()} CVs in cvscan. ` : ""}
+          {facets.data
+            ? `${facets.data.total.toLocaleString()} CVs in ${units.on && !units.everything ? "your units" : "cvscan"}. `
+            : ""}
           {!demo &&
             "Imports run in the background; you can carry on elsewhere and a note appears when each one ends."}
         </p>
@@ -449,11 +513,14 @@ export function LibraryPage() {
           </DemoNote>
         </div>
       ) : (
-        <div className="grid gap-3 md:grid-cols-3">
-          <Upload capability={capabilities.data?.extraction} />
-          <ScanFolder capability={capabilities.data?.server_side_ingest} />
-          <BuildProfile capability={capabilities.data?.web_search} />
-        </div>
+        <>
+          <IntoUnit units={units} choice={choice} />
+          <div className="grid gap-3 md:grid-cols-3">
+            <Upload capability={capabilities.data?.extraction} unit={into} />
+            <ScanFolder capability={capabilities.data?.server_side_ingest} unit={into} />
+            <BuildProfile capability={capabilities.data?.web_search} unit={into} />
+          </div>
+        </>
       )}
       {!demo && (
         <section aria-label="Imports">

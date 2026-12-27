@@ -63,6 +63,8 @@ class User(BaseModel):
     role: AccountRole
     active: bool
     created_at: str
+    #: With units on: a staff member's access to every unit's CV database (`cvscan.store.units`).
+    all_units: bool = False
 
 
 #: The shortest password accepted. Length beats composition rules (NIST SP 800-63B).
