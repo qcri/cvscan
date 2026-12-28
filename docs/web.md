@@ -8,7 +8,13 @@ docker compose up web          # http://localhost:3000, with the API it needs
 
 ## What it does
 
-Three sections, in the bar at the top: **Candidates**, **Library** and **Conversations**.
+The bar at the top holds **Candidates**, **Library** and **Conversations**. With
+[accounts](accounts.md) on, staff and admins also see **Cases** ([hiring cases](hiring.md)) and
+**People** (accounts, invite links, and the admin pages for [units](units.md),
+[holds and erasures](erasure.md) and [data retention](retention.md)). A member sees none of these:
+their home page lists the cases they are asked to take part in, most pressing first, and they open
+only those. Everyone has **Your account**, for their password and their
+[single sign-on](accounts.md#single-sign-on) login.
 
 **Candidates** is the list.
 

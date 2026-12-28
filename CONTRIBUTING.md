@@ -72,6 +72,18 @@ database ingested from `samples/` and two production builds of the app, so run `
 first. `SCREENSHOTS_DIR=/tmp/shots npm run e2e -- screenshots` also saves screenshots of each
 screen at desktop and phone widths, for design review.
 
+The README's pictures and demos are recorded from the synthetic samples, so they never show a real
+person, and can be made again after a change to the screens they show:
+
+```bash
+npm run demo           # docs/images/demo.gif: shortlist, a candidate, search in words, the table
+npm run hiring-media   # docs/images/hiring.gif and case, evaluate, reveal, people.png: a hiring case
+README_IMAGES_DIR=/tmp/raw npm run e2e -- readme   # the other README pictures, at 2x
+```
+
+`npm run hiring-media` signs in as a fictional team (`e2e/seed_team.py`, everyone on
+example.org) and takes one candidate through the engineering loop template.
+
 ## How the code is organised
 
 See [docs/architecture.md](docs/architecture.md) for the full map. In short, there are three layers,

@@ -9,6 +9,9 @@ the stored schema; the store upgrades itself when opened, and the notes say when
 
 ### Added
 
+- README: a "Hire as a team" section with a recorded hiring case and pictures of a case, an
+  evaluation, a revealed stage and the People page, recorded from the synthetic samples by
+  `npm run hiring-media`. The roadmap drops team accounts, which are done.
 - **Personal accounts** ([docs/accounts.md](docs/accounts.md)), the first step of hiring workflows
   with independent evaluations ([design](docs/design/hiring-workflow.md)). Off until you make the
   first admin with `cvscan admin create`; until then nothing changes. Then:
