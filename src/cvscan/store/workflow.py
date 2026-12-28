@@ -424,6 +424,10 @@ class WorkflowMixin(StoreBase):
                 raise CaseNotFound(case_id)
             # A conflict is recordable even once the case is closed -- a relationship can come to
             # light after the decision, and the record should show it. "No conflict" is not.
+            if record.case.minimised:
+                raise AssignmentRefused(
+                    "This case was minimised after an erasure or under retention; it takes no change."
+                )
             if record.case.state != "open" and not conflict:
                 raise AssignmentRefused("The case is closed.")
             existing = record.declarations.get(user_id)

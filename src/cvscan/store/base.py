@@ -19,6 +19,7 @@ from ..scoring import Scorer
 if TYPE_CHECKING:
     from ..models import Candidate
     from ..scholar.models import ScholarRecord
+    from .documents import FilesCollected
 
 
 #: How long a write waits for another writer before giving up.
@@ -57,6 +58,9 @@ class StoreBase:
         conn = sqlite3.connect(self.path, timeout=LOCK_WAIT_SECONDS)
         try:
             conn.row_factory = sqlite3.Row
+            # Deleted rows are overwritten with zeros, not left in free pages: an erased person's
+            # data must not be recoverable from the file (docs/erasure.md). Costs a little I/O.
+            conn.execute("PRAGMA secure_delete = ON")
             # Sorting and labelling unnamed candidates has to agree with what they are shown
             # as, and the label rule lives in one place -- in Python.
             conn.create_function("source_label", 1, source_label, deterministic=True)
@@ -90,6 +94,16 @@ class StoreBase:
         def kept_document_path(self, digest: str) -> Path: ...  # documents
         def same_person(self, candidate_ids: frozenset[str]) -> dict[str, list[str]]: ...  # evidence
         def keep_document(self, digest: str, source: Path) -> Path | None: ...  # documents
+        def original(self, candidate_id: str) -> Path | None: ...  # documents
+        @property
+        def originals(self) -> Path: ...  # documents
+        @property
+        def kept_documents(self) -> Path: ...  # documents
+        def _referenced(self, conn: sqlite3.Connection, kind: str, path: Path) -> bool: ...  # documents
+        def _keep_for_evidence(self, digest: str, source_path: str, size: int) -> bool: ...  # evidence
+        def chat_workspace(self, session_id: str) -> Path: ...  # chats
+        def chat_harness_sessions(self, session_id: str) -> Path: ...  # chats
+        def collect_files(self, *, batch: int = 200) -> FilesCollected: ...  # documents
         def _take_evidence(
             self,
             conn: sqlite3.Connection,

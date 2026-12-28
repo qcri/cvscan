@@ -5,14 +5,17 @@ import {
   ArrowLeft,
   ArrowRight,
   LoaderCircle,
+  Lock,
+  LockOpen,
   ShieldAlert,
   Trash2,
   TriangleAlert,
   UserPlus,
+  UserX,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -39,6 +42,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { api, ApiError, unwrap } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { useSession } from "@/lib/queries";
+import { EraseDialog } from "@/components/erasure/erase-dialog";
+import { HeldBadge, HoldDialog, useHoldsOn } from "@/components/erasure/hold-dialog";
 import { cn } from "cn";
 import { IndependenceWarning, OtherCasesNote } from "./independence";
 import { StageControls } from "./stage-controls";
@@ -719,7 +724,7 @@ function Person({
       {one.deadline && !removed && (
         <span className="text-xs text-muted-foreground tabular-nums">due {day(one.deadline)}</span>
       )}
-      {owes && !removed && (
+      {owes && !removed && open && (
         <span className="text-xs text-amber-700 dark:text-amber-400">no declaration yet</span>
       )}
       {removed && one.remove_reason && (
@@ -794,6 +799,10 @@ function Events({ id, stageNames }: { id: string; stageNames: Map<number, string
         return "opened the case";
       case "case.closed":
         return `closed the case: ${String(detail.outcome ?? "")}`;
+      case "case.ended":
+        return detail.how === "erasure"
+          ? "ended the case, with no outcome, when the candidate asked to be forgotten"
+          : "ended the case, with no outcome";
       case "assignment.added":
         return `assigned ${part}`;
       case "assignment.removed":
@@ -1022,6 +1031,12 @@ export function CasePage() {
   const [conflicting, setConflicting] = useState(false);
   const [closing, setClosing] = useState(false);
   const [leftCase, setLeftCase] = useState(false);
+  const [holding, setHolding] = useState<"place" | "release" | null>(null);
+  const [erasing, setErasing] = useState(false);
+  const [minimising, setMinimising] = useState(false);
+  const admin = session.data?.user?.role === "admin";
+  const holds = useHoldsOn({ case: caseId }, admin);
+  const held = Boolean(holds.data?.length);
 
   const back = (
     <Button variant="ghost" size="sm" asChild className="-ml-2 text-muted-foreground">
@@ -1032,6 +1047,33 @@ export function CasePage() {
     </Button>
   );
 
+  // At the same place in every branch below (`framed`), so the erasure's result survives the case
+  // being minimised underneath it; the case shows again, minimised, once the dialog is closed.
+  const eraseDialog = admin ? (
+    <EraseDialog
+      open={erasing}
+      onOpenChange={(open) => {
+        setErasing(open);
+        if (!open) setMinimising(false);
+      }}
+      initial={{ candidates: [], cases: [caseId] }}
+      onErased={() => setMinimising(true)}
+    />
+  ) : null;
+  const framed = (page: ReactNode) => (
+    <>
+      {page}
+      {eraseDialog}
+    </>
+  );
+
+  if (minimising)
+    return framed(
+      <main className="mx-auto w-full max-w-[1000px] flex-1 px-4 py-6 text-sm text-muted-foreground sm:px-6">
+        {back}
+        <p className="pt-3">This case was minimised.</p>
+      </main>,
+    );
   if (leftCase)
     return (
       <main className="mx-auto w-full max-w-[1000px] flex-1 space-y-3 px-4 py-6 sm:px-6">
@@ -1044,16 +1086,18 @@ export function CasePage() {
       </main>
     );
   if (detail.isPending)
-    return <main className="mx-auto w-full max-w-[1000px] flex-1 px-4 py-6 sm:px-6">{back}</main>;
+    return framed(
+      <main className="mx-auto w-full max-w-[1000px] flex-1 px-4 py-6 sm:px-6">{back}</main>,
+    );
   if (detail.isError || detail.data.sight === "none")
-    return (
+    return framed(
       <main className="mx-auto w-full max-w-[1000px] flex-1 space-y-3 px-4 py-6 sm:px-6">
         {back}
         <h1 className="text-lg font-semibold">This case is not available</h1>
         <p className="text-sm text-muted-foreground">
           It does not exist, or you are not part of it.
         </p>
-      </main>
+      </main>,
     );
 
   const data = detail.data;
@@ -1061,7 +1105,7 @@ export function CasePage() {
   const declareFirst = data.sight === "declare_first";
   const declared = new Set((data.declarations ?? []).map((one) => one.user_id));
   const stageNames = new Map(data.stages.map((one) => [one.idx, one.name]));
-  return (
+  return framed(
     <main className="mx-auto w-full max-w-[1000px] flex-1 space-y-6 px-4 py-6 sm:px-6">
       {back}
       <header className="space-y-1">
@@ -1072,6 +1116,8 @@ export function CasePage() {
           ) : (
             <Badge variant="outline">Closed{data.outcome ? `: ${data.outcome}` : ""}</Badge>
           )}
+          {data.minimised && <Badge variant="outline">Minimised</Badge>}
+          <HeldBadge holds={holds.data} />
         </div>
         <p className="text-sm text-muted-foreground">
           {data.candidate_id && !member ? (
@@ -1082,13 +1128,52 @@ export function CasePage() {
               {data.candidate_name}
             </Link>
           ) : (
-            data.candidate_name
+            data.candidate_name || "Candidate removed"
           )}
           {" · "}
           {data.template_name} (version {data.template_number})
           {data.position_ref ? ` · ${data.position_ref}` : ""} · opened {day(data.opened_at)}
         </p>
       </header>
+
+      {data.minimised && (
+        <p
+          className="rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground"
+          data-testid="minimised-note"
+        >
+          {data.minimised === "request"
+            ? "The candidate asked to be forgotten, so this case was minimised: who they were, every note, comment and rationale are gone. The form's scores, the outcome and the dates remain, so the decision can still be accounted for."
+            : "This case passed its retention period and was minimised: who the candidate was, every note, comment and rationale are gone. The form's scores, the outcome and the dates remain."}
+        </p>
+      )}
+
+      {admin && !data.minimised && (
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={() => setHolding("place")}>
+            <Lock data-icon="inline-start" />
+            Place a legal hold…
+          </Button>
+          {held && (
+            <Button variant="outline" size="sm" onClick={() => setHolding("release")}>
+              <LockOpen data-icon="inline-start" />
+              Release a legal hold…
+            </Button>
+          )}
+          {!data.candidate_present && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-destructive"
+              disabled={held}
+              onClick={() => setErasing(true)}
+              title="The candidate's record is already deleted; this minimises the case on their request."
+            >
+              <UserX data-icon="inline-start" />
+              Erase on request…
+            </Button>
+          )}
+        </div>
+      )}
 
       {declareFirst && <Declare detail={data} onConflict={() => setLeftCase(true)} />}
 
@@ -1114,7 +1199,7 @@ export function CasePage() {
         </div>
       )}
 
-      {!declareFirst && (
+      {!declareFirst && !data.minimised && (
         <Recuse caseId={data.id} candidate={data.candidate_name} onDone={() => setLeftCase(true)} />
       )}
 
@@ -1174,6 +1259,20 @@ export function CasePage() {
 
       {data.manages && <Events id={data.id} stageNames={stageNames} />}
 
+      {admin && (
+        <>
+          <HoldDialog
+            open={holding !== null}
+            onOpenChange={(open) => !open && setHolding(null)}
+            mode={holding ?? "place"}
+            kind="case"
+            subjectId={data.id}
+            subjectName={data.title}
+            covering={holds.data}
+          />
+        </>
+      )}
+
       {data.manages && (
         <>
           <AddPerson detail={data} open={adding} onClose={() => setAdding(false)} />
@@ -1181,6 +1280,6 @@ export function CasePage() {
           <CloseCase detail={data} open={closing} onClose={() => setClosing(false)} />
         </>
       )}
-    </main>
+    </main>,
   );
 }

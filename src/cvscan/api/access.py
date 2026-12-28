@@ -124,6 +124,13 @@ ROUTE_ACCESS: dict[tuple[str, str], Access] = {
     # people to them and keep their records. Units need accounts, so never before accounts exist.
     ("GET", "/units/status"): Access.PEOPLE,
     ("POST", "/units/on"): Access.ADMIN,
+    # Erasure and legal holds (docs/erasure.md): admins and the service only.
+    ("POST", "/erasures/plan"): Access.ADMIN,
+    ("POST", "/erasures"): Access.ADMIN,
+    ("GET", "/erasures"): Access.ADMIN,
+    ("GET", "/holds"): Access.ADMIN,
+    ("POST", "/holds"): Access.ADMIN,
+    ("POST", "/holds/{hold_id}/release"): Access.ADMIN,
     ("GET", "/units"): Access.PEOPLE,
     ("POST", "/units"): Access.ADMIN,
     ("PATCH", "/units/{unit_id}"): Access.ADMIN,

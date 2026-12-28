@@ -14,8 +14,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum, StrEnum
+from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .templates import ChairAccess, Reveal, TemplateDoc
 
@@ -53,6 +54,9 @@ class Assignment(BaseModel):
     #: reason is free text, kept here for the case's people, never in the case's log.
     replaces: str | None = None
     replace_reason: str | None = None
+    #: An evaluator's independence notes as JSON, frozen when the case was minimised (and the
+    #: exposures they came from deleted). Read through `cvscan.workflow.independence.notes_for`.
+    frozen_independence: str | None = Field(default=None, exclude=True)
 
     @property
     def active(self) -> bool:
@@ -109,6 +113,16 @@ class Case(BaseModel):
     #: The unit the case was opened for, fixed when it opens; None for one opened install-wide or
     #: before units (`cvscan.workflow.units`).
     unit_id: str | None = None
+    #: `identified`, or `minimised`: no candidate, no free text, no evidence (docs/erasure.md).
+    #: Terminal: a minimised case takes no further change of any kind.
+    data_state: Literal["identified", "minimised"] = "identified"
+    minimised_at: str | None = None
+    #: `request` (an erasure) or `retention`.
+    minimised_how: str | None = None
+
+    @property
+    def minimised(self) -> bool:
+        return self.data_state == "minimised"
 
 
 @dataclass(frozen=True, slots=True)

@@ -698,7 +698,14 @@ export function PeoplePage() {
               : "Who has an account. You can invite members to evaluate."}
           </p>
         </div>
-        <UnitsLink admin={admin} />
+        <div className="flex flex-wrap gap-2">
+          {admin && (
+            <Button variant="outline" asChild>
+              <Link href="/people/records">Holds &amp; erasures</Link>
+            </Button>
+          )}
+          <UnitsLink admin={admin} />
+        </div>
       </div>
       <InviteForm admin={admin} onMade={setLink} />
       <PendingLinks admin={admin} />

@@ -292,6 +292,9 @@ def ingest_path(
         force=force,
         untouchable=left_out(narrowing, store),
         unit=unit,
+        # A folder on the server is a folder scan, forced or not: erased people stay erased. A
+        # deliberate re-application is an upload, or `cvscan ingest --force` by the operator.
+        read_erased=False,
         # A research CV is featured on its h-index, so one that does not state it is looked up by
         # its ORCID as it lands, rather than waiting for a backfill nobody has scheduled.
         lookup_scholar=scholar_lookup(),

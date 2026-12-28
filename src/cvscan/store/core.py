@@ -15,8 +15,10 @@ from .candidates import CandidatesMixin
 from .chats import ChatsMixin
 from .documents import DocumentsMixin
 from .dossiers import DossiersMixin
+from .erasure import ErasureMixin
 from .errors import StoreNotFound, StoreUnusable
 from .evidence import EvidenceMixin
+from .holds import HoldsMixin
 from .interviews import InterviewsMixin
 from .judgements import JudgementsMixin
 from .maintenance import MaintenanceMixin
@@ -48,6 +50,8 @@ class Store(
     WorkflowMixin,
     StagesMixin,
     UnitsMixin,
+    HoldsMixin,
+    ErasureMixin,
 ):
     """Thin, synchronous SQLite wrapper. One connection per operation, WAL enabled."""
 

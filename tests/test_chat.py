@@ -489,7 +489,7 @@ class TestConversations:
         run_chat(store, session.id, "Why?", agent=later)
 
         asked, continuing = later.asked[0]
-        assert continuing == "dsh-1"  # offered, and refused by a runtime that does not own it
+        assert continuing is None  # a runtime that does not own the old session starts a new one
         assert "Earlier in this conversation" in asked
         assert "Who is stronger?" in asked and "Amina." in asked
         assert asked.rstrip().endswith("Why?")
@@ -515,8 +515,10 @@ class TestConversations:
         run_chat(store, session.id, "And now?", agent=agent)
 
         asked, continuing = agent.asked[1]
-        assert continuing == "dsh-1"  # offered...
-        assert "Earlier in this conversation" in asked  # ...and refused: the set is not the same
+        # A fresh session, though this runtime still holds the old one: that one has read the record
+        # since deleted. The transcript cvscan kept is what carries the conversation on.
+        assert continuing is None
+        assert "Earlier in this conversation" in asked
 
     def test_the_same_candidates_keep_the_same_runtime(self, store, scorer):
         session = self._session(store, scorer)

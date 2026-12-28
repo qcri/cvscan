@@ -141,6 +141,11 @@ class CaseSummary(BaseModel):
     my_roles: list[CaseRole]
     must_declare: bool
     stages: list[StageLine] = Field(default_factory=list, description="The stages and where each stands.")
+    minimised: str | None = Field(
+        None,
+        description="Set when the case was minimised -- `request` (an erasure) or `retention`: it keeps no "
+        "candidate, free text or evidence, and takes no change (docs/erasure.md).",
+    )
 
 
 class CaseDetail(BaseModel):
@@ -164,6 +169,14 @@ class CaseDetail(BaseModel):
     assignments: list[AssignmentView] = Field(description="Yours only until you have declared.")
     declarations: list[DeclarationView] = Field(default_factory=list, description="Coordinators only.")
     outcomes: list[str] = Field(description="How the case can be closed.")
+    minimised: str | None = Field(
+        None,
+        description="Set when the case was minimised -- `request` (an erasure) or `retention`: it keeps no "
+        "candidate, free text or evidence, and takes no change (docs/erasure.md).",
+    )
+    candidate_present: bool = Field(
+        True, description="The candidate's record is still in the CV database (false once deleted)."
+    )
 
 
 class MyAssignment(BaseModel):
@@ -180,6 +193,7 @@ class MyAssignment(BaseModel):
     stage_deadline: str | None = None
     deadline: str | None = None
     must_declare: bool
+    minimised: str | None = Field(None, description="As on a case: `request` or `retention` once minimised.")
     mine: str | None = Field(
         None,
         description="Your evaluation: to_do, draft, submitted, lapsed (evaluators); to_decide for a chair "
@@ -358,7 +372,7 @@ def _detail(store, record: CaseRecord, seen: Standing, user_id: str | None) -> C
     return CaseDetail(
         id=case.id,
         title=case.title,
-        candidate_id=None if seen.sight is Sight.DECLARE_FIRST else case.candidate_id,
+        candidate_id=None if seen.sight is Sight.DECLARE_FIRST or case.minimised else case.candidate_id,
         candidate_name=case.candidate_name,
         position_ref=case.position_ref,
         template_name=case.template_name,
@@ -375,7 +389,9 @@ def _detail(store, record: CaseRecord, seen: Standing, user_id: str | None) -> C
         stages=stages,
         assignments=[_assignment_view(one, manager=manager) for one in people],
         declarations=declarations,
-        outcomes=[*doc.outcomes, "withdrawn"],
+        outcomes=[] if case.minimised else [*doc.outcomes, "withdrawn"],
+        minimised=case.minimised_how if case.minimised else None,
+        candidate_present=bool(case.candidate_id) and store.get(case.candidate_id) is not None,
     )
 
 
@@ -513,6 +529,7 @@ def list_cases(
                 my_roles=sorted({one.role for one in seen.mine}),
                 must_declare=seen.must_declare,
                 stages=[StageLine(idx=stage.idx, name=stage.name, state=stage.state) for stage in record.stages],
+                minimised=case.minimised_how if case.minimised else None,
             )
         )
     return found
@@ -548,6 +565,7 @@ def my_assignments(principal: PrincipalDep, store: StoreDep) -> list[MyAssignmen
                     stage_deadline=file.stage.deadline if file else None,
                     deadline=one.deadline,
                     must_declare=seen.must_declare,
+                    minimised=record.case.minimised_how if record.case.minimised else None,
                     mine=_my_part(file, one.role, principal.user.id) if file and not seen.must_declare else None,
                 )
             )

@@ -1259,13 +1259,14 @@ def test_scholar_lookup_reports_the_tally_it_was_given(client: TestClient, monke
 
     def pass_over(store, lookup, *, only_missing: bool, on_result=None) -> LookupTally:
         asked.append(only_missing)
-        return LookupTally(looked_up=3, no_orcid=11, not_found=1)
+        return LookupTally(looked_up=3, no_orcid=11, not_found=1, discarded=2)
 
     monkeypatch.setattr("cvscan.api.routes.scholar.lookup_indexes", pass_over)
     assert client.post("/scholar/lookup").json() == {
         "looked_up": 3,
         "no_orcid": 11,
         "not_found": 1,
+        "discarded": 2,
         "stopped": None,
     }
     assert client.post("/scholar/lookup", params={"only_missing": False}).status_code == 200

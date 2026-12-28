@@ -19,6 +19,7 @@ from ..models import Candidate
 from ..research import Dossier
 from ..search import Role
 from ..store import InterviewSummary, Store
+from ..store.generation import StaleWork
 from ._versions import read_version
 from .errors import CandidateGone, NeedsConfirmation
 
@@ -83,20 +84,26 @@ def run_interview(
     Raises `CandidateGone` when the candidate was deleted while it ran; `InterviewUnavailable` and
     `ExtractionError` pass through.
     """
-    basis = interview_basis(store, candidate.id)
+    # Before anything is read -- the record, its dossier -- so a removal after this voids the run,
+    # and the record is read again so what it starts from is what the generation describes.
+    started = store.removal_generation()
+    current = store.get(candidate.id)
+    if current is None:
+        raise CandidateGone(candidate.id)
+    basis = interview_basis(store, current.id)
     warning = basis.warning
     if warning and not confirmed:
         raise NeedsConfirmation(warning, against=basis.dossier.version if basis.dossier else None)
     say = progress or (lambda _line: None)
     say("Writing the questions a frontier lab would ask for this position")
-    fresh = (interviewer or Interviewer()).of(candidate, basis.dossier, role, basis.told)
+    fresh = (interviewer or Interviewer()).of(current, basis.dossier, role, basis.told)
     if warning:
         fresh = fresh.model_copy(update={"notices": [*fresh.notices, warning]})
     say(f"Answered {len(fresh.answered)} of {len(fresh.exchanges)} from the record")
-    stored = store.remember_interview(candidate.id, fresh)
+    stored = store.remember_interview(current.id, fresh, started=started)
     if stored is None:
-        raise CandidateGone(candidate.id)
-    return with_notices(store, candidate.id, stored, newest=True)
+        raise CandidateGone(current.id) if store.get(current.id) is None else StaleWork()
+    return with_notices(store, current.id, stored, newest=True)
 
 
 def interview_versions(store: Store, candidate_id: str) -> list[tuple[int, InterviewSummary | None]]:

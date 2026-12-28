@@ -45,5 +45,6 @@ def scholar_lookup(
         looked_up=tally.looked_up,
         no_orcid=tally.no_orcid,
         not_found=tally.not_found,
+        discarded=tally.discarded,
         stopped=tally.unreachable or None,
     )

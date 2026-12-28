@@ -44,6 +44,8 @@ from .scholar import ScholarRecord, ScholarUnavailable, names_agree, orcids_in
 from .scoring import Scorer, h_index_bar, needs_an_index
 from .similar import Embedder, Match, Vector, Vectorise, needs_embedding, rank, vectors_for
 from .store import Attachment, ChatSession, Store
+from .store.generation import StaleWork
+from .store.suppression import SUPPRESSED, Suppressed
 
 logger = logging.getLogger(__name__)
 
@@ -100,8 +102,13 @@ def ingest(
     lookup_scholar: Callable[[str, str | None], ScholarRecord | None] | None = None,
     on_result: Callable[[IngestResult], None] | None = None,
     unit: str = "",
+    read_erased: bool = False,
 ) -> list[IngestResult]:
     """Ingest each PDF in `paths`, returning one result per file in input order.
+
+    `read_erased`: read PDFs that were erased on request (docs/erasure.md). False for a folder scan,
+    which must not bring a person back; True for an upload by staff (a deliberate new application)
+    and for `--force`. A refused PDF is reported as skipped, with the reason.
 
     `unit` is the unit the documents sent with these CVs belong to (`cvscan.workflow.units`);
     install-wide ('') by default. The unit's record of each candidate is the caller's to add.
@@ -193,6 +200,9 @@ def ingest(
             return IngestResult(path=path, candidate=stored, unchanged=True)
         if (remembered := passed_over.get(digest)) is not None:
             return IngestResult(path=path, skipped=remembered)
+        if not read_erased and store.is_suppressed(digest):
+            # Before anything is spent reading it; `persist` checks again as it writes.
+            return IngestResult(path=path, skipped=SUPPRESSED)
         if owner[digest] != path:
             # A duplicate of another file in this batch: resolved once its primary settles.
             return IngestResult(path=path, unchanged=True)
@@ -297,13 +307,19 @@ def ingest(
         """
         if result.candidate is None:
             return result
+        gone = result.unchanged and not read_erased and store.get(result.candidate.id) is None
+        if gone and store.is_suppressed(result.candidate.id):
+            # Unchanged when the scan began, erased while it ran: not reported as stored.
+            return IngestResult(path=result.path, skipped=SUPPRESSED)
         if not result.unchanged:
             try:
-                store.upsert(result.candidate)
+                store.upsert(result.candidate, refuse_erased=not read_erased)
                 # This document has now proved it is a CV, so it must not stay in the ledger of
                 # things found not to be one: a `--force` run is how a misclassification gets
                 # corrected, and the correction has to outlive the record it wrote.
                 store.forget_skipped(result.candidate.id)
+            except Suppressed:
+                return IngestResult(path=result.path, skipped=SUPPRESSED)
             except sqlite3.Error as exc:
                 return IngestResult(path=result.path, error=f"{result.path.name}: could not be stored: {exc}")
         # After the record: a copy without a row is litter, a row without a copy only loses the
@@ -514,7 +530,7 @@ def attach_documents(
         document = SuppliedDocument(
             digest=digest, filename=path.name, source_path=str(at or path), bytes=size, found_at=stamp()
         )
-        match store.remember_document(owners[0], document, unit):
+        match store.remember_document(owners[0], document, unit, original=path if keep else None):
             case Attachment.attached:
                 attached += 1
             case Attachment.no_candidate:
@@ -744,6 +760,8 @@ def decide_fields(
         # no longer describes nor costs a call on a record that has not moved.
         wanted = store.unjudged_candidates({one.id: read_from_record(one) for one in store.iter_candidates()})
     for candidate_id in wanted:
+        # Before the record is read, so the reading and the generation describe the same corpus.
+        started = store.removal_generation()
         candidate = store.get(candidate_id)
         if candidate is None:
             continue
@@ -751,7 +769,7 @@ def decide_fields(
         # Counted on what was *stored*, not on what came back. A candidate deleted while their call
         # was in flight writes nothing, and reporting that as decided would tell an operator the
         # pass covered somebody it did not -- and leave them out of the retry, since they are gone.
-        if found is None or not store.remember_focus(candidate_id, found, read_from_record(candidate)):
+        if found is None or not store.remember_focus(candidate_id, found, read_from_record(candidate), started=started):
             failed += 1
             found = None
         else:
@@ -808,6 +826,12 @@ def rescore(store: Store, scorer: Scorer | None = None) -> int:
 #: How a turn that produced no answer reads in the transcript. One wording, because a reviewer
 #: comparing two failed turns should not be working out whether the difference means anything.
 FAILED = "The agent could not answer: {}"
+#: What a turn leaves in the transcript when its answer was dropped because a record was removed
+#: while it was written (`cvscan.store.generation`).
+DISCARDED = (
+    "This answer was not kept: a candidate's record was removed while it was being written, and it may "
+    "have used what was removed. Ask again."
+)
 
 
 #: What an empty answer means, by how the turn ended. A turn that ran out of room and a turn that
@@ -983,6 +1007,9 @@ def _answered(
     conversation somebody else has since had. That is the interleaving the claim exists to stop, and
     holding the claim at the start is not the same as still holding it at the end."""
     session_id = session.id
+    # Before anything about the candidates is read: an answer written after a removal may carry the
+    # removed person's data, so it is not kept (`cvscan.store.generation`).
+    started = store.removal_generation()
     candidates = [candidate for candidate in (store.get(cid) for cid in session.candidate_ids) if candidate]
     workspace = write_workspace(store.chat_workspace(session_id), candidates)
 
@@ -1006,6 +1033,7 @@ def _answered(
         # about to be asked and it would arrive twice.
         history = recap((message.role, message.text) for message in whole.messages)
     if store.add_chat_message(session_id, "user", question, claim=token) is None:
+        _forget_if_gone(store, session_id)
         raise ChatBusy(TAKEN_OVER)
     # Named after the question, once that question is on file: a conversation opened by a caller
     # that had no question yet -- which over HTTP is all of them -- takes the name of the one that
@@ -1017,7 +1045,9 @@ def _answered(
     try:
         reply = runtime.ask(
             f"{history}\n\n{question}" if history else question,
-            harness_session_id=session.harness_session_id,
+            # Not continuing means a fresh agent session, even on a runtime that still holds the old
+            # one: it holds what was read before, which is the reason not to continue.
+            harness_session_id=session.harness_session_id if continuing else None,
             watch=watch,
         )
     except Exception as exc:
@@ -1029,23 +1059,44 @@ def _answered(
     finally:
         if own:
             runtime.close()
-    # What this runtime has now read, for the next question to compare against.
-    runtime.about = fingerprint(candidates)
-    kept = store.add_chat_message(
-        session_id,
-        "assistant",
-        reply.text or nothing_came_back(reply.finish_reason),
-        steps=[str(step) for step in reply.steps],
-        harness_session_id=reply.harness_session_id,
-        claim=token,
-    )
+    try:
+        kept = store.add_chat_message(
+            session_id,
+            "assistant",
+            reply.text or nothing_came_back(reply.finish_reason),
+            steps=[str(step) for step in reply.steps],
+            harness_session_id=reply.harness_session_id,
+            claim=token,
+            started=started,
+        )
+    except StaleWork as exc:
+        # A record was removed while the agent answered. The answer, and the agent's own log of
+        # this conversation (which holds what it read), go; the transcript says why, and the next
+        # question starts the agent afresh from the transcript cvscan kept.
+        store.forget_chat_files(session_id)
+        # A warm runtime (one the caller keeps between turns) read the removed person this turn: it
+        # must not be continued from, whatever it last answered about.
+        runtime.about = ""
+        store.add_chat_message(session_id, "assistant", DISCARDED, claim=token)
+        raise ChatUnavailable(str(exc)) from exc
     if kept is None:
         # The answer is thrown away rather than written into somebody else's conversation. It cost
         # a turn, and that is the cheaper of the two losses: the other is a transcript nobody can
         # trust and a harness pointer following a branch that was never asked for.
         logger.warning("a turn on %s finished after losing its claim; its answer was dropped", session_id)
+        _forget_if_gone(store, session_id)
         raise ChatBusy(TAKEN_OVER)
+    # What this runtime has now read, for the next question to compare against -- only once the
+    # answer is kept, so a discarded turn leaves a warm runtime nothing to continue from.
+    runtime.about = fingerprint(candidates)
     return reply
+
+
+def _forget_if_gone(store: Store, session_id: str) -> None:
+    """A turn that found its conversation deleted under it (an erasure, a delete) wrote the
+    workspace and the harness log after the deletion removed them: they go too, now."""
+    if store.chat_session(session_id) is None:
+        store.forget_chat_files(session_id)
 
 
 def similar_to(
@@ -1123,6 +1174,8 @@ def embed_corpus(
     have side effects -- a GET, which is not allowed to spend money or write to the store however
     convenient that would be.
     """
+    # Taken before the corpus is read: a removal after this voids the vectors (`remember_vectors`).
+    started = store.removal_generation()
     everyone = list(store.iter_candidates())
     vectorise = embed or Embedder.from_env()
     model = getattr(vectorise, "model", "")
@@ -1136,12 +1189,24 @@ def embed_corpus(
         # been rewritten, which is worse than answering without a vector at all.
         stale = {candidate.id for candidate, _, _ in owed}
         current = {one: vector for one, vector in stored.items() if one not in stale}
+        _still_current(store, started)
         return Embedded(candidates=everyone, vectors=current, model=model, computed=0, pending=len(owed))
     fresh = vectors_for(everyone, stored, vectorise, model=model, endpoint=endpoint, on_progress=on_progress)
+    if fresh and not store.remember_vectors(fresh, started=started):
+        # Something was removed while the vectors were computed: none are kept, and nor is the corpus
+        # read before it -- it may hold the person removed. The caller is told to run it again.
+        raise StaleWork()
     if fresh:
-        store.remember_vectors(fresh)
         stored |= {one.candidate_id: one for one in fresh}
+    # Every way out, cached or not: the corpus read at the start must not be handed back if someone
+    # in it has been removed since.
+    _still_current(store, started)
     return Embedded(candidates=everyone, vectors=stored, model=model, computed=len(fresh))
+
+
+def _still_current(store: Store, started: int) -> None:
+    if store.removal_generation() != started:
+        raise StaleWork()
 
 
 @dataclass(frozen=True, slots=True)
@@ -1158,6 +1223,9 @@ class LookupTally:
     #: any candidate, so the rest are not asked about and none of them is counted as not found --
     #: which would read as three hundred people with no publications.
     unreachable: str = ""
+    #: Found, but not kept: a record was removed while the lookup ran (`cvscan.store.generation`).
+    #: Not a fact about the candidate -- running the pass again looks them up again.
+    discarded: int = 0
 
     def __add__(self, other: LookupTally) -> LookupTally:
         return LookupTally(
@@ -1165,6 +1233,7 @@ class LookupTally:
             self.no_orcid + other.no_orcid,
             self.not_found + other.not_found,
             other.unreachable or self.unreachable,
+            self.discarded + other.discarded,
         )
 
 
@@ -1200,6 +1269,13 @@ def lookup_indexes(
         # just learned. A candidate deleted meanwhile is nobody's success, and the caller is told
         # about the record that was *applied* rather than the one that came back, so a report and a
         # tally cannot say different things about the same candidate.
+        # Taken, and the record read again, before the lookup: the list above was read at the start of
+        # a pass that can run for minutes, and the lookup must start from the record as it is now.
+        started = store.removal_generation()
+        current = store.get(candidate.id)
+        if current is None:
+            continue
+        candidate = store.rescored(current)
         try:
             record = lookup(candidate.identifying_text, candidate.cv.full_name)
         except ScholarUnavailable as exc:
@@ -1208,8 +1284,13 @@ def lookup_indexes(
             # be a report that nobody in the corpus has published anything.
             logger.warning("stopping the h-index pass: %s", exc)
             return tally + LookupTally(unreachable=str(exc))
-        applied = store.remember_scholar(candidate.id, record) if record is not None else None
-        tally += LookupTally(looked_up=1) if applied else LookupTally(not_found=1)
+        applied = store.remember_scholar(candidate.id, record, started=started) if record is not None else None
+        if applied:
+            tally += LookupTally(looked_up=1)
+        elif record is not None and store.removal_generation() != started:
+            tally += LookupTally(discarded=1)
+        else:
+            tally += LookupTally(not_found=1)
         if on_result:
             # The rebuilt candidate, so a caller reporting what happened reports the row that is
             # now in the store rather than the one it read a moment ago.

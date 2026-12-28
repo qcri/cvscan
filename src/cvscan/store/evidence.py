@@ -106,7 +106,7 @@ class EvidenceMixin(StoreBase):
             owed = conn.execute(
                 """SELECT s.case_id, s.idx, c.candidate_id FROM case_stages s
                    JOIN cases c ON c.id = s.case_id
-                   WHERE s.opened_at IS NOT NULL
+                   WHERE s.opened_at IS NOT NULL AND c.data_state = 'identified'
                      AND NOT EXISTS (SELECT 1 FROM stage_evidence e
                                      WHERE e.case_id = s.case_id AND e.stage_idx = s.idx)"""
             ).fetchall()
@@ -213,26 +213,37 @@ class EvidenceMixin(StoreBase):
         Under any of the person's records: what someone read about their earlier CV weighs on an
         evaluation of the later one just the same. Each exposure keeps the record it was about.
         """
-        if not user_ids:
-            return []
-        people = list(dict.fromkeys(user_ids))
-        records = [candidate_id, *self.same_person(frozenset({candidate_id})).get(candidate_id, [])]
         with self.connect() as conn:
-            rows = conn.execute(
-                "SELECT user_id, candidate_id, kind, source, case_id, stage_idx, first_at FROM exposures "
-                f"WHERE candidate_id IN ({','.join('?' * len(records))}) "
-                f"AND user_id IN ({','.join('?' * len(people))}) ORDER BY first_at",
-                (*records, *people),
-            ).fetchall()
-        return [
-            Exposure(
-                user_id=row["user_id"],
-                candidate_id=row["candidate_id"],
-                kind=ExposureKind(row["kind"]),
-                source=ExposureSource(row["source"]),
-                case_id=row["case_id"] or None,
-                stage_idx=None if row["stage_idx"] < 0 else row["stage_idx"],
-                first_at=row["first_at"],
-            )
-            for row in rows
-        ]
+            return exposures_in(conn, candidate_id, user_ids)
+
+
+def exposures_in(conn: sqlite3.Connection, candidate_id: str, user_ids: Sequence[str]) -> list[Exposure]:
+    """`EvidenceMixin.exposures_about`, in the caller's transaction."""
+    if not user_ids or not candidate_id:
+        return []
+    people = list(dict.fromkeys(user_ids))
+    others = conn.execute(
+        """SELECT b.id FROM candidates a
+           JOIN candidates b ON LOWER(TRIM(b.email)) = LOWER(TRIM(a.email)) AND b.id != a.id
+           WHERE a.id = ? AND a.email IS NOT NULL AND TRIM(a.email) != ''""",
+        (candidate_id,),
+    ).fetchall()
+    records = [candidate_id, *(row["id"] for row in others)]
+    rows = conn.execute(
+        "SELECT user_id, candidate_id, kind, source, case_id, stage_idx, first_at FROM exposures "
+        f"WHERE candidate_id IN ({','.join('?' * len(records))}) "
+        f"AND user_id IN ({','.join('?' * len(people))}) ORDER BY first_at",
+        (*records, *people),
+    ).fetchall()
+    return [
+        Exposure(
+            user_id=row["user_id"],
+            candidate_id=row["candidate_id"],
+            kind=ExposureKind(row["kind"]),
+            source=ExposureSource(row["source"]),
+            case_id=row["case_id"] or None,
+            stage_idx=None if row["stage_idx"] < 0 else row["stage_idx"],
+            first_at=row["first_at"],
+        )
+        for row in rows
+    ]

@@ -33,6 +33,10 @@ cvscan admin create      make an account; the first (an admin) switches the web 
 cvscan units on          divide the CV database among departments, labs or teams; also
                          create, grant, file, history ... -- see units.md; ingest --unit
                          files new candidates into one
+cvscan erase ID...       erase people on request; their cases are minimised -- see
+                         erasure.md; also erasures list|reapply|collect
+cvscan hold place ...    a legal hold: nothing it covers can be deleted; also hold list,
+                         hold release
 cvscan tags              every tag in use, with how many CVs carry it
 cvscan scholar           look up h-indexes by the ORCIDs written on the CVs
 cvscan chat              ask an agent about one or more CVs

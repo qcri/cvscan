@@ -23,6 +23,7 @@ import typer
 from .admin import app as admin_app
 from .browse import rank, remove, search, show, stats, tag_command, tags_command, untag_command
 from .chat import chat_command, chats_command, query_command, websearch_command
+from .erasure import erase_command, erasures_app, hold_app
 from .ingest import documents_command, ingest_cmd, profile_command
 from .positions import app as position_app
 from .research import interview_command, research_command, similar_command
@@ -62,6 +63,7 @@ COMMANDS = (
     ("query", query_command),
     ("scholar", scholar_command),
     ("serve", serve_command),
+    ("erase", erase_command),
 )
 for name, command in COMMANDS:
     app.command(name=name)(command)
@@ -71,5 +73,8 @@ app.add_typer(position_app, name="position")
 app.add_typer(admin_app, name="admin")
 # `cvscan units ...`: which part of the CV database each staff member uses.
 app.add_typer(units_app, name="units")
+# `cvscan erasures list|reapply|collect` and `cvscan hold list|place|release`: docs/erasure.md.
+app.add_typer(erasures_app, name="erasures")
+app.add_typer(hold_app, name="hold")
 
 __all__ = ["app"]
