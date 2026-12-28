@@ -12,6 +12,8 @@ from typing import Final
 from uuid import uuid4
 
 from .base import StoreBase
+from .generation import check
+from .hold_check import refuse_if_held
 from .records import UNTITLED, ChatMessage, ChatSession
 
 #: For `owner=`: every conversation, whoever started it. The view of an install without accounts,
@@ -149,6 +151,7 @@ class ChatsMixin(StoreBase):
         steps: Sequence[str] = (),
         harness_session_id: str | None = None,
         claim: str | None = None,
+        started: int | None = None,
     ) -> int | None:
         """Append one message and return its position, keeping the session's clock and thread current.
 
@@ -163,6 +166,10 @@ class ChatsMixin(StoreBase):
         """
         now = datetime.now(UTC).isoformat()
         with self.connect() as conn:
+            if started is not None:
+                # Raises `StaleWork` if a removal landed since the turn began (see `generation`).
+                conn.execute("BEGIN IMMEDIATE")
+                check(conn, started)
             # The position is chosen by the same statement that writes the row: a UI tab and a CLI
             # asking about one conversation at the same time would otherwise both read the same
             # "next" and the second would fail on the primary key, losing a real exchange.
@@ -330,6 +337,10 @@ class ChatsMixin(StoreBase):
         left either behind would not be one.
         """
         with self.connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            listed = conn.execute("SELECT candidate_ids FROM chat_sessions WHERE id = ?", (session_id,)).fetchone()
+            if listed is not None:
+                refuse_if_held(conn, [str(one) for one in json.loads(listed["candidate_ids"] or "[]")])
             changed = conn.execute("DELETE FROM chat_sessions WHERE id = ?", (session_id,)).rowcount
         self.forget_chat_files(session_id)
         return bool(changed)

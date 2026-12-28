@@ -359,6 +359,11 @@ class ScholarResponse(BaseModel):
     looked_up: int = Field(description="Candidates whose publication record was found and applied.")
     no_orcid: int = Field(description="CVs with no ORCID written on them. The common case, not a failure.")
     not_found: int = Field(description="An ORCID no register knows, or one belonging to somebody else.")
+    discarded: int = Field(
+        default=0,
+        description="Found, but not kept: a record was removed (an erasure, a delete) while the pass ran. "
+        "Not a fact about these candidates: run the pass again.",
+    )
     stopped: str | None = Field(
         default=None,
         description="Set when the pass ended early because the register stopped answering. The "

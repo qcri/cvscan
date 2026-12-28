@@ -24,6 +24,7 @@ from ..research import lookup_enabled as research_enabled
 from ..research import why_not_ready as why_no_research
 from ..research.models import CHOSEN_HEADING, CLAIM_SAID
 from ..store import Store
+from ..store.generation import StaleWork
 from ._versions import read_version
 from .errors import CandidateGone, NotConfigured
 
@@ -69,15 +70,26 @@ def run_research(
     if not research_enabled():
         raise NotConfigured(why_no_research())
     say = progress or (lambda _line: None)
-    say("Reading the handles the CV states, then GitHub and the web")
-    fresh = (researcher or Researcher()).about(candidate)
-    say(f"Judging {len(fresh.findings)} source(s)")
-    stored = store.remember_research(candidate.id, fresh)
-    if stored is None:
-        # Deleted while the research ran. The dossier is dropped rather than left hanging from
-        # nobody, which is what the store refusing the write means.
+    # A removal while this runs (an erasure, a delete) voids it: see `cvscan.store.generation`. Taken
+    # before the record is read, and the record read again after, so what the research starts from
+    # is what the generation describes -- not a copy the caller loaded before an erasure.
+    started = store.removal_generation()
+    current = store.get(candidate.id)
+    if current is None:
         raise CandidateGone(candidate.id)
+    say("Reading the handles the CV states, then GitHub and the web")
+    fresh = (researcher or Researcher()).about(current)
+    say(f"Judging {len(fresh.findings)} source(s)")
+    stored = store.remember_research(current.id, fresh, started=started)
+    if stored is None:
+        # Dropped rather than left hanging from nobody, or written about someone erased meanwhile.
+        raise _not_kept(store, current.id)
     return stored
+
+
+def _not_kept(store: Store, candidate_id: str) -> Exception:
+    """Why a result was not stored: its candidate is gone, or something was removed while it ran."""
+    return CandidateGone(candidate_id) if store.get(candidate_id) is None else StaleWork()
 
 
 CLAIM_TONE = {

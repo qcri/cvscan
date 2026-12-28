@@ -80,6 +80,8 @@ def ingest_uploads(
             lookup_scholar=scholar_lookup(),
             on_result=on_result,
             unit=unit,
+            # An upload is staff sending a CV on purpose: a new application, even from someone erased.
+            read_erased=True,
         )
 
 

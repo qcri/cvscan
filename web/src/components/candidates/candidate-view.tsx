@@ -14,10 +14,13 @@ import {
   Users,
   X,
   MessagesSquare,
+  Lock,
+  LockOpen,
+  UserX,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { cn } from "cn";
 import { IconButton } from "@/components/icon-button";
@@ -59,6 +62,8 @@ import {
 import { StartCaseDialog } from "@/components/hiring/cases-page";
 import { ProcessTab } from "@/components/hiring/process-tab";
 import { UnitsLine } from "@/components/units/units-line";
+import { EraseDialog } from "@/components/erasure/erase-dialog";
+import { HeldBadge, HoldDialog, useHoldsOn } from "@/components/erasure/hold-dialog";
 import { CandidateBadges } from "./badges";
 import { ContactLine, Documents, Overview, Scores } from "./detail-tabs";
 import { FactsLine } from "./facts";
@@ -246,10 +251,16 @@ export function CandidateView({
   const [tab, setTab] = useState("overview");
   const [shownFor, setShownFor] = useState(id);
   const [deleting, setDeleting] = useState(false);
+  const [erasing, setErasing] = useState(false);
+  const [erased, setErased] = useState(false);
+  const [holding, setHolding] = useState<"place" | "release" | null>(null);
   const [starting, setStarting] = useState(false);
   // Hiring cases need accounts: a case's coordinator is a person. Staff and admins open them.
   const role = useSession().data?.user?.role;
   const hires = role === "admin" || role === "staff";
+  const admin = role === "admin";
+  const holds = useHoldsOn({ candidate: id }, admin);
+  const held = Boolean(holds.data?.length);
   // The demo has nothing for this menu: a new conversation and a delete are both changes.
   const demo = useDemo();
   const askAbout = () => {
@@ -349,7 +360,7 @@ export function CandidateView({
                 <MoreHorizontal />
               </IconButton>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className="min-w-56">
               <DropdownMenuItem onSelect={askAbout}>
                 <MessagesSquare />
                 Ask about this candidate
@@ -360,11 +371,38 @@ export function CandidateView({
                   Start a hiring case…
                 </DropdownMenuItem>
               )}
+              {admin && (
+                <DropdownMenuItem onSelect={() => setHolding("place")}>
+                  <Lock />
+                  Place a legal hold…
+                </DropdownMenuItem>
+              )}
+              {admin && held && (
+                <DropdownMenuItem onSelect={() => setHolding("release")}>
+                  <LockOpen />
+                  Release a legal hold…
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
-              <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
+              <DropdownMenuItem
+                variant="destructive"
+                disabled={held}
+                onSelect={() => setDeleting(true)}
+              >
                 <Trash2 />
                 Delete this CV…
               </DropdownMenuItem>
+              {admin && (
+                <DropdownMenuItem
+                  variant="destructive"
+                  disabled={held}
+                  onSelect={() => setErasing(true)}
+                  data-testid="erase-menu"
+                >
+                  <UserX />
+                  Erase on request…
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         )}
@@ -372,24 +410,51 @@ export function CandidateView({
     </div>
   );
 
+  // At the same place in every branch below (`framed`), so the erasure's result survives the page
+  // underneath it changing: once the record is erased, nothing of it is shown again.
+  const eraseDialog = admin ? (
+    <EraseDialog
+      open={erasing}
+      onOpenChange={(open) => {
+        setErasing(open);
+        // The record is gone: the dialog stays open on its result, and closing it leaves.
+        if (!open && erased) router.replace(back);
+      }}
+      initial={{ candidates: [id], cases: [] }}
+      onErased={() => setErased(true)}
+    />
+  ) : null;
+  const framed = (page: ReactNode) => (
+    <>
+      {page}
+      {eraseDialog}
+    </>
+  );
+
+  if (erased)
+    return framed(
+      <div className="p-6 text-sm text-muted-foreground" data-testid="candidate-erased">
+        This record was erased.
+      </div>,
+    );
   if (candidate.isPending)
-    return (
+    return framed(
       <div>
         <div className="border-b px-4 py-2 sm:px-6">{toolbar}</div>
         <ViewSkeleton />
-      </div>
+      </div>,
     );
   if (candidate.isError && hiddenFrom(candidate.error))
-    return (
+    return framed(
       <div>
         <div className="border-b px-4 py-2 sm:px-6">{toolbar}</div>
         <div className="p-6">
           <HiddenHere error={candidate.error as ApiError} />
         </div>
-      </div>
+      </div>,
     );
   if (candidate.isError)
-    return (
+    return framed(
       <div>
         <div className="border-b px-4 py-2 sm:px-6">{toolbar}</div>
         <div className="space-y-3 p-6">
@@ -400,11 +465,11 @@ export function CandidateView({
             Try again
           </Button>
         </div>
-      </div>
+      </div>,
     );
 
   const data = candidate.data;
-  return (
+  return framed(
     <div className="flex min-h-full flex-col" data-testid="candidate-view">
       {/* Sticky: on a phone it keeps the way back and the name in reach while the CV scrolls. */}
       <div
@@ -421,6 +486,7 @@ export function CandidateView({
             {data.display_name}
           </h1>
           <CandidateBadges candidate={data} positions={positionIndex} />
+          <HeldBadge holds={holds.data} />
         </div>
         <FactsLine facts={candidateFacts(data, positionIndex, employment.data?.get(id))} />
         <ContactLine candidate={data} />
@@ -478,6 +544,19 @@ export function CandidateView({
         onOpenChange={setDeleting}
         onDeleted={() => router.replace(back)}
       />
+      {admin && (
+        <>
+          <HoldDialog
+            open={holding !== null}
+            onOpenChange={(open) => !open && setHolding(null)}
+            mode={holding ?? "place"}
+            kind="candidate"
+            subjectId={id}
+            subjectName={data.display_name}
+            covering={holds.data}
+          />
+        </>
+      )}
       {hires && (
         <StartCaseDialog
           candidateId={id}
@@ -486,6 +565,6 @@ export function CandidateView({
           onClose={() => setStarting(false)}
         />
       )}
-    </div>
+    </div>,
   );
 }

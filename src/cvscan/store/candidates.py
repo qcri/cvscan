@@ -15,15 +15,29 @@ from ..models import Candidate, holds_doctorate
 from ..scoring import doctorate_in_field, gpa_fraction, is_ongoing_role
 from ..search import TOKEN_TABLES
 from .base import MAX_PARAMETERS, StoreBase, _chunked
+from .generation import bump
+from .hold_check import refuse_if_held
+from .journal import journal_for
+from .suppression import Suppressed, suppressed
 
 
 class CandidatesMixin(StoreBase):
     """Upserting, reading and deleting candidates."""
 
-    def upsert(self, candidate: Candidate) -> None:
+    def upsert(self, candidate: Candidate, *, refuse_erased: bool = False) -> None:
+        """Write a candidate, replacing any record with the same id.
+
+        `refuse_erased`: an automatic ingest (a folder scan), which must not bring back someone
+        erased -- `Suppressed` whenever their PDF is, even if a record with that id exists again
+        (a deliberate re-application by staff, which a scan started before the erasure must not
+        overwrite with what it read then). Checked in the writing transaction, so an erasure landing
+        while the CV was being read is still honoured.
+        """
         self._settled()
         with self.connect() as conn:
-            self._same_profiles(conn)
+            self._same_profiles(conn)  # takes the write lock
+            if refuse_erased and suppressed(conn, journal_for(self.path), candidate.id):
+                raise Suppressed()
             self._delete(conn, candidate.id)
             self._insert(conn, candidate)
             self._drop_stale_focus(conn, candidate)
@@ -58,8 +72,14 @@ class CandidatesMixin(StoreBase):
 
     def delete(self, candidate_id: str) -> bool:
         with self.connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            refuse_if_held(conn, [candidate_id])
             existed = conn.execute("SELECT 1 FROM candidates WHERE id = ?", (candidate_id,)).fetchone()
             self._delete(conn, candidate_id)
+            # Slow work started before this (research, a chat turn) must not write about them now.
+            # Only when something went: a repeated delete must not void everyone's work in flight.
+            if existed:
+                bump(conn)
             # Here rather than inside `_delete`, which also runs as the first half of an upsert and
             # must not throw away the tags it is about to rewrite the record for -- but in the same
             # transaction as the row, so no reader ever sees tags belonging to a deleted candidate.

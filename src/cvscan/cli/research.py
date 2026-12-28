@@ -46,6 +46,7 @@ from ..services.errors import (
 )
 from ..similar import EmbeddingUnavailable
 from ..store import Store
+from ..store.generation import StaleWork
 from .common import DEFAULT_DB, DbOption, _existing, _one, console, errors
 
 
@@ -71,7 +72,7 @@ def similar_command(
                 limit=limit,
                 on_progress=lambda done, total: status.update(f"embedding {done}/{total}..."),
             ).matches
-        except EmbeddingUnavailable as exc:
+        except (EmbeddingUnavailable, StaleWork) as exc:
             errors.print(f"[red]{escape(str(exc))}[/]")
             raise typer.Exit(1) from exc
     if not matches:
@@ -179,6 +180,9 @@ def _interview(store: Store, candidate: Candidate, role: Role | None, *, anyway:
             raise typer.Exit(1) from exc
         except CandidateGone as exc:  # pragma: no cover - the candidate was read from this store a moment ago
             errors.print(f"[red]{candidate.display_name} is no longer in the store.[/]")
+            raise typer.Exit(1) from exc
+        except StaleWork as exc:
+            errors.print(f"[red]{escape(str(exc))}[/]")
             raise typer.Exit(1) from exc
 
 
@@ -326,6 +330,9 @@ def _research(store: Store, candidate: Candidate) -> Dossier:
             raise typer.Exit(1) from exc
         except CandidateGone as exc:  # pragma: no cover - the candidate was read from this store a moment ago
             errors.print(f"[red]{candidate.display_name} is no longer in the store.[/]")
+            raise typer.Exit(1) from exc
+        except StaleWork as exc:
+            errors.print(f"[red]{escape(str(exc))}[/]")
             raise typer.Exit(1) from exc
 
 

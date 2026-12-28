@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import re
 import sqlite3
 from datetime import date
@@ -768,6 +769,10 @@ class TestFeaturedOrdering:
         assert store.count_matching(SearchQuery(featured_only=True)) == 0
 
 
+#: The id a CV has is its content's digest: the copy kept under it must be those bytes.
+KEPT_ID = hashlib.sha256(b"a pdf").hexdigest()
+
+
 class TestKeptOriginals:
     """An upload is read from a temporary copy, so the store keeps one of its own."""
 
@@ -776,23 +781,32 @@ class TestKeptOriginals:
         path.write_bytes(text.encode("utf-8"))
         return path
 
+    @pytest.fixture(autouse=True)
+    def _candidate(self, store, scorer):
+        store.upsert(scorer.build(candidate_id=KEPT_ID, source_path="upload:cv.pdf", cv=make_cv()))
+
+    def test_no_copy_is_made_for_a_candidate_not_in_the_store(self, tmp_path, store):
+        # An erasure that landed while the CV was being read: its PDF must not come back.
+        assert store.keep_original("gone", self._pdf(tmp_path)) is None
+        assert not store.original_path("gone").exists()
+
     def test_a_copy_is_kept_and_found_again(self, tmp_path, store):
-        kept = store.keep_original("abc123", self._pdf(tmp_path))
+        kept = store.keep_original(KEPT_ID, self._pdf(tmp_path))
         assert kept is not None
-        assert store.original("abc123") == kept
+        assert store.original(KEPT_ID) == kept
         assert kept.read_bytes() == self._pdf(tmp_path).read_bytes()
 
     def test_nothing_is_found_when_nothing_was_kept(self, store):
         assert store.original("nothing") is None
 
     def test_keeping_the_same_bytes_twice_stores_them_once(self, tmp_path, store):
-        first = store.keep_original("abc123", self._pdf(tmp_path))
-        second = store.keep_original("abc123", self._pdf(tmp_path))
+        first = store.keep_original(KEPT_ID, self._pdf(tmp_path))
+        second = store.keep_original(KEPT_ID, self._pdf(tmp_path))
         assert first == second
         assert len(list(store.originals.iterdir())) == 1
 
     def test_deleting_a_candidate_removes_its_copy(self, tmp_path, store, scorer):
-        candidate = scorer.build(candidate_id="abc123", source_path="upload:cv.pdf", cv=make_cv())
+        candidate = scorer.build(candidate_id=KEPT_ID, source_path="upload:cv.pdf", cv=make_cv())
         store.upsert(candidate)
         store.keep_original(candidate.id, self._pdf(tmp_path))
         assert store.original(candidate.id) is not None
@@ -802,7 +816,7 @@ class TestKeptOriginals:
 
     def test_reingesting_a_candidate_keeps_its_copy(self, tmp_path, store, scorer):
         """`upsert` deletes the row before rewriting it; the PDF must survive that."""
-        candidate = scorer.build(candidate_id="abc123", source_path="upload:cv.pdf", cv=make_cv())
+        candidate = scorer.build(candidate_id=KEPT_ID, source_path="upload:cv.pdf", cv=make_cv())
         store.upsert(candidate)
         store.keep_original(candidate.id, self._pdf(tmp_path))
         store.upsert(candidate)
@@ -810,7 +824,7 @@ class TestKeptOriginals:
 
     def test_a_rebuild_keeps_the_copies(self, tmp_path, store, scorer):
         """`reindex` and `rescore` delete and re-insert every row; the PDFs are not rows."""
-        candidate = scorer.build(candidate_id="abc123", source_path="upload:cv.pdf", cv=make_cv())
+        candidate = scorer.build(candidate_id=KEPT_ID, source_path="upload:cv.pdf", cv=make_cv())
         store.upsert(candidate)
         store.keep_original(candidate.id, self._pdf(tmp_path))
 
@@ -822,8 +836,8 @@ class TestKeptOriginals:
     def test_a_failure_to_keep_one_is_not_fatal(self, tmp_path, store, monkeypatch):
         """The record is already written; losing the copy costs the PDF view, not the CV."""
         source = self._pdf(tmp_path)
-        monkeypatch.setattr(Path, "write_bytes", _refuse_to_write)
-        assert store.keep_original("abc123", source) is None
+        monkeypatch.setattr(Path, "replace", _refuse_to_write)
+        assert store.keep_original(KEPT_ID, source) is None
 
 
 class TestStaleScores:

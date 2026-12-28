@@ -566,3 +566,237 @@ gemini-4-carbon, then gpt-6.1-sol and its confirmation round):
 - **Declined from review:** listing a document hashes nothing (a size check only, so a listing of
   many scans stays cheap); a copy replaced with other bytes of the same length can still name the
   listing, while serving and stage evidence use the first copy that verifies.
+
+## Step 5 design: retention, erasure, holds
+
+Personal data leaves cvscan two ways: **erasure** of one person, on request, by an admin; and
+**retention**, periods after which data goes by itself. They share their mechanics (one disposition
+code path, one file collector, one hold check) but not their policy: retention removes what a
+period has ended for; erasure removes the person now, whatever the periods say, except under a
+hold. What stays after either is **pseudonymised, not anonymous**, and the docs never say otherwise.
+
+Delivered in three PRs: **5a** holds, erasure and the machinery under both (nothing is deleted on a
+schedule yet); **5b** retention periods and the sweep; **5c** OIDC sign-in.
+
+### Data states
+
+| Subject | States | Notes |
+|---|---|---|
+| A unit record (`candidate_units`) | live → archived → **expired** | Expired rows stay while the candidate does, so a formerly filed candidate never turns "unfiled" again (step 4b's definition). |
+| The install-wide record | exists only for a candidate never filed in any unit | Units off: every candidate has one. Never inferred from "no live unit rows". |
+| A candidate's corpus data | present → **removed** | The CV and everything derived from it; see the contract. |
+| A case | identified → **minimised** → deleted | `cases.data_state`, `minimised_at`. Minimised = no candidate, no free text, no evidence. |
+
+A minimised case is terminal for the workflow: no reopening, assigning, evaluating, deciding,
+evidence or link to a live candidate. Its page and export use a restricted view: template version,
+stages and their dates, roster (staff stay named: they are accountable, not the subject),
+submitted structured answers, outcomes, the frozen independence labels, and "Removed under the
+retention policy" or "Removed on request" where text or evidence was. `candidate_id` and
+`candidate_name` become `''`; the case's own random id is the only identifier left, so two
+minimised cases of one person are not linkable through cvscan.
+
+### Holds
+
+- `holds(id, kind, subject_id, reason, placed_by, placed_at, released_by, released_at,
+  release_reason)`, `kind` = `candidate` or `case`. Several holds may cover one subject; each is
+  released on its own. A hold on a case covers that case and its candidate; a hold on a candidate
+  covers the candidate's corpus data and every case about them. Candidates can be held before any
+  case exists (a complaint at screening).
+- **One check, every destructive path**: `Store.held(conn, candidate_ids, case_ids)`, called inside
+  the deleting transaction by: candidate delete (page, API, CLI), detaching a document, deleting a
+  research or interview version, deleting a conversation that includes a held candidate,
+  erasure, retention. A refused delete answers 409 "On legal hold".
+- Admins place and release holds (candidate page, case page, `cvscan hold ...`); reasons are seen by
+  admins only. Active holds never expire; released ones follow the events period (5b).
+
+### The personal-data contract
+
+Every table and column is classified in code (`cvscan.store.disposition`): what corpus removal,
+case minimisation and erasure do to it. A test fails when a table or column is added unclassified,
+and a canary test fills every classified field of a synthetic person (name, email, phone, ORCID,
+filename, source path, a distinctive sentence, the PDF digest) plus an unrelated person sharing a
+document, erases the first, then searches every table, JSON value, the full-text index and every
+managed file: the canaries survive nowhere outside the contract's stated exceptions, and the other
+person is unchanged.
+
+**Corpus removal** (erasure, or the last record expiring under 5b): the candidate row and its child
+tables, the full-text rows, scholar, research, interviews, field of work, embedding, links, every
+tag and document row of every unit, every unit record, `unit_events.candidate_id` set to `''` and
+details rebuilt from an allow-list, the original PDF and kept copies nobody else refers to, and
+conversations whose candidate list includes them (with their agent workspace and harness
+directories). Exposures stay while an identified case needs them for its labels.
+
+**Case minimisation** (erasure, or `case_content` under 5b):
+- `cases`: candidate id and name `''`; title replaced by the position's label or the template's name;
+  `close_reason` cleared; `data_state = 'minimised'`.
+- `case_stages`: close, skip and reopen reasons cleared. `assignments`: remove and replace reasons
+  cleared. `case_declarations`: notes cleared; the conflict flag stays.
+- `evaluations`: drafts and lapsed drafts deleted. Submitted versions keep only answers whose field
+  the case's frozen template declares as scale, pass/fail or choice and whose value is one of its
+  options; anything else, unknown or malformed, is dropped. The recommendation stays only if it is
+  one the template offers. Each keeps its **independence label, frozen** at minimisation (computed
+  from exposures first; unknown when the history is incomplete, never "independent" by default).
+- `stage_decisions`: rationale and reopen reason replaced by a removal marker; outcome, decider,
+  round and basis stay. `stage_comments`: deleted; the count is logged.
+- `stage_evidence`, `stage_evidence_documents`: deleted; files collected.
+- `exposures` of the case deleted; the candidate's corpus exposures go once neither a corpus record
+  nor an identified case of theirs remains.
+- `case_events`: details rebuilt from a per-kind allow-list (stage, round, outcome, count, template
+  version, staff ids); `case.opened` loses its candidate id.
+
+**Not candidate data, not touched:** accounts, sessions, invites, account events (expired sessions
+and invites are cleaned under 5b), templates, saved positions, units and grants.
+
+**Other conversations** (not listing the person, but possibly naming them): never rewritten.
+Erasure reports conversations whose text, steps or title contain the person's email, or their full
+name as whole words when the name is at least two words and not shared by another candidate or an
+account; the admin sees owner, date and match count (not the text) and may delete them whole,
+each ticked. The docs say a first name or a description cannot be found this way.
+
+### Erasure
+
+- **Who:** admins, from a candidate's page, a case's page (for a case whose candidate is already
+  deleted) or `cvscan erase`. Erasing does not grant reading: the preview shows record names,
+  emails, units, case titles and states, counts, and blockers -- never evaluations, notes or hold
+  reasons. In the web, if any record in scope is hidden from the acting admin (a conflict or a
+  blind role), the preview says so and stops: another admin, or the command line, which is never
+  narrowed, completes it. Nothing is silently left out.
+- **Scope, verified per request:** cvscan suggests the person's other records and cases with the
+  reason for each (same email; same name on a case whose candidate is gone); nothing is included
+  without being ticked, and records can be added by id. The person's identity and the request's
+  authority are checked outside cvscan; the admin records the request reference (free text kept in
+  the erasure record, so keep it free of the person's name).
+- **Blockers:** any hold in scope (409, naming the cases the admin may see). Open cases are listed
+  and must each be ticked "End this case": the case closes with no hiring outcome, close category
+  `erasure`, its open stages close, drafts are deleted, and the event says an admin ended it.
+- **Bound to its preview:** `POST /erasures` carries the preview's fingerprint; execution re-plans
+  inside `BEGIN IMMEDIATE`, and any change (a new case, record, hold or document) answers 412 with a
+  fresh preview.
+- **Record:** `erasures(id, at, actor_kind, actor_id, request_ref, candidate_count, case_count,
+  conversation_count, files_pending)` -- counts only, no digests, names or tokens.
+- **Survives restores and rescans:** each erasure appends to an erasure journal **outside** the
+  database (`<data>/erasures.jsonl`): the erasure id, keyed hashes (HMAC with an install secret) of
+  the erased PDF digests, and the minimised case ids. Ingest refuses a PDF whose keyed hash is in
+  the journal (`--force` overrides, logged), so tomorrow's folder scan does not bring the person
+  back; `cvscan erasures reapply` re-runs the journal after a database restore. The result also
+  lists source files of the person still in watched folders outside the store: cvscan deletes only
+  its own copies, and says so.
+- **Writes in flight:** research, interviews, focus, embeddings, scholar, documents, tags and unit
+  records are written only if the candidate still exists, checked in the writing transaction; a
+  chat turn whose conversation was deleted discards its answer.
+- **Storage:** connections use `PRAGMA secure_delete=ON`; erasure ends with an FTS optimise and a
+  WAL checkpoint. The docs state what this does not cover (filesystem snapshots, backups) and give
+  a backup protocol: restore into a closed environment, run `cvscan erasures reapply`, then serve.
+
+### One file collector
+
+Managed files (original PDFs, kept document copies, chat workspaces and harness directories) are
+deleted only by a reachability collector: it holds the database's write lock while it reads what
+the tables reference and removes what they do not. Any writer that adds a reference to an existing
+file does so in a write transaction that first checks the file is there (copying it again if not),
+so a reference and the collector can never cross. It runs after every erasure or delete, at start-up,
+and daily; failures are reported (`files_pending`) rather than counted as done.
+
+### Retention (5b)
+
+Settings per install (admin → Data retention; `cvscan retention ...`). Each is **not set**, *keep*,
+or a number of days; until set, nothing is deleted and the page says retention has not been set up.
+
+| Setting | Removes | Counted from |
+|---|---|---|
+| `records` | A unit record (→ expired) with that unit's tags and documents; the install-wide record; when none is left: corpus removal | The record's latest business activity: arriving, being referred or brought back, a document added to it, archiving, closing of a case about the candidate in that unit or in no unit. A rescore or lookup is not activity. |
+| `case_content` | Case minimisation | The case's closing |
+| `case_history` | The minimised case itself, with its events | The case's closing |
+| `research` | Research dossiers and virtual interviews (named as such; other AI output lives in the record and goes with it) | When made |
+| `chats` | Conversations | Last message |
+| `events` | Unit and account events, released holds, the skipped-files list, journal entries | When written |
+
+Never removed by retention: anything held; a record, or research, of a candidate with an open case
+(in that unit, or in no unit); the corpus data of a candidate with any record left; events of an
+open case. Expired sessions and unused invites go 30 days after expiry, without a setting.
+
+The sweep plans per subject and acts per subject, each in its own `BEGIN IMMEDIATE` transaction
+that re-checks eligibility. The command line is the canonical runner (`cvscan retention run
+[--dry-run]`, for cron or a timer); the API also runs it once a day, using `meta`'s last-run time
+claimed in a write transaction (no lease). The page shows the preview grouped by unit and kind,
+with what is protected and why, as of when it was computed; *Run now* carries the preview's
+fingerprint and refuses a changed plan. Each run is recorded with its counts.
+
+### Not in step 5
+
+Retention per unit. A persistent person graph (scope is verified per request). Staff-account
+retention beyond sessions and invites. Deleting files in folders cvscan watches but does not own.
+
+### Settled after gpt-6.1-sol's review
+
+- **Journal before the commit.** Erasure writes an *intent* line (erasure id, keyed hashes of the
+  PDF digests, case ids, conversation ids) and fsyncs it before the database commits, then a *done*
+  line after. `cvscan erasures reapply` executes every intent idempotently, so a crash on either
+  side of the commit ends erased. The journal and its key live at `CVSCAN_ERASURE_JOURNAL`
+  (default `<data>/erasure-journal/`, mode 0700), never in the database, and the docs say to back it
+  up apart from the database (a database restore must not roll it back). Entries are kept for the
+  `backups` setting (how long the operator keeps backups; default 90 days), then dropped.
+- **Holds preserve, not only refuse.** Placing a hold snapshots each covered candidate's record and
+  documents (the stage-evidence mechanism: `hold_evidence`, `hold_evidence_documents`, files kept
+  by the collector), so a rescore or re-ingest after the complaint cannot change what is preserved.
+  A case hold covers that case and its candidate's corpus, not their other cases.
+- **Stale work.** `meta.removal_generation` goes up with every corpus removal or minimisation. Slow
+  work (research, interviews, h-index lookups, field of work, embeddings, chat turns) reads it at
+  start and writes only if it is unchanged, else discards and says why ("the store changed while
+  this ran; run it again"); a discarded chat turn removes its own files. Ingest checks the
+  suppression list inside its writing transaction.
+- **Suppression** is a database table (`suppressed(mac, reason, until)`, keyed hash only), rebuilt
+  from the journal by `reapply`. It blocks *automatic* ingest (folder scans, `cvscan ingest` without
+  `--force`); an upload by staff is a deliberate new application and goes through, logged. Erasure
+  entries last as long as the journal's; retention removals (5b) add entries lasting one `records`
+  period, so a watched folder does not bring an expired application back with a fresh clock.
+- **What a minimised case keeps** is a closed list: template version id (the shared template is
+  institution procedure, not the candidate's data, and is never rewritten), stage names and dates,
+  roster, submitted structured answers as option values, outcomes as the template's codes,
+  `basis` only if it parses as evaluation-version references, frozen labels. Purpose and lifetime:
+  defending the decision, for `case_history`. Templates, saved positions and other people's
+  records that happen to name the person are reported, not changed.
+- **Incidental references.** Besides conversations, erasure reports (counts and where) other
+  candidates' research, evaluations and comments that contain the person's email or full name, for
+  the admin to review. Directly associated data is erased; incidental references are reported, never
+  rewritten, and the result says which is which.
+- **Physical storage.** After erasure: FTS `optimize`, then `wal_checkpoint(TRUNCATE)`; a busy
+  checkpoint is reported as storage pending and retried by the collector. No claim of forensic
+  deletion; the docs cover encryption at rest, snapshots and backups.
+- **Collector** works in bounded batches, rechecking references under each write transaction.
+- **Deletion graph** (5b's `case_history`) is explicit and ordered: comments, decisions, evaluations,
+  declarations, assignments (replacements first), evidence documents, evidence, exposures, stages,
+  events, case. New columns and tables come with migration entries and upgraded-store tests.
+- **Precedence (5b)**: data about a candidate never outlives their corpus data (research, chats and
+  install-wide tags and documents go with it, whatever their own periods); `case_content` may not
+  exceed `case_history` (refused when saved); research is protected while any case of the candidate
+  is open; holds beat everything. Unit records carry `active_at`, set only by business actions,
+  migrated as the later of `added_at` and `archived_at`; a record with an unreadable date is
+  reported, never removed.
+- **Runs (5b)**: the command line is the runner; the API's daily catch-up records attempt and success
+  separately and retries an attempt that never succeeded. Scheduled runs re-check each subject in
+  its own transaction under a policy revision (no whole-plan fingerprint); *Run now* from a preview
+  refuses only if the policy revision changed. Accepted invites go a year after use.
+
+## Step 5a as built
+
+Holds, erasure and the machinery under both, as designed above, with these differences:
+
+- **Journal path.** `CVSCAN_ERASURE_JOURNAL`, default `<database>-erasures/` (beside the database,
+  mode 0700), `/erasures` in the image on its own volume. Entries are not pruned yet: how long
+  backups are kept is a 5b setting, and an entry dropped too early would let a restore undo an
+  erasure.
+- **Failed is not crashed.** An erasure whose transaction raises is rolled back, the admin is told,
+  and the journal records it as failed so `reapply` does not finish it later. Only an intent with
+  neither a *done* nor a *failed* line (the process died) is finished. If the erasure row turns out
+  to have committed, it stands.
+- **Reapply runs itself.** The API runs `reapply` and the pending-work pass (file collector, FTS
+  optimise and checkpoint for erasures marked pending) at start-up and daily. One entry that fails
+  does not stop the others.
+- **Minimised title** is the template's name; the position reference stays (it names the post, not
+  the person).
+- **Case events** keep structure and dates on minimisation (stage, round, outcome, role, assignment,
+  user, deadline, replaces, was/now); free-text reasons go.
+- **Web.** Erase dialog (candidate page; case page when the record is already gone), hold controls on
+  both pages, *Holds & erasures* under People, minimised-case notice. Suggestions keep their place
+  when ticked; the confirm button waits for the re-planned scope.

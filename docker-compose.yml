@@ -102,12 +102,17 @@ x-common: &common
     # same file; a store placed under another file is rescored when it is next opened.
     CVSCAN_PROFILES: ${CVSCAN_PROFILES:-}
     CVSCAN_DB: /data/cvscan.db
+    # The erasure journal (docs/erasure.md): on its own volume, so restoring the database's volume
+    # from a backup does not roll back the record of who was erased since.
+    # Fixed: the path must be the volume below, or the journal lives and dies with the container.
+    CVSCAN_ERASURE_JOURNAL: /erasures
   # Lets a container reach a model server on this machine (Ollama, vLLM, LM Studio) as
   # host.docker.internal, which Docker Desktop provides and Linux needs mapping.
   extra_hosts:
     - "host.docker.internal:host-gateway"
   volumes:
     - cvscan-data:/data
+    - cvscan-erasures:/erasures
     # Read-write: extraction writes a .cv.json sidecar beside each PDF.
     - ${CVSCAN_CVS_DIR:-./samples}:/cvs
     - ${CVSCAN_CONFIG_DIR:-./config}:/config:ro
@@ -164,3 +169,4 @@ services:
 
 volumes:
   cvscan-data:
+  cvscan-erasures:

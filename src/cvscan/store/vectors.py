@@ -5,13 +5,14 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from .base import MAX_PARAMETERS, StoreBase, _chunked
+from .generation import StaleWork, check
 from .records import Vector, pack, unpack
 
 
 class VectorsMixin(StoreBase):
     """Storing, reading and dropping candidate vectors."""
 
-    def remember_vectors(self, vectors: Sequence[Vector]) -> int:
+    def remember_vectors(self, vectors: Sequence[Vector], *, started: int | None = None) -> int:
         """Store these vectors, replacing whatever was held for those candidates. Returns how many.
 
         One statement per vector inside one transaction: a corpus is embedded in batches, and a
@@ -22,17 +23,34 @@ class VectorsMixin(StoreBase):
         if not vectors:
             return 0
         with self.connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                check(conn, started)
+            except StaleWork:
+                return 0
+            # Only for candidates still here: a vector about nobody is a copy of a removed record.
+            before = conn.total_changes
             conn.executemany(
                 "INSERT INTO embeddings (candidate_id, model, text_hash, dimensions, vector, computed_at) "
-                "VALUES (?,?,?,?,?,?) ON CONFLICT(candidate_id) DO UPDATE SET model = excluded.model, "
+                "SELECT ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM candidates WHERE id = ?) "
+                "ON CONFLICT(candidate_id) DO UPDATE SET model = excluded.model, "
                 "text_hash = excluded.text_hash, dimensions = excluded.dimensions, vector = excluded.vector, "
                 "computed_at = excluded.computed_at",
                 [
-                    (one.candidate_id, one.model, one.text_hash, one.dimensions, pack(one.values), one.computed_at)
+                    (
+                        one.candidate_id,
+                        one.model,
+                        one.text_hash,
+                        one.dimensions,
+                        pack(one.values),
+                        one.computed_at,
+                        one.candidate_id,
+                    )
                     for one in vectors
                 ],
             )
-        return len(vectors)
+            written = conn.total_changes - before
+        return written
 
     def vectors(self, candidate_ids: Sequence[str] | None = None) -> dict[str, Vector]:
         """Stored vectors, for these candidates or for everybody."""

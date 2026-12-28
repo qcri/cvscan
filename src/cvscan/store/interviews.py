@@ -9,6 +9,8 @@ from pydantic import ValidationError
 
 from ..interview.models import Interview, interview_stamp
 from .base import StoreBase
+from .generation import StaleWork, check
+from .hold_check import refuse_if_held
 from .records import InterviewSummary
 
 logger = logging.getLogger(__name__)
@@ -28,7 +30,9 @@ def _interviewed(row: sqlite3.Row) -> Interview | None:
 class InterviewsMixin(StoreBase):
     """Remembering, listing, reading and forgetting virtual interviews."""
 
-    def remember_interview(self, candidate_id: str, interview: Interview) -> Interview | None:
+    def remember_interview(
+        self, candidate_id: str, interview: Interview, *, started: int | None = None
+    ) -> Interview | None:
         """Store a virtual interview as the next version for this candidate, and return it as stored.
 
         The same shape as `remember_research` and for the same reasons: the version is allocated
@@ -38,6 +42,12 @@ class InterviewsMixin(StoreBase):
         self._settled()
         stored = interview.model_copy(update={"candidate_id": candidate_id, "computed_at": interview_stamp()})
         with self.connect() as conn:
+            if started is not None:
+                conn.execute("BEGIN IMMEDIATE")
+                try:
+                    check(conn, started)
+                except StaleWork:
+                    return None
             row = conn.execute(
                 "INSERT INTO interviews (candidate_id, version, doc, computed_at) "
                 "SELECT ?, COALESCE((SELECT MAX(version) FROM interviews WHERE candidate_id = ?), 0) + 1, ?, ? "
@@ -129,6 +139,8 @@ class InterviewsMixin(StoreBase):
         """Delete one stored interview. True when there was one to delete."""
         self._settled()
         with self.connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            refuse_if_held(conn, [candidate_id])
             deleted = conn.execute(
                 "DELETE FROM interviews WHERE candidate_id = ? AND version = ?", (candidate_id, version)
             ).rowcount

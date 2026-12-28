@@ -74,6 +74,11 @@ def _look_up_indexes(store: Store, lookup: ScholarLookup, *, only_missing: bool)
     console.print(
         f"{tally.looked_up} looked up, {tally.not_found} ORCID(s) unknown or not theirs, "
         f"{tally.no_orcid} with no ORCID on the CV."
+        + (
+            f" {tally.discarded} found but not kept: a record was removed while the pass ran; run it again."
+            if tally.discarded
+            else ""
+        )
     )
     if tally.unreachable:
         # The counts above are of the candidates reached before it stopped, and the rest were never

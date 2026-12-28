@@ -6,7 +6,11 @@ the schema lists them.
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
+import logging
 import secrets
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -14,7 +18,10 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
+from ..accounts import Actor
 from ..store import Store
+from ..store.generation import StaleWork
+from ..store.hold_check import OnHold
 from .access import ACCOUNTS_MISSING, Access, declare, enforce_access
 from .demo import READ_METHOD, REFUSAL, listed, unlisted_plain_route
 from .deps import StoreDep, get_settings, get_store
@@ -25,6 +32,7 @@ from .routes import (
     cases,
     chat,
     documents,
+    erasures,
     export,
     ingest,
     interviews,
@@ -50,8 +58,74 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     starts cleanly and then fails every request -- live from the outside, useless in fact.
     """
     settings = get_settings()
-    Store(settings.db, create_parents=False)
-    yield
+    store = Store(settings.db, create_parents=False)
+    task = None
+    if not settings.demo:
+        # Before the first request: a database restored from before an erasure, or an erasure a
+        # crash interrupted, must not be served as if it were current.
+        await asyncio.to_thread(_recover, store)
+        task = asyncio.create_task(_housekeeping(store))
+    try:
+        yield
+    finally:
+        if task is not None:
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
+
+
+logger = logging.getLogger(__name__)
+
+#: Erasures the API finishes on its own are recorded as the service's.
+SERVICE_ACTOR = Actor("service")
+
+#: How often the API finishes erasures and deletes managed files nothing refers to.
+HOUSEKEEPING_EVERY = 24 * 60 * 60
+#: How soon a housekeeping step that failed is tried again.
+HOUSEKEEPING_RETRY = 60 * 60
+#: Startup recovery: how many attempts, and the pause before each retry (a database briefly locked
+#: by another process starting at the same moment is not a reason to refuse to start).
+RECOVERY_PAUSES = (2, 10)
+
+
+def _recover(store: Store) -> None:
+    """Apply every journalled erasure this database lacks, or refuse to start. A failure that
+    persists (an unreadable journal, a missing key, an entry that cannot be applied) stops the boot
+    with the reason: serving the database as it is could bring an erased person back."""
+    for pause in (*RECOVERY_PAUSES, None):
+        try:
+            store.reapply_erasures(actor=SERVICE_ACTOR)
+            return
+        except Exception:
+            if pause is None:
+                raise
+            logger.warning("erasure recovery failed at startup; trying again in %ss", pause, exc_info=True)
+            time.sleep(pause)
+
+
+async def _housekeeping(store: Store) -> None:
+    """Daily, after the startup recovery: finish erasures a hold has deferred, and delete files the
+    database no longer refers to. Each step on its own: one failing does not stop the other, and a
+    failure is logged and retried within the hour, never allowed to stop the server."""
+    first = True
+    while True:
+        failed = False
+        if not first:
+            try:
+                await asyncio.to_thread(store.reapply_erasures, actor=SERVICE_ACTOR)
+            except Exception:
+                logger.exception("re-applying erasures failed")
+                failed = True
+        first = False
+        try:
+            collected = await asyncio.to_thread(store.settle_pending)
+            # A file that could not be deleted, or one still too young to be, is personal data still
+            # on disk: tried again within the hour, not tomorrow.
+            failed = failed or bool(collected.failed or collected.deferred)
+        except Exception:
+            logger.exception("settling erasures' pending files failed")
+            failed = True
+        await asyncio.sleep(HOUSEKEEPING_RETRY if failed else HOUSEKEEPING_EVERY)
 
 
 def refuse_unlisted_reads(request: Request) -> None:
@@ -201,3 +275,20 @@ app.include_router(cases.router)
 app.include_router(stages.router)
 # Units: declared one by one too.
 app.include_router(units.router)
+# Erasure and legal holds: likewise.
+app.include_router(erasures.router)
+
+
+@app.exception_handler(StaleWork)
+def _stale(_request, exc: StaleWork) -> JSONResponse:
+    """Slow work a removal (an erasure, a delete) overtook: nothing was saved, and running it again
+    is the fix. A conflict, not "not found": the candidate it was about may well still be here."""
+    return JSONResponse(status_code=409, content={"detail": str(exc)})
+
+
+@app.exception_handler(OnHold)
+def _on_hold(_request, exc: OnHold) -> JSONResponse:
+    """Any delete refused by a legal hold, from any route: one answer, the same everywhere."""
+    return JSONResponse(
+        status_code=409, content={"detail": "On legal hold: an admin must release the hold before this can be deleted."}
+    )

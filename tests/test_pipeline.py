@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -747,11 +748,11 @@ class TestIngest:
         calls = {"n": 0}
         real_upsert = store.upsert
 
-        def flaky(candidate):
+        def flaky(candidate, **kw):
             calls["n"] += 1
             if calls["n"] == 1:
                 raise sqlite3.OperationalError("database is locked")
-            return real_upsert(candidate)
+            return real_upsert(candidate, **kw)
 
         store.upsert = flaky
         results = ingest(files, store=store, extractor=ScriptedExtractor(), scorer=scorer, workers=1)
@@ -933,12 +934,13 @@ class TestReviewingStoredCandidates:
     def test_it_uses_the_kept_original_when_the_path_is_gone(self, tmp_path, store, scorer):
         """An upload: the path it was read from never existed on this machine."""
         pdf = write_cv_pdf(tmp_path / "upload.pdf", "Uploaded Person")
-        candidate = scorer.build(candidate_id="u1", source_path="upload:cv.pdf", cv=make_cv(), source_pages=1)
+        digest = hashlib.sha256(pdf.read_bytes()).hexdigest()
+        candidate = scorer.build(candidate_id=digest, source_path="upload:cv.pdf", cv=make_cv(), source_pages=1)
         store.upsert(candidate)
         store.keep_original(candidate.id, pdf)
 
         assert review(store, self._finish()) == 1
-        assert store.get("u1").cv.analysis == "Written later."
+        assert store.get(digest).cv.analysis == "Written later."
 
     def test_a_candidate_with_no_document_left_is_skipped(self, store, scorer):
         """Nothing to read, so nothing to write about -- and the pass is worth running again."""

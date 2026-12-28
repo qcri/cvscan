@@ -15,6 +15,7 @@ Pure: the store records exposures and reads them back; this says what they mean.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterable
 from enum import StrEnum
 
@@ -157,3 +158,17 @@ def notes(
             before_case=one.first_at < record.case.opened_at,
         )
     return list(found.values())
+
+
+def notes_for(
+    record: CaseRecord, assignment: Assignment, exposures: Iterable[Exposure], submitted_at: str | None
+) -> list[IndependenceNote]:
+    """`notes`, or for a minimised case the notes frozen when it was minimised.
+
+    A minimised case's exposures are gone, so its notes are what they were at that moment; a
+    minimised case whose evaluator has none frozen was independent then.
+    """
+    if record.case.minimised:
+        frozen = assignment.frozen_independence
+        return [IndependenceNote.model_validate(one) for one in json.loads(frozen)] if frozen else []
+    return notes(record, assignment, exposures, submitted_at)

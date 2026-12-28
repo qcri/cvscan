@@ -2046,6 +2046,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/erasures/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What erasing these records and cases would do */
+        post: operations["plan_erasure_erasures_plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/erasures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Erasures done, newest first (counts only) */
+        get: operations["list_erasures_erasures_get"];
+        put?: never;
+        /** Erase, exactly as planned */
+        post: operations["erase_erasures_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/holds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Legal holds, newest first */
+        get: operations["list_holds_holds_get"];
+        put?: never;
+        /** Place a legal hold */
+        post: operations["place_hold_holds_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/holds/{hold_id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Release a legal hold */
+        post: operations["release_hold_holds__hold_id__release_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2498,6 +2568,17 @@ export interface components {
              * @description How the case can be closed.
              */
             outcomes: string[];
+            /**
+             * Minimised
+             * @description Set when the case was minimised -- `request` (an erasure) or `retention`: it keeps no candidate, free text or evidence, and takes no change (docs/erasure.md).
+             */
+            minimised?: string | null;
+            /**
+             * Candidate Present
+             * @description The candidate's record is still in the CV database (false once deleted).
+             * @default true
+             */
+            candidate_present: boolean;
         };
         /** CaseEvent */
         CaseEvent: {
@@ -2562,6 +2643,11 @@ export interface components {
              * @description The stages and where each stands.
              */
             stages?: components["schemas"]["StageLine"][];
+            /**
+             * Minimised
+             * @description Set when the case was minimised -- `request` (an erasure) or `retention`: it keeps no candidate, free text or evidence, and takes no change (docs/erasure.md).
+             */
+            minimised?: string | null;
         };
         /**
          * ChairAccess
@@ -3229,6 +3315,69 @@ export interface components {
             user_id: string;
             /** Note */
             note?: string | null;
+        };
+        /** EraseBody */
+        EraseBody: {
+            /** Candidate Ids */
+            candidate_ids?: string[];
+            /** Case Ids */
+            case_ids?: string[];
+            /** Fingerprint */
+            fingerprint: string;
+            /** End Cases */
+            end_cases?: string[];
+            /** Conversations */
+            conversations?: string[];
+            /**
+             * Request Ref
+             * @description Your reference for the request; no names, please.
+             * @default
+             */
+            request_ref: string;
+        };
+        /** ErasedView */
+        ErasedView: {
+            /** Id */
+            id: string;
+            /** Candidates */
+            candidates: number;
+            /** Cases */
+            cases: number;
+            /** Conversations */
+            conversations: number;
+            /** Files Pending */
+            files_pending: number;
+            /** Storage Pending */
+            storage_pending: boolean;
+            /** Outside Files */
+            outside_files: string[];
+        };
+        /** ErasureLine */
+        ErasureLine: {
+            /** Id */
+            id: string;
+            /** At */
+            at: string;
+            /** By */
+            by: string;
+            /** Request Ref */
+            request_ref: string;
+            /** Candidate Count */
+            candidate_count: number;
+            /** Case Count */
+            case_count: number;
+            /** Conversation Count */
+            conversation_count: number;
+            /** Files Pending */
+            files_pending: number;
+            /** Storage Pending */
+            storage_pending: boolean;
+            /**
+             * Deferred
+             * @description Re-applied after a restore, with part left because a legal hold now covers it.
+             * @default false
+             */
+            deferred: boolean;
         };
         /**
          * EvaluationState
@@ -3937,6 +4086,66 @@ export interface components {
          * @enum {string}
          */
         Hiring: "hire" | "no-hire" | "cannot-judge";
+        /** HoldLine */
+        HoldLine: {
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Placed At */
+            placed_at: string;
+        };
+        /** HoldView */
+        HoldView: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "candidate" | "case";
+            /** Subject Id */
+            subject_id: string;
+            /**
+             * Subject
+             * @description The candidate's name or the case's title, as it stands now.
+             */
+            subject: string;
+            /** Reason */
+            reason: string;
+            /** Placed By */
+            placed_by: string;
+            /** Placed At */
+            placed_at: string;
+            /** Released By */
+            released_by?: string | null;
+            /** Released At */
+            released_at?: string | null;
+            /** Release Reason */
+            release_reason?: string | null;
+            /** Active */
+            active: boolean;
+        };
+        /** IncidentalView */
+        IncidentalView: {
+            /** Kind */
+            kind: string;
+            /** Where */
+            where: string;
+            /** Count */
+            count: number;
+            /**
+             * Id
+             * @description For a conversation: its id, to delete it with the erasure.
+             */
+            id?: string | null;
+            /**
+             * Held
+             * @description A conversation listing someone on legal hold: it cannot be deleted.
+             * @default false
+             */
+            held: boolean;
+        };
         /**
          * IndependenceNote
          * @description One reason an evaluation is not independent, in words, with when it happened.
@@ -4344,6 +4553,11 @@ export interface components {
             /** Must Declare */
             must_declare: boolean;
             /**
+             * Minimised
+             * @description As on a case: `request` or `retention` once minimised.
+             */
+            minimised?: string | null;
+            /**
              * Mine
              * @description Your evaluation: to_do, draft, submitted, lapsed (evaluators); to_decide for a chair who records the decision of a stage that has revealed.
              */
@@ -4418,6 +4632,18 @@ export interface components {
              * @description With units on, the unit the case is for: one holding a record of the candidate. Fixed once the case opens. Scoped staff with one such unit may leave it out; install-wide staff and admins who leave it out open an install-wide case.
              */
             unit_id?: string | null;
+        };
+        /** NewHold */
+        NewHold: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "candidate" | "case";
+            /** Subject Id */
+            subject_id: string;
+            /** Reason */
+            reason: string;
         };
         /** NewMember */
         NewMember: {
@@ -4542,6 +4768,87 @@ export interface components {
              * @description Listed among the unit's people.
              */
             member: boolean;
+        };
+        /** PlanCaseView */
+        PlanCaseView: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Candidate Name */
+            candidate_name: string;
+            /** State */
+            state: string;
+            /** Reason */
+            reason: string;
+            /** Chosen */
+            chosen: boolean;
+            /** Unit Name */
+            unit_name?: string | null;
+            /**
+             * Covered
+             * @description In scope because a chosen record's case: it goes or stays with that record, not on its own.
+             * @default false
+             */
+            covered: boolean;
+        };
+        /** PlanRecordView */
+        PlanRecordView: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Email */
+            email: string | null;
+            /**
+             * Present
+             * @description False for a record already deleted whose data remains elsewhere.
+             */
+            present: boolean;
+            /**
+             * Reason
+             * @description "chosen", or why it is suggested.
+             */
+            reason: string;
+            /** Chosen */
+            chosen: boolean;
+            /**
+             * Units
+             * @description The units the record is in, by name.
+             */
+            units?: string[];
+        };
+        /** PlanView */
+        PlanView: {
+            /** Records */
+            records: components["schemas"]["PlanRecordView"][];
+            /** Cases */
+            cases: components["schemas"]["PlanCaseView"][];
+            /**
+             * Conversations
+             * @description Conversations listing a chosen record: deleted with it.
+             */
+            conversations: number;
+            /**
+             * Holds
+             * @description Active holds covering anything in scope: the erasure is refused.
+             */
+            holds: components["schemas"]["HoldLine"][];
+            /**
+             * Incidental
+             * @description Elsewhere the person may be named: reported, not changed.
+             */
+            incidental: components["schemas"]["IncidentalView"][];
+            /**
+             * Outside Files
+             * @description Their files in folders cvscan reads but does not own.
+             */
+            outside_files: string[];
+            /**
+             * Fingerprint
+             * @description Send back with the erasure: a changed plan is refused.
+             */
+            fingerprint: string;
         };
         /**
          * PositionDraft
@@ -4918,6 +5225,11 @@ export interface components {
              */
             yours: boolean;
         };
+        /** Release */
+        Release: {
+            /** Reason */
+            reason: string;
+        };
         /**
          * Repository
          * @description One public repository, as GitHub reports it.
@@ -5186,10 +5498,23 @@ export interface components {
              */
             not_found: number;
             /**
+             * Discarded
+             * @description Found, but not kept: a record was removed (an erasure, a delete) while the pass ran. Not a fact about these candidates: run the pass again.
+             * @default 0
+             */
+            discarded: number;
+            /**
              * Stopped
              * @description Set when the pass ended early because the register stopped answering. The candidates after that point were not asked about and are in none of the counts, so the run is incomplete rather than finished: ask again when it is back.
              */
             stopped?: string | null;
+        };
+        /** ScopeBody */
+        ScopeBody: {
+            /** Candidate Ids */
+            candidate_ids?: string[];
+            /** Case Ids */
+            case_ids?: string[];
         };
         /** ScoreBreakdown */
         ScoreBreakdown: {
@@ -10175,6 +10500,203 @@ export interface operations {
                     "application/json": {
                         [key: string]: boolean;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_erasure_erasures_plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScopeBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_erasures_erasures_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErasureLine"][];
+                };
+            };
+        };
+    };
+    erase_erasures_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EraseBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErasedView"];
+                };
+            };
+            /** @description The plan changed: the body is the new plan. */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_holds_holds_get: {
+        parameters: {
+            query?: {
+                /** @description True: only active; false: only released. */
+                active?: boolean | null;
+                /** @description Only the active holds covering this record. */
+                candidate_id?: string | null;
+                /** @description Only the active holds covering this case. */
+                case_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HoldView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    place_hold_holds_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewHold"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HoldView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    release_hold_holds__hold_id__release_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                hold_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Release"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HoldView"];
                 };
             };
             /** @description Validation Error */

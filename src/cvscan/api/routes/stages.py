@@ -21,7 +21,7 @@ from ...models import ExtractedCV, IntegrityFlag, ScoreBreakdown
 from ...pdf import document_at, open_document
 from ...store import CaseNotFound
 from ...workflow.cases import Assignment, CaseRecord, CaseRole, Sight, Standing
-from ...workflow.independence import Exposure, ExposureKind, ExposureSource, IndependenceNote, notes
+from ...workflow.independence import Exposure, ExposureKind, ExposureSource, IndependenceNote, notes, notes_for
 from ...workflow.narrowing import NOT_NARROWED, Narrowing
 from ...workflow.stages import (
     AnswersRefused,
@@ -356,7 +356,7 @@ def _work(
                     late=one.role is CaseRole.EVALUATOR and first is None and _late(file, one.deadline, now),
                     replaces=one.replaces,
                     declared=one.user_id in record.declarations,
-                    independence=notes(record, one, exposures, first.submitted_at if first else None)
+                    independence=notes_for(record, one, exposures, first.submitted_at if first else None)
                     if one.role is CaseRole.EVALUATOR
                     else [],
                 )
@@ -393,7 +393,7 @@ def _work(
                     current=_view(current),
                     amended=len(versions) > 1,
                     versions=[_view(one) for one in versions],
-                    independence=notes(record, author, exposures, versions[0].submitted_at) if author else [],
+                    independence=notes_for(record, author, exposures, versions[0].submitted_at) if author else [],
                 )
             )
         evaluations.sort(key=lambda one: one.versions[0].submitted_at or "")

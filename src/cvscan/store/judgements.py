@@ -7,12 +7,15 @@ from collections.abc import Mapping
 from ..focus.models import FieldOfWork, Focus
 from ..research.models import stamp as research_stamp
 from .base import StoreBase
+from .generation import StaleWork, check
 
 
 class JudgementsMixin(StoreBase):
     """Remembering and reading field-of-work judgements."""
 
-    def remember_focus(self, candidate_id: str, focus: Focus, read_from: str = "") -> bool:
+    def remember_focus(
+        self, candidate_id: str, focus: Focus, read_from: str = "", *, started: int | None = None
+    ) -> bool:
         """Record what kind of work this candidate does. False when there is no such candidate.
 
         One row per candidate, replaced rather than versioned: unlike a research dossier, this is
@@ -22,6 +25,12 @@ class JudgementsMixin(StoreBase):
         """
         self._settled()
         with self.connect() as conn:
+            if started is not None:
+                conn.execute("BEGIN IMMEDIATE")
+                try:
+                    check(conn, started)
+                except StaleWork:
+                    return False
             changed = conn.execute(
                 "INSERT INTO focus (candidate_id, field, because, also_ai, read_from, decided_at) "
                 "SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM candidates WHERE id = ?) "

@@ -93,6 +93,34 @@ the stored schema; the store upgrades itself when opened, and the notes say when
     `saved_positions` and `documents` are rebuilt with a `unit_id` in their keys. All done when the
     store is opened, with existing rows install-wide. No schema version change.
 
+- **Erasure and legal holds** ([docs/erasure.md](docs/erasure.md)), the first part of the fifth step.
+  Admins only.
+  - **Erase on request** from a candidate's page or `cvscan erase`. A plan first: the records and
+    cases in scope, suggestions with reasons (same email) that count only when ticked, open cases to
+    end, conversations deleted with it, mentions elsewhere (reported, not changed), and the person's
+    files in folders cvscan does not own. Typed confirmation; a plan that changed meanwhile is
+    refused and shown again. Records hidden from the admin stop the web plan; the CLI completes it.
+    A record matching missed can be added by its id.
+  - Their records, files, research, interviews and conversations are deleted, and their cases
+    **minimised**: no candidate, no free text, no evidence; the scores, outcomes, dates and frozen
+    independence labels stay. A minimised case takes no change.
+  - **Legal holds** on a candidate or a case: every delete of what they cover is refused (409),
+    including a conversation that lists them, and a copy of the record and documents as they were is
+    kept until the hold is released.
+  - An **erasure journal** outside the database (`CVSCAN_ERASURE_JOURNAL`; a volume of its own in
+    compose) makes erasures survive crashes and restored backups: `cvscan erasures reapply`, also run
+    by the API before it serves (it refuses to start if it cannot) and daily. An erasure is never
+    run twice, so a CV sent again afterwards stays. Folder scans skip an erased CV and the person's
+    attached documents; uploads and `cvscan ingest --force` do not.
+  - Work started before an erasure (research, interviews, lookups, embeddings, chat answers) is
+    thrown away rather than written, and says so: 409 in the API with "run it again", and the
+    h-index pass counts it as `discarded`. Deleted rows are overwritten (`secure_delete`); managed
+    files nobody refers to are collected daily and by `cvscan erasures collect`.
+  - A **Holds & erasures** page under People.
+  - Schema: new tables `holds`, `hold_evidence`, `hold_evidence_documents`, `erasures` and
+    `suppressed`; new columns `cases.data_state`, `cases.minimised_at`, `cases.minimised_how` and
+    `assignments.frozen_independence`, added when the store is opened. No schema version change.
+
 - **Private conversations.** With accounts, each chat conversation is visible only to the person
   who started it, admins included ([docs/chat.md](docs/chat.md)). The ones from before accounts go
   to the first admin, and the account history says so. Without accounts nothing changes.
@@ -104,6 +132,12 @@ the stored schema; the store upgrades itself when opened, and the notes say when
   admin's.
 - Once accounts are on, a script that calls the API with `CVSCAN_API_TOKEN` must also send
   `X-Cvscan-Via: service`. Before accounts, nothing changes.
+- Docker compose now mounts a `cvscan-erasures` volume at `/erasures` for the erasure journal, and
+  the image sets `CVSCAN_ERASURE_JOURNAL=/erasures`: mount a volume there when running the image
+  without compose. Back it up apart from the database, and never restore an older copy over a newer
+  one. Outside Docker, the journal sits beside the database (`<database>-erasures`) unless
+  `CVSCAN_ERASURE_JOURNAL` says otherwise. To restore a backup, follow
+  [docs/erasure.md](docs/erasure.md#erasures-survive-restores-and-crashes).
 
 ### Security
 

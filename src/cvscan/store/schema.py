@@ -411,7 +411,12 @@ CREATE TABLE IF NOT EXISTS cases (
     opened_by           TEXT NOT NULL,
     opened_at           TEXT NOT NULL,
     closed_by           TEXT,
-    closed_at           TEXT
+    closed_at           TEXT,
+    -- identified, or minimised: no candidate, no free text, no evidence; terminal for the workflow.
+    -- `minimised_how`: request (an erasure) or retention.
+    data_state          TEXT NOT NULL DEFAULT 'identified',
+    minimised_at        TEXT,
+    minimised_how       TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_cases_candidate ON cases(candidate_id);
 
@@ -448,6 +453,9 @@ CREATE TABLE IF NOT EXISTS case_stages (
 -- A person's part in a case: coordinator (stage NULL: the whole case), or chair, evaluator or
 -- observer of one stage. Never deleted: a removal is recorded on the row. `replaces`: the assignment
 -- an evaluator added after the stage opened stands in for.
+-- `frozen_independence`: an evaluator's independence notes, frozen when the case is minimised and
+-- the exposures they were computed from go; NULL while they are computed live. (Commented here, not
+-- beside the column: SQLite's DROP COLUMN trips on a comment before a table's last column.)
 CREATE TABLE IF NOT EXISTS assignments (
     id            TEXT PRIMARY KEY,
     case_id       TEXT NOT NULL REFERENCES cases(id),
@@ -461,7 +469,8 @@ CREATE TABLE IF NOT EXISTS assignments (
     removed_by    TEXT,
     remove_reason TEXT,
     replaces      TEXT REFERENCES assignments(id),
-    replace_reason TEXT
+    replace_reason TEXT,
+    frozen_independence TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_assignments_case ON assignments(case_id);
 CREATE INDEX IF NOT EXISTS idx_assignments_user ON assignments(user_id);
@@ -641,6 +650,72 @@ CREATE TABLE IF NOT EXISTS stage_evidence_documents (
 );
 CREATE INDEX IF NOT EXISTS idx_stage_evidence_documents_digest ON stage_evidence_documents(digest);
 
+-- Legal holds (docs/design/hiring-workflow.md, "Step 5 design"). While a hold is active nothing it
+-- covers is deleted, by erasure, retention or any delete: a hold on a case covers the case and its
+-- candidate; a hold on a candidate covers their corpus data and every case about them. Several may
+-- cover one subject; each is released on its own. Never deleted while active.
+CREATE TABLE IF NOT EXISTS holds (
+    id             TEXT PRIMARY KEY,
+    kind           TEXT NOT NULL,
+    subject_id     TEXT NOT NULL,
+    reason         TEXT NOT NULL,
+    placed_by      TEXT,
+    placed_at      TEXT NOT NULL,
+    released_by    TEXT,
+    released_at    TEXT,
+    release_reason TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_holds_subject ON holds(kind, subject_id);
+
+-- What a hold preserved as it was placed: each covered candidate's record and documents, copied
+-- like a stage's evidence, so a rescore or re-ingest after the complaint changes nothing preserved.
+-- The CV itself is a document here too (its digest is the candidate's id).
+CREATE TABLE IF NOT EXISTS hold_evidence (
+    hold_id      TEXT NOT NULL REFERENCES holds(id),
+    candidate_id TEXT NOT NULL,
+    taken_at     TEXT NOT NULL,
+    record       TEXT NOT NULL,
+    PRIMARY KEY (hold_id, candidate_id)
+);
+CREATE TABLE IF NOT EXISTS hold_evidence_documents (
+    hold_id      TEXT NOT NULL REFERENCES holds(id),
+    candidate_id TEXT NOT NULL,
+    digest       TEXT NOT NULL,
+    filename     TEXT NOT NULL,
+    bytes        INTEGER NOT NULL,
+    kept         INTEGER NOT NULL,
+    PRIMARY KEY (hold_id, candidate_id, digest)
+);
+CREATE INDEX IF NOT EXISTS idx_hold_evidence_documents_digest ON hold_evidence_documents(digest);
+
+-- One row per erasure: who, when, on what request, and how much -- counts only, never a name, an
+-- id or a digest of what was erased. `files_pending`: managed files the collector still owes.
+CREATE TABLE IF NOT EXISTS erasures (
+    id                 TEXT PRIMARY KEY,
+    at                 TEXT NOT NULL,
+    actor_kind         TEXT NOT NULL,
+    actor_id           TEXT,
+    request_ref        TEXT NOT NULL DEFAULT '',
+    candidate_count    INTEGER NOT NULL,
+    case_count         INTEGER NOT NULL,
+    conversation_count INTEGER NOT NULL,
+    files_pending      INTEGER NOT NULL DEFAULT 0,
+    storage_pending    INTEGER NOT NULL DEFAULT 0,
+    -- A re-applied erasure that left what a legal hold now covers: the next replay after the
+    -- hold's release finishes it.
+    deferred           INTEGER NOT NULL DEFAULT 0
+);
+
+-- PDFs automatic ingest must not read again: a keyed hash (HMAC, the key kept beside the erasure
+-- journal, never here) of each erased CV's digest. Folder scans refuse them; an upload by staff is
+-- a deliberate new application and is not refused. Rebuilt from the journal after a restore.
+CREATE TABLE IF NOT EXISTS suppressed (
+    mac    TEXT PRIMARY KEY,
+    reason TEXT NOT NULL,
+    at     TEXT NOT NULL,
+    until  TEXT
+);
+
 CREATE INDEX IF NOT EXISTS idx_education_name ON education(display_name, candidate_id);
 CREATE INDEX IF NOT EXISTS idx_education_country ON education(country);
 CREATE INDEX IF NOT EXISTS idx_experience_employer ON experience(employer);
@@ -702,6 +777,7 @@ ADDED_COLUMNS: dict[str, dict[str, str]] = {
     "assignments": {
         "replaces": "replaces TEXT REFERENCES assignments(id)",
         "replace_reason": "replace_reason TEXT",
+        "frozen_independence": "frozen_independence TEXT",
     },
     "candidates": {
         "publications_count": "publications_count INTEGER",
@@ -723,6 +799,12 @@ ADDED_COLUMNS: dict[str, dict[str, str]] = {
     # carry '' and are treated as unjudged, because a judgement whose provenance the database
     # cannot show is one no reader here is entitled to trust.
     "focus": {"read_from": "read_from TEXT NOT NULL DEFAULT ''"},
+    # Step 5: a minimised case keeps no candidate, free text or evidence ("Step 5 design").
+    "cases": {
+        "data_state": "data_state TEXT NOT NULL DEFAULT 'identified'",
+        "minimised_at": "minimised_at TEXT",
+        "minimised_how": "minimised_how TEXT",
+    },
 }
 
 

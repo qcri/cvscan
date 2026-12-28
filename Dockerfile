@@ -32,6 +32,7 @@ FROM python:3.12-slim-bookworm AS runtime
 # visibly ephemeral rather than silently inside the image layer.
 ENV CVSCAN_DB=/data/cvscan.db \
     CVSCAN_CV_ROOT=/cvs \
+    CVSCAN_ERASURE_JOURNAL=/erasures \
     CVSCAN_API_HOST=0.0.0.0 \
     PATH=/app/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1
@@ -50,14 +51,14 @@ ARG UID=1000
 ARG GID=1000
 RUN groupadd --gid "$GID" cvscan \
  && useradd --uid "$UID" --gid "$GID" --create-home cvscan \
- && mkdir -p /data /cvs \
- && chown -R "$UID:$GID" /data /cvs
+ && mkdir -p /data /cvs /erasures \
+ && chown -R "$UID:$GID" /data /cvs /erasures && chmod 700 /erasures
 
 COPY --from=builder --chown=$UID:$GID /app /app
 
 WORKDIR /app
 USER cvscan
-VOLUME ["/data", "/cvs"]
+VOLUME ["/data", "/cvs", "/erasures"]
 # The REST API, which the web app in `web/` talks to.
 EXPOSE 8000
 

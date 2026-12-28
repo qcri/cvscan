@@ -19,6 +19,8 @@ from ..research.models import stamp as research_stamp
 from ..scholar.models import ScholarRecord
 from ..scholar.names import names_agree
 from .base import MAX_PARAMETERS, StoreBase, _chunked
+from .generation import StaleWork, check
+from .hold_check import refuse_if_held
 
 logger = logging.getLogger(__name__)
 
@@ -53,7 +55,7 @@ def _versioned(row: sqlite3.Row) -> Dossier | None:
 class DossiersMixin(StoreBase):
     """Research dossiers and looked-up publication records."""
 
-    def remember_research(self, candidate_id: str, dossier: Dossier) -> Dossier | None:
+    def remember_research(self, candidate_id: str, dossier: Dossier, *, started: int | None = None) -> Dossier | None:
         """Store a dossier as the next version for this candidate, and return it as stored.
 
         The version is allocated inside the insert -- `MAX(version) + 1` read in the same statement
@@ -70,6 +72,12 @@ class DossiersMixin(StoreBase):
         # by is the column.
         stored = dossier.model_copy(update={"candidate_id": candidate_id, "computed_at": research_stamp()})
         with self.connect() as conn:
+            if started is not None:
+                conn.execute("BEGIN IMMEDIATE")
+                try:
+                    check(conn, started)
+                except StaleWork:
+                    return None
             # The candidate is checked *inside* the insert, and by the write itself: with the
             # foreign key gone, a check in a separate statement leaves a window in which a delete
             # can land, and the row that followed would be a dossier about nobody -- unreachable
@@ -134,6 +142,8 @@ class DossiersMixin(StoreBase):
         """
         self._settled()
         with self.connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            refuse_if_held(conn, [candidate_id])
             deleted = conn.execute(
                 "DELETE FROM research WHERE candidate_id = ? AND version = ?", (candidate_id, version)
             ).rowcount
@@ -147,7 +157,9 @@ class DossiersMixin(StoreBase):
         logger.warning("stored publication record for %s names %r; ignored", candidate.id, record.name)
         return None
 
-    def remember_scholar(self, candidate_id: str, record: ScholarRecord) -> Candidate | None:
+    def remember_scholar(
+        self, candidate_id: str, record: ScholarRecord, *, started: int | None = None
+    ) -> Candidate | None:
         """Store what an author's public profile says, and apply it to the candidate.
 
         Both halves, because the surfaces read the materialized row rather than this table: a
@@ -164,9 +176,22 @@ class DossiersMixin(StoreBase):
         between that read and the rewrite and have its version thrown away.
         """
         self._settled()
-        if (known := self.get(candidate_id)) is None or not names_agree(known.cv.full_name, record.name):
-            return None
         with self.connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT doc FROM candidates WHERE id = ?", (candidate_id,)).fetchone()
+            if row is None:
+                # A lookup can outlive the candidate it was about: someone deletes or erases a CV
+                # halfway through a backfill. Nothing is kept about nobody.
+                return None
+            known = Candidate.model_validate_json(row["doc"])
+            # Against the record as it is under the lock: a re-extraction that corrected the name
+            # since the lookup began must be what the publication record is checked against.
+            if not names_agree(known.cv.full_name, record.name):
+                return None
+            try:
+                check(conn, started)
+            except StaleWork:
+                return None
             conn.execute(
                 "INSERT INTO scholar (candidate_id, orcid, name, h_index, works, citations, affiliation, "
                 "source, looked_up_at) VALUES (?,?,?,?,?,?,?,?,?) "
@@ -185,12 +210,7 @@ class DossiersMixin(StoreBase):
                     datetime.now(UTC).isoformat(),
                 ),
             )
-            row = conn.execute("SELECT doc FROM candidates WHERE id = ?", (candidate_id,)).fetchone()
-            if row is None:
-                # A lookup can outlive the candidate it was about: someone deletes a CV halfway
-                # through a backfill. The record stays -- re-ingesting that CV picks it up again.
-                return None
-            rebuilt = self.rescored(Candidate.model_validate_json(row["doc"]), scholar=record)
+            rebuilt = self.rescored(known, scholar=record)
             self._delete(conn, candidate_id)
             self._insert(conn, rebuilt)
         return rebuilt

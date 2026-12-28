@@ -207,6 +207,8 @@ def ingest_cmd(
             lookup_scholar=scholar_lookup(wanted=lookup_h_index, mailto=mailto),
             on_result=report,
             unit=unit_id,
+            # `--force` is how an operator reads a PDF erased on request again, deliberately.
+            read_erased=force,
         )
     not_filed = False
     if unit_id:

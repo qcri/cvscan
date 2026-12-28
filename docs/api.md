@@ -30,6 +30,7 @@ interactive docs at `/docs` and a schema at `/openapi.json`.
 | `POST /scholar/lookup` | Fill in the h-index of candidates whose Featured label hangs on one |
 | `GET /units/status`, `/units`, `/units/{id}/people`, `/unit-events`, … | [Units](units.md): turning them on, making and archiving units, grants, people, history |
 | `GET`/`POST /candidates/{id}/units`, `POST /candidates/{id}/units/{unit}/archive` | A candidate's records in your units; add them to a unit or refer them; archive a record |
+| `POST /erasures/plan`, `POST /erasures`, `GET /erasures`, `GET`/`POST /holds`, `POST /holds/{id}/release` | [Erasure and legal holds](erasure.md), admins only. A delete refused by a hold answers 409; a hold on something hidden from the admin is not listed and answers 403 to place or release |
 | `GET /capabilities` | Which of the optional features below this deployment has |
 | `GET /candidates/{id}/similar` | Candidates like this one, with the reasons |
 | `GET`/`POST`/`DELETE /embeddings` | How much of the corpus is embedded; embed the rest; forget it all |
@@ -127,6 +128,11 @@ of it up front, which is what a client should ask before offering somebody a but
 whether the Featured label is on (`featured`): when the positions file turns it off, no candidate
 is featured, `featured_only` matches nobody, and a client shows no badge, filter or "featured
 first". `GET /positions` carries each position's `featured_first`.
+
+Slow work that a removal overtook -- research, a virtual interview, an embedding pass, a chat
+answer, started before an erasure or a delete landed -- saves nothing and answers `409` with
+"The store changed while this ran ... run it again". It is not a `404`: the candidate it was about
+may still be there. The h-index pass reports such lookups as `discarded`.
 
 ### Authentication
 

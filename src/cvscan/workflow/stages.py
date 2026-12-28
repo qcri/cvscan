@@ -385,6 +385,18 @@ def _answer_problem(spec: ScaleField | ChoiceField | PassFailField | TextField, 
     return None
 
 
+def structured_answers(rules: Stage, answers: dict[str, Any]) -> dict[str, Any]:
+    """Only the answers a minimised case keeps: a scale point, a pass or fail, one of a choice's
+    options -- each valid for the field the stage's frozen form declares. Text, unknown fields and
+    anything malformed are dropped, never kept by default."""
+    fields = {spec.id: spec for spec in rules.form if not isinstance(spec, TextField)}
+    return {
+        key: value
+        for key, value in answers.items()
+        if (spec := fields.get(key)) is not None and _answer_problem(spec, value) is None
+    }
+
+
 def clean_answers(
     rules: Stage, answers: dict[str, Any], recommendation: str | None, *, complete: bool
 ) -> tuple[dict[str, Any], str | None]:
