@@ -27,6 +27,7 @@ from ..workflow.cases import (
 )
 from ..workflow.templates import FROZEN, TemplateDoc
 from .base import StoreBase
+from .records import note_activity
 from .units import UnitRefused
 
 
@@ -465,6 +466,19 @@ class WorkflowMixin(StoreBase):
             ).rowcount:
                 raise AssignmentRefused("The case is already closed.")
             _event(conn, case_id, actor, "case.closed", outcome=outcome)
+            # Activity on the candidate's record in the case's unit, or on every record of theirs for
+            # a case in no unit, and on their record outside units: retention counts from a case's
+            # closing, not from its opening.
+            closed = _now()
+            conn.execute(
+                "UPDATE candidate_units SET active_at = ? WHERE candidate_id = "
+                "(SELECT candidate_id FROM cases WHERE id = ?) AND ("
+                "(SELECT COALESCE(unit_id, '') FROM cases WHERE id = ?) IN ('', candidate_units.unit_id))",
+                (closed, case_id, case_id),
+            )
+            row = conn.execute("SELECT candidate_id FROM cases WHERE id = ?", (case_id,)).fetchone()
+            if row is not None and row["candidate_id"]:
+                note_activity(conn, row["candidate_id"], closed)
 
     def case_events(self, case_id: str) -> list[dict[str, Any]]:
         with self.connect() as conn:

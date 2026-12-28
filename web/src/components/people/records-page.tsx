@@ -26,7 +26,7 @@ function day(at: string | null | undefined) {
 
 /** A list that could not be read: said so, with a retry -- never shown as an empty list. With
  * `shown`, an earlier copy is still on screen below it, and is said to be possibly out of date. */
-function LoadFailed({
+export function LoadFailed({
   what,
   error,
   retry,
@@ -78,7 +78,7 @@ function ErasureState({
   return null;
 }
 
-function Rows({ count }: { count: number }) {
+export function Rows({ count }: { count: number }) {
   return (
     <div className="space-y-2">
       {Array.from({ length: count }, (_, index) => (

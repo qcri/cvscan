@@ -388,18 +388,21 @@ class UnitsMixin(StoreBase):
         if held is not None and held["archived_at"] is None:
             return False
         if held is None:
+            at = _now()
             conn.execute(
-                "INSERT INTO candidate_units (candidate_id, unit_id, how, position_ref, added_by, added_at) "
-                "VALUES (?,?,?,?,?,?)",
-                (candidate_id, unit_id, how.value, position_ref, actor.id, _now()),
+                "INSERT INTO candidate_units (candidate_id, unit_id, how, position_ref, added_by, added_at, active_at) "
+                "VALUES (?,?,?,?,?,?,?)",
+                (candidate_id, unit_id, how.value, position_ref, actor.id, at, at),
             )
             _event(conn, actor, "record.added", unit_id=unit_id, candidate_id=candidate_id, how=how.value)
         else:
             # Brought back as a new arrival: how and when it came now, which retention counts from.
+            # An expired record comes back the same way: a new arrival, with a fresh clock.
+            at = _now()
             conn.execute(
-                "UPDATE candidate_units SET archived_at = NULL, archived_by = NULL, how = ?, position_ref = ?, "
-                "added_by = ?, added_at = ? WHERE candidate_id = ? AND unit_id = ?",
-                (how.value, position_ref, actor.id, _now(), candidate_id, unit_id),
+                "UPDATE candidate_units SET archived_at = NULL, archived_by = NULL, expired_at = NULL, how = ?, "
+                "position_ref = ?, added_by = ?, added_at = ?, active_at = ? WHERE candidate_id = ? AND unit_id = ?",
+                (how.value, position_ref, actor.id, at, at, candidate_id, unit_id),
             )
             _event(conn, actor, "record.restored", unit_id=unit_id, candidate_id=candidate_id, how=how.value)
         return True
@@ -423,9 +426,11 @@ class UnitsMixin(StoreBase):
             ).fetchone()
             if case is not None:
                 raise UnitRefused(f"The unit has an open case for this candidate ({case['title']}): close it first.")
+            at = _now()
             conn.execute(
-                "UPDATE candidate_units SET archived_at = ?, archived_by = ? WHERE candidate_id = ? AND unit_id = ?",
-                (_now(), actor.id, candidate_id, unit_id),
+                "UPDATE candidate_units SET archived_at = ?, archived_by = ?, active_at = ? "
+                "WHERE candidate_id = ? AND unit_id = ?",
+                (at, actor.id, at, candidate_id, unit_id),
             )
             _event(conn, actor, "record.archived", unit_id=unit_id, candidate_id=candidate_id)
 
@@ -476,9 +481,9 @@ class UnitsMixin(StoreBase):
             at = _now()
             for candidate_id in ids:
                 conn.execute(
-                    "INSERT INTO candidate_units (candidate_id, unit_id, how, position_ref, added_by, added_at) "
-                    "VALUES (?,?,?,NULL,?,?)",
-                    (candidate_id, unit_id, RecordHow.MANUAL.value, actor.id, at),
+                    "INSERT INTO candidate_units (candidate_id, unit_id, how, position_ref, added_by, added_at, "
+                    "active_at) VALUES (?,?,?,NULL,?,?,?)",
+                    (candidate_id, unit_id, RecordHow.MANUAL.value, actor.id, at, at),
                 )
                 _event(
                     conn, actor, "record.added", unit_id=unit_id, candidate_id=candidate_id, how=RecordHow.MANUAL.value

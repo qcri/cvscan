@@ -121,6 +121,26 @@ the stored schema; the store upgrades itself when opened, and the notes say when
     `suppressed`; new columns `cases.data_state`, `cases.minimised_at`, `cases.minimised_how` and
     `assignments.frozen_independence`, added when the store is opened. No schema version change.
 
+- **Data retention** ([docs/retention.md](docs/retention.md)), the second part of the fifth step.
+  Admins only.
+  - Periods per install for candidate records, case content (minimised), case history (deleted),
+    research and interviews, conversations, events and logs, and how long backups are kept (the
+    erasure journal is pruned to it). Each is not set, keep, or a number of days; until one is set,
+    retention removes nothing. Case content cannot outlast case history.
+  - Never removed: anything on legal hold, a record or research of a candidate with an open case,
+    a candidate's CV while any record of theirs is left, a conversation listing someone on hold, and
+    anything with an unreadable date.
+  - A **Data retention** page under People: the periods, what they would remove before they are
+    saved, what is due now by kind and unit with what stays and why (counts, no names), **Run
+    now** (refused if the periods changed since), and past runs. Two admins saving at once: the
+    second is told and keeps their draft beside the first's. `cvscan retention show|set|preview|run [--dry-run]|runs`; the API runs it daily.
+  - Expired sign-in sessions and unused invites go a month after they lapse, accepted invites a
+    year after use, with no setting.
+  - Schema: new columns `candidate_units.active_at` (filled in from arrival or archiving) and
+    `candidate_units.expired_at`, and tables `record_activity` (filled in from documents and case
+    closings) and `retention_runs`, added when the store is opened. No
+    schema version change.
+
 - **Private conversations.** With accounts, each chat conversation is visible only to the person
   who started it, admins included ([docs/chat.md](docs/chat.md)). The ones from before accounts go
   to the first admin, and the account history says so. Without accounts nothing changes.
@@ -138,6 +158,9 @@ the stored schema; the store upgrades itself when opened, and the notes say when
   one. Outside Docker, the journal sits beside the database (`<database>-erasures`) unless
   `CVSCAN_ERASURE_JOURNAL` says otherwise. To restore a backup, follow
   [docs/erasure.md](docs/erasure.md#erasures-survive-restores-and-crashes).
+- Retention removes nothing until an admin sets a period (People → Data retention, or
+  `cvscan retention set`). The page shows what periods would remove before they are saved; once
+  saved, records whose latest activity is older than the period go at the next daily run.
 
 ### Security
 

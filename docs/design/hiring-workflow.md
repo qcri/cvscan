@@ -800,3 +800,45 @@ Holds, erasure and the machinery under both, as designed above, with these diffe
 - **Web.** Erase dialog (candidate page; case page when the record is already gone), hold controls on
   both pages, *Holds & erasures* under People, minimised-case notice. Suggestions keep their place
   when ticked; the confirm button waits for the re-planned scope.
+
+## Step 5b as built
+
+Retention as designed above, with these differences:
+
+- **Preview is counts only.** By kind and unit, with what stays and why; no names, so it shows an
+  admin nothing a narrowed admin could not see. It reads the policy and every count in one
+  snapshot, and works out which record is a candidate's last as the sweep will meet it. Unsaved
+  periods can be previewed (`POST /retention/preview`). *Run now* and a save carry the revision
+  they were made from and are refused if it changed.
+- **Each subject is re-checked in its own write transaction**, which also checks that the policy
+  is still the run's revision: a change stops the run, and what it removed until then stays
+  recorded (counts are written with each removal).
+- **Research is planned per candidate but removed by the row**, each row's date compared as a time;
+  unreadable rows stay and are reported even when other rows of the candidate's go. Bulk removals
+  compare with `julianday()`, so an offset or a malformed value never decides; events about a held
+  candidate stay.
+- **A candidate's last record waits for an open case about them in any unit**, since expiring it
+  takes their CV; a record that is not the last waits only for a case in its unit or in none.
+- **`backups` not set keeps the journal for good.** The design's 90-day default would drop entries
+  for an operator who never said how long they keep backups; an entry dropped too early lets a
+  restore undo an erasure. `events` does not touch the journal: only `backups` does.
+- **Activity is stored, never derived from rows retention deletes.** Unit records carry
+  `active_at`; a record outside units counts from the later of `ingested_at` (a rescore keeps it; a
+  re-ingest is a new arrival) and `record_activity.at`, set by a document added outside units and a
+  case about the candidate closing. Deriving it from cases would let deleting a case under
+  `case_history` make the record look years older.
+- **An expired unit record is also archived** (`archived_at` kept or set), so every reader that
+  shows live records already leaves it out; bringing it back clears both.
+- **Retention suppression lives in the database only** (`suppressed.until` = one `records` period),
+  not in the journal: after a restore the next run removes again what is past its period.
+- **Daily run**: claimed in `meta` (`retention.last_attempt`, `retention.last_success`) in a write
+  transaction; due 23 hours after the last success, retried an hour after an attempt that did not
+  finish. A running daily sweep refreshes its attempt with each removal, so a long run is not
+  taken for a dead one. While nothing is set, only the lapsed sign-ins and invites go.
+- **Sessions and invites** go a month after they lapse, accepted invites a year after use, whatever
+  the settings.
+- **Cleanup is owed until done.** Every removal writes a fresh `retention.cleanup_owed` token in its
+  transaction: deleted rows stay readable in the database file until a checkpoint, and some leave
+  managed files. Collection and settling clear it only if the token is unchanged; a file that cannot
+  be deleted, or a checkpoint a reader holds back, makes the run unfinished (its error says which),
+  and the API looks again within the hour.

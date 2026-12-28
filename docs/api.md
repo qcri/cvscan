@@ -31,6 +31,7 @@ interactive docs at `/docs` and a schema at `/openapi.json`.
 | `GET /units/status`, `/units`, `/units/{id}/people`, `/unit-events`, … | [Units](units.md): turning them on, making and archiving units, grants, people, history |
 | `GET`/`POST /candidates/{id}/units`, `POST /candidates/{id}/units/{unit}/archive` | A candidate's records in your units; add them to a unit or refer them; archive a record |
 | `POST /erasures/plan`, `POST /erasures`, `GET /erasures`, `GET`/`POST /holds`, `POST /holds/{id}/release` | [Erasure and legal holds](erasure.md), admins only. A delete refused by a hold answers 409; a hold on something hidden from the admin is not listed and answers 403 to place or release |
+| `GET`/`PUT /retention`, `GET`/`POST /retention/preview`, `POST /retention/run`, `GET /retention/runs` | [Data retention](retention.md), admins only. Counts, never names. `POST /retention/preview` says what unsaved periods would remove. A save and a run carry the `revision` they were made from and answer 409 if the periods changed since |
 | `GET /capabilities` | Which of the optional features below this deployment has |
 | `GET /candidates/{id}/similar` | Candidates like this one, with the reasons |
 | `GET`/`POST`/`DELETE /embeddings` | How much of the corpus is embedded; embed the rest; forget it all |

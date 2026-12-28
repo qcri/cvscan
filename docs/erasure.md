@@ -8,8 +8,8 @@ about a candidate is deleted until it is settled. cvscan does both, for admins:
 - A **legal hold** stops every deletion of what it covers, keeps a copy of it as it was when the hold
   was placed, and lasts until an admin releases it.
 
-Both need [accounts](accounts.md). Retention periods, after which data goes by itself, come in a
-later version. Until then nothing in cvscan is deleted on a schedule.
+Both need [accounts](accounts.md). [Retention periods](retention.md), after which data goes by
+itself, share the machinery below (minimising, the hold check, the file collector).
 
 What stays after an erasure is **pseudonymised, not anonymous**. A minimised case keeps the scores
 evaluators gave and the dates things happened, so someone who already knows who the case was about
@@ -136,6 +136,9 @@ tomorrow's folder scan must not bring the person back.
   3. Run `cvscan erasures reapply`. It exits non-zero, naming each erasure it could not apply, if
      any failed: fix the cause and run it again until it finishes cleanly.
   4. Serve.
+
+  Entries are kept for the `backups` [retention setting](retention.md) (how long you keep backups),
+  or for good while it is not set.
 
   **Back up the journal apart from the database, and never restore an older journal over a newer
   one**: the journal is what says what was erased since the backup was made. A journal that has

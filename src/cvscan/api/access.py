@@ -131,6 +131,13 @@ ROUTE_ACCESS: dict[tuple[str, str], Access] = {
     ("GET", "/holds"): Access.ADMIN,
     ("POST", "/holds"): Access.ADMIN,
     ("POST", "/holds/{hold_id}/release"): Access.ADMIN,
+    # Retention (docs/retention.md): admins and the service only.
+    ("GET", "/retention"): Access.ADMIN,
+    ("PUT", "/retention"): Access.ADMIN,
+    ("GET", "/retention/preview"): Access.ADMIN,
+    ("POST", "/retention/preview"): Access.ADMIN,
+    ("POST", "/retention/run"): Access.ADMIN,
+    ("GET", "/retention/runs"): Access.ADMIN,
     ("GET", "/units"): Access.PEOPLE,
     ("POST", "/units"): Access.ADMIN,
     ("PATCH", "/units/{unit_id}"): Access.ADMIN,

@@ -37,6 +37,8 @@ cvscan erase ID...       erase people on request; their cases are minimised -- s
                          erasure.md; also erasures list|reapply|collect
 cvscan hold place ...    a legal hold: nothing it covers can be deleted; also hold list,
                          hold release
+cvscan retention run     remove what retention periods have ended for -- see retention.md;
+                         also retention show|set|preview|runs, run --dry-run
 cvscan tags              every tag in use, with how many CVs carry it
 cvscan scholar           look up h-indexes by the ORCIDs written on the CVs
 cvscan chat              ask an agent about one or more CVs

@@ -285,5 +285,6 @@ whole database, such as the filter facets, still include everyone.
 
 - Deleting a candidate from the CV database does not remove their hiring cases, the copies their
   stages read, or what cvscan recorded showing them. To remove a person everywhere, an admin
-  [erases](erasure.md) them: their cases are minimised. Retention periods come in a later version.
+  [erases](erasure.md) them: their cases are minimised. After a [retention period](retention.md),
+  records, cases, research and conversations go by themselves.
 - Records of one person are matched by email only; there is no way yet to link records by hand.

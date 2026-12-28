@@ -39,6 +39,7 @@ from .routes import (
     meta,
     positions,
     research,
+    retention,
     scholar,
     similar,
     stages,
@@ -104,9 +105,10 @@ def _recover(store: Store) -> None:
 
 
 async def _housekeeping(store: Store) -> None:
-    """Daily, after the startup recovery: finish erasures a hold has deferred, and delete files the
-    database no longer refers to. Each step on its own: one failing does not stop the other, and a
-    failure is logged and retried within the hour, never allowed to stop the server."""
+    """Daily, after the startup recovery: finish erasures a hold has deferred, delete files the
+    database no longer refers to, and run retention when it is due. Each step on its own: one failing
+    does not stop the others, and a failure is logged and retried within the hour, never allowed to
+    stop the server."""
     first = True
     while True:
         failed = False
@@ -124,6 +126,15 @@ async def _housekeeping(store: Store) -> None:
             failed = failed or bool(collected.failed or collected.deferred)
         except Exception:
             logger.exception("settling erasures' pending files failed")
+            failed = True
+        try:
+            # Due once a day, claimed in the database: of several API processes, one runs it.
+            await asyncio.to_thread(store.retention_catch_up, actor=SERVICE_ACTOR)
+            # A run that stopped part way, here or in a process that died, is due again within the
+            # hour: looked at again soon, not tomorrow.
+            failed = failed or await asyncio.to_thread(store.retention_unfinished)
+        except Exception:
+            logger.exception("the retention run failed")
             failed = True
         await asyncio.sleep(HOUSEKEEPING_RETRY if failed else HOUSEKEEPING_EVERY)
 
@@ -277,6 +288,7 @@ app.include_router(stages.router)
 app.include_router(units.router)
 # Erasure and legal holds: likewise.
 app.include_router(erasures.router)
+app.include_router(retention.router)
 
 
 @app.exception_handler(StaleWork)
