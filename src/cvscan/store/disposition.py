@@ -191,6 +191,8 @@ NOT_CANDIDATE_DATA: dict[str, str] = {
     "users": "accounts (staff); retention of accounts is separate",
     "sessions": "sign-in sessions; expired ones are cleaned (5b)",
     "invites": "invitation links; unused expired ones are cleaned (5b)",
+    "identities": "staff accounts' single sign-on logins (5c); go when unlinked",
+    "sso_flows": "single sign-on attempts in progress: secrets for one sign-in, gone within ten minutes",
     "account_events": "account history",
     "templates": "institution procedure; never rewritten for one person",
     "template_versions": "institution procedure, frozen",

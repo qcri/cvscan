@@ -10,7 +10,6 @@ import sqlite3
 from pathlib import Path
 
 from ..scoring import Scorer
-from .accounts import AccountsMixin
 from .candidates import CandidatesMixin
 from .chats import ChatsMixin
 from .documents import DocumentsMixin
@@ -19,6 +18,7 @@ from .erasure import ErasureMixin
 from .errors import StoreNotFound, StoreUnusable
 from .evidence import EvidenceMixin
 from .holds import HoldsMixin
+from .identities import IdentitiesMixin
 from .interviews import InterviewsMixin
 from .judgements import JudgementsMixin
 from .maintenance import MaintenanceMixin
@@ -47,7 +47,7 @@ class Store(
     TagsMixin,
     ChatsMixin,
     PositionsMixin,
-    AccountsMixin,
+    IdentitiesMixin,
     WorkflowMixin,
     StagesMixin,
     UnitsMixin,

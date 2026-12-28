@@ -106,6 +106,14 @@ ROUTE_ACCESS: dict[tuple[str, str], Access] = {
     ("GET", "/health"): Access.PUBLIC,
     ("GET", "/auth/status"): Access.PUBLIC,
     ("POST", "/auth/signin"): Access.PUBLIC,
+    # Single sign-on: starting is open (linking checks for a person inside), finishing is proved by
+    # the attempt's state and the browser binding. Linked logins are a person's own, or an admin's.
+    ("POST", "/auth/sso/start"): Access.PUBLIC,
+    ("POST", "/auth/sso/finish"): Access.PUBLIC,
+    ("GET", "/me/sso"): Access.SIGNED_IN,
+    ("DELETE", "/me/sso/{identity_id}"): Access.SIGNED_IN,
+    ("GET", "/identities"): Access.ADMIN,
+    ("DELETE", "/users/{user_id}/identities/{identity_id}"): Access.ADMIN,
     ("GET", "/invites/{token}"): Access.PUBLIC,
     ("POST", "/invites/{token}/accept"): Access.PUBLIC,
     ("POST", "/auth/signout"): Access.SIGNED_IN,

@@ -92,6 +92,14 @@ x-common: &common
     # `required` once personal accounts are set up (docs/accounts.md): a database with no accounts
     # -- a restore from before them, a wrong volume -- is then refused instead of served openly.
     CVSCAN_ACCOUNTS: ${CVSCAN_ACCOUNTS:-}
+    # Single sign-on with an OpenID Connect provider (docs/accounts.md, "Single sign-on"). All of
+    # issuer, client id, secret and public URL, or none.
+    CVSCAN_OIDC_ISSUER: ${CVSCAN_OIDC_ISSUER:-}
+    CVSCAN_OIDC_CLIENT_ID: ${CVSCAN_OIDC_CLIENT_ID:-}
+    CVSCAN_OIDC_CLIENT_SECRET: ${CVSCAN_OIDC_CLIENT_SECRET:-}
+    CVSCAN_OIDC_CLIENT_SECRET_FILE: ${CVSCAN_OIDC_CLIENT_SECRET_FILE:-}
+    CVSCAN_OIDC_LABEL: ${CVSCAN_OIDC_LABEL:-}
+    CVSCAN_PUBLIC_URL: ${CVSCAN_PUBLIC_URL:-}
     # Your own tables, as paths inside the container (CVSCAN_CONFIG_DIR is mounted at /config): the
     # university ranking table -- cvscan ships none, published rankings are licensed -- and the
     # top-employer table behind the Featured label.

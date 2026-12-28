@@ -42,6 +42,7 @@ from .routes import (
     retention,
     scholar,
     similar,
+    sso,
     stages,
     tags,
     templates,
@@ -280,6 +281,7 @@ for module in (views, words, positions, export):
     app.include_router(declare(module.router, Access.STAFF))
 # Account routes declare their access one by one in `cvscan.api.access.ROUTE_ACCESS`.
 app.include_router(accounts.router)
+app.include_router(sso.router)
 # Hiring workflow routes: likewise declared one by one.
 app.include_router(templates.router)
 app.include_router(cases.router)

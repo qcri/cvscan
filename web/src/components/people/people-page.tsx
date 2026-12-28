@@ -5,6 +5,16 @@ import { Check, Copy, LoaderCircle, MoreHorizontal, Trash2 } from "lucide-react"
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,6 +57,7 @@ import { useSession, useUnits } from "@/lib/queries";
 
 type Role = components["schemas"]["AccountRole"];
 type User = components["schemas"]["User"];
+type LinkedLogin = components["schemas"]["LinkedLogin"];
 type AccountEvent = components["schemas"]["AccountEvent"];
 
 const ROLES: { value: Role; label: string; hint: string }[] = [
@@ -445,6 +456,33 @@ function Accounts({ admin, onMade }: { admin: boolean; onMade: (link: MadeLink) 
     },
     onError: (error) => toast.error(error.message),
   });
+  // Who has a single sign-on login linked: an admin's to see (the provider's emails are personal).
+  const logins = useQuery({
+    queryKey: ["identities"],
+    enabled: admin,
+    queryFn: async () => unwrap(await api.GET("/identities")),
+  });
+  const loginOf = new Map((logins.data ?? []).map((login) => [login.user_id, login]));
+  const [unlinking, setUnlinking] = useState<{ user: User; login: LinkedLogin } | null>(null);
+  const unlink = useMutation({
+    mutationFn: async (input: { user: User; login: LinkedLogin }) =>
+      unwrap(
+        await api.DELETE("/users/{user_id}/identities/{identity_id}", {
+          params: { path: { user_id: input.user.id, identity_id: input.login.id } },
+        }),
+      ),
+    onSuccess: (_, input) => {
+      setUnlinking(null);
+      toast.success(`${input.user.name}: single sign-on unlinked. Their sessions have ended.`);
+      void client.invalidateQueries({ queryKey: ["identities"] });
+      void client.invalidateQueries({ queryKey: ["me", "sso"] });
+      void client.invalidateQueries({ queryKey: ["account-events"] });
+    },
+    onError: (error) => {
+      setUnlinking(null);
+      toast.error(error.message);
+    },
+  });
   const columns = admin ? 6 : 4;
 
   return (
@@ -478,6 +516,19 @@ function Accounts({ admin, onMade }: { admin: boolean; onMade: (link: MadeLink) 
                   {user.name}
                   {user.id === me?.id && (
                     <span className="ml-1.5 text-xs text-muted-foreground">(you)</span>
+                  )}
+                  {loginOf.has(user.id) && (
+                    <Badge
+                      variant="outline"
+                      className="ml-1.5 align-middle text-[11px] font-normal"
+                      title={
+                        loginOf.get(user.id)?.email
+                          ? `Single sign-on: ${loginOf.get(user.id)?.email}`
+                          : "Single sign-on linked"
+                      }
+                    >
+                      SSO
+                    </Badge>
                   )}
                   {/* On a phone the email column is hidden, so the address goes under the name. */}
                   <span className="block text-xs font-normal break-all text-muted-foreground sm:hidden">
@@ -534,6 +585,13 @@ function Accounts({ admin, onMade }: { admin: boolean; onMade: (link: MadeLink) 
                         >
                           Make password reset link
                         </DropdownMenuItem>
+                        {loginOf.has(user.id) && (
+                          <DropdownMenuItem
+                            onSelect={() => setUnlinking({ user, login: loginOf.get(user.id)! })}
+                          >
+                            Unlink single sign-on…
+                          </DropdownMenuItem>
+                        )}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
@@ -550,6 +608,37 @@ function Accounts({ admin, onMade }: { admin: boolean; onMade: (link: MadeLink) 
         </p>
       )}
       {admin && <EditDialog user={editing} onClose={() => setEditing(null)} />}
+      <AlertDialog open={unlinking !== null} onOpenChange={(open) => !open && setUnlinking(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Unlink {unlinking?.user.name}&apos;s single sign-on?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {unlinking?.login.email
+                ? `The login ${unlinking.login.email} will no longer sign in to this account. `
+                : "Their provider login will no longer sign in to this account. "}
+              They are signed out everywhere. If they have no password, they will need a reset link
+              to sign in again.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={unlink.isPending}
+              onClick={(event) => {
+                event.preventDefault();
+                if (unlinking) unlink.mutate(unlinking);
+              }}
+            >
+              {unlink.isPending && (
+                <LoaderCircle className="animate-spin" data-icon="inline-start" />
+              )}
+              Unlink and sign out
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 }
@@ -565,6 +654,14 @@ const ACTIONS: Record<string, string> = {
   "reset.used": "Password reset with a link",
   "reset.withdrawn": "Reset link withdrawn",
   "chats.adopted": "Took over the shared conversations",
+  "identity.linked": "Single sign-on linked",
+  "identity.unlinked": "Single sign-on unlinked",
+};
+
+const LINKED_VIA: Record<string, string> = {
+  account: "from their account page",
+  invite: "on joining with an invite link",
+  reset: "with a reset link",
 };
 
 function describe(event: AccountEvent): string {
@@ -587,6 +684,10 @@ function describe(event: AccountEvent): string {
     case "invite.withdrawn":
     case "reset.withdrawn":
       return String(detail.email ?? "");
+    case "identity.linked":
+      return LINKED_VIA[String(detail.via)] ?? "";
+    case "reset.used":
+      return detail.sso ? "by linking single sign-on; password unchanged" : "";
     case "chats.adopted": {
       const count = Number(detail.conversations);
       return `${count} ${count === 1 ? "conversation" : "conversations"} from before accounts, now private to them`;
@@ -638,7 +739,9 @@ function History() {
                 </TableCell>
                 <TableCell className="align-top max-sm:hidden">{actorName(event)}</TableCell>
                 <TableCell className="align-top max-sm:whitespace-normal">
-                  {ACTIONS[event.action] ?? event.action}
+                  {event.action === "reset.used" && (event.detail as Record<string, unknown>).sso
+                    ? "Reset link used"
+                    : (ACTIONS[event.action] ?? event.action)}
                   {/* On a phone the other columns are hidden, so who and whom go under it. */}
                   <span className="block text-xs text-muted-foreground sm:hidden">
                     By {actorName(event)}

@@ -6,30 +6,24 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { OrDivider, SsoButton } from "@/components/sso-button";
+import { safeNext, ssoMessage } from "@/lib/sso";
+
+export { safeNext };
 
 /**
- * Only a place on this site, so a crafted link cannot send someone elsewhere after signing in.
- * Parsed the way the browser will parse it, against this origin; anything with control characters
- * or a backslash (which URL parsing drops or turns into "/") is refused outright.
+ * `accounts`: sign in with an email and a password of one's own, not the deployment's shared one.
+ * `sso`: with accounts, the single sign-on provider's name, offered first.
  */
-export function safeNext(next: string | null, origin: string): string {
-  if (!next || !next.startsWith("/") || /[\u0000-\u001f\u007f\\]/.test(next)) return "/";
-  let url: URL;
-  try {
-    url = new URL(next, origin);
-  } catch {
-    return "/";
-  }
-  if (url.origin !== new URL(origin).origin) return "/";
-  // Dot segments can collapse into "//host" ("/a/..//evil.example"), which the router would
-  // read as another site: what is returned must itself be a plain path.
-  if (url.pathname.startsWith("//") || url.pathname.startsWith("/\\")) return "/";
-  return url.pathname + url.search + url.hash;
-}
-
-/** `accounts`: sign in with an email and a password of one's own, not the deployment's shared one. */
-export function SignInForm({ accounts = false }: { accounts?: boolean }) {
+export function SignInForm({
+  accounts = false,
+  sso = null,
+}: {
+  accounts?: boolean;
+  sso?: string | null;
+}) {
   const params = useSearchParams();
+  const ssoProblem = accounts ? ssoMessage(params.get("sso")) : null;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -64,7 +58,21 @@ export function SignInForm({ accounts = false }: { accounts?: boolean }) {
       onSubmit={submit}
       className="space-y-4 rounded-xl border bg-card p-5 shadow-[0_1px_2px_rgb(15_30_60/0.04)]"
     >
-      {params.get("expired") === "1" && !error && (
+      {ssoProblem && !error && (
+        <p
+          role="alert"
+          className="rounded-md bg-destructive/10 px-3 py-2 text-[13px] text-destructive"
+        >
+          {ssoProblem}
+        </p>
+      )}
+      {accounts && sso && (
+        <>
+          <SsoButton label={sso} purpose="signin" next={params.get("next")} variant="default" />
+          <OrDivider text="or with your email" />
+        </>
+      )}
+      {params.get("expired") === "1" && !error && !ssoProblem && (
         <p
           className="rounded-md bg-muted px-3 py-2 text-[13px] text-muted-foreground"
           role="status"
@@ -79,7 +87,7 @@ export function SignInForm({ accounts = false }: { accounts?: boolean }) {
             id="email"
             type="email"
             autoComplete="username"
-            autoFocus
+            autoFocus={!sso}
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
@@ -109,6 +117,7 @@ export function SignInForm({ accounts = false }: { accounts?: boolean }) {
       </div>
       <Button
         type="submit"
+        variant={accounts && sso ? "outline" : "default"}
         className="h-9 w-full"
         disabled={busy || !password || (accounts && !email)}
       >

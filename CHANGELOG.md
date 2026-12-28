@@ -141,6 +141,21 @@ the stored schema; the store upgrades itself when opened, and the notes say when
     closings) and `retention_runs`, added when the store is opened. No
     schema version change.
 
+- **Single sign-on** ([docs/accounts.md](docs/accounts.md#single-sign-on)), the third part of the
+  fifth step. Sign in with any OpenID Connect provider (Entra ID, Google, Okta, Keycloak and
+  others), set up with `CVSCAN_OIDC_ISSUER`, `CVSCAN_OIDC_CLIENT_ID`, `CVSCAN_OIDC_CLIENT_SECRET` (or
+  `_FILE`), `CVSCAN_OIDC_LABEL` and `CVSCAN_PUBLIC_URL`.
+  - It is an extra way into an existing account and never makes one by itself. A login is linked
+    from Your account, by joining with an invite link, or with a reset link. An email is never
+    matched, and group claims grant nothing.
+  - Authorization code flow with PKCE, state and nonce. The ID token's signature, issuer, audience,
+    expiry and nonce are all checked. An attempt works once, from the browser that started it.
+  - Pages: *Continue with …* on the sign-in, invite and reset pages; a Single sign-on panel on Your
+    account; an SSO mark and *Unlink single sign-on* for admins on People. The history records
+    links and unlinks.
+  - Schema: new tables `identities` and `sso_flows`, added when the store is opened. No schema
+    version change.
+
 - **Private conversations.** With accounts, each chat conversation is visible only to the person
   who started it, admins included ([docs/chat.md](docs/chat.md)). The ones from before accounts go
   to the first admin, and the account history says so. Without accounts nothing changes.

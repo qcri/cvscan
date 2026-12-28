@@ -58,7 +58,7 @@ KIND_LABELS: dict[str, str] = {
     "chat": "Conversations",
     "chats": "Conversations",
     "events": "Events, released holds and skipped files",
-    "sessions": "Expired sign-in sessions",
+    "sessions": "Expired sign-in sessions and unfinished single sign-on attempts",
     "invites": "Lapsed or long-used invites",
     "suppressed": "Kept-out entries that ran out",
     "journal": "Erasure journal entries older than your backups",
@@ -882,6 +882,9 @@ def _bulk_statements(policy: Policy, now: datetime) -> list[tuple[str, str, tupl
     lapsed = (now - LAPSED).timestamp()
     statements: list[tuple[str, str, tuple[float, ...]]] = [
         ("sessions", f"sessions WHERE {_before('expires_at')}", (lapsed,)),
+        # Single sign-on attempts nobody came back from: ten minutes to live, and each new attempt
+        # clears the lapsed ones, so this only catches the last few before a quiet spell.
+        ("sessions", f"sso_flows WHERE {_before('expires_at')}", (now.timestamp(),)),
         ("invites", f"invites WHERE used_at IS NULL AND {_before('expires_at')}", (lapsed,)),
         ("invites", f"invites WHERE used_at IS NOT NULL AND {_before('used_at')}", ((now - USED_INVITE).timestamp(),)),
         ("suppressed", f"suppressed WHERE until IS NOT NULL AND {_before('until')}", (now.timestamp(),)),

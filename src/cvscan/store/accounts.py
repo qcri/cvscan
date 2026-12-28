@@ -110,7 +110,9 @@ class AccountsMixin(StoreBase):
             raise EmailTaken(email) from exc
 
     @staticmethod
-    def _insert_user(conn: sqlite3.Connection, email: str, name: str, role: AccountRole, password_hash: str) -> User:
+    def _insert_user(
+        conn: sqlite3.Connection, email: str, name: str, role: AccountRole, password_hash: str | None
+    ) -> User:
         user_id = uuid.uuid4().hex
         conn.execute(
             "INSERT INTO users (id, email, name, role, active, password_hash, created_at) VALUES (?,?,?,?,1,?,?)",
@@ -213,23 +215,30 @@ class AccountsMixin(StoreBase):
         """Open a session for an active account. False if it is switched off, or -- with
         `password_hash` -- if its password changed since the caller checked it, so a sign-in racing
         a reset cannot come out holding a session the reset meant to end."""
-        now = _now()
         with self.connect() as conn:
-            conn.execute("DELETE FROM sessions WHERE expires_at <= ?", (now.isoformat(),))
-            return bool(
-                conn.execute(
-                    "INSERT INTO sessions (token_hash, user_id, created_at, expires_at) "
-                    "SELECT ?, id, ?, ? FROM users WHERE id = ? AND active = 1 AND (? IS NULL OR password_hash = ?)",
-                    (
-                        token_digest(token),
-                        now.isoformat(),
-                        (now + timedelta(days=SESSION_DAYS)).isoformat(),
-                        user_id,
-                        password_hash,
-                        password_hash,
-                    ),
-                ).rowcount
-            )
+            return self._insert_session(conn, user_id, token, password_hash=password_hash)
+
+    @staticmethod
+    def _insert_session(
+        conn: sqlite3.Connection, user_id: str, token: str, *, password_hash: str | None = None
+    ) -> bool:
+        """`open_session` inside the caller's transaction."""
+        now = _now()
+        conn.execute("DELETE FROM sessions WHERE expires_at <= ?", (now.isoformat(),))
+        return bool(
+            conn.execute(
+                "INSERT INTO sessions (token_hash, user_id, created_at, expires_at) "
+                "SELECT ?, id, ?, ? FROM users WHERE id = ? AND active = 1 AND (? IS NULL OR password_hash = ?)",
+                (
+                    token_digest(token),
+                    now.isoformat(),
+                    (now + timedelta(days=SESSION_DAYS)).isoformat(),
+                    user_id,
+                    password_hash,
+                    password_hash,
+                ),
+            ).rowcount
+        )
 
     def session_user(self, token: str) -> User | None:
         """The active account a session token stands for, or None if it is unknown, expired or switched off."""
@@ -401,52 +410,55 @@ class AccountsMixin(StoreBase):
                 conn.execute("UPDATE invites SET used_at = ? WHERE id = ?", (_now().isoformat(), row["id"]))
                 _record(conn, Actor("invite", row["user_id"]), "reset.used", row["user_id"], link=row["id"])
                 return _user(conn.execute("SELECT * FROM users WHERE id = ?", (row["user_id"],)).fetchone())
-            if not conn.execute("SELECT 1 FROM users WHERE role = 'admin' AND active = 1").fetchone():
-                # Only `cvscan admin create` makes the first account, so an install never switches
-                # to accounts with nobody able to manage them.
-                raise NoAdmin()
-            try:
-                user = self._insert_user(conn, row["email"], name or "", AccountRole(row["role"]), password_hash)
-            except sqlite3.IntegrityError as exc:
-                raise EmailTaken(row["email"]) from exc
-            conn.execute("UPDATE invites SET used_at = ? WHERE id = ?", (_now().isoformat(), row["id"]))
-            _record(
-                conn,
-                Actor("invite", user.id),
-                "user.created",
-                user.id,
-                email=user.email,
-                name=user.name,
-                role=user.role.value,
-                invite=row["id"],
+            return self._join_by_invite(conn, row, name or "", password_hash)
+
+    def _join_by_invite(self, conn: sqlite3.Connection, row: sqlite3.Row, name: str, password_hash: str | None) -> User:
+        """Make the account an unused invite row stands for, inside the caller's write transaction,
+        and mark the invite used. `password_hash` None makes an account that signs in by SSO only."""
+        if not conn.execute("SELECT 1 FROM users WHERE role = 'admin' AND active = 1").fetchone():
+            # Only `cvscan admin create` makes the first account, so an install never switches
+            # to accounts with nobody able to manage them.
+            raise NoAdmin()
+        try:
+            user = self._insert_user(conn, row["email"], name, AccountRole(row["role"]), password_hash)
+        except sqlite3.IntegrityError as exc:
+            raise EmailTaken(row["email"]) from exc
+        conn.execute("UPDATE invites SET used_at = ? WHERE id = ?", (_now().isoformat(), row["id"]))
+        _record(
+            conn,
+            Actor("invite", user.id),
+            "user.created",
+            user.id,
+            email=user.email,
+            name=user.name,
+            role=user.role.value,
+            invite=row["id"],
+        )
+        # Joins the unit the invite named, if it is still live: an account is still made for
+        # an invite into a unit archived since, only without the unit.
+        if (
+            row["unit_id"]
+            and conn.execute("SELECT 1 FROM units WHERE id = ? AND archived_at IS NULL", (row["unit_id"],)).fetchone()
+        ):
+            conn.execute(
+                "INSERT INTO unit_members (unit_id, user_id, added_by, added_at) VALUES (?,?,?,?) "
+                "ON CONFLICT DO NOTHING",
+                (row["unit_id"], user.id, None, _now().isoformat()),
             )
-            # Joins the unit the invite named, if it is still live: an account is still made for
-            # an invite into a unit archived since, only without the unit.
-            if (
-                row["unit_id"]
-                and conn.execute(
-                    "SELECT 1 FROM units WHERE id = ? AND archived_at IS NULL", (row["unit_id"],)
-                ).fetchone()
-            ):
-                conn.execute(
-                    "INSERT INTO unit_members (unit_id, user_id, added_by, added_at) VALUES (?,?,?,?) "
-                    "ON CONFLICT DO NOTHING",
-                    (row["unit_id"], user.id, None, _now().isoformat()),
-                )
-                conn.execute(
-                    "INSERT INTO unit_events (at, actor_kind, actor_id, action, unit_id, user_id, detail) "
-                    "VALUES (?,?,?,?,?,?,?)",
-                    (
-                        _now().isoformat(),
-                        "invite",
-                        user.id,
-                        "member.added",
-                        row["unit_id"],
-                        user.id,
-                        json.dumps({"invite": row["id"]}),
-                    ),
-                )
-            return user
+            conn.execute(
+                "INSERT INTO unit_events (at, actor_kind, actor_id, action, unit_id, user_id, detail) "
+                "VALUES (?,?,?,?,?,?,?)",
+                (
+                    _now().isoformat(),
+                    "invite",
+                    user.id,
+                    "member.added",
+                    row["unit_id"],
+                    user.id,
+                    json.dumps({"invite": row["id"]}),
+                ),
+            )
+        return user
 
     # History
 

@@ -1,14 +1,15 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { SignInForm } from "@/components/signin-form";
-import { accountsOn } from "@/lib/server/accounts";
+import { accountsOn, ssoLabel } from "@/lib/server/accounts";
 
 export const metadata = { title: "Sign in · cvscan" };
 
 /** Which form: asked of the API per request, since creating the first admin switches it. */
 async function Form() {
   await connection();
-  return <SignInForm accounts={await accountsOn()} />;
+  const accounts = await accountsOn();
+  return <SignInForm accounts={accounts} sso={accounts ? await ssoLabel() : null} />;
 }
 
 export default function SignInPage() {

@@ -22,6 +22,7 @@ from .chats import EVERYONE
 from .core import Store
 from .documents import MOST_A_CV_CAN_BE
 from .errors import ProfilesMismatch, StoreError, StoreNotFound, StoreUnusable, StoreUpgradePending
+from .identities import Flow, SsoRefused
 from .positions import LabelTaken
 from .records import Attachment, ChatMessage, ChatSession, Facets, InterviewSummary
 from .schema import (
@@ -57,11 +58,13 @@ __all__ = [
     "ChatSession",
     "EmailTaken",
     "Facets",
+    "Flow",
     "InterviewSummary",
     "LabelTaken",
     "LastAdmin",
     "NoAdmin",
     "ProfilesMismatch",
+    "SsoRefused",
     "Store",
     "StoreError",
     "StoreNotFound",
