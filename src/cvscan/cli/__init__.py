@@ -27,6 +27,7 @@ from .erasure import erase_command, erasures_app, hold_app
 from .ingest import documents_command, ingest_cmd, profile_command
 from .positions import app as position_app
 from .research import interview_command, research_command, similar_command
+from .retention import retention_app
 from .scoring import focus_command, rescore_cmd, review, scholar_command
 from .serve import serve_command
 from .units import app as units_app
@@ -76,5 +77,7 @@ app.add_typer(units_app, name="units")
 # `cvscan erasures list|reapply|collect` and `cvscan hold list|place|release`: docs/erasure.md.
 app.add_typer(erasures_app, name="erasures")
 app.add_typer(hold_app, name="hold")
+# `cvscan retention show|set|preview|run|runs`: docs/retention.md.
+app.add_typer(retention_app, name="retention")
 
 __all__ = ["app"]

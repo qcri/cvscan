@@ -43,6 +43,7 @@ CORPUS_ROWS: dict[str, str] = {
     "tags": "every unit's tags, and install-wide ones",
     "documents": "every unit's document rows (managed copies go to the collector)",
     "candidate_units": "every unit record, with how it arrived and who added it",
+    "record_activity": "when their record outside units was last active",
     "chat_sessions": "conversations whose candidate list includes them",
     "chat_messages": "their messages (cascade)",
     "chat_claims": "a running turn's claim on them (cascade); the turn discards its answer",
@@ -198,6 +199,7 @@ NOT_CANDIDATE_DATA: dict[str, str] = {
     "unit_members": "who belongs to a unit",
     "unit_grants": "who may see a unit",
     "erasures": "counts only, no identifiers",
+    "retention_runs": "counts only, no identifiers",
     "suppressed": "keyed hashes: unreadable without the journal key, which is not in the database",
     "hold_evidence": "an active hold refuses the erasure; a released hold's copies were deleted",
     "hold_evidence_documents": "as hold_evidence",
@@ -341,7 +343,17 @@ def remove_corpus(conn: sqlite3.Connection, candidate_id: str, *, spare_held: bo
         conn.execute("DELETE FROM chat_sessions WHERE id = ?", (session,))
     conn.execute("DELETE FROM candidates WHERE id = ?", (candidate_id,))
     conn.execute("DELETE FROM candidates_fts WHERE candidate_id = ?", (candidate_id,))
-    for table in ("scholar", "research", "interviews", "focus", "embeddings", "tags", "documents", "candidate_units"):
+    for table in (
+        "scholar",
+        "research",
+        "interviews",
+        "focus",
+        "embeddings",
+        "tags",
+        "documents",
+        "candidate_units",
+        "record_activity",
+    ):
         conn.execute(f"DELETE FROM {table} WHERE candidate_id = ?", (candidate_id,))
     for row in conn.execute(
         "SELECT id, action, detail FROM unit_events WHERE candidate_id = ?", (candidate_id,)

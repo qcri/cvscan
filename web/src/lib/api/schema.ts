@@ -2116,6 +2116,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The retention periods */
+        get: operations["get_policy_retention_get"];
+        /** Set the retention periods (all of them) */
+        put: operations["put_policy_retention_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/retention/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a run now would remove, and what stays and why (counts) */
+        get: operations["preview_retention_preview_get"];
+        put?: never;
+        /** What these periods would remove if saved (counts); nothing is saved */
+        post: operations["propose_retention_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/retention/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run the sweep now */
+        post: operations["run_retention_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/retention/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Past runs, newest first (counts only) */
+        get: operations["runs_retention_runs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4075,6 +4145,26 @@ export interface components {
             /** Last Active */
             last_active?: string | null;
         };
+        /** GroupView */
+        GroupView: {
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Unit Id */
+            unit_id: string | null;
+            /** Unit Name */
+            unit_name: string | null;
+            /** Due */
+            due: number;
+            /**
+             * Protected
+             * @description Due, but staying: how many, by why.
+             */
+            protected: {
+                [key: string]: number;
+            };
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -4850,6 +4940,33 @@ export interface components {
              */
             fingerprint: string;
         };
+        /** PolicyBody */
+        PolicyBody: {
+            /**
+             * Periods
+             * @description Every setting; one left out is not set.
+             */
+            periods: {
+                [key: string]: number | "keep" | null;
+            };
+            /**
+             * Revision
+             * @description The revision the change was made from: refused (409) if another admin saved since.
+             */
+            revision?: number | null;
+        };
+        /** PolicyView */
+        PolicyView: {
+            /** Revision */
+            revision: number;
+            /**
+             * Set Up
+             * @description False until a period is set: retention removes nothing.
+             */
+            set_up: boolean;
+            /** Settings */
+            settings: components["schemas"]["SettingView"][];
+        };
         /**
          * PositionDraft
          * @description A position read from a job advert. Nothing is applied or saved until the client says so.
@@ -4938,6 +5055,14 @@ export interface components {
             /** Publications Bar */
             publications_bar?: number | null;
         };
+        /** PreviewView */
+        PreviewView: {
+            /** At */
+            at: string;
+            policy: components["schemas"]["PolicyView"];
+            /** Groups */
+            groups: components["schemas"]["GroupView"][];
+        };
         /**
          * ProfileRequest
          * @description A person described in words, for whom no CV exists.
@@ -4998,6 +5123,16 @@ export interface components {
              * @description What argues this is somebody else: a different discipline, a location the description never mentions, dates that cannot both be true.
              */
             against?: string[];
+        };
+        /** ProposalBody */
+        ProposalBody: {
+            /**
+             * Periods
+             * @description Every setting, as a save would send them.
+             */
+            periods: {
+                [key: string]: number | "keep" | null;
+            };
         };
         /**
          * PublicationRecord
@@ -5409,6 +5544,39 @@ export interface components {
              */
             independence?: components["schemas"]["IndependenceNote"][];
         };
+        /** RunBody */
+        RunBody: {
+            /**
+             * Revision
+             * @description The policy revision of the preview the run is confirming.
+             */
+            revision: number;
+        };
+        /** RunView */
+        RunView: {
+            /** Id */
+            id: string;
+            /** Started At */
+            started_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Trigger */
+            trigger: string;
+            /** By */
+            by: string;
+            /** Revision */
+            revision: number;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Labels */
+            labels: {
+                [key: string]: string;
+            };
+            /** Error */
+            error: string | null;
+        };
         /** SavePositionRequest */
         SavePositionRequest: {
             position: components["schemas"]["CustomPosition"];
@@ -5627,6 +5795,18 @@ export interface components {
              */
             token: string;
             user: components["schemas"]["User"];
+        };
+        /** SettingView */
+        SettingView: {
+            /** Name */
+            name: string;
+            /**
+             * Period
+             * @description Days, 'keep', or null when not set (nothing goes under it).
+             */
+            period: number | "keep" | null;
+            /** Covers */
+            covers: string;
         };
         /** SignIn */
         SignIn: {
@@ -10706,6 +10886,175 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_policy_retention_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyView"];
+                };
+            };
+        };
+    };
+    put_policy_retention_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyView"];
+                };
+            };
+            /** @description Another admin saved since `revision`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a valid policy. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    preview_retention_preview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewView"];
+                };
+            };
+        };
+    };
+    propose_retention_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewView"];
+                };
+            };
+            /** @description Not a valid policy. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    run_retention_run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunView"];
+                };
+            };
+            /** @description The policy changed since the preview: look at it again. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    runs_retention_runs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunView"][];
                 };
             };
         };

@@ -622,6 +622,13 @@ CREATE TABLE IF NOT EXISTS candidate_units (
     added_at     TEXT NOT NULL,
     archived_at  TEXT,
     archived_by  TEXT,
+    -- The record's latest business activity, which the `records` retention period counts from:
+    -- arriving, being referred or brought back, a document added, archiving, a case about the
+    -- candidate closing in this unit or in none. A rescore or a lookup is not activity.
+    active_at    TEXT,
+    -- When retention expired it: out of the unit, its tags and documents gone. The row stays while
+    -- the candidate does, so a formerly filed candidate never reads as unfiled.
+    expired_at   TEXT,
     PRIMARY KEY (candidate_id, unit_id)
 );
 CREATE INDEX IF NOT EXISTS idx_candidate_units_unit ON candidate_units(unit_id, candidate_id);
@@ -690,6 +697,26 @@ CREATE INDEX IF NOT EXISTS idx_hold_evidence_documents_digest ON hold_evidence_d
 
 -- One row per erasure: who, when, on what request, and how much -- counts only, never a name, an
 -- id or a digest of what was erased. `files_pending`: managed files the collector still owes.
+-- The latest activity of a candidate's record outside units (docs/retention.md): a document added
+-- or a case about them closing. Kept apart from those rows, so deleting a case under retention never
+-- makes the record look older than it is. Removed with the candidate's corpus data.
+CREATE TABLE IF NOT EXISTS record_activity (
+    candidate_id TEXT PRIMARY KEY,
+    at           TEXT NOT NULL
+);
+
+-- Each retention run, with its counts: what went, by kind, and nothing naming anyone.
+CREATE TABLE IF NOT EXISTS retention_runs (
+    id          TEXT PRIMARY KEY,
+    started_at  TEXT NOT NULL,
+    finished_at TEXT,
+    trigger     TEXT NOT NULL,
+    actor_id    TEXT,
+    revision    INTEGER NOT NULL,
+    counts      TEXT NOT NULL DEFAULT '{}',
+    error       TEXT
+);
+
 CREATE TABLE IF NOT EXISTS erasures (
     id                 TEXT PRIMARY KEY,
     at                 TEXT NOT NULL,
@@ -759,6 +786,8 @@ CREATE VIRTUAL TABLE IF NOT EXISTS candidates_fts USING fts5(
 #: itself rather than trusting this list to be remembered.
 ADDED_COLUMNS: dict[str, dict[str, str]] = {
     "users": {"all_units": "all_units INTEGER NOT NULL DEFAULT 0"},
+    # `active_at` is filled in for older rows by `migrations._date_records`.
+    "candidate_units": {"active_at": "active_at TEXT", "expired_at": "expired_at TEXT"},
     "invites": {"unit_id": "unit_id TEXT"},
     "templates": {"unit_id": "unit_id TEXT NOT NULL DEFAULT ''"},
     "case_stages": {

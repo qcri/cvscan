@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sqlite3
 import struct
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -114,3 +115,13 @@ def pack(vector: Sequence[float]) -> bytes:
 
 def unpack(blob: bytes) -> list[float]:
     return list(struct.unpack(f"<{len(blob) // 4}f", blob))
+
+
+def note_activity(conn: sqlite3.Connection, candidate_id: str, at: str) -> None:
+    """Activity on the candidate's record outside units, which the `records` retention period
+    counts from (docs/retention.md). In the caller's transaction."""
+    conn.execute(
+        "INSERT INTO record_activity (candidate_id, at) VALUES (?, ?) "
+        "ON CONFLICT (candidate_id) DO UPDATE SET at = excluded.at",
+        (candidate_id, at),
+    )

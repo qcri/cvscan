@@ -25,7 +25,7 @@ from ..pdf import content_hash, document_at, verified_copy
 from ..research.models import stamp as research_stamp
 from .base import StoreBase
 from .hold_check import refuse_if_held
-from .records import Attachment
+from .records import Attachment, note_activity
 from .tags import seen_sql
 
 logger = logging.getLogger(__name__)
@@ -427,6 +427,15 @@ class DocumentsMixin(StoreBase):
                 ),
             ).rowcount
             if changed:
+                # A document added is activity on the record it was added to (retention counts from
+                # it): the unit's, or the one outside units.
+                if unit:
+                    conn.execute(
+                        "UPDATE candidate_units SET active_at = ? WHERE candidate_id = ? AND unit_id = ?",
+                        (research_stamp(), candidate_id, unit),
+                    )
+                else:
+                    note_activity(conn, candidate_id, research_stamp())
                 return Attachment.attached
             # Nothing was written, and the two reasons are worth telling apart: the row is already
             # there, or the candidate is not. Asked in the same connection so the answer is about

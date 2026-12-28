@@ -204,9 +204,91 @@ def _upgrade(conn: sqlite3.Connection) -> bool:
     _own_chats(conn, tables)
     # Before `SCHEMA` too: it indexes `tags(tag_norm, unit_id)`.
     _key_by_unit(conn, tables)
+    _date_records(conn, tables)
+    _date_install_records(conn, tables)
     if "candidates" not in tables:
         conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
         return False  # nothing to re-index: `SCHEMA` creates what is missing, complete and empty
     _unlink_research(conn, tables)
     _own_chat_claims(conn, tables)
     return int(conn.execute("PRAGMA user_version").fetchone()[0]) < SCHEMA_VERSION
+
+
+def _date_records(conn: sqlite3.Connection, tables: set[str]) -> None:
+    """Give unit records from before retention the activity date it counts from: the latest of its
+    arrival, its archiving, a document added to it, and a case about the candidate closing in its
+    unit or in none. Idempotent: only rows without one."""
+    if "candidate_units" not in tables:
+        return
+    rows = conn.execute(
+        "SELECT candidate_id, unit_id, added_at, archived_at FROM candidate_units WHERE active_at IS NULL"
+    ).fetchall()
+    for candidate_id, unit_id, added_at, archived_at in rows:
+        stamps = [added_at, archived_at]
+        if "documents" in tables:
+            stamps += [
+                one[0]
+                for one in conn.execute(
+                    "SELECT found_at FROM documents WHERE candidate_id = ? AND unit_id = ?", (candidate_id, unit_id)
+                )
+            ]
+        if "cases" in tables:
+            # A case in this unit, or in none (about every record of theirs), that has closed.
+            stamps += [
+                one[0]
+                for one in conn.execute(
+                    "SELECT closed_at FROM cases WHERE candidate_id = ? AND closed_at IS NOT NULL "
+                    "AND COALESCE(unit_id, '') IN ('', ?)",
+                    (candidate_id, unit_id),
+                )
+            ]
+        conn.execute(
+            "UPDATE candidate_units SET active_at = ? WHERE candidate_id = ? AND unit_id = ?",
+            (_latest(*stamps), candidate_id, unit_id),
+        )
+
+
+def _date_install_records(conn: sqlite3.Connection, tables: set[str]) -> None:
+    """Give records outside units from before retention their latest activity: the latest document
+    added outside units and the latest case about them closing. Once, when the table is new:
+    from then on closing a case and adding a document keep it."""
+    if "candidates" not in tables or "record_activity" in tables:
+        return
+    from .schema import SCHEMA
+
+    start = SCHEMA.index("CREATE TABLE IF NOT EXISTS record_activity (")
+    conn.execute(SCHEMA[start : SCHEMA.index("\n);", start) + 3])
+    found: dict[str, list[str | None]] = {}
+    if "documents" in tables:
+        for candidate_id, at in conn.execute(
+            "SELECT candidate_id, found_at FROM documents WHERE COALESCE(unit_id, '') = ''"
+        ).fetchall():
+            found.setdefault(candidate_id, []).append(at)
+    if "cases" in tables:
+        for candidate_id, at in conn.execute(
+            "SELECT candidate_id, closed_at FROM cases WHERE candidate_id IS NOT NULL AND closed_at IS NOT NULL"
+        ).fetchall():
+            found.setdefault(candidate_id, []).append(at)
+    for candidate_id, stamps in found.items():
+        conn.execute(
+            "INSERT INTO record_activity (candidate_id, at) SELECT ?, ? "
+            "WHERE EXISTS (SELECT 1 FROM candidates WHERE id = ?) ON CONFLICT (candidate_id) DO NOTHING",
+            (candidate_id, _latest(*stamps), candidate_id),
+        )
+
+
+def _latest(*stamps: str | None) -> str | None:
+    """The latest of these stored times, compared as times. One that is there but cannot be read
+    wins, so the record is reported as undatable rather than dated by an older, readable one."""
+    latest: tuple[datetime, str] | None = None
+    for stamp in stamps:
+        if stamp is None:
+            continue
+        try:
+            parsed = datetime.fromisoformat(stamp)
+        except (TypeError, ValueError):
+            return stamp
+        parsed = parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+        if latest is None or parsed > latest[0]:
+            latest = (parsed, stamp)
+    return latest[1] if latest else None

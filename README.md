@@ -158,6 +158,7 @@ The code is layered (interfaces → services → core), and CI enforces the laye
 | [Hiring cases](docs/hiring.md) | templates, cases, assignments, conflicts of interest, blind evaluations, reveals, decisions, independence |
 | [Units](docs/units.md) | departments, labs or teams, each with its own part of the CV database |
 | [Erasure and legal holds](docs/erasure.md) | forgetting a person on request, minimised cases, holds that stop deletion |
+| [Data retention](docs/retention.md) | periods after which records, cases, research and conversations go by themselves |
 | [Configuration](docs/configuration.md) | model providers, extraction backends, every setting |
 | [Ingesting CVs](docs/ingesting.md) | what is extracted, folders, attachments, people without a CV |
 | [Scores, labels and tags](docs/scoring.md) | how each score is computed, Featured, the analysis paragraph |

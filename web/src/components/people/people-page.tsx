@@ -704,6 +704,11 @@ export function PeoplePage() {
               <Link href="/people/records">Holds &amp; erasures</Link>
             </Button>
           )}
+          {admin && (
+            <Button variant="outline" asChild>
+              <Link href="/people/retention">Data retention</Link>
+            </Button>
+          )}
           <UnitsLink admin={admin} />
         </div>
       </div>
