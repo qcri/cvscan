@@ -11,7 +11,7 @@ Self-hosted · explainable scores · your own positions · CLI, REST API and web
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](pyproject.toml)
 [![Any LLM](https://img.shields.io/badge/LLM-any%20OpenAI--compatible%2C%20Anthropic%2C%20Azure-green)](docs/configuration.md)
 
-**[Try the live demo](https://cvscan-2i75.onrender.com)** · [Quick start](#quick-start) · [Features](#what-you-can-do) · [Docs](#documentation) · [Roadmap](#roadmap) · [Contributing](#contributing)
+**[Try the live demo](https://cvscan-2i75.onrender.com)** · [Quick start](#quick-start) · [Features](#what-you-can-do) · [Hiring as a team](#hire-as-a-team) · [Docs](#documentation) · [Roadmap](#roadmap) · [Contributing](#contributing)
 
 ![cvscan in 25 seconds: shortlist for a position, open a candidate, describe a search in words, switch to the table](docs/images/demo.gif)
 
@@ -20,7 +20,9 @@ Self-hosted · explainable scores · your own positions · CLI, REST API and web
 You have three hundred PDFs and one opening. cvscan reads every CV into a structured record,
 scores education and experience with arithmetic you can check line by line, and shortlists the
 people who fit each of *your* positions. It never hides a reason: every score has its breakdown,
-every label says why it was given, and every claim found on the web comes with its source.
+every label says why it was given, and every claim found on the web comes with its source. When a
+panel takes it from there, cvscan runs the process too: hiring cases whose evaluators write
+independently, blind to each other and to cvscan, until the stage's rule reveals everything at once.
 
 > **cvscan helps people review CVs; it does not make hiring decisions.** Nobody is rejected: a
 > shortlist orders and filters a list you can always see in full. Scores and warnings are for a
@@ -41,6 +43,9 @@ every label says why it was given, and every claim found on the web comes with i
   leaves the machine. A few lookups send a name out, and you can switch each off: ingest asks
   [OpenAlex](https://openalex.org) for a researcher's h-index (`CVSCAN_LOOKUP_H_INDEX=0` stops it),
   and research, run only when you ask, searches the web, GitHub and OpenAlex.
+- **Independent judgement, by design.** In a hiring case, each evaluator declares conflicts of
+  interest first, then writes without seeing anyone else's view or cvscan's own until the stage
+  reveals them together. Decisions come with a rationale, and every step is on the record.
 - **Evidence over impressions.** Research a candidate's public record, then run a virtual
   interview whose every answer is graded against that evidence and folded away if it cannot stand.
 - **Three ways in.** A web app for reviewers, a REST API for integrations, and a CLI for scripts.
@@ -73,6 +78,29 @@ every label says why it was given, and every claim found on the web comes with i
 It works on a phone too: shortlists, records, tags and questions.
 
 <p align="center"><img src="docs/images/phone.png" alt="The candidate list on a phone" width="300"></p>
+
+## Hire as a team
+
+Give each person their own account, and take candidates through your process in **hiring cases**:
+a template's stages (an application review, a phone screen, an interview loop), each with its own
+form, recommendation and rules for who reads what, when.
+
+![A hiring case in under a minute: the coordinator opens the phone screen, an evaluator declares no conflict of interest and writes her evaluation without seeing anyone else's, and after the reveal the coordinator reads both and records the decision](docs/images/hiring.gif)
+
+| | |
+|---|---|
+| **Run a case.** A coordinator opens a case from a template, assigns evaluators with deadlines, and opens each stage. Templates are edited as a form or as YAML, and published as numbered versions: a case keeps the version it started with, so candidates for one position can follow exactly the same procedure. | ![A hiring case and its stages](docs/images/case.png) |
+| **Evaluate independently.** Before seeing the candidate, an evaluator says whether they have a conflict of interest. Then they write their own evaluation; a draft only they can read is saved as they go. Other evaluators' views, and cvscan's own assessment, stay hidden until the stage's rule says so. | ![Writing an evaluation](docs/images/evaluate.png) |
+| **Reveal, discuss, decide.** When every evaluator has submitted (or a quorum is in and the coordinator closes the stage, or at a deadline), the evaluations appear side by side with a count of the recommendations. The decider records the outcome and a rationale that everyone on the stage can read. | ![A revealed stage with both evaluations](docs/images/reveal.png) |
+| **Manage the team.** Admins invite people and pick their roles: a member sees only what they are asked to evaluate. People can also sign in with your institution's login (Microsoft Entra ID, Google Workspace, Okta, Keycloak or another OpenID Connect provider). Admins can split the CV database by department or lab, and every account change is kept in a history. | ![The People page](docs/images/people.png) |
+
+Personal data has an end date too. When someone asks to be forgotten, an admin erases them: their
+records, files and conversations go, and their hiring cases are minimised to scores, outcomes and
+dates (pseudonymised, not anonymous). A legal hold stops every deletion while a complaint or appeal
+is open. And once an admin sets retention periods, records, closed cases, research and
+conversations go by themselves when their period is up. See [Accounts](docs/accounts.md),
+[Hiring cases](docs/hiring.md), [Units](docs/units.md), [Erasure and legal holds](docs/erasure.md)
+and [Data retention](docs/retention.md).
 
 ## Quick start
 
@@ -188,9 +216,8 @@ and [SECURITY.md](SECURITY.md).
 
 Next up, roughly in order. Each one welcomes help: comment on its issue before you start.
 
-- **Blind review:** hide names, photos, contact details and other identity cues while you review.
+- **Identity-blind review:** hide names, photos, contact details and other identity cues while you review. (Hiring cases already keep evaluators blind to each other's views; this hides who the candidate is.)
 - **MCP server:** let Claude Code, Cursor, Codex and other agents search and question your candidates.
-- **Team accounts:** a sign-in for each person, notes on candidates, and a record of who changed what.
 - **Scanned CVs on any vision model:** send page images through OpenAI-compatible endpoints too, so a scan is readable without Anthropic or Azure ([benchmark](docs/benchmark.md)).
 - **More languages:** CVs written in languages other than English, and translated interfaces.
 

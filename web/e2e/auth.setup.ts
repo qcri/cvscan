@@ -1,6 +1,9 @@
 import { expect, test as setup } from "@playwright/test";
 import { PASSWORD } from "../playwright.config";
 
+// The hiring recording runs the stack with accounts, where the shared password signs nobody in.
+setup.skip(Boolean(process.env.HIRING_MEDIA_DIR), "the hiring recording signs in with accounts");
+
 setup("signs in with the shared password", async ({ page }) => {
   await page.goto("/?q=python");
   // Every page is behind the sign-in, and it remembers where you were going.
