@@ -84,3 +84,18 @@ export function userCookie(secure: boolean, value: string, maxAge = USER_SECONDS
 export function cameOverHttps(url: URL, headers: Headers): boolean {
   return url.protocol === "https:" || headers.get("x-forwarded-proto") === "https";
 }
+
+/**
+ * What the single sign-on button names ("Continue with …"), or null when the API has none set up
+ * or accounts are off. Asked per request: it costs one local call and changes only with a restart.
+ */
+export async function ssoLabel(): Promise<string | null> {
+  try {
+    const response = await callApi("/auth/status");
+    if (!response.ok) return null;
+    const body = (await response.json()) as { sso?: unknown };
+    return typeof body.sso === "string" && body.sso ? body.sso : null;
+  } catch {
+    return null;
+  }
+}

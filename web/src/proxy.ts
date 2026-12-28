@@ -6,8 +6,11 @@ import { authConfig } from "@/lib/server/config";
 import { changeAllowed } from "@/lib/server/origin";
 import { SESSION_COOKIE, verifySession } from "@/lib/server/session";
 
-/** Reachable without a session: the sign-in page and the route it posts to. */
-const PUBLIC = new Set(["/signin", "/api/session"]);
+/**
+ * Reachable without a session: the sign-in page, the route it posts to, and single sign-on's start
+ * and return (linking a login checks for a session at the API).
+ */
+const PUBLIC = new Set(["/signin", "/api/session", "/api/sso/start", "/api/sso/callback"]);
 /** With accounts, also the invite pages, which make an account and sign in. */
 const INVITE = /^\/(api\/)?invite\/[^/]+$/;
 

@@ -154,7 +154,7 @@ The code is layered (interfaces → services → core), and CI enforces the laye
 | | |
 |---|---|
 | [The web app](docs/web.md) | what it does, settings, sign-in |
-| [Accounts](docs/accounts.md) | personal sign-in, roles, invite links |
+| [Accounts](docs/accounts.md) | personal sign-in, single sign-on (OIDC), roles, invite links |
 | [Hiring cases](docs/hiring.md) | templates, cases, assignments, conflicts of interest, blind evaluations, reveals, decisions, independence |
 | [Units](docs/units.md) | departments, labs or teams, each with its own part of the CV database |
 | [Erasure and legal holds](docs/erasure.md) | forgetting a person on request, minimised cases, holds that stop deletion |

@@ -78,7 +78,7 @@ class TestBeforeAccounts:
     def test_everything_is_open_as_it_always_was(self, store):
         client = _client(store)
         assert client.get("/candidates", headers=WEB).status_code == 200
-        assert client.get("/auth/status").json() == {"accounts": False}
+        assert client.get("/auth/status").json() == {"accounts": False, "sso": None}
 
 
 class TestPolicyTable:

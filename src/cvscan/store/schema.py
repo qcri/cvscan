@@ -358,6 +358,40 @@ CREATE TABLE IF NOT EXISTS invites (
     unit_id    TEXT
 );
 
+-- A login at the single sign-on provider linked to an account (`cvscan.sso`). `(issuer, subject)` is
+-- the identity; `email` is what the provider last said, shown so people know which login is
+-- linked, never used to find anyone. One login per provider per account.
+CREATE TABLE IF NOT EXISTS identities (
+    id           TEXT PRIMARY KEY,
+    user_id      TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    issuer       TEXT NOT NULL,
+    subject      TEXT NOT NULL,
+    email        TEXT,
+    linked_at    TEXT NOT NULL,
+    last_used_at TEXT,
+    UNIQUE (issuer, subject),
+    UNIQUE (user_id, issuer)
+);
+
+-- A single sign-on attempt between leaving for the provider and coming back: the state (hashed),
+-- the PKCE verifier and nonce, what it is for (`purpose` signin/link/invite), the account (link)
+-- or link token hash (invite or reset) it is for, where to go after, and the hash of the browser
+-- binding cookie. A link also keeps the hash of the session that started it, which must still be
+-- that account's when the link is made. Used once, gone within minutes.
+CREATE TABLE IF NOT EXISTS sso_flows (
+    state_hash   TEXT PRIMARY KEY,
+    purpose      TEXT NOT NULL,
+    user_id      TEXT,
+    session_hash TEXT,
+    link_hash    TEXT,
+    nonce        TEXT NOT NULL,
+    verifier     TEXT NOT NULL,
+    next_path    TEXT NOT NULL,
+    binding_hash TEXT NOT NULL,
+    created_at   TEXT NOT NULL,
+    expires_at   TEXT NOT NULL
+);
+
 -- Every change to who may sign in and with what role, written in the same transaction as the
 -- change: who made it (`actor_kind` user/service/cli/invite, and the user's id), what, to whom,
 -- and the before/after values as JSON. Never holds a password, hash or token.

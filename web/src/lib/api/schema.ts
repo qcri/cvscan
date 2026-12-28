@@ -1226,6 +1226,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/sso/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Begin signing in, or linking a login, at the single sign-on provider */
+        post: operations["sso_start_auth_sso_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/sso/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish at the single sign-on provider: sign in, or link the login */
+        post: operations["sso_finish_auth_sso_finish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/sso": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your single sign-on logins, and whether you have a password */
+        get: operations["my_sso_me_sso_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/sso/{identity_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unlink one of your single sign-on logins */
+        delete: operations["unlink_mine_me_sso__identity_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/identities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every single sign-on login linked to an account */
+        get: operations["all_logins_identities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{user_id}/identities/{identity_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unlink someone's single sign-on login; every session of theirs ends */
+        delete: operations["unlink_theirs_users__user_id__identities__identity_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/templates": {
         parameters: {
             query?: never;
@@ -2321,6 +2423,11 @@ export interface components {
              * @description Whether this install signs people in with accounts.
              */
             accounts: boolean;
+            /**
+             * Sso
+             * @description With accounts on and single sign-on set up, what its button names ("Continue with …").
+             */
+            sso?: string | null;
         };
         /** Body_ingest_uploads_ingest_post */
         Body_ingest_uploads_ingest_post: {
@@ -4606,6 +4713,24 @@ export interface components {
              */
             reason: string;
         };
+        /** LinkedLogin */
+        LinkedLogin: {
+            /** Id */
+            id: string;
+            /** User Id */
+            user_id: string;
+            /** Issuer */
+            issuer: string;
+            /**
+             * Email
+             * @description What the provider last said; shown, never matched.
+             */
+            email?: string | null;
+            /** Linked At */
+            linked_at: string;
+            /** Last Used At */
+            last_used_at?: string | null;
+        };
         /**
          * Mark
          * @description What the evidence behind one answer is worth to somebody deciding on an interview.
@@ -4668,6 +4793,18 @@ export interface components {
              * @description Whether you may use the assistant: it cannot leave anyone out, so it is off while anything is hidden from you.
              */
             assistant: boolean;
+        };
+        /** MySso */
+        MySso: {
+            /**
+             * Label
+             * @description What the provider is called, when SSO is set up.
+             */
+            label?: string | null;
+            /** Has Password */
+            has_password: boolean;
+            /** Logins */
+            logins: components["schemas"]["LinkedLogin"][];
         };
         /** NewAssignment */
         NewAssignment: {
@@ -5925,6 +6062,73 @@ export interface components {
             composed_by?: string | null;
             /** Searched By */
             searched_by?: string | null;
+        };
+        /** SsoFinish */
+        SsoFinish: {
+            /** State */
+            state: string;
+            /** Binding */
+            binding: string;
+            /** Code */
+            code?: string | null;
+            /**
+             * Error
+             * @description The provider's `error`, if it sent one.
+             */
+            error?: string | null;
+        };
+        /** SsoFinished */
+        SsoFinished: {
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "signed_in" | "linked";
+            /**
+             * Token
+             * @description For signed_in: the session, as from /auth/signin.
+             */
+            token?: string | null;
+            user?: components["schemas"]["User"] | null;
+            /**
+             * Login
+             * @description For linked: the login's id.
+             */
+            login?: string | null;
+            /** Next */
+            next: string;
+        };
+        /** SsoStart */
+        SsoStart: {
+            /**
+             * Purpose
+             * @description signin; link (signed in: link a login to your account); invite (use an invite or reset link).
+             * @enum {string}
+             */
+            purpose: "signin" | "link" | "invite";
+            /**
+             * Next
+             * @description A path on this site to go to after.
+             */
+            next?: string | null;
+            /**
+             * Link Token
+             * @description For invite: the link's token.
+             */
+            link_token?: string | null;
+        };
+        /** SsoStarted */
+        SsoStarted: {
+            /**
+             * Url
+             * @description Send the browser here.
+             */
+            url: string;
+            /**
+             * Binding
+             * @description Keep in an httpOnly cookie of the browser that starts, and send back to finish. Shown once.
+             */
+            binding: string;
         };
         /** Stage */
         Stage: {
@@ -8980,6 +9184,179 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sso_start_auth_sso_start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SsoStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SsoStarted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sso_finish_auth_sso_finish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SsoFinish"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SsoFinished"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_sso_me_sso_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MySso"];
+                };
+            };
+        };
+    };
+    unlink_mine_me_sso__identity_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identity_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: boolean;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    all_logins_identities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedLogin"][];
+                };
+            };
+        };
+    };
+    unlink_theirs_users__user_id__identities__identity_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+                identity_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: boolean;
+                    };
                 };
             };
             /** @description Validation Error */

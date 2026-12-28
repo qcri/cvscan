@@ -1,10 +1,13 @@
 "use client";
 
 import { LoaderCircle } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { OrDivider, SsoButton } from "@/components/sso-button";
+import { ssoMessage } from "@/lib/sso";
 
 const ROLE_WORDS: Record<string, string> = {
   admin: "an admin: you will manage people and use every part of cvscan",
@@ -19,7 +22,9 @@ type Link = { kind: "invite" | "reset"; email: string; role: string; name?: stri
 
 /** Use a link. An invite: a name and a password of one's own; the email comes with it. A reset
  * link: a new password for the account it was made for. */
-export function InviteForm({ token }: { token: string }) {
+export function InviteForm({ token, sso = null }: { token: string; sso?: string | null }) {
+  const params = useSearchParams();
+  const ssoProblem = ssoMessage(params.get("sso"));
   const [invite, setInvite] = useState<Link | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -98,9 +103,10 @@ export function InviteForm({ token }: { token: string }) {
     >
       {reset ? (
         <p className="text-[13px] text-muted-foreground">
-          Choose a new password for{" "}
+          {sso ? "This link is for" : "Choose a new password for"}{" "}
           <span className="font-medium text-foreground">{invite.name ?? invite.email}</span> (
-          {invite.email}). Every place you are signed in will be signed out.
+          {invite.email}).
+          {sso ? "" : " Every place you are signed in will be signed out."}
         </p>
       ) : (
         <p className="text-[13px] text-muted-foreground">
@@ -108,13 +114,38 @@ export function InviteForm({ token }: { token: string }) {
           <span className="font-medium text-foreground">{invite.email}</span>.
         </p>
       )}
+      {ssoProblem && !error && (
+        <p
+          role="alert"
+          className="rounded-md bg-destructive/10 px-3 py-2 text-[13px] text-destructive"
+        >
+          {ssoProblem}
+        </p>
+      )}
+      {sso && (
+        <>
+          <SsoButton
+            label={sso}
+            purpose="invite"
+            token={token}
+            variant="default"
+            text={reset ? `Link ${sso} and sign in` : `Join with ${sso}`}
+          />
+          <p className="text-xs text-muted-foreground">
+            {reset
+              ? `Sign in with ${sso} from now on. Your password stays as it is.`
+              : `Sign in with ${sso} instead of a password. Your name comes from there.`}
+          </p>
+          <OrDivider text={reset ? "or choose a new password" : "or choose a password"} />
+        </>
+      )}
       {!reset && (
         <div className="space-y-1.5">
           <Label htmlFor="name">Your name</Label>
           <Input
             id="name"
             autoComplete="name"
-            autoFocus
+            autoFocus={!sso}
             required
             maxLength={200}
             value={name}
@@ -129,7 +160,7 @@ export function InviteForm({ token }: { token: string }) {
           id="new-password"
           type="password"
           autoComplete="new-password"
-          autoFocus={reset}
+          autoFocus={reset && !sso}
           required
           value={password}
           onChange={(event) => setPassword(event.target.value)}
@@ -142,6 +173,7 @@ export function InviteForm({ token }: { token: string }) {
           className={short ? "text-[13px] text-destructive" : "text-xs text-muted-foreground"}
         >
           At least {MIN_PASSWORD} characters. A short sentence works well.
+          {reset && sso ? " Every place you are signed in will be signed out." : ""}
         </p>
       </div>
       <div className="space-y-1.5">

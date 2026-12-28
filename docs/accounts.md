@@ -29,6 +29,53 @@ email (admins also pick a role), and sends the link themselves (cvscan sends no 
 only when it is made; only its hash is stored. Whoever holds the link can use it, so send it the way
 you would send a password.
 
+## Single sign-on
+
+People can also sign in with your institution's login (Microsoft Entra ID, Google Workspace,
+Okta, Keycloak, or any other OpenID Connect provider), as an extra way into their cvscan account.
+It never makes an account by itself, and an email address is never enough to get into an account.
+
+**Set it up.** Register cvscan at your provider as a *web application* (a confidential client)
+with the redirect URI `https://<where people open cvscan>/api/sso/callback`, then set in `.env`:
+
+| Setting | Meaning |
+|---|---|
+| `CVSCAN_OIDC_ISSUER` | The provider's issuer URL, exactly as its `/.well-known/openid-configuration` states it, e.g. `https://login.microsoftonline.com/<tenant>/v2.0`. Must be https. |
+| `CVSCAN_OIDC_CLIENT_ID` | The client id the provider gave cvscan. |
+| `CVSCAN_OIDC_CLIENT_SECRET` | Its secret. Or `CVSCAN_OIDC_CLIENT_SECRET_FILE`, a file holding it. Only the API reads it. |
+| `CVSCAN_OIDC_LABEL` | What the button says after "Continue with", e.g. `QCRI account`. Defaults to the issuer's host. |
+| `CVSCAN_PUBLIC_URL` | Where people open the web app, e.g. `https://cvscan.example.org`. The redirect URI is built from it, never from a request. |
+
+Restart the API. If some of these are set and some not, or the issuer is not https, the API
+refuses to start and says what is wrong. Single sign-on only shows once accounts are on.
+
+**Who can sign in with it.** Only someone whose provider login is linked to their account. There
+are three ways to link a login:
+
+- **From Your account.** Someone signed in with their password chooses *Link*, signs in at the
+  provider, and the login is theirs.
+- **With an invite link.** The invite page offers *Join with …*. The account is made with that
+  login and no password, and the name comes from the provider.
+- **With a reset link.** For an existing account, the reset page offers *Link … and sign in*. The
+  login is added to the account and the password stays as it is.
+
+A provider login that is not linked is refused, even when its email matches an account. Group and
+role claims from the provider are never read: roles and units are given in cvscan only.
+
+**Unlinking.** Someone can unlink their own login from Your account if they have a password, and
+their other sessions end. An admin can unlink anyone's from the row menu on People, and all that
+person's sessions end. Someone with no password signs in only through the provider; an admin's
+reset link gives them a password. Switching an account off stops its single sign-on too.
+
+**How it is checked.** The authorization code flow with PKCE, `state` and `nonce`. The API
+exchanges the code using the secret and checks the ID token: the provider's signature (by its
+published keys, never `none` or a shared secret), the exact issuer, the audience, the expiry, and
+the nonce. An attempt is tied to the browser that started it, works once, and lapses after ten
+minutes. Signing out of cvscan does not sign you out of the provider.
+
+The history records each login linked and unlinked, and how it was linked. It keeps a short hash
+of the provider's identifier, never the identifier itself.
+
 ## Roles
 
 | Role | Sees |
@@ -72,7 +119,7 @@ everyone but admins.
 
 Every change to an account is recorded with who made it and when, in the same transaction as the
 change: accounts made, role changes, switching off and on, name and email edits, invite and reset
-links made, used or withdrawn, and passwords set. Admins see the latest 50 on People; `cvscan admin
+links made, used or withdrawn, passwords set, and single sign-on logins linked and unlinked. Admins see the latest 50 on People; `cvscan admin
 history` lists them all. The history never holds a password, hash or link.
 
 ## Scripts and the API token

@@ -1,12 +1,15 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { InviteForm } from "@/components/invite-form";
+import { ssoLabel } from "@/lib/server/accounts";
 
 export const metadata = { title: "Your account · cvscan" };
 
 /** The token is only known per request, so it is read inside Suspense; the frame prerenders. */
 async function Form({ params }: { params: PageProps<"/invite/[token]">["params"] }) {
   const { token } = await params;
-  return <InviteForm token={token} />;
+  await connection();
+  return <InviteForm token={token} sso={await ssoLabel()} />;
 }
 
 export default function InvitePage({ params }: PageProps<"/invite/[token]">) {

@@ -41,6 +41,9 @@ dependencies = [
     "uvicorn[standard]>=0.32",
     "python-multipart>=0.0.12",
     "pypdfium2>=5.15.2",
+    # 2.10.1 fixed issuer matching by substring (cvscan also compares the issuer itself).
+    "pyjwt[crypto]>=2.10.1",
+    "httpx>=0.28",
 ]
 
 [project.optional-dependencies]
@@ -139,7 +142,7 @@ containers = ["cvscan"]
 layers = [
     "__main__ : cli : api",
     "services",
-    "_lazy : accounts : chat : drafting : employers : extract : focus : hidden : integrity : interpret : interview : llm : models : pdf : pipeline : profiles : query : rankings : research : scholar : scoring : search : similar : sourcing : store : websearch : workflow",
+    "_lazy : accounts : chat : drafting : employers : extract : focus : hidden : integrity : interpret : interview : llm : models : pdf : pipeline : profiles : query : rankings : research : scholar : scoring : search : similar : sourcing : sso : store : websearch : workflow",
 ]
 # Every module under `cvscan` has to be in a layer, so a new one cannot slip in unchecked.
 exhaustive = true

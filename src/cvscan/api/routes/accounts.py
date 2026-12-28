@@ -22,7 +22,7 @@ from ...accounts import (
 )
 from ...store import AccountOff, EmailTaken, LastAdmin, NoAdmin, UnitGone
 from ..access import SESSION_HEADER, NarrowingDep, PrincipalDep, receiving_unit
-from ..deps import StoreDep
+from ..deps import SsoDep, StoreDep
 
 router = APIRouter(tags=["accounts"])
 
@@ -75,6 +75,10 @@ throttle = Throttle()
 
 class AuthStatus(BaseModel):
     accounts: bool = Field(description="Whether this install signs people in with accounts.")
+    sso: str | None = Field(
+        default=None,
+        description='With accounts on and single sign-on set up, what its button names ("Continue with …").',
+    )
 
 
 class SignIn(BaseModel):
@@ -167,8 +171,9 @@ def _signed_in(principal) -> User:
 
 
 @router.get("/auth/status", summary="Whether this install uses accounts")
-def auth_status(store: StoreDep) -> AuthStatus:
-    return AuthStatus(accounts=store.has_accounts())
+def auth_status(store: StoreDep, sso: SsoDep) -> AuthStatus:
+    accounts = store.has_accounts()
+    return AuthStatus(accounts=accounts, sso=sso.settings.label if accounts and sso is not None else None)
 
 
 @router.post("/auth/signin", summary="Sign in with an email and password")
@@ -232,6 +237,13 @@ def change_password(
     user = _signed_in(principal)
     found = store.user_by_email(user.email)
     stored = found[1] if found else None
+    if found is not None and stored is None:
+        # Setting a first password on the strength of a session alone would let a stolen session
+        # become a lasting way in. An admin's reset link is the way.
+        raise HTTPException(
+            status_code=409,
+            detail="You sign in with single sign-on and have no password. Ask an admin for a reset link to set one.",
+        )
     if not password_matches(body.current, stored):
         raise HTTPException(status_code=403, detail="Your current password is not right.")
     _refuse_weak(body.new)

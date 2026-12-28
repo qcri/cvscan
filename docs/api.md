@@ -149,6 +149,12 @@ contact details off the open network. For people with their own sign-in and role
 [Accounts](accounts.md): a request then carries `X-Cvscan-Session`, and a script sends the token
 with `X-Cvscan-Via: service` to act as the service.
 
+[Single sign-on](accounts.md#single-sign-on) goes through the web app, which carries the browser:
+`POST /auth/sso/start` returns the provider's URL and a binding for the browser's cookie, and
+`POST /auth/sso/finish` takes the code, state and binding and answers with a session, or 400 with
+`{"detail": {"code": …}}` from a fixed set. `GET /me/sso` and `DELETE /me/sso/{id}` are your own
+logins; `GET /identities` and `DELETE /users/{user_id}/identities/{id}` are an admin's.
+
 With [units](units.md) on, the upload, `/ingest/path`, `/profiles`, tag, saved-position,
 template and case requests take a `unit_id` (empty for install-wide). Staff granted only some
 units may leave it out when they have one unit; with several, the answer is 422 and lists them.

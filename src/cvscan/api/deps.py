@@ -29,6 +29,7 @@ from ..extract import (
 from ..models import Candidate
 from ..research import Researcher
 from ..similar import Embedder, Vectorise
+from ..sso import Provider, SsoSettings
 from ..store import Store, StoreError
 from .demo import demo_enabled
 
@@ -57,6 +58,8 @@ class Settings:
     #: database without any is refused rather than served with the shared password. See
     #: `cvscan.api.access`.
     accounts_required: bool = False
+    #: Single sign-on (`cvscan.sso.SsoSettings.from_env`), None when not set up. Half set up stops the boot.
+    sso: SsoSettings | None = None
 
 
 def accounts_required() -> bool:
@@ -89,6 +92,7 @@ def get_settings() -> Settings:
         api_token=os.environ.get("CVSCAN_API_TOKEN") or None,
         demo=demo_enabled(),
         accounts_required=accounts_required(),
+        sso=SsoSettings.from_env(),
     )
 
 
@@ -137,7 +141,20 @@ def get_embedder() -> Vectorise:
     return Embedder.from_env()
 
 
+@lru_cache(maxsize=1)
+def _provider(settings: SsoSettings) -> Provider:
+    # One per configuration, kept for the process: it caches the provider's discovery document and
+    # signing keys.
+    return Provider(settings)
+
+
+def get_sso(settings: Annotated[Settings, Depends(get_settings)]) -> Provider | None:
+    """The single sign-on provider, or None when it is not set up. Overridable in tests."""
+    return _provider(settings.sso) if settings.sso is not None else None
+
+
 StoreDep = Annotated[Store, Depends(get_store)]
+SsoDep = Annotated[Provider | None, Depends(get_sso)]
 ExtractorDep = Annotated[Extractor, Depends(get_extractor)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 ChatSettingsDep = Annotated[ChatSettings, Depends(get_chat_settings)]

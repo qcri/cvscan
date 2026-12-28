@@ -842,3 +842,106 @@ Retention as designed above, with these differences:
   managed files. Collection and settling clear it only if the token is unchanged; a file that cannot
   be deleted, or a checkpoint a reader holds back, makes the run unfinished (its error says which),
   and the API looks again within the hour.
+
+## Step 5c design: single sign-on (OIDC)
+
+OIDC is an **extra way into an existing account**, never a way to make one on its own (decision 1b).
+One provider per install (one institution per install, decision 4); identities are keyed by
+`(issuer, subject)`, so a second provider later needs no migration.
+
+### Configuration (API process)
+
+| Variable | Meaning |
+|---|---|
+| `CVSCAN_OIDC_ISSUER` | The provider's issuer URL, exactly as its discovery document states it. `https`, or `http` on loopback for testing. |
+| `CVSCAN_OIDC_CLIENT_ID`, `CVSCAN_OIDC_CLIENT_SECRET` (or `_FILE`) | A confidential client registered at the provider. The secret lives only in the API's environment. |
+| `CVSCAN_OIDC_LABEL` | What the button says: "Continue with *label*" (e.g. "QCRI account"). |
+| `CVSCAN_PUBLIC_URL` | Where people reach the web app; the redirect URI to register is `CVSCAN_PUBLIC_URL/api/sso/callback`. Never derived from a request's Host header. |
+
+Some set and some not, or an issuer that is not https, stops the API at start with the reason.
+Nothing set: no button anywhere. SSO needs accounts on: with the shared password it is hidden.
+
+### Flow
+
+Authorization code with PKCE (S256), `state` and `nonce`, scopes `openid email profile`, query
+response mode. The API does every step that needs the secret or decides who someone is; the web app
+only carries the browser.
+
+1. **Start.** The browser opens `/api/sso/start?purpose=…&next=…`. The web app asks the API, which
+   stores a flow (`sso_flows`: hashed state, verifier, nonce, purpose, the account or link it is for,
+   a local `next` path, the hash of a browser binding, ten minutes to live) and returns the
+   provider's authorization URL and the binding. The web app puts the binding in an httpOnly,
+   SameSite=Lax cookie scoped to `/api/sso` and redirects.
+2. **Callback.** The provider sends the browser to `/api/sso/callback?code&state`. The web app sends
+   code, state and the binding cookie to the API and clears the cookie. The API **consumes** the flow
+   (single use, unexpired, binding matches, so a callback URL planted in someone else's browser does
+   nothing), exchanges the code with the verifier and secret, and checks the ID token: signature by
+   the provider's published keys (an unknown key id refetches the keys, at most once a minute);
+   algorithm asymmetric and one the provider advertises (never `none` or HMAC); issuer exactly the
+   configured one; audience includes the client id (and `azp` is it when there are several);
+   `exp`/`iat` with a minute's leeway; nonce equal to the flow's. The access token is not used.
+3. **Outcome** by purpose:
+   - **sign in**: the identity's account, if active, gets a session as a password sign-in would.
+     An identity linked to nobody is refused with how to get linked; it never makes or finds an
+     account, by email or otherwise.
+   - **link** (started signed in, from Account): links the identity to the account that started it,
+     if that account is still active and the identity is not linked to someone else. Logged.
+   - **invite or reset link**: the admin's link is the logged admin action. An invite makes its
+     account with no password and this identity, and signs in; a reset link links the identity to
+     its account (password unchanged) and signs in. The link is used up in the same transaction.
+
+Errors come back to the sign-in, invite or account page as a fixed code the page words; text from
+the provider is logged, never shown.
+
+### Accounts, history and removal
+
+- `identities(id, user_id, issuer, subject, email, linked_at, last_used_at)`, unique on
+  `(issuer, subject)` and on `(user_id, issuer)`. `email` is the provider's claim, shown so people
+  know which login is linked; updated on sign-in; never used to match anyone. Group or role claims
+  are never read and never grant anything.
+- Account history records `identity.linked` (who, which provider, whether by Account, invite or
+  reset) and `identity.unlinked`; never a token or subject in clear (the subject's SHA-256 prefix).
+- **Unlinking.** Someone may unlink their own login only if they have a password (otherwise they
+  would lock themselves out); their other sessions end. An admin may unlink anyone's; all that
+  account's sessions end. Switching an account off already stops SSO sign-in.
+- An account with no password signs in only by SSO; an admin's reset link gives it a password.
+- Signing out ends the cvscan session only. Signing out of the provider (RP-initiated or
+  back-channel logout) is not in 5c.
+
+### Pages
+
+- **Sign in:** "Continue with *label*" above the email form, divided by "or".
+- **Invite / reset link:** the same button as an alternative to choosing a password.
+- **Account:** a "Single sign-on" panel: the linked login (provider, its email, when linked, last
+  used) with Unlink, or a Link button.
+- **People:** an "SSO" mark on linked accounts; admins can unlink from the row's menu, with a
+  confirmation that says sessions end.
+
+## Step 5c as built
+
+As designed, with what the reviews (gpt-6.3-astra and gemini-4-carbon, then gpt-6.1-sol over
+four rounds) added:
+
+- **A link is bound to the session that started it.** The attempt keeps that session's hash, and
+  the link is written only while the session is still the account's, in the same transaction: a
+  sign-out, password change, switch-off or admin unlink during the round trip ends the authority to
+  link.
+- **One cookie per attempt**, named after a hash of its state, holding the binding, the page a
+  failure returns to, and where a sign-in was going. Two tabs do not undo each other, and a failed
+  sign-in keeps `next`.
+- **Redirects are relative** (`Location: /path`) and pass `safeNext`; the API also refuses dot
+  segments, encoded or not, so "/a/..//host" cannot become another site.
+- **Provider calls are bounded three ways:** httpx's per-wait timeout, a 1 MB cap, and a 20-second
+  deadline on the whole call. Answers are asked for and accepted only unencoded; the deadline is
+  checked on every raw read, and a timer closes the call's own client at the deadline, so a stall
+  in the headers ends too.
+- **Keys:** kept at most an hour; fetched again when the matching key fails to verify (a key
+  rotated under the same id, or published without one); at most one fetch a minute, shared by
+  concurrent callers, and a failure is remembered for that minute.
+- **ID token:** issuer compared exactly after PyJWT's own check (PyJWT 2.10.1 or newer); `alg` must
+  be a string, asymmetric, and advertised; the nonce is compared as bytes.
+- **Configuration:** any of the variables set, label or public URL included, means all of issuer,
+  client id, secret and public URL are needed; ports and issuer queries are checked at start.
+- **Errors** are fixed codes worded by the page (own keys only); "declined" provider errors
+  (consent, interaction, account selection) read as cancelled, not as the provider failing.
+- Unfinished attempts also go with the daily cleanup of lapsed sessions.
