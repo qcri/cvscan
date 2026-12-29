@@ -1,9 +1,19 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CircleCheck, CircleAlert, LoaderCircle, Plus } from "lucide-react";
+import { CircleCheck, CircleAlert, LoaderCircle, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,6 +36,99 @@ import { TemplateForm } from "./template-form";
 import { day, describeRules } from "./words";
 
 type Checked = components["schemas"]["Checked"];
+type TemplateDetail = components["schemas"]["TemplateDetail"];
+type TemplateSummary = components["schemas"]["TemplateSummary"];
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** What deleting does to this template, said before it is done. */
+function deletingSays(template: TemplateDetail): string {
+  if (template.cases > 0) {
+    const open = template.open_cases > 0 ? `, ${template.open_cases} still open` : "";
+    return (
+      `${plural(template.cases, "case follows", "cases follow")} this template${open}. ` +
+      "They keep the version they started with and carry on as before. The template leaves " +
+      "this list, no new case can use it, and it can no longer be edited."
+    );
+  }
+  const versions = template.versions.length;
+  return versions > 0
+    ? `No case has used it. Its draft and ${plural(versions, "published version", "published versions")} are deleted.`
+    : "It was never published. Its draft is deleted.";
+}
+
+function DeleteTemplate({
+  template,
+  onDeleted,
+}: {
+  template: TemplateDetail;
+  onDeleted: () => void;
+}) {
+  const client = useQueryClient();
+  const [asking, setAsking] = useState(false);
+  const remove = useMutation({
+    mutationFn: async () =>
+      unwrap(
+        await api.DELETE("/templates/{template_id}", {
+          params: { path: { template_id: template.id } },
+        }),
+      ),
+    onSuccess: (done) => {
+      toast.success(
+        done.removed
+          ? `Deleted ${template.name}.`
+          : `Deleted ${template.name}. Its ${plural(done.cases, "case keeps", "cases keep")} their version.`,
+      );
+      setAsking(false);
+      // Out of the list at once, so the editor does not reload a template that is gone.
+      client.setQueryData<TemplateSummary[]>(["templates"], (old) =>
+        old?.filter((one) => one.id !== template.id),
+      );
+      onDeleted();
+      client.removeQueries({ queryKey: ["template", template.id] });
+      void client.invalidateQueries({ queryKey: ["templates"] });
+    },
+    onError: (error) => toast.error(error.message),
+  });
+  return (
+    <>
+      <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setAsking(true)}>
+        <Trash2 data-icon="inline-start" />
+        Delete
+      </Button>
+      <AlertDialog
+        open={asking}
+        // Once the delete is sent, only its answer closes the dialog: cancelling could not stop it.
+        onOpenChange={(open) => (open || !remove.isPending) && setAsking(open)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {template.name}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deletingSays(template)} This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={remove.isPending}>Keep it</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={remove.isPending}
+              onClick={(event) => {
+                event.preventDefault();
+                remove.mutate();
+              }}
+            >
+              {remove.isPending && (
+                <LoaderCircle className="animate-spin" data-icon="inline-start" />
+              )}
+              Delete template
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}
 
 const BLANK = `name: New template
 stages:
@@ -50,7 +153,7 @@ function useChecked(source: string) {
   return checked;
 }
 
-function Editor({ id }: { id: string }) {
+function Editor({ id, onDeleted }: { id: string; onDeleted: () => void }) {
   const client = useQueryClient();
   const template = useQuery({
     queryKey: ["template", id],
@@ -116,6 +219,7 @@ function Editor({ id }: { id: string }) {
             <Badge variant="outline">Not published</Badge>
           )}
           {latest && !unchanged && <Badge variant="outline">Draft differs</Badge>}
+          <DeleteTemplate template={template.data} onDeleted={onDeleted} />
         </div>
         <Tabs defaultValue="form" className="gap-3">
           <TabsList>
@@ -326,7 +430,7 @@ export function TemplatesPage() {
               </button>
             ))}
           </nav>
-          {selected && <Editor key={selected} id={selected} />}
+          {selected && <Editor key={selected} id={selected} onDeleted={() => setChosen(null)} />}
         </div>
       )}
     </main>

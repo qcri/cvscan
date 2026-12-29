@@ -171,6 +171,7 @@ ROUTE_ACCESS: dict[tuple[str, str], Access] = {
     ("GET", "/templates/{template_id}"): Access.ADMIN,
     ("PUT", "/templates/{template_id}"): Access.ADMIN,
     ("POST", "/templates/{template_id}/publish"): Access.ADMIN,
+    ("DELETE", "/templates/{template_id}"): Access.ADMIN,
     # Cases: staff and admins open them. Everything else is any signed-in person, and the route
     # then asks `cvscan.workflow.cases.standing` -- a member sees only their own cases, and a
     # conflict shuts out admins and the service too.

@@ -9,6 +9,9 @@ the stored schema; the store upgrades itself when opened, and the notes say when
 
 ### Added
 
+- Admins can **delete a template**. One no case has used goes entirely; one that cases follow
+  leaves the list and takes no new cases, while its cases keep their version
+  ([docs/hiring.md](docs/hiring.md)).
 - README: a "Hire as a team" section with a recorded hiring case and pictures of a case, an
   evaluation, a revealed stage and the People page, recorded from the synthetic samples by
   `npm run hiring-media`. The roadmap drops team accounts, which are done.

@@ -38,6 +38,12 @@ with, so editing or republishing a template never changes an open case. When ope
 staff can pick an earlier version, so every candidate for one position follows the same
 procedure.
 
+**Delete** removes a template. If no case has used it, it is deleted with its draft and every
+published version. If cases follow it, they keep the version they started with and carry on as
+before: the template leaves the list, no new case can use it, and it can no longer be edited.
+The dialog says which of the two will happen, and how many cases follow the template, before
+anything is deleted.
+
 A template sets, for each stage:
 
 | Key | What it decides | Values (default first) |

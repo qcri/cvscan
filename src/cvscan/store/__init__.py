@@ -36,7 +36,7 @@ from .schema import (
     SCORING_KEY,
 )
 from .units import Unit, UnitEvent, UnitRecord, UnitRefused
-from .workflow import CaseNotFound
+from .workflow import CaseNotFound, TemplateGone
 
 __all__ = [
     "ADDED_COLUMNS",
@@ -70,6 +70,7 @@ __all__ = [
     "StoreNotFound",
     "StoreUnusable",
     "StoreUpgradePending",
+    "TemplateGone",
     "Unit",
     "UnitEvent",
     "UnitGone",

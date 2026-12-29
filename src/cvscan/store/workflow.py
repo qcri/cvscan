@@ -90,6 +90,10 @@ class CaseNotFound(LookupError):
     """No such case, or no such assignment."""
 
 
+class TemplateGone(LookupError):
+    """The template was deleted: no new case may follow any of its versions."""
+
+
 class WorkflowMixin(StoreBase):
     """Templates, cases and the people in them."""
 
@@ -102,23 +106,36 @@ class WorkflowMixin(StoreBase):
                 "SELECT templates.id, templates.name, templates.updated_at, templates.archived, templates.unit_id, "
                 "MAX(template_versions.number) AS latest, MAX(template_versions.published_at) AS published_at "
                 "FROM templates LEFT JOIN template_versions ON template_versions.template_id = templates.id "
+                "WHERE templates.archived = 0 "
                 "GROUP BY templates.id ORDER BY templates.name COLLATE NOCASE"
             ).fetchall()
         return [dict(row) for row in rows]
 
     def template(self, template_id: str) -> dict[str, Any] | None:
-        """A template's draft and its published versions, newest first."""
+        """A template's draft, its published versions, newest first, and how many cases follow it.
+        None for a deleted one."""
         with self.connect() as conn:
-            row = conn.execute("SELECT * FROM templates WHERE id = ?", (template_id,)).fetchone()
+            row = conn.execute("SELECT * FROM templates WHERE id = ? AND archived = 0", (template_id,)).fetchone()
             if row is None:
                 return None
+            cases = conn.execute(
+                "SELECT COUNT(*) AS n, COALESCE(SUM(cases.state = 'open'), 0) AS open FROM cases "
+                "JOIN template_versions ON template_versions.id = cases.template_version_id "
+                "WHERE template_versions.template_id = ?",
+                (template_id,),
+            ).fetchone()
             versions = conn.execute(
                 "SELECT template_versions.id, number, published_at, published_by, users.name AS published_by_name, "
                 "source FROM template_versions LEFT JOIN users ON users.id = template_versions.published_by "
                 "WHERE template_id = ? ORDER BY number DESC",
                 (template_id,),
             ).fetchall()
-        return {**dict(row), "versions": [dict(one) for one in versions]}
+        return {
+            **dict(row),
+            "versions": [dict(one) for one in versions],
+            "cases": cases["n"],
+            "open_cases": cases["open"],
+        }
 
     def add_template(self, name: str, draft: str, *, actor: Actor, unit_id: str = "") -> str:
         """A new template, shared ('') or one unit's. The unit is checked live in the same
@@ -144,7 +161,8 @@ class WorkflowMixin(StoreBase):
         with self.connect() as conn:
             return bool(
                 conn.execute(
-                    "UPDATE templates SET draft = ?, name = COALESCE(?, name), updated_at = ? WHERE id = ?",
+                    "UPDATE templates SET draft = ?, name = COALESCE(?, name), updated_at = ? "
+                    "WHERE id = ? AND archived = 0",
                     (draft, name, _now(), template_id),
                 ).rowcount
             )
@@ -157,7 +175,7 @@ class WorkflowMixin(StoreBase):
         now = _now()
         with self.connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
-            if conn.execute("SELECT 1 FROM templates WHERE id = ?", (template_id,)).fetchone() is None:
+            if conn.execute("SELECT 1 FROM templates WHERE id = ? AND archived = 0", (template_id,)).fetchone() is None:
                 return None
             number = conn.execute(
                 "SELECT COALESCE(MAX(number), 0) + 1 FROM template_versions WHERE template_id = ?", (template_id,)
@@ -172,6 +190,34 @@ class WorkflowMixin(StoreBase):
                 (doc.name, source, now, template_id),
             )
         return {"id": version_id, "template_id": template_id, "number": number, "published_at": now}
+
+    def delete_template(self, template_id: str) -> dict[str, Any] | None:
+        """Delete a template. One no case ever followed goes entirely, with its draft and versions.
+        One that cases follow cannot: their stages, forms and rules are read from its versions for
+        as long as the cases are kept. It is marked deleted instead -- gone from the list, refused
+        to new cases, closed to edits -- and the versions those cases follow stay; the rest go. None if there is
+        no such template (or it was already deleted)."""
+        with self.connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            if conn.execute("SELECT 1 FROM templates WHERE id = ? AND archived = 0", (template_id,)).fetchone() is None:
+                return None
+            cases = conn.execute(
+                "SELECT COUNT(*) FROM cases JOIN template_versions ON template_versions.id = cases.template_version_id "
+                "WHERE template_versions.template_id = ?",
+                (template_id,),
+            ).fetchone()[0]
+            if cases:
+                conn.execute("UPDATE templates SET archived = 1, updated_at = ? WHERE id = ?", (_now(), template_id))
+                # Only the versions cases follow are kept: one no case used goes, as the template would.
+                conn.execute(
+                    "DELETE FROM template_versions WHERE template_id = ? "
+                    "AND id NOT IN (SELECT template_version_id FROM cases)",
+                    (template_id,),
+                )
+                return {"removed": False, "cases": cases}
+            conn.execute("DELETE FROM template_versions WHERE template_id = ?", (template_id,))
+            conn.execute("DELETE FROM templates WHERE id = ?", (template_id,))
+        return {"removed": True, "cases": 0}
 
     def takes_part_in_version(self, user_id: str, version_id: str) -> bool:
         """Whether the person has a part (any role, coordinating included) in a case following this
@@ -233,6 +279,16 @@ class WorkflowMixin(StoreBase):
         now = _now()
         with self.connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
+            # Checked here, not only by the caller: a template deleted a moment earlier gets no case.
+            if (
+                conn.execute(
+                    "SELECT 1 FROM template_versions JOIN templates ON templates.id = template_versions.template_id "
+                    "WHERE template_versions.id = ? AND templates.archived = 0",
+                    (version_id,),
+                ).fetchone()
+                is None
+            ):
+                raise TemplateGone("That template was deleted: choose another.")
             if unit_id is not None:
                 live = conn.execute(
                     "SELECT 1 FROM candidate_units cu JOIN units u ON u.id = cu.unit_id WHERE cu.unit_id = ? "
