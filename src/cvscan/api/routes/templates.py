@@ -73,6 +73,16 @@ class TemplateDetail(BaseModel):
     created_at: str
     updated_at: str
     versions: list[TemplateVersionInfo]
+    cases: int = Field(0, description="Cases that follow one of its versions, open or closed.")
+    open_cases: int = Field(0, description="Of those, the ones still open.")
+
+
+class TemplateDeleted(BaseModel):
+    removed: bool = Field(
+        description="True: deleted entirely, with its draft and versions. False: cases follow it, so its "
+        "versions stay for them; it is gone from the list and no new case can follow it."
+    )
+    cases: int = Field(description="Cases that follow it and keep their version.")
 
 
 class TemplateVersion(BaseModel):
@@ -171,6 +181,17 @@ def publish_template(
     if made is None:
         raise HTTPException(status_code=404, detail="No such template.")
     return _version(store, made["id"])
+
+
+@router.delete("/templates/{template_id}", summary="Delete a template")
+def delete_template(template_id: str, store: StoreDep) -> TemplateDeleted:
+    """A template no case followed is deleted entirely. One that cases follow keeps its versions for
+    them, since a case reads its stages and rules from its version for as long as it is kept: it
+    leaves the list, new cases cannot follow it, and it can no longer be edited."""
+    done = store.delete_template(template_id)
+    if done is None:
+        raise HTTPException(status_code=404, detail="No such template.")
+    return TemplateDeleted.model_validate(done)
 
 
 @router.get("/template-versions/{version_id}", summary="One published version of a template")

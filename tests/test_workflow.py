@@ -210,6 +210,101 @@ class TestTemplates:
         assert world.as_("staff").get("/templates").json()[0]["latest"] == 2
 
 
+class TestDeleting:
+    """A template no case followed goes entirely; one that cases follow keeps its versions for them."""
+
+    def test_a_template_no_case_followed_goes_entirely(self, world, store):
+        template_id = world.template()
+        gone = world.as_("admin").delete(f"/templates/{template_id}")
+        assert gone.status_code == 200, gone.text
+        assert gone.json() == {"removed": True, "cases": 0}
+        assert world.as_("admin").get(f"/templates/{template_id}").status_code == 404
+        assert world.as_("admin").get("/templates").json() == []
+        with store.connect() as conn:
+            assert conn.execute("SELECT COUNT(*) FROM templates").fetchone()[0] == 0
+            assert conn.execute("SELECT COUNT(*) FROM template_versions").fetchone()[0] == 0
+
+    def test_a_draft_never_published_can_be_deleted(self, world):
+        made = world.as_("admin").post("/templates", json={"source": "name: [unfinished"}).json()
+        assert world.as_("admin").delete(f"/templates/{made['id']}").json() == {"removed": True, "cases": 0}
+
+    def test_the_detail_counts_the_cases_that_follow_it(self, world):
+        template_id = world.template()
+        assert world.as_("admin").get(f"/templates/{template_id}").json()["cases"] == 0
+        world.case(template_id)
+        detail = world.as_("admin").get(f"/templates/{template_id}").json()
+        assert (detail["cases"], detail["open_cases"]) == (1, 1)
+
+    def test_one_that_cases_follow_leaves_the_list_and_its_cases_keep_it(self, world, store):
+        template_id = world.template()
+        version = world.version(template_id)
+        case_id = world.case(template_id)
+        gone = world.as_("admin").delete(f"/templates/{template_id}")
+        assert gone.json() == {"removed": False, "cases": 1}
+        # Gone for admins and staff alike...
+        assert world.as_("admin").get("/templates").json() == []
+        assert world.as_("staff").get("/templates").json() == []
+        assert world.as_("admin").get(f"/templates/{template_id}").status_code == 404
+        # ...while the case still reads its stages and rules from the version it started with.
+        case = world.as_("staff").get(f"/cases/{case_id}").json()
+        assert case["template_number"] == 1 and case["stages"][0]["name"] == "Review"
+        assert world.as_("staff").get(f"/template-versions/{version}").status_code == 200
+        with store.connect() as conn:
+            assert conn.execute("SELECT COUNT(*) FROM template_versions").fetchone()[0] == 1
+
+    def test_versions_no_case_followed_go_with_it(self, world, store):
+        template_id = world.template()
+        first = world.version(template_id)
+        world.case(template_id)
+        world.as_("admin").post(f"/templates/{template_id}/publish", json={"source": ONE_STAGE.replace("Panel", "P2")})
+        world.as_("admin").delete(f"/templates/{template_id}")
+        with store.connect() as conn:
+            kept = [row[0] for row in conn.execute("SELECT id FROM template_versions")]
+        assert kept == [first]
+
+    def test_no_new_case_and_no_edit_after_deleting(self, world):
+        template_id = world.template()
+        version = world.version(template_id)
+        world.case(template_id)
+        world.as_("admin").delete(f"/templates/{template_id}")
+        body = {"candidate_id": "cand1", "template_version_id": version, "no_conflict": True}
+        refused = world.as_("staff").post("/cases", json=body)
+        assert refused.status_code == 409 and "deleted" in refused.json()["detail"]
+        assert world.as_("admin").put(f"/templates/{template_id}", json={"source": ONE_STAGE}).status_code == 404
+        assert (
+            world.as_("admin").post(f"/templates/{template_id}/publish", json={"source": ONE_STAGE}).status_code == 404
+        )
+        assert world.as_("admin").delete(f"/templates/{template_id}").status_code == 404
+
+    def test_the_store_refuses_a_case_on_a_deleted_template(self, world, store):
+        """The check sits in the case's own transaction, so a deletion a moment earlier still holds."""
+        from cvscan.accounts import Actor
+        from cvscan.store import TemplateGone
+
+        template_id = world.template()
+        version = world.version(template_id)
+        found = store.template_version(version)
+        assert found is not None
+        store.delete_template(template_id)
+        with pytest.raises(TemplateGone):
+            store.open_case(
+                candidate_id="cand1",
+                candidate_name="Amina Rahman",
+                title="t",
+                position_ref=None,
+                version_id=version,
+                doc=found[1],
+                coordinator_id=world.ids["staff"],
+                actor=Actor("user", world.ids["staff"]),
+            )
+
+    def test_only_admins_delete(self, world):
+        template_id = world.template()
+        assert world.as_("staff").delete(f"/templates/{template_id}").status_code == 403
+        assert world.as_("maya").delete(f"/templates/{template_id}").status_code == 403
+        assert world.as_("admin").get(f"/templates/{template_id}").status_code == 200
+
+
 class TestOpening:
     def test_staff_open_a_case_and_coordinate_it(self, world):
         case_id = world.case()

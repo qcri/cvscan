@@ -1395,7 +1395,13 @@ export interface paths {
         /** Save a template's draft (it need not validate yet) */
         put: operations["save_template_templates__template_id__put"];
         post?: never;
-        delete?: never;
+        /**
+         * Delete a template
+         * @description A template no case followed is deleted entirely. One that cases follow keeps its versions for
+         *     them, since a case reads its stages and rules from its version for as long as it is kept: it
+         *     leaves the list, new cases cannot follow it, and it can no longer be edited.
+         */
+        delete: operations["delete_template_templates__template_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -6479,6 +6485,19 @@ export interface components {
             /** Needed */
             needed?: number | null;
         };
+        /** TemplateDeleted */
+        TemplateDeleted: {
+            /**
+             * Removed
+             * @description True: deleted entirely, with its draft and versions. False: cases follow it, so its versions stay for them; it is gone from the list and no new case can follow it.
+             */
+            removed: boolean;
+            /**
+             * Cases
+             * @description Cases that follow it and keep their version.
+             */
+            cases: number;
+        };
         /** TemplateDetail */
         TemplateDetail: {
             /** Id */
@@ -6498,6 +6517,18 @@ export interface components {
             updated_at: string;
             /** Versions */
             versions: components["schemas"]["TemplateVersionInfo"][];
+            /**
+             * Cases
+             * @description Cases that follow one of its versions, open or closed.
+             * @default 0
+             */
+            cases: number;
+            /**
+             * Open Cases
+             * @description Of those, the ones still open.
+             * @default 0
+             */
+            open_cases: number;
         };
         /**
          * TemplateDoc
@@ -9529,6 +9560,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TemplateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_template_templates__template_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateDeleted"];
                 };
             };
             /** @description Validation Error */

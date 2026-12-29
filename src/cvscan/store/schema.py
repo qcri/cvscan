@@ -408,6 +408,8 @@ CREATE TABLE IF NOT EXISTS account_events (
 -- Hiring templates (`cvscan.workflow.templates`): the YAML an admin is editing, and each published
 -- version, frozen. A case points at a version, never at the template, so editing changes no case.
 -- A template's `unit_id` is '' when shared by every unit, else the unit whose staff it is offered to.
+-- `archived` marks a template deleted while cases follow it: gone from the list and refused to new
+-- cases, its versions kept for those cases. A template no case followed is deleted outright.
 CREATE TABLE IF NOT EXISTS templates (
     id         TEXT PRIMARY KEY,
     name       TEXT NOT NULL,

@@ -14,7 +14,7 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from ...accounts import CORPUS_ROLES
-from ...store import CaseNotFound, UnitRefused
+from ...store import CaseNotFound, TemplateGone, UnitRefused
 from ...workflow.cases import (
     Assignment,
     AssignmentRefused,
@@ -466,7 +466,7 @@ def open_case(body: NewCase, principal: PrincipalDep, store: StoreDep, narrowing
             actor=principal.actor,
             unit_id=unit,
         )
-    except UnitRefused as exc:
+    except (UnitRefused, TemplateGone) as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     return _view(store, case_id, principal)
 
