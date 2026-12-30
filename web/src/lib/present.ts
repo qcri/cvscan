@@ -46,17 +46,79 @@ export function factText(fact: Fact): string {
 
 const one = (value: number) => value.toFixed(1);
 
+/** What the world rank is, for a tooltip: a ranking of universities, never of the candidate. */
+const RANKING = "CWTS Leiden Ranking 2026 (research output)";
+
+/**
+ * The institution and its world rank. Each rank sits on a university, so it cannot be read as the
+ * candidate's place in the list. The named university is that of the highest degree, with its own
+ * rank; `best_world_rank`, the best among the CV's qualifying degrees, may belong to another one,
+ * and then a second fact names it with its rank.
+ */
+export function institutionFacts(candidate: Candidate): Fact[] {
+  const named = candidate.primary_institution;
+  const best = candidate.best_world_rank;
+  const education = candidate.cv.education ?? [];
+  const matches = candidate.university_matches ?? [];
+  const title = (where: string | null | undefined, rank: number) =>
+    `${where ? `${where}: ` : ""}#${rank} of universities worldwide in the ${RANKING}. A ranking of the university, not of the candidate.`;
+  // The named university's own rank over every entry naming it: a number when one of them
+  // resolved to a rank, "unranked" when they were all looked up and none is ranked, and unknown
+  // (no suffix) when none was looked up, as in records stored before matches were kept.
+  const naming = education.flatMap((entry, index) =>
+    named && entry.institution === named ? [matches[index]] : [],
+  );
+  const ranks = naming.flatMap((match) => (match?.world_rank ? [match.world_rank] : []));
+  const allLooked = naming.length > 0 && naming.every((match) => match !== undefined);
+  const own = ranks.length ? Math.min(...ranks) : allLooked ? "unranked" : null;
+  const facts: Fact[] = [
+    !named
+      ? { key: "institution", after: "institution unknown" }
+      : typeof own === "number"
+        ? {
+            key: "institution",
+            before: `${named}, ranked `,
+            strong: `#${own}`,
+            title: title(named, own),
+          }
+        : own === "unranked"
+          ? {
+              key: "institution",
+              before: named,
+              after: ", unranked",
+              title: `${named} is not in the ${RANKING}`,
+            }
+          : { key: "institution", after: named },
+  ];
+  if (best && best !== own) {
+    const index = matches.findIndex((match) => match.world_rank === best);
+    const where = index >= 0 ? matches[index]?.matched_name || education[index]?.institution : null;
+    facts.push(
+      where
+        ? {
+            key: "rank",
+            before: `also ${where}, ranked `,
+            strong: `#${best}`,
+            title: title(where, best),
+          }
+        : // Which university it is was not kept: it may be the one named, so not "also".
+          {
+            key: "rank",
+            before: "a university attended ranked ",
+            strong: `#${best}`,
+            title: title(null, best),
+          },
+    );
+  }
+  return facts;
+}
+
 export function candidateFacts(
   candidate: Candidate,
   positions: PositionIndex,
   employment?: EmploymentView,
 ): Fact[] {
-  const facts: Fact[] = [
-    { key: "institution", after: candidate.primary_institution || "institution unknown" },
-    candidate.best_world_rank
-      ? { key: "rank", strong: `#${candidate.best_world_rank}`, after: " worldwide" }
-      : { key: "rank", after: "unranked" },
-  ];
+  const facts: Fact[] = institutionFacts(candidate);
   if (employment) {
     facts.push({
       key: "employer",

@@ -22,6 +22,11 @@ the stored schema; the store upgrades itself when opened, and the notes say when
 
 ### Fixed
 
+- The university rank on a candidate's line read like the candidate's own place ("#24
+  worldwide"), and could belong to a different university from the one named beside it: on one
+  deployment, 37 of 203 ranked candidates. Each rank now sits on its university, "National
+  University of Singapore, ranked #24", and a better-ranked second university is named too ("also
+  Qatar University, ranked #298"). The table column is **Uni rank**, the filter **University rank**.
 - On a phone, a candidate's page was wider than the screen: with the hiring **Process** tab, the
   tab row no longer fit. It now scrolls sideways.
 - On phones narrower than 400 pixels (360 is common), pages were wider than the screen: the top

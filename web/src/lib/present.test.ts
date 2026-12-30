@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Candidate, PositionView } from "./api/types";
 import {
   candidateFacts,
+  institutionFacts,
   factText,
   gateFlags,
   indexPositions,
@@ -76,14 +77,19 @@ it("reads scores as strong, fair or thin", () => {
 
 describe("the facts line", () => {
   it("names the institution, rank, employer, degree, grade and years", () => {
-    const facts = candidateFacts(candidate(), positions, {
+    const ranked = candidate(
+      {
+        university_matches: [{ query: "Uni", matched_name: "Uni", world_rank: 12, confidence: 1 }],
+      },
+      { education: [{ institution: "Uni" }] } as Partial<Candidate["cv"]>,
+    );
+    const facts = candidateFacts(ranked, positions, {
       candidate_id: "x",
       employer: "Globex",
       ongoing: false,
     }).map(factText);
     expect(facts).toEqual([
-      "Uni",
-      "#12 worldwide",
+      "Uni, ranked #12",
       "last at Globex",
       "Master's",
       "GPA 0.88",
@@ -93,11 +99,108 @@ describe("the facts line", () => {
 
   it("says unranked and no GPA rather than leaving gaps", () => {
     const facts = candidateFacts(
-      candidate({ best_world_rank: null, representative_gpa: null }),
+      candidate(
+        {
+          best_world_rank: null,
+          representative_gpa: null,
+          university_matches: [
+            { query: "Uni", matched_name: null, world_rank: null, confidence: 0 },
+          ],
+        },
+        { education: [{ institution: "Uni" }] } as Partial<Candidate["cv"]>,
+      ),
       positions,
     ).map(factText);
-    expect(facts).toContain("unranked");
+    expect(facts).toContain("Uni, unranked");
     expect(facts).toContain("no GPA");
+  });
+
+  it("gives each university its own rank", () => {
+    const facts = institutionFacts(
+      candidate(
+        {
+          primary_institution: "Big Uni",
+          university_matches: [
+            { query: "Big Uni", matched_name: "Big Uni", world_rank: 864, confidence: 1 },
+            { query: "Small Uni", matched_name: "Small Uni", world_rank: 12, confidence: 1 },
+          ],
+        },
+        {
+          education: [{ institution: "Big Uni" }, { institution: "Small Uni" }],
+        } as Partial<Candidate["cv"]>,
+      ),
+    );
+    expect(facts.map(factText)).toEqual(["Big Uni, ranked #864", "also Small Uni, ranked #12"]);
+  });
+
+  it("puts the rank on the university it belongs to, never on its own", () => {
+    const two = {
+      education: [
+        { institution: "Uni", degree_level: "masters" },
+        { institution: "Elite College", degree_level: "bachelors" },
+      ],
+    } as Partial<Candidate["cv"]>;
+    const matches = [
+      { query: "Uni", matched_name: null, world_rank: null, confidence: 0 },
+      { query: "Elite College", matched_name: "Elite College", world_rank: 12, confidence: 1 },
+    ];
+    const elsewhere = institutionFacts(candidate({ university_matches: matches }, two));
+    expect(elsewhere.map(factText)).toEqual(["Uni, unranked", "also Elite College, ranked #12"]);
+    expect(elsewhere[1]?.title).toMatch(/^Elite College: #12 .*not of the candidate/);
+
+    const same = institutionFacts(
+      candidate({ university_matches: [{ ...matches[1]!, query: "Uni", matched_name: "Uni" }] }, {
+        education: [{ institution: "Uni", degree_level: "masters" }],
+      } as Partial<Candidate["cv"]>),
+    );
+    expect(same.map(factText)).toEqual(["Uni, ranked #12"]);
+
+    expect(institutionFacts(candidate({ primary_institution: null })).map(factText)).toEqual([
+      "institution unknown",
+      "a university attended ranked #12",
+    ]);
+  });
+
+  it("does not guess whose rank it is when matches were not kept", () => {
+    // The default fixture has a best rank but no university matches, as in older records.
+    expect(candidateFacts(candidate(), positions).map(factText).slice(0, 2)).toEqual([
+      "Uni",
+      "a university attended ranked #12",
+    ]);
+  });
+
+  it("says unranked only when every entry of the university was looked up", () => {
+    const facts = institutionFacts(
+      candidate(
+        {
+          best_world_rank: null,
+          university_matches: [
+            { query: "Uni", matched_name: null, world_rank: null, confidence: 0 },
+          ],
+        },
+        {
+          education: [{ institution: "Uni" }, { institution: "Uni" }],
+        } as Partial<Candidate["cv"]>,
+      ),
+    );
+    expect(facts.map(factText)).toEqual(["Uni"]);
+  });
+
+  it("takes a ranked entry over an unranked one of the same university", () => {
+    const facts = institutionFacts(
+      candidate(
+        {
+          university_matches: [
+            { query: "Uni", matched_name: null, world_rank: null, confidence: 0 },
+            { query: "Uni", matched_name: "Uni", world_rank: 12, confidence: 1 },
+          ],
+        },
+        {
+          education: [{ institution: "Uni" }, { institution: "Uni" }],
+        } as Partial<Candidate["cv"]>,
+      ),
+    );
+    expect(facts.map(factText)).toEqual(["Uni, ranked #12"]);
   });
 
   it("adds the published record on the research ladder", () => {

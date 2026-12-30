@@ -447,10 +447,10 @@ export function appliedFilters(filters: Filters, labels: Labels = {}): Applied[]
   if (filters.max_world_rank !== null)
     chips.push({
       id: "max_world_rank",
-      label: `Rank ≤ ${filters.max_world_rank}`,
+      label: `University rank ≤ ${filters.max_world_rank}`,
       remove: { max_world_rank: null },
     });
-  flag("include_unranked", "Ranked institutions only");
+  flag("include_unranked", "Ranked universities only");
   range("gpa_min", "gpa_max", "GPA");
   flag("doctorate_only", "Computing doctorate");
   range("years_min", "years_max", "Experience", " yrs");

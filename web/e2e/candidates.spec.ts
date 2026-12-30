@@ -21,7 +21,7 @@ test("cards carry the badges, facts and scores", async ({ page }) => {
   const daniel = cards(page).filter({ hasText: "Daniel Okafor" });
   await expect(daniel.getByText("Featured", { exact: true })).toBeVisible();
   await expect(daniel.getByText("Senior Software Engineer")).toBeVisible();
-  await expect(daniel).toContainText("#3 worldwide");
+  await expect(daniel).toContainText("Imperial College London, ranked #3");
   await expect(daniel).toContainText("at Monzo");
   await expect(daniel.getByRole("meter", { name: "Education" })).toHaveAttribute(
     "aria-valuenow",
@@ -75,7 +75,7 @@ test("with the Featured label off, nothing of it shows", async ({ page }) => {
   await expect(page.getByTestId("candidate-row").first()).toBeVisible();
   await expect(page.getByLabel("Featured", { exact: true })).toHaveCount(0);
   await page.getByTestId("table-columns").click();
-  await expect(page.getByRole("menuitemcheckbox", { name: "Rank" })).toBeVisible();
+  await expect(page.getByRole("menuitemcheckbox", { name: "Uni rank" })).toBeVisible();
   await expect(page.getByRole("menuitemcheckbox", { name: "Featured for" })).toHaveCount(0);
   await page.keyboard.press("Escape");
 

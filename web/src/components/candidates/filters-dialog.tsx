@@ -314,8 +314,8 @@ export function FiltersDialog({
               </Field>
               <div className="grid grid-cols-2 gap-3">
                 <Field
-                  label="World rank"
-                  help="The best-ranked institution attended. Rank ≤ 100 keeps the world's top hundred; 1 is the top."
+                  label="University rank"
+                  help="The world rank (CWTS Leiden 2026) of the best-ranked university where they took a full degree; short certificates do not count. Rank ≤ 100 keeps the world's top hundred; 1 is the top."
                 >
                   {(id) => (
                     <NumberInput
@@ -330,7 +330,7 @@ export function FiltersDialog({
                 </Field>
                 <div className="flex items-end pb-1">
                   <CheckRow
-                    label="Keep unranked"
+                    label="Keep unranked universities"
                     checked={draft.include_unranked}
                     onChange={(include_unranked) => set({ include_unranked })}
                     help="Institutions not in the ranking table. Off keeps ranked ones only."

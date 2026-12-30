@@ -145,7 +145,7 @@ describe("applied filters", () => {
     const labels = appliedFilters(set({ max_world_rank: 100, years_min: 5, gpa_max: 0.9 })).map(
       (chip) => chip.label,
     );
-    expect(labels).toContain("Rank ≤ 100");
+    expect(labels).toContain("University rank ≤ 100");
     expect(labels).toContain("Experience ≥ 5 yrs");
     expect(labels).toContain("GPA ≤ 0.90");
   });
