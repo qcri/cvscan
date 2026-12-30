@@ -18,16 +18,19 @@ ready-made templates to start from: *Faculty search*, *Engineering loop* and *Fe
 
 The editor has two tabs that edit the same template:
 
-- **Form**: the template's name, description and outcomes, then one card per stage with its
-  questions (kind, required, scale and the words for each point, choice options), its
-  recommendation, who sees what when, and how it is decided. Stages and questions can be added,
-  moved and removed.
+- **Form**: the template as an outline. Each stage is one line, with its number of questions,
+  when its evaluations are revealed and who decides; open it to edit its name, its questions
+  (kind, required, scale and the words for each point, choice options), its recommendation, and,
+  folded under *Who sees what, and the decision*, its rules. Each question is one line too, with
+  its kind, and opens to edit, one at a time. The description and the outcomes of a case fold
+  away the same way. Stages and questions can be added, moved and removed.
 - **YAML**: the template as text. Changes made on the Form tab edit this text in place, so
   comments and layout written here are kept.
 
 While the YAML has a syntax error or a half-written stage or question, or reuses parts through
 anchors and aliases (`&name`, `*name`), the Form tab sends you to the YAML tab instead. The page
-checks the template as you type, and names each problem by its stage and field. For example:
+checks the template as you type, says above the form whether it is valid, and lists each problem
+by its stage and field. **Save draft** and **Publish** stay in view as the form scrolls. For example:
 
 ```
 stage 2 ("Interview"): reveal: quorum_or_close needs a quorum

@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleCheck, CircleAlert, LoaderCircle, Plus, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -33,7 +33,7 @@ import { api, unwrap } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { cn } from "cn";
 import { TemplateForm } from "./template-form";
-import { day, describeRules } from "./words";
+import { day } from "./words";
 
 type Checked = components["schemas"]["Checked"];
 type TemplateDetail = components["schemas"]["TemplateDetail"];
@@ -207,117 +207,165 @@ function Editor({ id, onDeleted }: { id: string; onDeleted: () => void }) {
   });
 
   if (!template.data) return <p className="text-sm text-muted-foreground">Loading…</p>;
-  const ok = checked?.ok === true;
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <div className="space-y-3">
+    <EditorBody
+      template={template.data}
+      text={text}
+      setSource={setSource}
+      checked={checked}
+      latest={latest}
+      unchanged={unchanged}
+      save={() => save.mutate()}
+      saving={save.isPending}
+      publish={() => publish.mutate()}
+      publishing={publish.isPending}
+      onDeleted={onDeleted}
+    />
+  );
+}
+
+/** Keeps a field the keyboard moves to clear of the app header and the sticky bar: the page's
+ * scroll padding is their height, so focusing a field under them scrolls it into the open. */
+function useScrollClearOf(bar: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const element = bar.current;
+    if (!element) return;
+    const root = document.documentElement;
+    const before = root.style.scrollPaddingTop;
+    const apply = () => {
+      // Where the bar sticks (below the app header) plus its own height: where it ends once stuck.
+      const stuckAt = parseFloat(getComputedStyle(element).top) || 0;
+      root.style.scrollPaddingTop = `${Math.ceil(stuckAt + element.offsetHeight) + 8}px`;
+    };
+    // The bar wraps on narrow screens, so its height is measured, not assumed.
+    const observer = new ResizeObserver(apply);
+    observer.observe(element);
+    apply();
+    return () => {
+      observer.disconnect();
+      root.style.scrollPaddingTop = before;
+    };
+  }, [bar]);
+}
+
+function EditorBody({
+  template,
+  text,
+  setSource,
+  checked,
+  latest,
+  unchanged,
+  save,
+  saving,
+  publish,
+  publishing,
+  onDeleted,
+}: {
+  template: TemplateDetail;
+  text: string;
+  setSource: (next: string) => void;
+  checked: Checked | null;
+  latest: TemplateDetail["versions"][number] | undefined;
+  unchanged: boolean;
+  save: () => void;
+  saving: boolean;
+  publish: () => void;
+  publishing: boolean;
+  onDeleted: () => void;
+}) {
+  const bar = useRef<HTMLDivElement>(null);
+  useScrollClearOf(bar);
+  const ok = checked?.ok === true;
+  const problems = checked && !checked.ok ? (checked.problems ?? []) : [];
+  return (
+    <div className="min-w-0 space-y-3">
+      <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-base font-semibold">{template.data.name}</h2>
+          <h2 className="text-base font-semibold">{template.name}</h2>
           {latest ? (
             <Badge variant="secondary">Version {latest.number}</Badge>
           ) : (
             <Badge variant="outline">Not published</Badge>
           )}
-          {latest && !unchanged && <Badge variant="outline">Draft differs</Badge>}
-          <DeleteTemplate template={template.data} onDeleted={onDeleted} />
+          {latest && !unchanged && <Badge variant="outline">Unpublished changes</Badge>}
+          <DeleteTemplate template={template} onDeleted={onDeleted} />
         </div>
-        <Tabs defaultValue="form" className="gap-3">
+        <p className="text-xs text-muted-foreground">
+          {latest
+            ? `Published ${day(latest.published_at)}${latest.published_by_name ? ` by ${latest.published_by_name}` : ""}. `
+            : ""}
+          A published version never changes: cases keep the version they started with.
+        </p>
+      </div>
+      <Tabs defaultValue="form" className="gap-3">
+        {/* Stays in view while the form scrolls: switching view, the check and saving. */}
+        <div
+          ref={bar}
+          className="sticky top-12 z-20 -mx-2 flex flex-wrap items-center gap-2 border-b bg-background/95 px-2 py-2 backdrop-blur"
+        >
           <TabsList>
             <TabsTrigger value="form">Form</TabsTrigger>
             <TabsTrigger value="yaml">YAML</TabsTrigger>
           </TabsList>
-          <TabsContent value="form">
-            <TemplateForm source={text} onChange={setSource} />
-          </TabsContent>
-          <TabsContent value="yaml" className="space-y-1.5">
-            <Textarea
-              aria-label="Template, in YAML"
-              spellCheck={false}
-              wrap="off"
-              value={text}
-              onChange={(event) => setSource(event.target.value)}
-              className="min-h-[28rem] overflow-x-auto font-mono text-xs leading-relaxed whitespace-pre"
-            />
-            <p className="text-xs text-muted-foreground">
-              The form and the YAML are the same template: edits on either show on the other, and
-              comments here are kept.
-            </p>
-          </TabsContent>
-        </Tabs>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" disabled={save.isPending} onClick={() => save.mutate()}>
-            Save draft
-          </Button>
-          <Button disabled={!ok || unchanged || publish.isPending} onClick={() => publish.mutate()}>
-            {publish.isPending && (
-              <LoaderCircle className="animate-spin" data-icon="inline-start" />
-            )}
-            Publish {latest ? `version ${latest.number + 1}` : "version 1"}
-          </Button>
-          <p className="text-xs text-muted-foreground">
-            A published version never changes. Cases keep the version they started with.
-          </p>
+          <CheckStatus checked={checked} />
+          <div className="ml-auto flex items-center gap-2">
+            <Button variant="outline" size="sm" disabled={saving} onClick={save}>
+              Save draft
+            </Button>
+            <Button size="sm" disabled={!ok || unchanged || publishing} onClick={publish}>
+              {publishing && <LoaderCircle className="animate-spin" data-icon="inline-start" />}
+              Publish {latest ? `version ${latest.number + 1}` : "version 1"}
+            </Button>
+          </div>
         </div>
-      </div>
-      <aside className="space-y-4 self-start lg:sticky lg:top-16" aria-label="Check">
-        {checked === null ? (
-          <p className="text-sm text-muted-foreground">Checking…</p>
-        ) : checked.ok && checked.doc ? (
-          <div className="space-y-3">
-            <p className="flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-400">
-              <CircleCheck className="size-4" aria-hidden /> Valid
-            </p>
-            {checked.doc.stages.map((stage, index) => (
-              <div key={index} className="rounded-lg border p-3 text-sm">
-                <p className="font-medium">
-                  {index + 1}. {stage.name}
-                </p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {stage.form.length} question{stage.form.length === 1 ? "" : "s"} · recommendation:{" "}
-                  {(stage.recommendation ?? []).join(" / ")}
-                </p>
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-muted-foreground">
-                  {describeRules(stage).map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </div>
+        {problems.length > 0 && (
+          <ul role="alert" aria-label="Problems to fix before publishing" className="space-y-1">
+            {problems.map((problem) => (
+              <li
+                key={problem}
+                className="rounded-md bg-destructive/5 px-2.5 py-1.5 font-mono text-xs text-destructive"
+              >
+                {problem}
+              </li>
             ))}
-          </div>
-        ) : (
-          <div className="space-y-2" role="alert">
-            <p className="flex items-center gap-1.5 text-sm font-medium text-destructive">
-              <CircleAlert className="size-4" aria-hidden /> Not valid yet
-            </p>
-            <ul className="space-y-1.5 text-xs">
-              {(checked.problems ?? []).map((problem) => (
-                <li key={problem} className="rounded-md bg-destructive/5 px-2 py-1.5 font-mono">
-                  {problem}
-                </li>
-              ))}
-            </ul>
-          </div>
+          </ul>
         )}
-        {template.data.versions.length > 0 && (
-          <div className="space-y-1.5">
-            <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              Published
-            </h3>
-            <ul className="space-y-1 text-xs">
-              {template.data.versions.map((version) => (
-                <li key={version.id} className="flex justify-between gap-2">
-                  <span>Version {version.number}</span>
-                  <span className="text-muted-foreground tabular-nums">
-                    {day(version.published_at)}
-                    {version.published_by_name ? ` · ${version.published_by_name}` : ""}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </aside>
+        <TabsContent value="form">
+          <TemplateForm source={text} onChange={setSource} />
+        </TabsContent>
+        <TabsContent value="yaml" className="space-y-1.5">
+          <Textarea
+            aria-label="Template, in YAML"
+            spellCheck={false}
+            wrap="off"
+            value={text}
+            onChange={(event) => setSource(event.target.value)}
+            className="min-h-[28rem] overflow-x-auto font-mono text-xs leading-relaxed whitespace-pre"
+          />
+          <p className="text-xs text-muted-foreground">
+            The form and the YAML are the same template: edits on either show on the other, and
+            comments here are kept.
+          </p>
+        </TabsContent>
+      </Tabs>
     </div>
+  );
+}
+
+/** Whether the template can be published, in a word. The problems themselves are listed below. */
+function CheckStatus({ checked }: { checked: Checked | null }) {
+  if (checked === null) return <span className="text-xs text-muted-foreground">Checking…</span>;
+  if (checked.ok)
+    return (
+      <span className="flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+        <CircleCheck className="size-3.5" aria-hidden /> Valid
+      </span>
+    );
+  const n = checked.problems?.length ?? 0;
+  return (
+    <span className="flex items-center gap-1 text-xs font-medium text-destructive">
+      <CircleAlert className="size-3.5" aria-hidden /> {plural(n, "problem", "problems")} to fix
+    </span>
   );
 }
 
@@ -404,7 +452,7 @@ export function TemplatesPage() {
         </p>
       )}
       {templates.data && templates.data.length > 0 && (
-        <div className="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
+        <div className="grid gap-6 md:grid-cols-[13rem_minmax(0,1fr)]">
           <nav
             aria-label="Templates"
             className="flex flex-col gap-0.5 max-md:flex-row max-md:flex-wrap"
@@ -422,7 +470,7 @@ export function TemplatesPage() {
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
-                <span className="block truncate">{one.name}</span>
+                <span className="line-clamp-2 block">{one.name}</span>
                 <span className="block text-xs font-normal text-muted-foreground">
                   {one.latest ? `Version ${one.latest}` : "Draft only"}
                   {units.on && units.ready && ` · ${unitOf(one.unit_id)}`}

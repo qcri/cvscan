@@ -9,6 +9,15 @@ the stored schema; the store upgrades itself when opened, and the notes say when
 
 ### Added
 
+- The template editor reads as an outline: stages and questions are one line each and open to
+  edit, rules and outcomes fold away, and **Save draft** and **Publish** stay in view. A
+  four-stage template that took a dozen screens now fits on one.
+
+### Fixed
+
+- On phones narrower than 400 pixels (360 is common), pages were wider than the screen: the top
+  bar did not fit, and in the template editor a fieldset would not shrink. The wordmark now gives
+  way below 400 pixels, and every page fits at 320.
 - Admins can **delete a template**. One no case has used goes entirely; one that cases follow
   leaves the list and takes no new cases, while its cases keep their version
   ([docs/hiring.md](docs/hiring.md)).
