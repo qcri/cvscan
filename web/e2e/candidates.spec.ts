@@ -21,7 +21,7 @@ test("cards carry the badges, facts and scores", async ({ page }) => {
   const daniel = cards(page).filter({ hasText: "Daniel Okafor" });
   await expect(daniel.getByText("Featured", { exact: true })).toBeVisible();
   await expect(daniel.getByText("Senior Software Engineer")).toBeVisible();
-  await expect(daniel).toContainText("#3 worldwide");
+  await expect(daniel).toContainText("Imperial College London, ranked #3");
   await expect(daniel).toContainText("at Monzo");
   await expect(daniel.getByRole("meter", { name: "Education" })).toHaveAttribute(
     "aria-valuenow",
