@@ -30,7 +30,7 @@ import { wholeScore } from "./score-bar";
 /** Columns a reviewer can add, named as the CSV names them, with how each cell is written. */
 const EXTRA: { key: string; label: string; numeric?: boolean; digits?: number }[] = [
   { key: "institution", label: "Institution" },
-  { key: "world_rank", label: "Rank", numeric: true, digits: 0 },
+  { key: "world_rank", label: "Uni rank", numeric: true, digits: 0 },
   { key: "gpa_fraction", label: "GPA", numeric: true, digits: 2 },
   { key: "degree", label: "Degree" },
   { key: "featured", label: "Featured for" },
