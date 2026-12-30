@@ -143,7 +143,10 @@ export function AppShell({ children }: { children: ReactNode }) {
     >
       <header className="sticky top-0 z-30 border-b bg-card/90 backdrop-blur">
         <div className="mx-auto flex h-12 max-w-[1440px] items-center gap-2 px-3 sm:gap-3 sm:px-6">
-          <Link href="/" className="text-[15px] font-semibold tracking-tight">
+          {/* Below 400px the bar holds only the section icons, which keep their full tap size: the
+              wordmark (a link to Candidates, the first icon) gives way rather than push the page
+              wider than the screen. */}
+          <Link href="/" className="text-[15px] font-semibold tracking-tight max-[400px]:hidden">
             cvscan
           </Link>
           <Suspense fallback={<SectionNav pathname="" sections={sections} />}>

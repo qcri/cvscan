@@ -4,8 +4,8 @@
 // comments, the order and the inline style of whatever the form does not touch are kept: an admin
 // can switch between the form and the YAML at any point and lose nothing. The server's check stays
 // the only judge of validity; the form only makes the common edits hard to get wrong.
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
-import { useId, useMemo } from "react";
+import { ArrowDown, ArrowUp, ChevronRight, Plus, Trash2 } from "lucide-react";
+import { useId, useMemo, useState } from "react";
 import {
   type Document,
   isCollection,
@@ -18,6 +18,7 @@ import {
 } from "yaml";
 
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { IconButton } from "@/components/icon-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,6 +31,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { sentence } from "./words";
 
 type Path = (string | number)[];
 type Json = Record<string, unknown>;
@@ -76,6 +78,56 @@ const DECIDER = [
   { value: "chair", label: "The stage's chair" },
   { value: "coordinator", label: "The case's coordinator" },
 ];
+/** A stage's rules in a few words, for its line when folded. */
+function revealShort(reveal: string, quorum: number | undefined): string {
+  if (reveal === "quorum_or_close")
+    // Closing reveals; the quorum is how many submissions let the coordinator close without a
+    // reason (closing earlier needs one), not a condition for revealing.
+    return `blind until the coordinator closes it (quorum ${quorum ?? "not set"})`;
+  return (
+    {
+      all_submitted: "blind until everyone submits",
+      deadline: "blind until the deadline",
+      sealed: "sealed: only the decider reads",
+    }[reveal] ?? reveal
+  );
+}
+function decidesShort(decision: Json): string {
+  const who =
+    (str(decision.decider) || STAGE_DEFAULTS.decision.decider) === "chair"
+      ? "chair"
+      : "coordinator";
+  const rule = str(decision.rule) || STAGE_DEFAULTS.decision.rule;
+  if (rule === "vote") return `vote, recorded by the ${who}`;
+  if (rule === "consensus") return `consensus, recorded by the ${who}`;
+  return `the ${who} decides`;
+}
+/** A question in a few words: its kind and what it needs. */
+function questionShort(field: Json): string {
+  const type = str(field.type) || "scale";
+  const kind =
+    type === "scale"
+      ? `Scale 1–${num(field.scale) ?? 5}`
+      : type === "choice"
+        ? `Choice of ${strs(field.options, []).length}`
+        : type === "pass_fail"
+          ? "Pass / fail"
+          : "Text";
+  const required = typeof field.required === "boolean" ? field.required : type !== "text";
+  return required ? kind : `${kind} · optional`;
+}
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** The chevron of a fold, turned while open. Its trigger carries `group`. */
+function Fold() {
+  return (
+    <ChevronRight
+      aria-hidden
+      className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-90"
+    />
+  );
+}
+
 const FIELD_TYPES = [
   { value: "scale", label: "Scale" },
   { value: "choice", label: "Choice" },
@@ -226,6 +278,10 @@ export function TemplateForm({
   source: string;
   onChange: (next: string) => void;
 }) {
+  // Stages fold, so a long procedure reads as an outline; the one being worked on opens.
+  const [open, setOpen] = useState<number[]>([]);
+  // One question is edited at a time, in the whole template; the rest stay one line each.
+  const [editing, setEditing] = useState<{ stage: number; question: number } | null>(null);
   const parsed = useMemo(() => {
     const doc = parseDocument(source);
     if (doc.errors.length) return { error: doc.errors[0].message, value: null };
@@ -252,29 +308,67 @@ export function TemplateForm({
   const t = parsed.value;
   const change = (fn: (doc: Document) => void) => onChange(edited(source, fn));
   const stages = (Array.isArray(t.stages) ? t.stages : []) as Json[];
+  const outcomes = strs(t.outcomes, CASE_OUTCOMES);
+  const description = str(t.description);
+  // A one-stage template has nothing to outline: it opens.
+  const isOpen = (i: number) => stages.length === 1 || open.includes(i);
+  const toggle = (i: number, next: boolean) =>
+    setOpen((now) => (next ? [...now, i] : now.filter((one) => one !== i)));
+  // Open stages move and go with their stage.
+  const moveStage = (from: number, to: number) => {
+    change((d) => moveItem(d, ["stages"], from, to));
+    const swap = (one: number) => (one === from ? to : one === to ? from : one);
+    setOpen((now) => now.map(swap));
+    setEditing((now) => now && { ...now, stage: swap(now.stage) });
+  };
+  const removeStage = (at: number) => {
+    change((d) => removeItem(d, ["stages"], at));
+    setOpen((now) => now.filter((one) => one !== at).map((one) => (one > at ? one - 1 : one)));
+    setEditing((now) =>
+      !now || now.stage === at
+        ? null
+        : { ...now, stage: now.stage > at ? now.stage - 1 : now.stage },
+    );
+  };
   return (
-    <div className="space-y-6">
-      <section className="space-y-3 rounded-lg border bg-card p-4">
-        <TextRow
-          label="Name"
-          value={str(t.name)}
-          onChange={(v) => change((d) => put(d, ["name"], v))}
-        />
-        <TextRow
-          label="Description"
-          multiline
-          optional
-          value={str(t.description)}
-          onChange={(v) => change((d) => put(d, ["description"], v || undefined))}
-        />
-        <OptionList
-          label="How a case can end"
-          hint="Besides being withdrawn, which is always possible."
-          items={strs(t.outcomes, CASE_OUTCOMES)}
-          onChange={(items) => change((d) => put(d, ["outcomes"], items))}
-        />
-      </section>
-      <ol className="space-y-4">
+    <div className="space-y-4">
+      <Collapsible className="rounded-lg border bg-card">
+        <CollapsibleTrigger className="group flex w-full items-start gap-3 rounded-lg p-4 text-left">
+          <span className="mt-0.5">
+            <Fold />
+          </span>
+          <span className="min-w-0 flex-1 space-y-1">
+            <span className="block text-sm font-medium">Description and outcomes</span>
+            <span className="line-clamp-2 block text-sm text-muted-foreground group-data-[state=open]:hidden">
+              {description || "No description."}
+            </span>
+            <span className="block text-xs text-muted-foreground group-data-[state=open]:hidden">
+              A case ends as {outcomes.join(", ")} or withdrawn.
+            </span>
+          </span>
+        </CollapsibleTrigger>
+        <CollapsibleContent className="space-y-3 px-4 pb-4">
+          <TextRow
+            label="Name"
+            value={str(t.name)}
+            onChange={(v) => change((d) => put(d, ["name"], v))}
+          />
+          <TextRow
+            label="Description"
+            multiline
+            optional
+            value={str(t.description)}
+            onChange={(v) => change((d) => put(d, ["description"], v || undefined))}
+          />
+          <OptionList
+            label="How a case can end"
+            hint="Besides being withdrawn, which is always possible."
+            items={strs(t.outcomes, CASE_OUTCOMES)}
+            onChange={(items) => change((d) => put(d, ["outcomes"], items))}
+          />
+        </CollapsibleContent>
+      </Collapsible>
+      <ol className="space-y-2" aria-label="Stages">
         {stages.map((stage, i) => (
           <StageCard
             key={i}
@@ -283,6 +377,12 @@ export function TemplateForm({
             stage={stage}
             change={change}
             names={stages.map((one) => str(one.name))}
+            open={isOpen(i)}
+            onOpenChange={(next) => toggle(i, next)}
+            onMove={moveStage}
+            onRemove={removeStage}
+            editing={editing?.stage === i ? editing.question : null}
+            onEdit={(question) => setEditing(question === null ? null : { stage: i, question })}
           />
         ))}
       </ol>
@@ -302,6 +402,7 @@ export function TemplateForm({
               },
               false,
             );
+            setOpen((now) => [...now, stages.length]);
           })
         }
       >
@@ -318,221 +419,345 @@ function StageCard({
   stage,
   names,
   change,
+  open,
+  onOpenChange,
+  onMove,
+  onRemove,
+  editing,
+  onEdit,
 }: {
   index: number;
   count: number;
   stage: Json;
   names: string[];
   change: (fn: (doc: Document) => void) => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onMove: (from: number, to: number) => void;
+  onRemove: (at: number) => void;
+  editing: number | null;
+  onEdit: (question: number | null) => void;
 }) {
+  const setEditing = onEdit;
   const at = (...rest: Path): Path => ["stages", index, ...rest];
   const form = (Array.isArray(stage.form) ? stage.form : []) as Json[];
   const decision = (stage.decision ?? {}) as Json;
   const reveal = str(stage.reveal) || STAGE_DEFAULTS.reveal;
   const rule = str(decision.rule) || STAGE_DEFAULTS.decision.rule;
   const ids = form.map((one) => str(one.id));
+  const name = str(stage.name);
+  const summary = [
+    plural(form.length, "question", "questions"),
+    revealShort(reveal, num(stage.quorum)),
+    decidesShort(decision),
+  ].join(" · ");
   return (
-    <li className="space-y-4 rounded-lg border bg-card p-4">
-      <div className="flex items-start gap-2">
-        <span className="mt-2 text-sm font-semibold text-muted-foreground tabular-nums">
-          {index + 1}.
-        </span>
-        <div className="min-w-0 flex-1 space-y-3">
-          <TextRow
-            label="Stage name"
-            value={str(stage.name)}
-            onChange={(v) => change((d) => put(d, at("name"), v))}
-            invalid={names.filter((one) => one === str(stage.name)).length > 1}
-          />
-          <TextRow
-            label="What happens in this stage"
-            multiline
-            optional
-            value={str(stage.description)}
-            onChange={(v) => change((d) => put(d, at("description"), v || undefined))}
-          />
+    <li className="rounded-lg border bg-card">
+      <Collapsible open={open} onOpenChange={onOpenChange}>
+        <div className="flex items-center gap-2 py-2 pr-2 pl-4">
+          <CollapsibleTrigger className="group flex min-w-0 flex-1 items-center gap-3 py-1 text-left">
+            <Fold />
+            <span className="w-4 shrink-0 text-sm font-semibold text-muted-foreground tabular-nums">
+              {index + 1}
+            </span>
+            <span className="min-w-0">
+              <span className="line-clamp-2 block text-sm font-medium">
+                {name || "Untitled stage"}
+              </span>
+              <span className="block truncate text-xs text-muted-foreground">{summary}</span>
+            </span>
+          </CollapsibleTrigger>
+          <div className="flex shrink-0 gap-0.5">
+            <IconButton
+              label="Move stage up"
+              size="icon-sm"
+              variant="ghost"
+              disabled={index === 0}
+              onClick={() => onMove(index, index - 1)}
+            >
+              <ArrowUp />
+            </IconButton>
+            <IconButton
+              label="Move stage down"
+              size="icon-sm"
+              variant="ghost"
+              disabled={index === count - 1}
+              onClick={() => onMove(index, index + 1)}
+            >
+              <ArrowDown />
+            </IconButton>
+            <IconButton
+              label="Remove stage"
+              size="icon-sm"
+              variant="ghost"
+              disabled={count === 1}
+              onClick={() => onRemove(index)}
+            >
+              <Trash2 />
+            </IconButton>
+          </div>
         </div>
-        <div className="flex shrink-0 gap-0.5">
-          <IconButton
-            label="Move stage up"
-            size="icon-sm"
-            variant="ghost"
-            disabled={index === 0}
-            onClick={() => change((d) => moveItem(d, ["stages"], index, index - 1))}
-          >
-            <ArrowUp />
-          </IconButton>
-          <IconButton
-            label="Move stage down"
-            size="icon-sm"
-            variant="ghost"
-            disabled={index === count - 1}
-            onClick={() => change((d) => moveItem(d, ["stages"], index, index + 1))}
-          >
-            <ArrowDown />
-          </IconButton>
-          <IconButton
-            label="Remove stage"
-            size="icon-sm"
-            variant="ghost"
-            disabled={count === 1}
-            onClick={() => change((d) => removeItem(d, ["stages"], index))}
-          >
-            <Trash2 />
-          </IconButton>
-        </div>
-      </div>
-
-      <fieldset className="space-y-2">
-        <legend className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          What each evaluator fills in
-        </legend>
-        <ul className="space-y-2">
-          {form.map((field, j) => (
-            <FieldRow
-              key={j}
-              field={field}
-              index={j}
-              count={form.length}
-              path={at("form", j)}
-              ids={ids}
-              change={change}
-              onMove={(to) => change((d) => moveItem(d, at("form"), j, to))}
-              onRemove={() => change((d) => removeItem(d, at("form"), j))}
+        <CollapsibleContent className="space-y-5 border-t p-4">
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+            <TextRow
+              label="Stage name"
+              value={name}
+              onChange={(v) => change((d) => put(d, at("name"), v))}
+              invalid={names.filter((one) => one === name).length > 1}
             />
-          ))}
-        </ul>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() =>
-            change((d) =>
-              appendItem(
-                d,
-                at("form"),
-                { id: idFor("question", ids), type: "scale", label: "New question", scale: 5 },
-                true,
-              ),
-            )
-          }
-        >
-          <Plus data-icon="inline-start" />
-          Add a question
-        </Button>
-        <OptionList
-          label="Overall recommendation"
-          hint="Every evaluator picks one, in this order."
-          items={strs(stage.recommendation, STAGE_DEFAULTS.recommendation)}
-          onChange={(items) => change((d) => put(d, at("recommendation"), items))}
-        />
-      </fieldset>
+            <TextRow
+              label="What happens in this stage"
+              multiline
+              optional
+              value={str(stage.description)}
+              onChange={(v) => change((d) => put(d, at("description"), v || undefined))}
+            />
+          </div>
 
-      <fieldset className="grid gap-3 sm:grid-cols-2">
-        <legend className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          Who sees what, when
-        </legend>
-        <Choice
-          label="Evaluators see each other's evaluations"
-          value={reveal}
-          options={REVEAL}
-          onChange={(v) =>
-            change((d) => {
-              put(d, at("reveal"), v);
-              // A quorum belongs to `quorum_or_close` alone; the check refuses it anywhere else.
-              if (v === "quorum_or_close" && !d.hasIn(at("quorum"))) put(d, at("quorum"), 2);
-              if (v !== "quorum_or_close") put(d, at("quorum"), undefined);
-            })
-          }
-        />
-        {reveal === "quorum_or_close" && (
-          <NumberRow
-            label="Quorum (submissions needed)"
-            value={num(stage.quorum)}
-            min={1}
-            max={50}
-            onChange={(v) => change((d) => put(d, at("quorum"), v))}
-          />
-        )}
-        <Choice
-          label="cvscan's own assessment is shown"
-          value={str(stage.ai_visibility) || STAGE_DEFAULTS.ai_visibility}
-          options={AI}
-          onChange={(v) => change((d) => put(d, at("ai_visibility"), v))}
-        />
-        <Choice
-          label="Before the reveal, the chair reads"
-          value={str(stage.chair_access) || STAGE_DEFAULTS.chair_access}
-          options={CHAIR}
-          onChange={(v) => change((d) => put(d, at("chair_access"), v))}
-        />
-        <Choice
-          label="Of earlier stages, evaluators see"
-          value={str(stage.earlier_stages) || STAGE_DEFAULTS.earlier_stages}
-          options={EARLIER}
-          onChange={(v) => change((d) => put(d, at("earlier_stages"), v))}
-        />
-      </fieldset>
+          <fieldset className="min-w-0 space-y-2">
+            <legend className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              What each evaluator fills in
+            </legend>
+            <ul className="divide-y rounded-md border bg-background">
+              {form.map((field, j) => (
+                <QuestionItem
+                  key={j}
+                  field={field}
+                  index={j}
+                  count={form.length}
+                  open={editing === j}
+                  onOpenChange={(next) => setEditing(next ? j : null)}
+                  onMove={(to) => {
+                    change((d) => moveItem(d, at("form"), j, to));
+                    // The open question stays open, wherever it now is.
+                    if (editing === j) setEditing(to);
+                    else if (editing === to) setEditing(j);
+                  }}
+                  onRemove={() => {
+                    change((d) => removeItem(d, at("form"), j));
+                    if (editing === j) setEditing(null);
+                    else if (editing !== null && editing > j) setEditing(editing - 1);
+                  }}
+                >
+                  <FieldRow field={field} path={at("form", j)} ids={ids} change={change} />
+                </QuestionItem>
+              ))}
+            </ul>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                change((d) =>
+                  appendItem(
+                    d,
+                    at("form"),
+                    { id: idFor("question", ids), type: "scale", label: "New question", scale: 5 },
+                    true,
+                  ),
+                );
+                setEditing(form.length);
+              }}
+            >
+              <Plus data-icon="inline-start" />
+              Add a question
+            </Button>
+            <OptionList
+              label="Overall recommendation"
+              hint="Every evaluator picks one, in this order."
+              items={strs(stage.recommendation, STAGE_DEFAULTS.recommendation)}
+              onChange={(items) => change((d) => put(d, at("recommendation"), items))}
+            />
+          </fieldset>
 
-      <fieldset className="grid gap-3 sm:grid-cols-2">
-        <legend className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          The decision
-        </legend>
-        <Choice
-          label="How it is reached"
-          value={rule}
-          options={DECISION_RULE}
-          onChange={(v) =>
-            change((d) => {
-              put(d, at("decision", "rule"), v);
-              if (v !== "vote") put(d, at("decision", "at_least"), undefined);
-            })
-          }
-        />
-        <Choice
-          label="Who records it"
-          value={str(decision.decider) || STAGE_DEFAULTS.decision.decider}
-          options={DECIDER}
-          onChange={(v) => change((d) => put(d, at("decision", "decider"), v))}
-        />
-        {rule === "vote" && (
-          <NumberRow
-            label="Matching recommendations to carry (blank: simple majority)"
-            value={num(decision.at_least)}
-            min={1}
-            max={50}
-            onChange={(v) => change((d) => put(d, at("decision", "at_least"), v))}
-          />
-        )}
-        <div className="sm:col-span-2">
-          <OptionList
-            label="Outcomes the decider picks from"
-            items={strs(decision.outcomes, STAGE_DEFAULTS.decision.outcomes)}
-            onChange={(items) => change((d) => put(d, at("decision", "outcomes"), items))}
-          />
+          <Collapsible className="rounded-md border">
+            <CollapsibleTrigger className="group flex w-full items-start gap-2 rounded-md p-3 text-left">
+              <span className="mt-0.5">
+                <Fold />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium">Who sees what, and the decision</span>
+                <span className="block text-xs text-muted-foreground group-data-[state=open]:hidden">
+                  {sentence(revealShort(reveal, num(stage.quorum)))}; {decidesShort(decision)}.
+                </span>
+              </span>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="space-y-5 px-3 pb-3">
+              <fieldset className="grid min-w-0 gap-3 sm:grid-cols-2">
+                <legend className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  Who sees what, when
+                </legend>
+                <Choice
+                  label="Evaluators see each other's evaluations"
+                  value={reveal}
+                  options={REVEAL}
+                  onChange={(v) =>
+                    change((d) => {
+                      put(d, at("reveal"), v);
+                      // A quorum belongs to `quorum_or_close` alone; the check refuses it anywhere else.
+                      if (v === "quorum_or_close" && !d.hasIn(at("quorum")))
+                        put(d, at("quorum"), 2);
+                      if (v !== "quorum_or_close") put(d, at("quorum"), undefined);
+                    })
+                  }
+                />
+                {reveal === "quorum_or_close" && (
+                  <NumberRow
+                    label="Quorum (submissions needed)"
+                    value={num(stage.quorum)}
+                    min={1}
+                    max={50}
+                    onChange={(v) => change((d) => put(d, at("quorum"), v))}
+                  />
+                )}
+                <Choice
+                  label="cvscan's own assessment is shown"
+                  value={str(stage.ai_visibility) || STAGE_DEFAULTS.ai_visibility}
+                  options={AI}
+                  onChange={(v) => change((d) => put(d, at("ai_visibility"), v))}
+                />
+                <Choice
+                  label="Before the reveal, the chair reads"
+                  value={str(stage.chair_access) || STAGE_DEFAULTS.chair_access}
+                  options={CHAIR}
+                  onChange={(v) => change((d) => put(d, at("chair_access"), v))}
+                />
+                <Choice
+                  label="Of earlier stages, evaluators see"
+                  value={str(stage.earlier_stages) || STAGE_DEFAULTS.earlier_stages}
+                  options={EARLIER}
+                  onChange={(v) => change((d) => put(d, at("earlier_stages"), v))}
+                />
+              </fieldset>
+
+              <fieldset className="grid min-w-0 gap-3 sm:grid-cols-2">
+                <legend className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  The decision
+                </legend>
+                <Choice
+                  label="How it is reached"
+                  value={rule}
+                  options={DECISION_RULE}
+                  onChange={(v) =>
+                    change((d) => {
+                      put(d, at("decision", "rule"), v);
+                      if (v !== "vote") put(d, at("decision", "at_least"), undefined);
+                    })
+                  }
+                />
+                <Choice
+                  label="Who records it"
+                  value={str(decision.decider) || STAGE_DEFAULTS.decision.decider}
+                  options={DECIDER}
+                  onChange={(v) => change((d) => put(d, at("decision", "decider"), v))}
+                />
+                {rule === "vote" && (
+                  <NumberRow
+                    label="Matching recommendations to carry (blank: simple majority)"
+                    value={num(decision.at_least)}
+                    min={1}
+                    max={50}
+                    onChange={(v) => change((d) => put(d, at("decision", "at_least"), v))}
+                  />
+                )}
+                <div className="sm:col-span-2">
+                  <OptionList
+                    label="Outcomes the decider picks from"
+                    items={strs(decision.outcomes, STAGE_DEFAULTS.decision.outcomes)}
+                    onChange={(items) => change((d) => put(d, at("decision", "outcomes"), items))}
+                  />
+                </div>
+              </fieldset>
+            </CollapsibleContent>
+          </Collapsible>
+        </CollapsibleContent>
+      </Collapsible>
+    </li>
+  );
+}
+
+/** One question as a line -- its label, kind and whether it is required -- that opens to edit. */
+function QuestionItem({
+  field,
+  index,
+  count,
+  open,
+  onOpenChange,
+  onMove,
+  onRemove,
+  children,
+}: {
+  field: Json;
+  index: number;
+  count: number;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onMove: (to: number) => void;
+  onRemove: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <li>
+      <Collapsible open={open} onOpenChange={onOpenChange}>
+        <div className="flex items-center gap-2 py-1 pr-1.5 pl-3">
+          <CollapsibleTrigger className="group flex min-w-0 flex-1 items-center gap-2.5 py-1.5 text-left text-sm">
+            <Fold />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate">{str(field.label) || "Untitled question"}</span>
+              {/* On a narrow screen the kind goes under the label, so the label keeps its room. */}
+              <span className="block truncate text-xs text-muted-foreground sm:hidden">
+                {questionShort(field)}
+              </span>
+            </span>
+            <span className="hidden shrink-0 text-xs text-muted-foreground sm:block">
+              {questionShort(field)}
+            </span>
+          </CollapsibleTrigger>
+          <div className="flex shrink-0 gap-0.5">
+            <IconButton
+              label="Move question up"
+              size="icon-xs"
+              variant="ghost"
+              disabled={index === 0}
+              onClick={() => onMove(index - 1)}
+            >
+              <ArrowUp />
+            </IconButton>
+            <IconButton
+              label="Move question down"
+              size="icon-xs"
+              variant="ghost"
+              disabled={index === count - 1}
+              onClick={() => onMove(index + 1)}
+            >
+              <ArrowDown />
+            </IconButton>
+            <IconButton
+              label="Remove question"
+              size="icon-xs"
+              variant="ghost"
+              disabled={count === 1}
+              onClick={onRemove}
+            >
+              <Trash2 />
+            </IconButton>
+          </div>
         </div>
-      </fieldset>
+        <CollapsibleContent className="border-t bg-muted/30 p-3">{children}</CollapsibleContent>
+      </Collapsible>
     </li>
   );
 }
 
 function FieldRow({
   field,
-  index,
-  count,
   path,
   ids,
   change,
-  onMove,
-  onRemove,
 }: {
   field: Json;
-  index: number;
-  count: number;
   path: Path;
   ids: string[];
   change: (fn: (doc: Document) => void) => void;
-  onMove: (to: number) => void;
-  onRemove: () => void;
 }) {
   const type = str(field.type) || "scale";
   const at = (...rest: Path): Path => [...path, ...rest];
@@ -541,7 +766,7 @@ function FieldRow({
   const required = typeof field.required === "boolean" ? field.required : type !== "text";
   const id = str(field.id);
   return (
-    <li className="space-y-2 rounded-md border bg-background p-3">
+    <div className="space-y-2">
       <div className="flex flex-wrap items-end gap-2">
         <div className="min-w-[12rem] flex-1">
           <TextRow
@@ -589,35 +814,6 @@ function FieldRow({
           />
           Required
         </label>
-        <div className="ml-auto flex gap-0.5">
-          <IconButton
-            label="Move question up"
-            size="icon-sm"
-            variant="ghost"
-            disabled={index === 0}
-            onClick={() => onMove(index - 1)}
-          >
-            <ArrowUp />
-          </IconButton>
-          <IconButton
-            label="Move question down"
-            size="icon-sm"
-            variant="ghost"
-            disabled={index === count - 1}
-            onClick={() => onMove(index + 1)}
-          >
-            <ArrowDown />
-          </IconButton>
-          <IconButton
-            label="Remove question"
-            size="icon-sm"
-            variant="ghost"
-            disabled={count === 1}
-            onClick={onRemove}
-          >
-            <Trash2 />
-          </IconButton>
-        </div>
       </div>
       {type === "scale" && (
         <div className="space-y-1.5">
@@ -695,7 +891,7 @@ function FieldRow({
           />
         </div>
       </details>
-    </li>
+    </div>
   );
 }
 
