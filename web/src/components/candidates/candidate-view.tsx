@@ -175,9 +175,10 @@ function DeleteDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>Delete {candidate.display_name}?</AlertDialogTitle>
           <AlertDialogDescription>
-            Removes the record from cvscan with its tags, research, virtual interviews and scores.
-            The PDF file itself is not touched, so importing it again brings the record back,
-            without the tags and research. This cannot be undone here.
+            Removes the record from cvscan with its tags, research, virtual interviews, scores and
+            cvscan&rsquo;s copy of the PDF. Hiring cases keep their own record. The original file in
+            your CV folder is not touched, so importing it again brings the record back, without the
+            tags and research. This cannot be undone here.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -194,9 +195,9 @@ function DeleteDialog({
                     params: { path: { candidate_id: candidate.id } },
                   }),
                 );
-                toast.success(
-                  `Deleted ${candidate.display_name} — the record, its filters and any PDF kept for it.`,
-                );
+                toast.success(`Deleted ${candidate.display_name}`, {
+                  description: "The original file in your CV folder is still there.",
+                });
                 await client.invalidateQueries({ queryKey: ["candidates"] });
                 await client.invalidateQueries({ queryKey: ["facets"] });
                 onOpenChange(false);
@@ -215,6 +216,9 @@ function DeleteDialog({
     </AlertDialog>
   );
 }
+
+/** A tab of the candidate's tab row: never squeezed, and its underline inside the row. */
+const tab_ = "flex-none group-data-horizontal/tabs:after:bottom-[-4px]";
 
 function ViewSkeleton() {
   return (
@@ -354,6 +358,26 @@ export function CandidateView({
           </IconButton>
         )}
         {candidate.data && !demo && (
+          // On the toolbar rather than in the menu, so it is found. Under a hold it stays in place,
+          // dimmed, and its tooltip says why: a disabled button would show no tooltip at all.
+          <IconButton
+            label={held ? "Under a legal hold, so it cannot be deleted" : "Delete this CV"}
+            size="icon-sm"
+            aria-disabled={held || undefined}
+            className={cn(
+              "text-muted-foreground hover:bg-destructive/10 hover:text-destructive",
+              held &&
+                "cursor-not-allowed opacity-50 hover:bg-transparent hover:text-muted-foreground",
+            )}
+            onClick={() => {
+              if (!held) setDeleting(true);
+            }}
+            data-testid="delete-cv"
+          >
+            <Trash2 />
+          </IconButton>
+        )}
+        {candidate.data && !demo && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <IconButton label="More actions" size="icon-sm">
@@ -383,15 +407,7 @@ export function CandidateView({
                   Release a legal hold…
                 </DropdownMenuItem>
               )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                variant="destructive"
-                disabled={held}
-                onSelect={() => setDeleting(true)}
-              >
-                <Trash2 />
-                Delete this CV…
-              </DropdownMenuItem>
+              {admin && <DropdownMenuSeparator />}
               {admin && (
                 <DropdownMenuItem
                   variant="destructive"
@@ -506,12 +522,29 @@ export function CandidateView({
             mode === "page" ? "top-[97px]" : "top-[49px]",
           )}
         >
-          <TabsList variant="line" className="h-10">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="scores">Scores</TabsTrigger>
-            <TabsTrigger value="documents">Documents</TabsTrigger>
-            <TabsTrigger value="investigate">Investigate</TabsTrigger>
-            {hires && <TabsTrigger value="process">Process</TabsTrigger>}
+          {/* Five tabs are wider than a phone: the row scrolls sideways rather than widening the
+              page. Its underline is raised a pixel so the scrolling row does not clip it. */}
+          <TabsList
+            variant="line"
+            className="h-10 max-w-full [scrollbar-width:none] justify-start overflow-x-auto"
+          >
+            <TabsTrigger value="overview" className={tab_}>
+              Overview
+            </TabsTrigger>
+            <TabsTrigger value="scores" className={tab_}>
+              Scores
+            </TabsTrigger>
+            <TabsTrigger value="documents" className={tab_}>
+              Documents
+            </TabsTrigger>
+            <TabsTrigger value="investigate" className={tab_}>
+              Investigate
+            </TabsTrigger>
+            {hires && (
+              <TabsTrigger value="process" className={tab_}>
+                Process
+              </TabsTrigger>
+            )}
           </TabsList>
         </div>
         <div className="px-4 py-5 sm:px-7 sm:py-6">

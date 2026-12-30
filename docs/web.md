@@ -57,8 +57,10 @@ phone, opens the same address (`/candidates/<id>`) as a full page. A candidate h
 
   Research and the interview run in the background and are kept as versions, which you can pick
   from or delete.
-- **The overflow menu**: Find similar (the list, scoped to people like them), Ask about this
-  candidate, and Delete, which asks you to confirm by name.
+- **The toolbar**: Find similar (the list, scoped to people like them); **Delete** (the bin),
+  which asks you to confirm by name and removes the record and cvscan's copy of the PDF but never
+  the file in your CV folder; and the overflow menu (⋯), with Ask about this candidate, Start a
+  hiring case and, for admins, legal holds and Erase on request.
 
 **Library** is how CVs come in:
 

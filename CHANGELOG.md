@@ -13,8 +13,17 @@ the stored schema; the store upgrades itself when opened, and the notes say when
   edit, rules and outcomes fold away, and **Save draft** and **Publish** stay in view. A
   four-stage template that took a dozen screens now fits on one.
 
+### Changed
+
+- **Delete this CV** is a bin button on the candidate's toolbar, next to the ⋯ menu it was
+  hidden in. Under a legal hold it stays in place, dimmed, and says why. The confirmation now says
+  plainly that cvscan's copy of the PDF goes, hiring cases keep their record, and the original
+  file in the CV folder stays.
+
 ### Fixed
 
+- On a phone, a candidate's page was wider than the screen: with the hiring **Process** tab, the
+  tab row no longer fit. It now scrolls sideways.
 - On phones narrower than 400 pixels (360 is common), pages were wider than the screen: the top
   bar did not fit, and in the template editor a fieldset would not shrink. The wordmark now gives
   way below 400 pixels, and every page fits at 320.
