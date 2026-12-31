@@ -23,7 +23,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Literal
 
 from ..accounts import Actor
-from .disposition import held_conversations, minimise_cases, remove_corpus
+from .disposition import delete_case_rows, held_conversations, minimise_cases, remove_corpus
 from .erasure import ErasureMixin
 from .errors import StoreError
 from .generation import bump as _bump
@@ -520,7 +520,7 @@ class RetentionMixin(ErasureMixin):
         elif subject.kind == "case_history":
             (case_id,) = subject.key
             minimise_cases(conn, [case_id], "retention", at)
-            _delete_case(conn, case_id)
+            delete_case_rows(conn, case_id)
             done["case_history"] = 1
             _bump(conn)
         elif subject.kind == "research":
@@ -821,27 +821,6 @@ def _chats(conn: sqlite3.Connection, cut: datetime, *, only: str | None = None) 
         elif last < cut:
             protected = HELD_CONVERSATION if held_conversations(conn, [row["id"]]) else None
             yield Subject("chat", (row["id"],), None, protected)
-
-
-def _delete_case(conn: sqlite3.Connection, case_id: str) -> None:
-    """A minimised case and everything under it, children first (the deletion graph)."""
-    conn.execute("DELETE FROM stage_comments WHERE case_id = ?", (case_id,))
-    conn.execute("DELETE FROM stage_decisions WHERE case_id = ?", (case_id,))
-    conn.execute("DELETE FROM evaluations WHERE case_id = ?", (case_id,))
-    conn.execute("DELETE FROM case_declarations WHERE case_id = ?", (case_id,))
-    # Replacements first: an assignment may name the one it replaced.
-    while conn.execute(
-        "DELETE FROM assignments WHERE case_id = ? AND id NOT IN "
-        "(SELECT replaces FROM assignments WHERE case_id = ? AND replaces IS NOT NULL)",
-        (case_id, case_id),
-    ).rowcount:
-        pass
-    conn.execute("DELETE FROM stage_evidence_documents WHERE case_id = ?", (case_id,))
-    conn.execute("DELETE FROM stage_evidence WHERE case_id = ?", (case_id,))
-    conn.execute("DELETE FROM exposures WHERE case_id = ?", (case_id,))
-    conn.execute("DELETE FROM case_stages WHERE case_id = ?", (case_id,))
-    conn.execute("DELETE FROM case_events WHERE case_id = ?", (case_id,))
-    conn.execute("DELETE FROM cases WHERE id = ?", (case_id,))
 
 
 # Bulk housekeeping

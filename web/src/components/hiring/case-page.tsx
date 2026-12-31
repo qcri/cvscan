@@ -14,7 +14,7 @@ import {
   UserX,
 } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -46,6 +46,7 @@ import { EraseDialog } from "@/components/erasure/erase-dialog";
 import { HeldBadge, HoldDialog, useHoldsOn } from "@/components/erasure/hold-dialog";
 import { cn } from "cn";
 import { IndependenceWarning, OtherCasesNote } from "./independence";
+import { DeleteCaseDialog } from "./delete-case";
 import { StageControls } from "./stage-controls";
 import {
   day,
@@ -1034,6 +1035,8 @@ export function CasePage() {
   const [holding, setHolding] = useState<"place" | "release" | null>(null);
   const [erasing, setErasing] = useState(false);
   const [minimising, setMinimising] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const router = useRouter();
   const admin = session.data?.user?.role === "admin";
   const holds = useHoldsOn({ case: caseId }, admin);
   const held = Boolean(holds.data?.length);
@@ -1147,19 +1150,21 @@ export function CasePage() {
         </p>
       )}
 
-      {admin && !data.minimised && (
+      {admin && (
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => setHolding("place")}>
-            <Lock data-icon="inline-start" />
-            Place a legal hold…
-          </Button>
-          {held && (
+          {!data.minimised && (
+            <Button variant="outline" size="sm" onClick={() => setHolding("place")}>
+              <Lock data-icon="inline-start" />
+              Place a legal hold…
+            </Button>
+          )}
+          {!data.minimised && held && (
             <Button variant="outline" size="sm" onClick={() => setHolding("release")}>
               <LockOpen data-icon="inline-start" />
               Release a legal hold…
             </Button>
           )}
-          {!data.candidate_present && (
+          {!data.minimised && !data.candidate_present && (
             <Button
               variant="outline"
               size="sm"
@@ -1172,6 +1177,18 @@ export function CasePage() {
               Erase on request…
             </Button>
           )}
+          <Button
+            variant="outline"
+            size="sm"
+            className="text-destructive"
+            disabled={held}
+            onClick={() => setDeleting(true)}
+            title={held ? "A legal hold covers this case, so it cannot be deleted." : undefined}
+            data-testid="delete-case"
+          >
+            <Trash2 data-icon="inline-start" />
+            Delete this case…
+          </Button>
         </div>
       )}
 
@@ -1269,6 +1286,19 @@ export function CasePage() {
             subjectId={data.id}
             subjectName={data.title}
             covering={holds.data}
+          />
+          <DeleteCaseDialog
+            caseId={data.id}
+            title={data.title}
+            open={deleting}
+            onOpenChange={setDeleting}
+            onDeleted={() =>
+              router.replace(
+                data.candidate_id && data.candidate_present
+                  ? `/candidates/${encodeURIComponent(data.candidate_id)}`
+                  : "/cases",
+              )
+            }
           />
         </>
       )}

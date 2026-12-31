@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 from ...accounts import CORPUS_ROLES
 from ...store import CaseNotFound, TemplateGone, UnitRefused
+from ...store.case_deletion import CaseDeletionRefused, DeletionReason
 from ...workflow.cases import (
     Assignment,
     AssignmentRefused,
@@ -670,6 +671,36 @@ def close_case(case_id: str, body: Closing, principal: PrincipalDep, store: Stor
     except AssignmentRefused as exc:
         raise _refused(exc) from exc
     return _view(store, case_id, principal)
+
+
+class CaseDeletion(BaseModel):
+    reason: DeletionReason = Field(
+        description="Why it is deleted, for the account history: opened by mistake, a duplicate of another "
+        "case, a test, or other. Fixed words, so the history never holds a sentence naming the candidate."
+    )
+
+
+class CaseDeleted(BaseModel):
+    deleted: bool = True
+
+
+@router.post(
+    "/cases/{case_id}/delete",
+    summary="Delete a case and everything under it (admins)",
+    responses={404: {"description": "No such case"}, 409: {"description": "A legal hold covers it"}},
+)
+def delete_case(case_id: str, body: CaseDeletion, principal: PrincipalDep, store: StoreDep) -> CaseDeleted:
+    """For a case opened by mistake, for a test or twice: its stages, assignments, evaluations,
+    decisions, comments and log all go, and the account history records who deleted it and why.
+    What its evaluators were shown is kept, so the candidate's other cases still label their
+    independence. Refused while a legal hold covers the case or its candidate."""
+    try:
+        gone = store.delete_case(case_id, reason=body.reason, actor=principal.actor)
+    except CaseDeletionRefused as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if gone is None:
+        raise HTTPException(status_code=404, detail="No such case.")
+    return CaseDeleted()
 
 
 class OtherCase(BaseModel):

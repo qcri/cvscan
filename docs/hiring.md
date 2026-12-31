@@ -97,6 +97,28 @@ where each stands, and your part. Cases opened on another CV of the same person 
 are listed too, and say so, so nobody opens a second case for someone who already has one. The **Cases** page shows the same stages for every case, with
 the position under the title.
 
+### Deleting a case
+
+Admins can delete a case opened by mistake, for a test or twice: the bin on its card in the
+**Process** tab, or **Delete this case…** on the case page. They pick why: opened by mistake, a
+duplicate of another case, a test, or another reason. The case and everything
+under it go, for everyone: stages, assignments, evaluations, decisions, comments and the case's
+log. The candidate's record stays.
+
+- **Refused under a legal hold** on the case or on its candidate ([erasure.md](erasure.md)).
+- **Recorded.** The History on the People page keeps who deleted it, when, the template, whether it
+  was open or how it closed, and the reason, but not who the candidate was: that entry outlives
+  the case, and the person may later ask to be forgotten. That is why the reason is a fixed choice
+  and not free text, which could name them.
+- **What its evaluators read is kept.** If an evaluator read a stage's evaluations or decision
+  there, the candidate's other cases still say so in their independence notes, as "a stage of
+  another case about this candidate".
+- **Not for real cases.** A case that decided something is closed, so its decision can be
+  accounted for; retention later minimises it and, at the end of its period, deletes it.
+
+On the API: `POST /cases/{id}/delete` with `{"reason": "mistake"}` (or `duplicate`, `test`,
+`other`), admins only.
+
 ### Parts in other cases about the same candidate
 
 When a coordinator picks someone in **Assign someone**, the form says if that person already has a

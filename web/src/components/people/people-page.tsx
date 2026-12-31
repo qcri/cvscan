@@ -54,6 +54,7 @@ import { useUnitChoice } from "@/components/units/use-unit-choice";
 import { api, unwrap } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { useSession, useUnits } from "@/lib/queries";
+import { REASON_LABEL } from "@/components/hiring/delete-case";
 
 type Role = components["schemas"]["AccountRole"];
 type User = components["schemas"]["User"];
@@ -656,6 +657,7 @@ const ACTIONS: Record<string, string> = {
   "chats.adopted": "Took over the shared conversations",
   "identity.linked": "Single sign-on linked",
   "identity.unlinked": "Single sign-on unlinked",
+  "case.deleted": "Hiring case deleted",
 };
 
 const LINKED_VIA: Record<string, string> = {
@@ -691,6 +693,14 @@ function describe(event: AccountEvent): string {
     case "chats.adopted": {
       const count = Number(detail.conversations);
       return `${count} ${count === 1 ? "conversation" : "conversations"} from before accounts, now private to them`;
+    }
+    case "case.deleted": {
+      const state =
+        detail.state === "open"
+          ? "open"
+          : `closed${detail.outcome ? `: ${String(detail.outcome)}` : ""}`;
+      const why = REASON_LABEL[String(detail.reason)] ?? String(detail.reason);
+      return `${String(detail.template)} v${String(detail.template_number)}, ${state} — ${why.toLowerCase()}`;
     }
     default:
       return "";

@@ -1,16 +1,21 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { BriefcaseBusiness, ChevronRight } from "lucide-react";
+import { BriefcaseBusiness, ChevronRight, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 
 import { Notice } from "@/components/candidates/states";
+import { IconButton } from "@/components/icon-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api, unwrap } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
+import { useSession } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+
+import { DeleteCaseDialog } from "./delete-case";
 
 import { day, ROLE_LABEL, STAGE_STATE, STAGE_TONE, type StageState } from "./words";
 
@@ -67,6 +72,7 @@ export function ProcessTab({
   active: boolean;
   onStart: () => void;
 }) {
+  const admin = useSession().data?.user?.role === "admin";
   const cases = useQuery({
     queryKey: ["cases", { candidate: candidateId }],
     queryFn: async () =>
@@ -108,15 +114,29 @@ export function ProcessTab({
       </div>
       <ul className="space-y-3">
         {cases.data.map((one) => (
-          <CaseCard key={one.id} one={one} elsewhere={one.candidate_id !== candidateId} />
+          <CaseCard
+            key={one.id}
+            one={one}
+            elsewhere={one.candidate_id !== candidateId}
+            admin={admin}
+          />
         ))}
       </ul>
     </div>
   );
 }
 
-function CaseCard({ one, elsewhere }: { one: CaseSummary; elsewhere: boolean }) {
+function CaseCard({
+  one,
+  elsewhere,
+  admin,
+}: {
+  one: CaseSummary;
+  elsewhere: boolean;
+  admin: boolean;
+}) {
   const closed = one.state !== "open";
+  const [deleting, setDeleting] = useState(false);
   return (
     <li className={cn("space-y-3 rounded-lg border bg-card p-4", closed && "bg-muted/30")}>
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -138,11 +158,24 @@ function CaseCard({ one, elsewhere }: { one: CaseSummary; elsewhere: boolean }) 
             </p>
           )}
         </div>
-        {closed ? (
-          <Badge variant="outline">Closed{one.outcome ? `: ${one.outcome}` : ""}</Badge>
-        ) : (
-          <Badge variant="secondary">Open</Badge>
-        )}
+        <div className="flex items-center gap-1">
+          {closed ? (
+            <Badge variant="outline">Closed{one.outcome ? `: ${one.outcome}` : ""}</Badge>
+          ) : (
+            <Badge variant="secondary">Open</Badge>
+          )}
+          {admin && (
+            <IconButton
+              label="Delete this case"
+              size="icon-sm"
+              className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              onClick={() => setDeleting(true)}
+              data-testid="delete-case"
+            >
+              <Trash2 />
+            </IconButton>
+          )}
+        </div>
       </div>
       <StageStrip stages={one.stages ?? []} caseId={one.must_declare ? undefined : one.id} />
       <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -163,6 +196,14 @@ function CaseCard({ one, elsewhere }: { one: CaseSummary; elsewhere: boolean }) 
           <span className="text-muted-foreground">You have no part in this case.</span>
         )}
       </div>
+      {admin && (
+        <DeleteCaseDialog
+          caseId={one.id}
+          title={one.title}
+          open={deleting}
+          onOpenChange={setDeleting}
+        />
+      )}
     </li>
   );
 }

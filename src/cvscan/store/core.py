@@ -11,6 +11,7 @@ from pathlib import Path
 
 from ..scoring import Scorer
 from .candidates import CandidatesMixin
+from .case_deletion import CaseDeletionMixin
 from .chats import ChatsMixin
 from .documents import DocumentsMixin
 from .dossiers import DossiersMixin
@@ -49,6 +50,7 @@ class Store(
     PositionsMixin,
     IdentitiesMixin,
     WorkflowMixin,
+    CaseDeletionMixin,
     StagesMixin,
     UnitsMixin,
     HoldsMixin,

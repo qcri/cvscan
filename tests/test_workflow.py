@@ -6,6 +6,7 @@ candidate's name and the rules until they declare, and a conflict shuts anyone o
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 
 import pytest
@@ -303,6 +304,102 @@ class TestDeleting:
         assert world.as_("staff").delete(f"/templates/{template_id}").status_code == 403
         assert world.as_("maya").delete(f"/templates/{template_id}").status_code == 403
         assert world.as_("admin").get(f"/templates/{template_id}").status_code == 200
+
+
+class TestDeletingACase:
+    """An admin deletes a case outright: everything under it goes, the account history says why."""
+
+    TABLES = (
+        "assignments",
+        "case_declarations",
+        "case_events",
+        "case_stages",
+        "evaluations",
+        "stage_comments",
+        "stage_decisions",
+        "stage_evidence",
+        "stage_evidence_documents",
+    )
+
+    def _delete(self, world, case_id, who="admin", reason="duplicate"):
+        return world.as_(who).post(f"/cases/{case_id}/delete", json={"reason": reason})
+
+    def test_an_admin_deletes_a_case_and_everything_under_it(self, world, store):
+        case_id = world.case()
+        assert world.assign(case_id, "maya", "evaluator").status_code == 201
+        gone = self._delete(world, case_id)
+        assert gone.status_code == 200, gone.text
+        assert gone.json() == {"deleted": True}
+        assert world.as_("admin").get(f"/cases/{case_id}").status_code == 404
+        assert world.as_("staff").get("/cases").json() == []
+        with store.connect() as conn:
+            assert conn.execute("SELECT COUNT(*) FROM cases").fetchone()[0] == 0
+            for table in self.TABLES:
+                left = conn.execute(f"SELECT COUNT(*) FROM {table} WHERE case_id = ?", (case_id,)).fetchone()[0]
+                assert left == 0, table
+        # The candidate stays.
+        assert store.get("cand1") is not None
+
+    def test_the_account_history_keeps_who_why_and_which_template_not_the_candidate(self, world):
+        case_id = world.case()
+        self._delete(world, case_id, reason="test")
+        event = next(one for one in world.as_("admin").get("/account-events").json() if one["action"] == "case.deleted")
+        assert event["actor_id"] == world.ids["admin"]
+        detail = event["detail"]
+        assert detail["case_id"] == case_id
+        assert (detail["template"], detail["state"], detail["reason"]) == ("Panel", "open", "test")
+        assert "Amina" not in json.dumps(event)
+
+    def test_only_admins_delete(self, world):
+        case_id = world.case()
+        world.assign(case_id, "maya", "evaluator")
+        for who in ("staff", "maya"):
+            assert self._delete(world, case_id, who=who).status_code == 403
+        assert world.as_("staff").get(f"/cases/{case_id}").status_code == 200
+
+    def test_the_reason_is_one_of_the_fixed_ones_and_an_unknown_case_is_404(self, world):
+        case_id = world.case()
+        assert self._delete(world, case_id, reason="").status_code == 422
+        # Free text is refused: it could name the candidate in a history no erasure reaches.
+        assert self._delete(world, case_id, reason="Duplicate for Amina Rahman").status_code == 422
+        assert self._delete(world, "no-such-case").status_code == 404
+        assert world.as_("staff").get(f"/cases/{case_id}").status_code == 200
+
+    def test_a_hold_on_the_case_or_its_candidate_refuses_it(self, world, store):
+        held = world.case()
+        store.place_hold("case", held, reason="Appeal", actor=CLI)
+        assert self._delete(world, held).status_code == 409
+        assert world.as_("staff").get(f"/cases/{held}").status_code == 200
+        # A hold on one case does not cover another case about the same candidate...
+        other = world.case()
+        assert self._delete(world, other).status_code == 200
+        # ...but a hold on the candidate covers every case about them.
+        third = world.case()
+        store.place_hold("candidate", "cand1", reason="Complaint", actor=CLI)
+        assert self._delete(world, third).status_code == 409
+
+    def test_what_its_evaluators_were_shown_is_kept_without_the_case(self, world, store):
+        case_id = world.case()
+        staff2 = world.ids["staff2"]
+        with store.connect() as conn:
+            rows = [
+                (staff2, "cand1", "evaluations", "case", case_id, 0, "2026-01-02T00:00:00+00:00"),
+                (staff2, "cand1", "evaluations", "case", case_id, 1, "2026-01-01T00:00:00+00:00"),
+                (staff2, "cand1", "evaluations", "case", "", -1, "2026-01-03T00:00:00+00:00"),
+            ]
+            conn.executemany(
+                "INSERT INTO exposures (user_id, candidate_id, kind, source, case_id, stage_idx, first_at) "
+                "VALUES (?,?,?,?,?,?,?)",
+                rows,
+            )
+        assert self._delete(world, case_id).status_code == 200
+        with store.connect() as conn:
+            kept = conn.execute(
+                "SELECT case_id, stage_idx, first_at FROM exposures WHERE user_id = ? AND kind = 'evaluations'",
+                (staff2,),
+            ).fetchall()
+        # One exposure, detached from the case, as early as the earliest it stood for.
+        assert [tuple(row) for row in kept] == [("", -1, "2026-01-01T00:00:00+00:00")]
 
 
 class TestOpening:
