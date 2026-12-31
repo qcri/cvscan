@@ -1583,6 +1583,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/cases/{case_id}/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete a case and everything under it (admins)
+         * @description For a case opened by mistake, for a test or twice: its stages, assignments, evaluations,
+         *     decisions, comments and log all go, and the account history records who deleted it and why.
+         *     What its evaluators were shown is kept, so the candidate's other cases still label their
+         *     independence. Refused while a legal hold covers the case or its candidate.
+         */
+        post: operations["delete_case_cases__case_id__delete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cases/{case_id}/other-cases": {
         parameters: {
             query?: never;
@@ -2689,6 +2712,23 @@ export interface components {
              * @default
              */
             detail: string;
+        };
+        /** CaseDeleted */
+        CaseDeleted: {
+            /**
+             * Deleted
+             * @default true
+             */
+            deleted: boolean;
+        };
+        /** CaseDeletion */
+        CaseDeletion: {
+            /**
+             * Reason
+             * @description Why it is deleted, for the account history: opened by mistake, a duplicate of another case, a test, or other. Fixed words, so the history never holds a sentence naming the candidate.
+             * @enum {string}
+             */
+            reason: "mistake" | "duplicate" | "test" | "other";
         };
         /** CaseDetail */
         CaseDetail: {
@@ -9981,6 +10021,55 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CaseDetail"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_case_cases__case_id__delete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseDeletion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseDeleted"];
+                };
+            };
+            /** @description No such case */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A legal hold covers it */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

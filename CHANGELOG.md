@@ -9,6 +9,11 @@ the stored schema; the store upgrades itself when opened, and the notes say when
 
 ### Added
 
+- Admins can **delete a hiring case** opened by mistake, for a test or twice: the bin on its card
+  in a candidate's **Process** tab, or **Delete this case…** on the case page. A reason (opened by
+  mistake, a duplicate, a test, other) is kept in the account history; a legal hold refuses it; what its evaluators read stays on
+  record for the candidate's other cases ([docs/hiring.md](docs/hiring.md#deleting-a-case)).
+
 - The template editor reads as an outline: stages and questions are one line each and open to
   edit, rules and outcomes fold away, and **Save draft** and **Publish** stay in view. A
   four-stage template that took a dozen screens now fits on one.

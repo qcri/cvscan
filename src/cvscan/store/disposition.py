@@ -501,3 +501,44 @@ def minimise_case(
     # Their corpus exposures, if this was the last thing that needed them.
     _forget_exposures(conn, candidate_id)
     return True
+
+
+def delete_case_rows(conn: sqlite3.Connection, case_id: str) -> None:
+    """A case and everything under it, children first (the deletion graph): retention's last step
+    for a minimised case, and an admin's deletion of one (`CaseDeletionMixin.delete_case`)."""
+    conn.execute("DELETE FROM stage_comments WHERE case_id = ?", (case_id,))
+    conn.execute("DELETE FROM stage_decisions WHERE case_id = ?", (case_id,))
+    conn.execute("DELETE FROM evaluations WHERE case_id = ?", (case_id,))
+    conn.execute("DELETE FROM case_declarations WHERE case_id = ?", (case_id,))
+    # Replacements first: an assignment may name the one it replaced.
+    while conn.execute(
+        "DELETE FROM assignments WHERE case_id = ? AND id NOT IN "
+        "(SELECT replaces FROM assignments WHERE case_id = ? AND replaces IS NOT NULL)",
+        (case_id, case_id),
+    ).rowcount:
+        pass
+    conn.execute("DELETE FROM stage_evidence_documents WHERE case_id = ?", (case_id,))
+    conn.execute("DELETE FROM stage_evidence WHERE case_id = ?", (case_id,))
+    conn.execute("DELETE FROM exposures WHERE case_id = ?", (case_id,))
+    conn.execute("DELETE FROM case_stages WHERE case_id = ?", (case_id,))
+    conn.execute("DELETE FROM case_events WHERE case_id = ?", (case_id,))
+    conn.execute("DELETE FROM cases WHERE id = ?", (case_id,))
+
+
+def detach_exposures(conn: sqlite3.Connection, case_id: str) -> None:
+    """Keep what the case's people were shown, without the case.
+
+    That an evaluator read a stage's evaluations or decision stays true when the case goes, and the
+    candidate's other cases label their independence from it ("a stage of another case about this
+    candidate"). So each exposure is kept with the case and stage cleared, the earliest of any it
+    now coincides with; `_forget_exposures` removes them once nothing about the candidate needs them.
+    """
+    conn.execute(
+        "INSERT INTO exposures (user_id, candidate_id, kind, source, case_id, stage_idx, first_at) "
+        "SELECT user_id, candidate_id, kind, source, '', -1, MIN(first_at) FROM exposures WHERE case_id = ? "
+        "GROUP BY user_id, candidate_id, kind, source "
+        "ON CONFLICT (user_id, candidate_id, kind, source, case_id, stage_idx) "
+        "DO UPDATE SET first_at = MIN(first_at, excluded.first_at)",
+        (case_id,),
+    )
+    conn.execute("DELETE FROM exposures WHERE case_id = ?", (case_id,))
